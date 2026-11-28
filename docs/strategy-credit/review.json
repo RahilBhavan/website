@@ -26,11 +26,43 @@
     "The generator repository is not public, so source pointers cannot be opened by readers",
     "Conditional analysis, not a forecast or investment advice; Strategy Inc. did not review it"
   ],
-  "public_design_status": "Design review pending: model reviews passed with notes; Rahil's approval of this exact artifact is required before merge.",
+  "public_design_status": "Design review pending: Rahil's approval of this exact artifact is required before merge.",
   "done_options": [
     "Direct labels replace chart keys",
     "Peers ranked by mNAV, labels beside markers clear of 1x",
     "Du Bois spiral opening figure (STRD market spread vs BTC Credit, length-true)",
     "Phone tables stack one card per row; plain names for extractor fields"
-  ]
+  ],
+  "update_2026_11_28": {
+    "request": "Rahil asked on Nov 28, 2026 to bring the equity desk's improvements to the public page; he chose credit features only (no MSTR price heatmap, scenario fan or logged price forecasts).",
+    "sources": "Strategy Model Lab commit 31c9f90 (SML-029): tools/desk_public.py writes docs/findings/data/desk-public.json from the SML-028 desk; tools/dashboard/sections_desk.py renders it. Every number keeps its data-src pointer.",
+    "new_sections": [
+      "Today in one screen",
+      "Distance to danger",
+      "What changed this week",
+      "What the reproduction relies on, and what Strategy does not publish",
+      "Cash calls ahead",
+      "What supports each model"
+    ],
+    "artifacts": {
+      "public/tools/strategy-credit/index.html": "05c4b232cc309b7129dff5a8fb66bef3fa488f7fb964205d3b0c3f0c8c6f43a5",
+      "tests/e2e/strategy-credit.spec.mjs": "1d6adf6e3eb9cfe6b814e51fac0bae842e6917424e8be20c98435ff6302960cb"
+    },
+    "checks": {
+      "site_check": "Passed: bun run check (Astro diagnostics and build, 87-page link check, crosslinks, 14 unit tests)",
+      "browser_behavior": "Passed in Firefox: full e2e suite 59/59, including strategy-credit at 1280, 390 and 320 px (18 sections, each new section's lead present, new sections fit without sideways scrolling at 390 px and up, no page overflow)",
+      "generator_tests": "Strategy Model Lab: 598 tests pass, including a scan of the six new sections for any number outside a sourced data-src span, missing-data states (no puts, no nearest line, no prior week, no STRC flow, no junior claim, one week only), a CSV round trip, one date cutoff, and a check that the public data has no forecast, fan or grid keys",
+      "visual": "Inspected in Firefox at 1280, 390 and 320 px; phone danger chart uses short row names and no printed values"
+    },
+    "reviews": [
+      "GPT-6.2 Sol code review of lab 2dfffc1: NOT READY (holder-behaviour wording, unsourced prose numbers, missing-data crashes, mixed dates, CSV). Repaired in fd0e819; re-check: NOT READY on residuals (conditional conversion wording, shared put dates, weekly change, one-week export, two wording fixes), fixed in 30618e4 without a further model pass.",
+      "Claude Opus 5.5 design review of sha 037ff6b2: FAIL (danger lead vs chart) plus notes. Re-check of sha 47f2fbc9: FAIL only on the phone schedule table overflow; all earlier findings resolved. Fixed (schedule and weekly tables stack) and measured: no overflow in the six sections at 390 and 320 px.",
+      "The final artifact has not had a further model review after those small fixes."
+    ],
+    "known_limits": [
+      "The SML-015 threshold and SML-014 months keep their own date logic; aligned at this close.",
+      "Preferred ATM proceeds are not in the lab's 8-K extraction, so the weekly section shows common ATM only and says so."
+    ],
+    "public_design_status": "Design review pending: Rahil's approval of this exact artifact is required before merge."
+  }
 }

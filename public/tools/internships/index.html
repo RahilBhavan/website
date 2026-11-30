@@ -1,11 +1,11 @@
 <!doctype html>
-<!-- design-owner: QSL / Rahil Bhavan Research, Route variation, family 5.0.0 (rahil-design). Built by build.py. -->
+<!-- design-owner: Proofline 1.0.0, matching the website DESIGN.md. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="Open internship, co-op and early-career postings from public employer job boards, searchable by field, term and location.">
+<meta name="description" content="Internship, co-op and early-career listings from public employer job boards, searchable by field, term and location.">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://rahilbhavan.com/tools/internships">
 <link rel="preload" href="/tools/internships/data.json" as="fetch" crossorigin>
@@ -14,10 +14,10 @@
 @font-face{font-family:Archivo;src:url(/fonts/Archivo-VF.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"IBM Plex Mono";src:url(/fonts/IBMPlexMono-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
 :root{
-  --paper:#E8EEF2; /* design-lint: allow QSL Route paper token */
-  --ink:#142C4D; /* design-lint: allow QSL Route ink token */
-  --accent:#A62B18; /* design-lint: allow QSL Route accent token */
-  --on-accent:#FFF8EF; /* design-lint: allow QSL Route reversed text */
+  --paper:#F4F5EF;
+  --ink:#142E28;
+  --accent:#DFFF5E;
+  --on-accent:#142E28;
 }
 *{box-sizing:border-box}
 html{background:var(--paper)}
@@ -91,12 +91,12 @@ footer p{margin:0 0 10px;max-width:38em}
   <div class="wrap">
     <div>
       <h1>Internship openings</h1>
-      <p class="lede">Open internship, co-op and early-career postings from employer job boards and public lists. Search, filter, and go straight to the employer's page.</p>
+      <p class="lede">Internship, co-op and early-career listings from employer job boards and public lists. Search, filter, and go straight to the employer's page.</p>
     </div>
     <dl class="record" id="record"></dl>
   </div>
 </header>
-<div class="direction"><div class="wrap">Listings change daily. Check the employer's page before you apply.</div></div>
+<div class="direction"><div class="wrap">Listings are snapshots, not live availability. Check the employer’s page before you apply. Older check dates need extra care.</div></div>
 
 <form class="controls" id="filters" role="search" onsubmit="return false">
   <div class="wrap">
@@ -168,11 +168,11 @@ footer p{margin:0 0 10px;max-width:38em}
   var cos = {}; roles.forEach(function(r){ cos[r.co] = 1; });
 
   $("record").innerHTML = [
-    ["Open roles", roles.length.toLocaleString("en-US")],
+    ["Listings", roles.length.toLocaleString("en-US")],
     ["Employers", Object.keys(cos).length.toLocaleString("en-US")],
     ["Seen open", seenDates.length ? range(seenDates[0], seenDates[seenDates.length-1]) : "Not recorded"]
   ].map(function(x){ return "<div><dt>" + x[0] + "</dt><dd>" + esc(x[1]) + "</dd></div>"; }).join("");
-  $("built").textContent = "Page built " + fmt(D.built) + ". It does not update itself; ask for a fresh copy.";
+  $("built").textContent = "List refreshed " + fmt(D.built) + ". Each row keeps its own last-seen date; a refresh does not mean every posting was checked.";
 
   function count(key, val){ return roles.filter(function(r){ return key === "term" ? r.term.split(" / ").indexOf(val) >= 0 : r[key] === val; }).length; }
   function fill(sel, label, vals, key){
@@ -187,7 +187,7 @@ footer p{margin:0 0 10px;max-width:38em}
 
   function readHash(){
     var p = new URLSearchParams(location.hash.slice(1));
-    Object.keys(ctl).forEach(function(k){ if(p.has(k)) ctl[k].value = p.get(k); });
+    Object.keys(ctl).forEach(function(k){ ctl[k].value = p.get(k) || (k === "sort" ? "seen" : ""); });
   }
   function writeHash(){
     var p = new URLSearchParams();
@@ -223,16 +223,16 @@ footer p{margin:0 0 10px;max-width:38em}
     if(r.due) due = '<span class="due">' + (r.due < today ? "Listed deadline passed: " : "Apply by ") + fmt(r.due) + "</span><br>";
     return '<li class="role"><div><p class="co">' + esc(r.co) + '</p><p class="title">' + esc(r.role) + "</p></div>" +
       '<p class="meta">' + meta.map(function(m){ return "<span>" + esc(m) + "</span>"; }).join("") + "</p>" +
-      '<div class="act"><p class="when">' + due + (r.seen ? "Seen open " + fmt(r.seen) : "Date not recorded") + "<br>" + esc(r.kind) + "</p>" +
+      '<div class="act"><p class="when">' + due + (r.seen ? (r.seen < new Date(Date.now() - 14*86400000).toISOString().slice(0,10) ? "Recheck needed · last seen " : "Seen open ") + fmt(r.seen) : "Date not recorded") + "<br>" + esc(r.kind) + "</p>" +
       '<a class="go" href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">Open posting<span class="skip"> for ' + esc(r.role) + " at " + esc(r.co) + " (opens in new tab)</span></a></div></li>";
   }
 
   function render(){
     var n = current.length;
-    $("count").textContent = n === roles.length ? "Showing all " + n.toLocaleString("en-US") + " open roles"
+    $("count").textContent = n === roles.length ? "Showing all " + n.toLocaleString("en-US") + " listings"
       : n.toLocaleString("en-US") + (n === 1 ? " role matches" : " roles match");
     if(!n){
-      $("list").innerHTML = '<li class="empty">No open roles match these filters. Try fewer words, another location spelling, or clear the filters.</li>';
+      $("list").innerHTML = '<li class="empty">No listings match these filters. Try fewer words, another location spelling, or clear the filters.</li>';
       $("more").hidden = true; return;
     }
     $("list").innerHTML = current.slice(0, shown).map(row).join("");

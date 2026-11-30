@@ -1,0 +1,20 @@
+{
+  "design_owner": "Proofline 1.0.0, website DESIGN.md",
+  "artifact_sha256": {
+    "public/tools/internships/index.html": "bd5d90f2d3a17bc59960e8e1c4bfee37977afa56a266b97451e866fd734f767f",
+    "public/tools/internships/data.json": "dc344d642b4f472f0ec3bfb31dd9ba198645aabaae7b252f9b525f884f99093f",
+    "scripts/refresh-internships.py": "fcbc9782712273af8e334266ac4a0388c863f910522de7839b9a4268b464321c"
+  },
+  "checks": [
+    "bun run check: passed (Astro checks/build, link checks, 14 Node tests)",
+    "Firefox internships e2e: 4 passed; 1280px and 390px search/filter/reload/pagination/focus/error/shared-hash reset",
+    "Chromium shared browser: desktop/390px visual inspection, fonts loaded, no horizontal overflow at 1280/390/320px",
+    "Python refresh fixture tests: 2 passed (successful reconcile, failed-board date retention, repeat idempotence, explicit ended-term exclusion)"
+  ],
+  "limits": [
+    "Only represented Greenhouse/Ashby/Lever boards refreshed; other providers retain original dates",
+    "No eligibility review; employer boards can themselves contain stale postings",
+    "Physical mobile Safari was not tested"
+  ],
+  "status": "Scoped implementation checks passed; earlier review.json is historical"
+}

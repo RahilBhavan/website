@@ -12,14 +12,18 @@ The page is not linked from the site navigation and carries `noindex`, because i
 
 Only public posting facts: company, role, location, term, field, listed deadline, listed pay, the employer posting link, whether it came from an employer job board or a public list, and the date it was last seen open. Only roles last seen open are included.
 
-The list is generated from Rahil's private internship dashboard by `exports/internship-club-dashboard/build.py` in the operations hub. That builder drops eligibility judgments, resumes, notes, scores and application history, excludes roles that came from Rahil's email and referral links, and strips tracking parameters from links. Field labels come from the source lists and are approximate.
+The original public list was generated from a private dashboard, excluding private email/referral links, eligibility judgments, resumes, notes, scores and application history. Updates now use only public employer ATS endpoints; no private files are read.
 
-The page does not update itself. To refresh it, rebuild from the hub and commit the two files:
+Refresh manually from this checkout:
 
 ```sh
-python3 exports/internship-club-dashboard/build.py --site <website>/public/tools/internships
+python3 scripts/refresh-internships.py
 ```
 
-Design owner: QSL Route 5.0.0, as for `/tools/token-efficiency`. Existing site pages keep their current styling. Scripts and styles are inline; fonts are the site's licensed Archivo and IBM Plex Mono files.
+The refresher checks Greenhouse, Ashby and Lever boards already represented in the list. A successful response refreshes matching postings and removes missing postings; newly listed internship/co-op titles are added. Passed explicit deadlines and explicitly ended seasonal terms are removed. Failed boards retain their previous listings and dates. Other providers retain their previous dates. It does not claim a complete census or verify eligibility. Fields are approximate; terms are extracted only when stated in titles for new records. Review `refresh.json` for per-board endpoints, outcomes and counts before committing `data.json`. No scheduled automation is installed.
+
+The page calls records “listings”, shows original last-seen dates, and flags checks older than fourteen days. It does not imply all records were checked on the refresh date. Shared hash links reset omitted filters correctly.
+
+Design owner: Proofline 1.0.0, matching the website `DESIGN.md`; the former QSL tool palette is retired. Scripts and styles are inline; licensed Archivo and IBM Plex Mono fonts are served locally. This revision requires exact desktop/phone behavior and layout checks; previous review receipts describe older bytes.
 
 Checks and the exact-artifact review are recorded in `review.json`.

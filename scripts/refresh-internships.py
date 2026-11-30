@@ -128,7 +128,7 @@ def main():
     data.update(companies=companies, kinds=kinds,
                 roles=[[cidx[r['company']], *(r[k] for k in order), kinds.index(r['kind']), r['seen']] for r in kept],
                 fields=sorted({r['field'] for r in kept}),
-                terms=sorted({t for r in kept for t in r['term'].split(' / ') if t},
+                terms=sorted({t for r in kept for t in r['term'].split(' / ') if t and not past_term('', t)},
                              key=lambda t: (t[-4:], ['Winter', 'Spring', 'Summer', 'Fall'].index(t.split()[0]))),
                 built=TODAY, newest=max(r['seen'] for r in kept if r['seen']))
     summary = dict(date=TODAY, boards_checked=len(results), boards_failed=len(boards)-len(results),

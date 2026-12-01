@@ -1,71 +1,173 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ProjectEntry from '../components/ProjectEntry.astro';
 import { getCollection } from 'astro:content';
-import { groupWriting, monthYear, slug, statusLabel } from '../lib/content';
+import { groupWriting, monthYear, slug, statusLabel, trackLabel, type Track } from '../lib/content';
+import receiptData from '../data/receipts.json';
 
 export const prerender = true;
 
-const allProjects = (await getCollection('projects')).sort(
-  (a, b) => b.data.completedDate.valueOf() - a.data.completedDate.valueOf() || a.id.localeCompare(b.id)
+type Reading = [string, string, string?];
+const receiptsById = receiptData as unknown as Record<string, { question: string; readings: Reading[] }>;
+
+// Featured work first, then newest first.
+const projects = (await getCollection('projects')).sort(
+  (a, b) =>
+    Number(b.data.featured) - Number(a.data.featured) ||
+    b.data.completedDate.valueOf() - a.data.completedDate.valueOf() ||
+    a.id.localeCompare(b.id)
 );
-const featured = allProjects.filter((p) => p.data.featured);
-const latest = allProjects[0];
+
+const receipts = projects.map((p, i) => {
+  const id = slug(p.id);
+  const r = receiptsById[id];
+  if (!r) throw new Error(`src/data/receipts.json has no question for ${id}`);
+  return {
+    n: String(i + 1).padStart(2, '0'),
+    id,
+    href: `/projects/${id}`,
+    question: r.question,
+    readings: r.readings,
+    title: p.data.title,
+    result: p.data.result,
+    verification: p.data.verification,
+    open: p.data.next,
+    status: p.data.status,
+    track: p.data.track as Track,
+    date: monthYear(p.data.completedDate),
+  };
+});
+
+const counts = receipts.reduce<Partial<Record<Track, number>>>((m, r) => ((m[r.track] = (m[r.track] ?? 0) + 1), m), {});
+const tracks = (Object.keys(trackLabel) as Track[]).filter((t) => counts[t]);
+const probeData = receipts.map(({ n, question, readings, status, date, href }) => ({ n, question, readings, status: statusLabel[status], date, href }));
 
 const writing = groupWriting(await getCollection('blog', ({ data }) => !data.draft)).slice(0, 4);
 ---
 
 <BaseLayout title="Rahil Bhavan">
   <main id="main" class="home">
-    <section class="wrap-wide hero">
-      <p class="kicker hero-kicker">Research and projects · University of Michigan</p>
-      <h1 class="personal-name">Rahil Bhavan</h1>
-      <div class="hero-grid">
-        <div class="hero-copy">
-          <p class="hero-lead">Build it. Test it.<br />Write it down.</p>
-          <p>
-            I study computer engineering and economics at the University of Michigan and co-founded{' '}
-            <a href="https://prestorecovery.com">Presto</a>, which finds music royalties held for the wrong
-            party, or for nobody, and claims them.
-          </p>
-          <p>
-            I learn by building the thing and writing down how I checked it. So far that means stress tests of
-            crypto lending books, credit and payments cases built from public filings, LLM tools that have to quote
-            the SEC filing they answer from, a datacenter calculator, a pothole-mapping drone and an 8-bit
-            computer I used to teach 30 students.
-          </p>
-          <p class="muted">Born in Los Angeles, raised in Zimbabwe.</p>
-          <p class="hero-actions">
-            <a href="#work" class="primary">See the projects</a>
-            <a href="mailto:rahil@bhavanzim.com">Email me</a>
-          </p>
+    <div class="wrap-wide bench-grid">
+      <section class="hero" aria-labelledby="name">
+        <p class="kicker">Research and projects · University of Michigan</p>
+        <h1 class="personal-name" id="name">Rahil Bhavan</h1>
+        <p class="hero-lead">Build it. Test it.<br />Write it down.</p>
+        <p>
+          I study computer engineering and economics at the University of Michigan and co-founded{' '}
+          <a href="https://prestorecovery.com">Presto</a>, which finds music royalties held for the wrong party, or for
+          nobody, and claims them.
+        </p>
+        <p>
+          I learn by building the thing and writing down how I checked it. Every project below is written as the
+          question it tried to answer, with the answer, how it was checked and what is still open.
+        </p>
+        <p class="muted">Born in Los Angeles, raised in Zimbabwe.</p>
+        <p class="hero-actions">
+          <a href="#receipts" class="btn primary">Read the receipts <span aria-hidden="true">↓</span></a>
+          <a href="mailto:rahil@bhavanzim.com" class="btn">Email me</a>
+        </p>
+      </section>
+
+      <aside class="side" aria-label="Test bench">
+        <div class="side-inner">
+          <div class="stage" data-stage>
+            <img class="stage-poster" src="/proofline/illustration-test-bench.png" width="640" height="480" alt="" />
+          </div>
+          <div class="stage-bar">
+            <p class="stage-hint" data-hint hidden>Point at a question or a card. Drag the bench to turn it.</p>
+            <button type="button" class="stage-toggle" data-flat-toggle hidden aria-pressed="false">Flat view</button>
+          </div>
+          <div class="readout" data-readout aria-live="polite" hidden></div>
+        </div>
+      </aside>
+
+      <section id="receipts" class="receipts" aria-labelledby="rc-title">
+        <div class="rc-head">
+          <h2 id="rc-title">Receipts</h2>
+          <p class="block-links"><a href="/projects">Project index</a><a href="/crypto-finance">Crypto finance case studies</a></p>
         </div>
 
-        <aside class="latest" aria-labelledby="latest-label">
-          <img class="bench" src="/proofline/illustration-test-bench.png" width="640" height="480" alt="" />
-          <p id="latest-label" class="label">Latest project · {monthYear(latest.data.completedDate)}</p>
-          <h2 class="latest-title">
-            <a href={`/projects/${slug(latest.id)}`}>{latest.data.title}</a>
-          </h2>
-          <p class="latest-result">{latest.data.result}</p>
-          <p class="latest-meta">
-            <span class="status">{statusLabel[latest.data.status]}</span>
-            <span>{latest.data.verification}</span>
-          </p>
-        </aside>
-      </div>
-    </section>
+        <div class="rc-controls" data-controls hidden>
+          <div class="chips" role="group" aria-label="Filter by topic">
+            <button type="button" class="chip" aria-pressed="true" data-track="">All <span>{receipts.length}</span></button>
+            {tracks.map((t) => (
+              <button type="button" class="chip" aria-pressed="false" data-track={t}>{trackLabel[t]} <span>{counts[t]}</span></button>
+            ))}
+          </div>
+          <label class="search">
+            <span class="sr-only">Search the questions</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2.5" /><path d="M15.5 15.5 22 22" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" /></svg>
+            <input type="search" placeholder="Search the questions" autocomplete="off" data-search />
+          </label>
+        </div>
+        <p class="rc-count" data-count aria-live="polite"></p>
 
-    <section id="work" class="wrap-wide block" aria-labelledby="work-title">
-      <div class="block-head">
-        <h2 id="work-title">Selected work</h2>
-        <p class="block-links">
-          <a href="/projects">All {allProjects.length} projects</a>
-          <a href="/crypto-finance">Crypto finance case studies</a>
+        <ol class="rc-list" data-list>
+          {receipts.map((r, i) => (
+            <li class="rc" data-i={i} data-track={r.track} id={`r-${r.id}`}>
+              <div class="rc-meta">
+                <span class="rc-num">{r.n}</span>
+                <span>{trackLabel[r.track]}</span>
+                <span class={`pill ${r.status}`}>{statusLabel[r.status]}</span>
+                <span>{r.date}</span>
+              </div>
+              <h3 class="rc-q"><a href={r.href}>{r.question}</a></h3>
+              <p class="rc-title">{r.title}</p>
+              <p class="rc-a">{r.result}</p>
+              {r.readings.length > 0 && (
+                <ul class="rc-readings" aria-label="Key numbers">
+                  {r.readings.map(([v, l]) => <li><b>{v}</b><span>{l}</span></li>)}
+                </ul>
+              )}
+              <details class="rc-proof">
+                <summary>How it was checked{r.open && ' and what is still open'}</summary>
+                <dl>
+                  <div><dt>How it was checked</dt><dd>{r.verification}</dd></div>
+                  {r.open && <div><dt>What is still open</dt><dd>{r.open}</dd></div>}
+                </dl>
+              </details>
+            </li>
+          ))}
+        </ol>
+        <p class="rc-empty" data-empty hidden>No question matches that. <button type="button" class="chip" data-clear>Clear filters</button></p>
+      </section>
+    </div>
+
+    <section id="workbench" class="bench-band" aria-labelledby="wb-title">
+      <div class="wrap-wide">
+        <div class="wb-head">
+          <h2 id="wb-title">Workbench</h2>
+          <p>Small tools you can run here. Each one says what it was checked against.</p>
+        </div>
+        <article class="tool" id="rack-current" aria-labelledby="rk-title">
+          <div>
+            <h3 id="rk-title">How much current does one GPU rack pull?</h3>
+            <p>
+              Pick a rack's power and the supply voltage. A slice of <a href="/tools/datacenter-math">Datacenter Math</a>,
+              which also turns the rack into facility MWh, water per day, KV-cache concurrency and dollars per million tokens.
+            </p>
+            <label class="field" for="kw">Rack power: <output id="kwv" for="kw">100</output> kW</label>
+            <input id="kw" type="range" min="10" max="200" step="5" value="100" />
+            <p class="field" id="volt-label">Line voltage</p>
+            <div class="chips" role="group" aria-labelledby="volt-label">
+              <button type="button" class="chip" aria-pressed="false" data-volts="208">208 V</button>
+              <button type="button" class="chip" aria-pressed="false" data-volts="415">415 V</button>
+              <button type="button" class="chip" aria-pressed="true" data-volts="480">480 V</button>
+            </div>
+          </div>
+          <div class="out">
+            <p class="amps" aria-live="polite"><span class="amps-n" id="amps">120</span><span class="amps-u">A per phase</span></p>
+            <p class="formula">I = P ÷ (√3 × V)</p>
+            <p class="caveat">
+              Assumes three-phase power at a power factor of 1. Datacenter Math's formulas are tested against the course's
+              worked example (100 kW at 480 V is about 120 A), not against a measured facility.
+            </p>
+            <a class="anchor" href="#rack-current">Link to this tool</a>
+          </div>
+        </article>
+        <p class="wb-more">
+          <a href="/drag-the-number/spine">Drag the number: Spine crash replay</a>
+          <a href="/tools/datacenter-math">Full Datacenter Math</a>
         </p>
-      </div>
-      <div class="work-grid">
-        {featured.map((project) => <ProjectEntry project={project} />)}
       </div>
     </section>
 
@@ -102,152 +204,436 @@ const writing = groupWriting(await getCollection('blog', ({ data }) => !data.dra
   </main>
 </BaseLayout>
 
+<script type="application/json" id="probe-data" set:html={JSON.stringify(probeData)} />
+
+<script>
+  import type { Bench } from '../scripts/bench3d';
+
+  type Probe = { n: string; question: string; readings: [string, string, string?][]; status: string; date: string; href: string };
+  const data: Probe[] = JSON.parse(document.getElementById('probe-data')!.textContent!);
+
+  const list = document.querySelector<HTMLOListElement>('[data-list]')!;
+  const rows = [...list.querySelectorAll<HTMLLIElement>('.rc')];
+  const readout = document.querySelector<HTMLElement>('[data-readout]')!;
+  const stage = document.querySelector<HTMLElement>('[data-stage]')!;
+  const toggle = document.querySelector<HTMLButtonElement>('[data-flat-toggle]')!;
+  const hint = document.querySelector<HTMLElement>('[data-hint]')!;
+  const controls = document.querySelector<HTMLElement>('[data-controls]')!;
+  const chips = [...controls.querySelectorAll<HTMLButtonElement>('[data-track]')];
+  const search = controls.querySelector<HTMLInputElement>('[data-search]')!;
+  const count = document.querySelector<HTMLElement>('[data-count]')!;
+  const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  let bench: Bench | null = null;
+  let active = 0;
+  let track = '';
+  let term = '';
+
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+  function drawReadout(i: number) {
+    const d = data[i];
+    const readings = d.readings.length
+      ? d.readings
+          .map(([v, l, n]) => `<div class="reading"><p class="v">${esc(v)}</p><p class="l">${esc(l)}</p>${n ? `<p class="n">${esc(n)}</p>` : ''}</div>`)
+          .join('')
+      : `<div class="reading"><p class="l">No measured result yet. This one is a ${esc(d.status.toLowerCase())}.</p></div>`;
+    readout.innerHTML = `<p class="ro-tag"><span>Probe</span><span>Question ${d.n} · ${esc(d.status)} · ${esc(d.date)}</span></p>
+      <p class="ro-q">${esc(d.question)}</p>${readings}<a class="ro-link" href="${d.href}">Read the write-up</a>`;
+  }
+
+  function setActive(i: number, instant = false) {
+    if (i === active && !instant) return;
+    active = i;
+    rows.forEach((r, j) => r.classList.toggle('on', j === i));
+    drawReadout(i);
+    bench?.select(i, instant);
+  }
+
+  // Filtering: chips and search. Without JavaScript every receipt shows and the controls stay hidden.
+  function applyFilter() {
+    const visible = new Set<number>();
+    rows.forEach((r, i) => {
+      const ok = (!track || r.dataset.track === track) && (!term || r.textContent!.toLowerCase().includes(term));
+      r.hidden = !ok;
+      if (ok) visible.add(i);
+    });
+    count.textContent = visible.size === rows.length ? `${rows.length} questions` : `${visible.size} of ${rows.length} questions`;
+    empty.hidden = visible.size > 0;
+    bench?.filter(visible);
+    if (visible.size && !visible.has(active)) setActive([...visible][0]);
+  }
+  chips.forEach((c) =>
+    c.addEventListener('click', () => {
+      track = c.dataset.track ?? '';
+      chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+      applyFilter();
+    })
+  );
+  search.addEventListener('input', () => {
+    term = search.value.trim().toLowerCase();
+    applyFilter();
+  });
+  document.querySelector('[data-clear]')!.addEventListener('click', () => {
+    track = '';
+    term = '';
+    search.value = '';
+    chips.forEach((x) => x.setAttribute('aria-pressed', String(!x.dataset.track)));
+    applyFilter();
+  });
+
+  rows.forEach((r, i) => {
+    r.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && setActive(i));
+    r.addEventListener('focusin', () => setActive(i));
+    r.addEventListener('click', () => setActive(i));
+  });
+
+  controls.hidden = false;
+  readout.hidden = false;
+  setActive(0, true);
+  applyFilter();
+
+  // The 3D bench: only with WebGL, a wide enough layout, and the flat view off.
+  const FLAT_KEY = 'bench-flat';
+  const hasWebGL = (() => {
+    try {
+      const c = document.createElement('canvas');
+      return !!(c.getContext('webgl2') || c.getContext('webgl'));
+    } catch {
+      return false;
+    }
+  })();
+
+  async function start() {
+    if (bench || !hasWebGL) return;
+    try {
+      await document.fonts.load('900 84px Archivo');
+      const { createBench } = await import('../scripts/bench3d');
+      if (localStorage.getItem(FLAT_KEY) === '1') return;
+      bench = createBench(stage, rows.length, {
+        reduced: reduced.matches,
+        onHover: (i) => i !== null && setActive(i),
+        onPick: (i) => {
+          setActive(i);
+          const row = rows[i];
+          row.scrollIntoView({ block: 'center', behavior: reduced.matches ? 'auto' : 'smooth' });
+          row.querySelector<HTMLAnchorElement>('.rc-q a')?.focus({ preventScroll: true });
+        },
+      });
+      stage.classList.add('is-3d');
+      hint.hidden = false;
+      const visible = new Set(rows.flatMap((r, i) => (r.hidden ? [] : [i])));
+      bench.filter(visible);
+      // Start at the bench's edge and travel to the first card once.
+      bench.select(active, reduced.matches);
+    } catch {
+      stage.classList.remove('is-3d');
+    }
+  }
+
+  function stop() {
+    bench?.dispose();
+    bench = null;
+    stage.classList.remove('is-3d');
+    hint.hidden = true;
+  }
+
+  if (hasWebGL) {
+    toggle.hidden = false;
+    const flat = localStorage.getItem(FLAT_KEY) === '1';
+    toggle.setAttribute('aria-pressed', String(flat));
+    toggle.addEventListener('click', () => {
+      const nowFlat = toggle.getAttribute('aria-pressed') !== 'true';
+      toggle.setAttribute('aria-pressed', String(nowFlat));
+      localStorage.setItem(FLAT_KEY, nowFlat ? '1' : '0');
+      nowFlat ? stop() : start();
+    });
+    if (!flat) {
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          start();
+        }
+      });
+      io.observe(stage);
+    }
+  }
+
+  // Workbench: rack current.
+  const kw = document.querySelector<HTMLInputElement>('#kw')!;
+  const kwv = document.querySelector<HTMLOutputElement>('#kwv')!;
+  const amps = document.querySelector<HTMLElement>('#amps')!;
+  const volts = [...document.querySelectorAll<HTMLButtonElement>('[data-volts]')];
+  let V = 480;
+  const calc = () => {
+    kwv.textContent = kw.value;
+    amps.textContent = Math.round((Number(kw.value) * 1000) / (Math.sqrt(3) * V)).toLocaleString('en-US');
+  };
+  kw.addEventListener('input', calc);
+  volts.forEach((b) =>
+    b.addEventListener('click', () => {
+      V = Number(b.dataset.volts);
+      volts.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      calc();
+    })
+  );
+  calc();
+</script>
+
 <style>
   .home {
-    counter-reset: section;
     padding-bottom: 5rem;
   }
 
+  /* Hero and receipts share a sticky right column that holds the bench and its readout. */
+  .bench-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 26rem);
+    grid-template-areas: 'hero side' 'receipts side';
+    column-gap: clamp(2rem, 4vw, 4.5rem);
+  }
+  .hero { grid-area: hero; padding-top: 3rem; }
+  .side { grid-area: side; padding-top: 3rem; }
+  .receipts { grid-area: receipts; margin-top: 6rem; }
+  .side-inner { position: sticky; top: 1rem; }
+
   .personal-name {
-    font-size: clamp(3.5rem, 10.7vw, 9rem);
+    font-size: clamp(3.5rem, 8.6vw, 8rem);
     font-weight: 900;
     letter-spacing: -0.055em;
     line-height: 0.95;
     font-stretch: 100%;
-    margin: 0 0 2.5rem;
+    margin: 0 0 2rem;
   }
-
-  .hero-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    gap: 3rem 4.5rem;
-    align-items: start;
-  }
-
-  .hero-copy p {
-    margin: 0 0 1rem;
-    max-width: 38rem;
-  }
-
-  .hero-kicker {
-    margin-top: 3rem;
-  }
-
+  .hero p { margin: 0 0 1rem; max-width: 38rem; }
   .hero-lead {
-    font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+    font-size: clamp(1.75rem, 3.4vw, 2.5rem);
     font-family: var(--font-display);
     font-weight: 850;
     letter-spacing: -0.035em;
     line-height: 1.05;
     color: var(--ink);
   }
-
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem !important; }
+  .btn {
+    display: inline-flex;
     align-items: center;
-    gap: 0.75rem 1.5rem;
-    margin-top: 1.75rem !important;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding: 0 1.25rem;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--ink);
   }
+  .btn.primary { background: var(--ink); color: var(--canvas); }
+  .btn.primary:hover { background: var(--secondary); border-color: var(--secondary); color: var(--canvas); }
 
-  .hero-actions a {
+  /* Stage */
+  .stage {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    max-height: 46vh;
+    width: 100%;
+  }
+  .stage-poster { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .stage :global(canvas) { position: absolute; inset: 0; width: 100% !important; height: 100% !important; touch-action: pan-y; }
+  .stage.is-3d .stage-poster { visibility: hidden; }
+  .stage-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 44px; margin-top: 0.25rem; }
+  .stage-toggle {
+    margin-left: auto;
+    flex: none;
+    min-height: 44px;
+    padding: 0 1rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--ink);
+    background: var(--canvas);
+    color: var(--ink);
+    font: 600 0.875rem var(--font-sans);
+    cursor: pointer;
+  }
+  .stage-toggle:hover { background: var(--accent); }
+  .stage-hint { margin: 0; font-size: 0.875rem; color: var(--secondary); }
+
+  /* Readout: a short message on ink, so it may use citrus type. */
+  .readout {
+    margin-top: 0.5rem;
+    background: var(--ink);
+    color: var(--canvas);
+    border-radius: 16px;
+    padding: 1.25rem 1.375rem;
+  }
+  .readout :global(p) { margin: 0; }
+  .readout :global(.ro-tag) {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.875rem;
+    color: #ccd1cb;
+  }
+  .readout :global(.ro-tag span:first-child) { color: var(--accent); font-weight: 600; }
+  .readout :global(.ro-q) {
+    font-family: var(--font-display);
+    font-weight: 850;
+    font-size: 1.25rem;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    margin: 0.75rem 0 0.5rem;
+  }
+  .readout :global(.reading) { border-top: 1px solid #4c605a; padding: 0.625rem 0; }
+  .readout :global(.v) {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(1.625rem, 2.4vw, 2.125rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--accent);
+    overflow-wrap: anywhere;
+  }
+  .readout :global(.l) { font-size: 0.9375rem; font-weight: 600; margin-top: 0.125rem; }
+  .readout :global(.n) { font-size: 0.875rem; color: #ccd1cb; }
+  .readout :global(.ro-link) {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+    color: var(--canvas);
     font-weight: 600;
+    text-decoration-color: var(--accent);
   }
+  .readout :global(.ro-link:hover) { color: var(--ink); }
 
-  .latest {
-    padding: 0 0 1.5rem;
+  /* Receipts */
+  .rc-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem 2rem; }
+  .rc-head h2 { font-size: clamp(3rem, 6vw, 5rem); font-weight: 900; letter-spacing: -0.045em; line-height: 0.95; margin: 0; }
+  .block-links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 0; }
+  .block-links a { display: inline-flex; align-items: center; min-height: 44px; }
+
+  .rc-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1.5rem;
+    padding: 1rem 0;
+    border-top: 2px solid var(--ink);
     border-bottom: 1px solid var(--border);
   }
-
-  .bench { display: block; width: 100%; height: auto; max-height: 260px; object-fit: contain; margin-bottom: 1.5rem; }
-
-  .latest .label {
-    margin: 0 0 0.75rem;
-  }
-
-  .latest-title {
-    font-size: clamp(1.75rem, 3vw, 2.25rem);
-    margin-bottom: 0.75rem;
-  }
-
-  .latest-title a {
-    color: var(--ink);
-    text-decoration: none;
-  }
-
-  .latest-title a:hover {
-    text-decoration: underline;
-    text-decoration-color: var(--link);
-  }
-
-  .latest-result {
-    margin: 0 0 1rem;
-  }
-
-  .latest-meta {
-    display: grid;
-    gap: 0.5rem;
-    margin: 0;
-    font-size: 0.875rem;
-    color: var(--secondary);
-  }
-
-  .latest-meta .status {
-    justify-self: start;
-  }
-
-  .block {
-    margin-top: 7rem;
-    counter-increment: section;
-  }
-
-  .block-head h2::before {
-    content: counter(section, decimal-leading-zero);
-    display: block;
-    margin-bottom: 0.5rem;
-    font-family: var(--font-mono);
-    font-size: 0.875rem;
-    font-weight: 400;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--secondary);
-  }
-
-  .block-head {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 0.5rem 2rem;
-    margin-bottom: 1rem;
-  }
-
-  .block-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 1.5rem;
-    margin: 0;
-  }
-
-  .block-links a {
-    display: inline-flex;
-    align-items: center;
+  .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .chip {
     min-height: 44px;
+    padding: 0 1rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    font: 600 0.9375rem var(--font-sans);
+    cursor: pointer;
   }
+  .chip span { font-weight: 400; margin-left: 0.25rem; }
+  .chip[aria-pressed='true'] { background: var(--ink); color: var(--canvas); }
+  .chip:hover { background: var(--accent); color: var(--ink); }
+  .search { position: relative; flex: 0 1 18rem; color: var(--ink); }
+  .search svg { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); }
+  .search input {
+    width: 100%;
+    min-height: 44px;
+    border-radius: 999px;
+    border: 1.5px solid var(--ink);
+    background: #ffffff;
+    padding: 0 1rem 0 2.75rem;
+    font: 400 1rem var(--font-sans);
+    color: var(--ink);
+  }
+  .rc-count { margin: 0.75rem 0 0; font-size: 0.9375rem; color: var(--secondary); min-height: 1.5em; }
 
-  .work-grid {
+  .rc-list { list-style: none; margin: 0; padding: 0; }
+  .rc {
+    position: relative;
+    padding: 1.5rem 1.25rem 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .rc::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 1.5rem;
+    bottom: 1.5rem;
+    width: 6px;
+    border-radius: 3px;
+  }
+  .rc.on { background: #ffffff; }
+  .rc.on::before { background: var(--accent); box-shadow: 0 0 0 1.5px var(--ink); }
+  .rc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.875rem; font-size: 0.875rem; color: var(--secondary); }
+  .rc-num { font-family: var(--font-display); font-weight: 800; color: var(--ink); font-size: 1rem; }
+  .pill { font-weight: 600; padding: 0.125rem 0.625rem; border-radius: 999px; border: 1.5px solid var(--ink); color: var(--ink); }
+  .pill.prototype { background: var(--accent); }
+  .pill.shipped { background: var(--ink); color: var(--canvas); }
+  .rc-q {
+    font-family: var(--font-display);
+    font-weight: 850;
+    font-size: clamp(1.5rem, 2.3vw, 1.875rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin: 0.625rem 0 0;
+    max-width: 30ch;
+  }
+  .rc-q a { color: var(--ink); text-decoration: none; }
+  .rc-q a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+  .rc-title { margin: 0.375rem 0 0; font-size: 0.9375rem; font-weight: 600; color: var(--secondary); }
+  .rc-a { margin: 0.625rem 0 0; max-width: 62ch; }
+  .rc-readings { display: none; }
+  .rc-proof { margin-top: 0.5rem; font-size: 0.9375rem; }
+  .rc-proof summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 600; }
+  .rc-proof dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.75rem; margin: 0.25rem 0 0.5rem; }
+  .rc-proof dt { font-weight: 600; }
+  .rc-proof dd { margin: 0.125rem 0 0; }
+  .rc-empty { padding: 2rem 0; }
+
+  /* Workbench */
+  .bench-band { margin-top: 7rem; background: var(--ink); color: var(--canvas); padding: clamp(3.5rem, 7vw, 6rem) 0; }
+  .wb-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 3rem; margin-bottom: 2rem; }
+  .wb-head h2 { color: var(--canvas); font-size: clamp(3rem, 6vw, 5rem); font-weight: 900; letter-spacing: -0.045em; line-height: 0.95; margin: 0; }
+  .wb-head p { margin: 0; max-width: 40ch; font-size: 1.125rem; }
+  .tool {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 3rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem 3.5rem;
+    background: var(--canvas);
+    color: var(--ink);
+    border-radius: 24px;
+    padding: clamp(1.5rem, 3.5vw, 2.75rem);
   }
-
-  .writing {
-    list-style: none;
+  .tool h3 { font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1.05; margin: 0 0 0.875rem; }
+  .tool p { margin: 0; }
+  .field { display: block; font-weight: 600; margin: 1.5rem 0 0.5rem !important; }
+  .tool input[type='range'] { width: 100%; min-height: 44px; accent-color: var(--ink); }
+  .out { align-self: start; background: #ffffff; border: 2px solid var(--ink); border-radius: 18px; padding: 1.5rem; }
+  .amps { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.5rem; }
+  .amps-n {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(4rem, 8vw, 6.5rem);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    background: var(--accent);
+    padding: 0 0.08em;
   }
+  .amps-u { font-weight: 600; }
+  .formula { margin-top: 1rem !important; font-family: var(--font-mono); font-size: 0.9375rem; }
+  .caveat { margin-top: 1rem !important; padding-top: 0.875rem; border-top: 1px solid var(--border); font-size: 0.9375rem; }
+  .anchor { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: 0.9375rem; }
+  .wb-more { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin: 1.5rem 0 0; }
+  .wb-more a { color: var(--canvas); font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; text-decoration-color: var(--accent); }
+  .wb-more a:hover { color: var(--ink); }
+  .bench-band .tool a:hover { color: var(--ink); }
 
+  /* Writing, textbooks, contact */
+  .block { margin-top: 7rem; }
+  .block-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem 2rem; margin-bottom: 1rem; }
+  .writing { list-style: none; padding: 0; }
   .writing li {
     display: flex;
     flex-wrap: wrap;
@@ -257,36 +643,38 @@ const writing = groupWriting(await getCollection('blog', ({ data }) => !data.dra
     padding: 1rem 0;
     border-top: 1px solid var(--border);
   }
-
-  .writing-title {
-    font-size: 1.125rem;
-    font-weight: 700;
-    color: var(--ink);
-    text-decoration: none;
-  }
-
-  .writing-title:hover {
-    text-decoration: underline;
-    text-decoration-color: var(--link);
-  }
-
-  .writing-meta {
-    font-size: 0.875rem;
-    color: var(--secondary);
-    white-space: nowrap;
-  }
-
+  .writing-title { font-size: 1.125rem; font-weight: 700; color: var(--ink); text-decoration: none; }
+  .writing-title:hover { text-decoration: underline; }
+  .writing-meta { font-size: 0.875rem; color: var(--secondary); white-space: nowrap; }
   .textbook-intro { max-width: 64ch; }
+  .contact p { margin: 1rem 0 0; max-width: 44rem; }
 
-  .contact p {
-    margin: 1rem 0 0;
-    max-width: 44rem;
-  }
-
-  @media (max-width: 900px) {
-    .hero-grid,
-    .work-grid {
-      grid-template-columns: minmax(0, 1fr);
+  @media (max-width: 980px) {
+    .bench-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'hero' 'side' 'receipts'; }
+    .side { padding-top: 2.5rem; }
+    .side-inner { position: static; }
+    .stage { max-height: none; max-width: 36rem; }
+    .readout, .stage-hint { display: none !important; }
+    .receipts { margin-top: 3rem; }
+    .rc.on { background: transparent; }
+    .rc.on::before { background: transparent; box-shadow: none; }
+    .rc-readings { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; margin: 1rem 0 0; }
+    .rc-readings li { background: var(--ink); color: var(--canvas); border-radius: 12px; padding: 0.5rem 0.875rem; max-width: 100%; }
+    .rc-readings b {
+      display: block;
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 1.375rem;
+      line-height: 1.1;
+      color: var(--accent);
+      overflow-wrap: anywhere;
     }
+    .rc-readings span { font-size: 0.875rem; }
+  }
+  @media (max-width: 720px) {
+    .tool, .rc-proof dl { grid-template-columns: minmax(0, 1fr); }
+    .rc { padding: 1.25rem 0; }
+    .rc::before { display: none; }
+    .search { flex-basis: 100%; }
   }
 </style>

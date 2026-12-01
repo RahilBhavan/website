@@ -1,0 +1,107 @@
+{
+  "_about": "Home catalogue: each project as the question it tried to answer, plus the numbers shown in the probe readout. Every value is copied from that project's own result or verification frontmatter. Questions reuse the linked post title where one exists.",
+  "8-bit-computer-from-ttl-logic": {
+    "question": "What does a CPU look like when you can probe every wire?",
+    "readings": [["200+", "TTL chips"], ["6", "Swappable modules"], ["30", "Students taught", "Hands-on workshops"]]
+  },
+  "beefy-yield-fidelity": {
+    "question": "What APY do Beefy users actually keep after costs?",
+    "readings": []
+  },
+  "coin-revenue-bridge": {
+    "question": "Did Coinbase's Q4 2024 revenue jump come from volume or yield?",
+    "readings": [["$852.9M–$859.9M", "Explained by volume", "Depends on factor order"], ["$3.9M–$10.9M", "Explained by yield"], ["$863.8M", "Consumer revenue rise", "Q3 to Q4 2024"]]
+  },
+  "cortex-m-replay-recording-rare-firmware-races": {
+    "question": "Can a rare firmware race be replayed exactly, every time?",
+    "readings": [["20 / 20", "Bit-identical replays", "One corrupting schedule, host emulator"], ["2, 1, 2, 1", "Corruptions per 1,000 trials", "Seeds 0 to 3"]]
+  },
+  "dat-accretion-monitor": {
+    "question": "When does retiring preferred stock add coins per share?",
+    "readings": [["18 of 18", "STRC filed dates on the adding side", "Through Sep 20, 2026"], ["0 of 15", "BMNP priced weeks on the adding side"]]
+  },
+  "datacenter-math": {
+    "question": "What does one GPU rack cost in amps, water and tokens?",
+    "readings": [["≈120 A", "100 kW at 480 V", "Course worked example"], ["25", "Requests in a 64 GiB pool", "At 8K context"]]
+  },
+  "filing-change-tracker": {
+    "question": "Can a diff find what changed between two 10-K filings?",
+    "readings": [["46 / 46", "Changed decisions recovered", "V2; V1 found 42"], ["3 / 28", "Important changes in its top-ten lists"]]
+  },
+  "filing-research-assistant": {
+    "question": "Can a filing answer be forced to quote or abstain?",
+    "readings": [["26 / 30", "Answered correctly", "With verbatim quotes"], ["10 / 10", "Abstained", "On unanswerable questions"]]
+  },
+  "financial-metrics-analyst": {
+    "question": "Can an agent be kept from stating a number no tool returned?",
+    "readings": [["368 / 368", "Numbers traced to a tool result", "One run of 50 frozen tasks"], ["1", "Answer withheld by the gate"]]
+  },
+  "gm-supplier-benchmark-dashboard": {
+    "question": "Why is a wrong number worse than a missing one in benchmarks?",
+    "readings": [["225", "Suppliers"], ["952", "Supplier-year rows"], ["5", "Years of trends"]]
+  },
+  "guardian-pipeline-12-invariants-from-ci-to-testnet": {
+    "question": "How did a fuzzer find a one-wei hole in my lending vault?",
+    "readings": [["10 / 10", "Exploit-class replays prevented"], ["92", "Foundry tests passing"], ["1 wei", "Rounding bug caught", "By the solvency invariant"]]
+  },
+  "limit-canvas-1inch-order-extensions-from-a-canvas": {
+    "question": "Why would a 1inch limit order with a stop-loss never fill?",
+    "readings": [["34", "Foundry tests passing", "Oct 21, 2026"], ["22", "Bun tests passing"]]
+  },
+  "mara-credit-case": {
+    "question": "Why did a $5.0M revolver request get a $3.0M limit?",
+    "readings": [["$5.0M", "Requested revolver", "Hypothetical request"], ["$3.0M", "Recommended limit", "Conditional approval"], ["$3,870,600", "Stressed collateral proceeds", "At 1.25x coverage"]]
+  },
+  "mecg-recruitment-platform": {
+    "question": "Can a rush decision be made impossible to quietly change?",
+    "readings": [["2", "Distinct approvals to lock a decision"], ["4", "Defects found before launch", "On the real database"]]
+  },
+  "mev-sandwich-study-two-phase-clearing-on-uniswap": {
+    "question": "Would per-block clearing have stopped a week of sandwiches?",
+    "readings": [["$12,387", "Victim loss, as it happened", "236 sandwiches, 244 victims"], ["$3,041", "Same orders, two-phase clearing", "Counterfactual"]]
+  },
+  "ondo-flows-stablecoin-and-treasury-fund-issuance": {
+    "question": "Do stablecoins and Treasury funds split when the Fed cuts?",
+    "readings": [["$521.1B", "Minted", "Five issuers, Ethereum logs"], ["$484.5B", "Redeemed"], ["3,162,056", "Decoded events"]]
+  },
+  "openeden-rwa-intelligence-suite": {
+    "question": "Does USDO's supply drawdown read better as cohorts?",
+    "readings": [["$298.8M", "Supply at peak"], ["$89.5M", "Retained after the drawdown"], ["$63.1M", "Steady state", "DeFiLlama data as of Feb 27, 2026"]]
+  },
+  "pothole-detection-drone-for-zimbabwe-roads": {
+    "question": "Can a Raspberry Pi drone find potholes on Zimbabwe's roads?",
+    "readings": [["85%+", "Reported detection accuracy", "On the test dataset"], ["2nd", "Place at ZITF"]]
+  },
+  "presto-royalty-recovery-engine": {
+    "question": "Does the royalty parser survive the official DDEX sample?",
+    "readings": [["7", "Parser defects found and fixed"], ["10", "Fully claimed works", "Would have been wrongly flagged"], ["None yet", "Royalties recovered"]]
+  },
+  "rv32i-dot4-a-five-stage-core-checked-against-spike": {
+    "question": "Does a dot-product instruction pay for its slower clock?",
+    "readings": [["5.2x", "DOT4 speedup on one kernel", "Post-route clock estimates"], ["39 / 39", "Arch tests match Spike"], ["45 / 45", "riscv-formal checks pass"]]
+  },
+  "smart-contract-invariant-monitor-and-guardian": {
+    "question": "Could a monitor have flagged the Euler exploit before the drain?",
+    "readings": [["4 blocks", "Warning before the drain", "About 7 minutes, in replay"], ["$197M", "Exploit replayed"]]
+  },
+  "spine-coinbase-loan-book-risk-model": {
+    "question": "What would a March 2020 crash do to Coinbase's cbBTC loan book?",
+    "readings": [["$9.2M", "Modeled realized loss"], ["$158.4M", "Exposed at the trough", "10.0% of the modeled book"]]
+  },
+  "strategy-capital-markets-toolkit": {
+    "question": "What bitcoin close does Strategy need to pass the S&P profit test?",
+    "readings": [["$86,459", "Dec 31 bitcoin close to pass", "Modeled"], ["10.03–14.96%", "Preferred yields", "Oct 21, 2026 closes"], ["≈$540", "Average model miss"]]
+  },
+  "strategy-preferred-coverage-model-dividend-runway": {
+    "question": "Why does Strategy's 15.2-year dividend runway depend on one gate?",
+    "readings": [["37.5 months", "Reserve coverage", "Oct 15, 2026 snapshot"], ["15.2 years", "With the common ATM", "Only if demand absorbs it"]]
+  },
+  "summer-fi-liquidation-risk-simulator": {
+    "question": "Can a stop-loss beat liquidation when ETH drops 27% in a day?",
+    "readings": [["21 / 4", "Aave V3 exits / liquidations"], ["12 / 6", "Morpho exits / liquidations"], ["50", "Stop-loss scenarios", "Aug 5, 2024 crash"]]
+  },
+  "x402-exception-desk": {
+    "question": "Which x402 payment exception should an operator handle first?",
+    "readings": [["64%", "Overdue time cut by deadline-first", "Value-weighted"], ["6", "Cases overdue either way"], ["3,600", "Synthetic scenarios"]]
+  }
+}

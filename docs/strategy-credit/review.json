@@ -64,5 +64,13 @@
       "Preferred ATM proceeds are not in the lab's 8-K extraction, so the weekly section shows common ATM only and says so."
     ],
     "public_design_status": "Design review pending: Rahil's approval of this exact artifact is required before merge."
+  },
+  "update_2026_12_02": {
+    "artifact_sha256": "9b38beb8f2b0c75566f8051835ce57abde9f89f7be011841b435bcee238a89c6",
+    "scope": "Date both market inputs, distinguish equity parity from credit, explain marks before the chart, and label coverage rows on phones.",
+    "review": "Three independent GPT-6.2 Sol reviewers each scored the exact file 9/10 at 1440 and 390 pixels.",
+    "checks": "27 focused generator tests passed. Chromium verified layout, keyboard provenance and CSV downloads at both widths. Parsed CSV rows match the prior review candidate.",
+    "limits": "The last chart row and axis require scrolling on phones. Screen-reader behavior and timed human comprehension were not tested.",
+    "publication": "Rahil approved the exact artifact for publication."
   }
 }

@@ -240,3 +240,58 @@ export function evaluateCohortVotes(deal: MergerResult, input: Readonly<CohortVo
     teslaEconomicPct: deal.tesla.ownershipPct, spaceXEconomicPct: deal.spaceX.ownershipPct,
   };
 }
+
+export type FrontierPoint = {
+  premiumPct: number;
+  teslaBreakEvenNetBn: number;
+  spaceXBreakEvenNetBn: number;
+  teslaBreakEvenSynergyBn: number | null;
+  spaceXBreakEvenSynergyBn: number | null;
+};
+
+export type FrontierZone = 'both-win' | 'tesla-only' | 'spacex-only' | 'both-lose';
+
+export type WinFrontierResult = {
+  points: FrontierPoint[];
+  currentZone: FrontierZone;
+  currentPremiumPct: number;
+  currentAnnualGrossSynergyBn: number;
+  currentTeslaBreakEvenSynergyBn: number | null;
+  currentSpaceXBreakEvenSynergyBn: number | null;
+};
+
+export const defaultFrontierPremiums = [0, 5, 10, 15, 20, 25, 30] as const;
+
+export function evaluateWinFrontier(
+  input: Readonly<MergerInputs>,
+  premiums: readonly number[] = defaultFrontierPremiums,
+): WinFrontierResult {
+  const current = evaluateMerger(input);
+  const points = premiums.map(premiumPct => {
+    const modeled = evaluateMerger({ ...input, premiumPct });
+    return {
+      premiumPct,
+      teslaBreakEvenNetBn: modeled.tesla.netMergerValueBreakEvenBn,
+      spaceXBreakEvenNetBn: modeled.spaceX.netMergerValueBreakEvenBn,
+      teslaBreakEvenSynergyBn: modeled.tesla.annualGrossSynergyBreakEvenBn,
+      spaceXBreakEvenSynergyBn: modeled.spaceX.annualGrossSynergyBreakEvenBn,
+    };
+  });
+  const teslaWins = current.tesla.atCloseGainBn >= -1e-9;
+  const spaceXWins = current.spaceX.atCloseGainBn >= -1e-9;
+  const currentZone: FrontierZone = teslaWins && spaceXWins
+    ? 'both-win'
+    : teslaWins
+      ? 'tesla-only'
+      : spaceXWins
+        ? 'spacex-only'
+        : 'both-lose';
+  return {
+    points,
+    currentZone,
+    currentPremiumPct: input.premiumPct,
+    currentAnnualGrossSynergyBn: input.annualGrossSynergyBn,
+    currentTeslaBreakEvenSynergyBn: current.tesla.annualGrossSynergyBreakEvenBn,
+    currentSpaceXBreakEvenSynergyBn: current.spaceX.annualGrossSynergyBreakEvenBn,
+  };
+}

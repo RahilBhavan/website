@@ -1,0 +1,194 @@
+---
+import { evaluateWinFrontier, mergerDefaults, type MergerInputs } from '../lib/tesla-spacex-merger';
+
+interface Props { initialInputs?: Readonly<MergerInputs> }
+const { initialInputs = mergerDefaults } = Astro.props;
+const initial = evaluateWinFrontier(initialInputs);
+
+const W = 680;
+const H = 340;
+const pad = { top: 24, right: 28, bottom: 52, left: 68 };
+const plotW = W - pad.left - pad.right;
+const plotH = H - pad.top - pad.bottom;
+
+const xMin = 0;
+const xMax = 30;
+const sxMax = Math.max(...initial.points.map(p => p.spaceXBreakEvenSynergyBn ?? 0));
+const yMax = Math.max(90, Math.ceil(Math.max(sxMax, initial.currentAnnualGrossSynergyBn) / 10) * 10 + 10);
+
+const sx = (p: number) => pad.left + ((Math.max(xMin, Math.min(xMax, p)) - xMin) / (xMax - xMin)) * plotW;
+const sy = (g: number) => pad.top + plotH - (Math.max(0, Math.min(yMax, g)) / yMax) * plotH;
+
+const sxLine = initial.points
+  .filter(p => p.spaceXBreakEvenSynergyBn !== null)
+  .map(p => `${sx(p.premiumPct).toFixed(1)},${sy(p.spaceXBreakEvenSynergyBn!).toFixed(1)}`)
+  .join(' ');
+
+const winPolygon = [
+  `${sx(xMin).toFixed(1)},${pad.top.toFixed(1)}`,
+  `${sx(xMax).toFixed(1)},${pad.top.toFixed(1)}`,
+  ...[...initial.points].reverse()
+    .filter(p => p.spaceXBreakEvenSynergyBn !== null)
+    .map(p => `${sx(p.premiumPct).toFixed(1)},${sy(p.spaceXBreakEvenSynergyBn!).toFixed(1)}`),
+].join(' ');
+
+const tslaZeroPoints = initial.points
+  .filter(p => p.teslaBreakEvenSynergyBn !== null)
+  .map(p => `${sx(p.premiumPct).toFixed(1)},${sy(Math.max(0, p.teslaBreakEvenSynergyBn!)).toFixed(1)}`)
+  .join(' ');
+
+const yTicks = [0, 30, 60, 90].filter(t => t <= yMax);
+const xTicks = [0, 5, 10, 15, 20, 25, 30];
+const curX = sx(initial.currentPremiumPct);
+const curY = sy(initial.currentAnnualGrossSynergyBn);
+const fmtBn = (n: number | null) => n === null ? 'Unavailable' : `${n < 0 ? '-' : ''}$${Math.abs(n).toFixed(2)}bn/yr`;
+const zoneLabel: Record<typeof initial.currentZone, string> = {
+  'both-win': 'Both shareholder groups gain at close',
+  'tesla-only': 'Tesla gains at close · external SpaceX holders are diluted',
+  'spacex-only': 'External SpaceX holders gain at close · Tesla holders are diluted',
+  'both-lose': 'Both shareholder groups lose at close',
+};
+---
+
+<section class="frontier" id="win-frontier" aria-labelledby="frontier-title">
+  <div class="frontier-head">
+    <p class="label">Two-sided closing test · 0% to 30% offer premium</p>
+    <h2 id="frontier-title">Where both shareholder groups win at close</h2>
+    <p class="muted">An all-stock premium raises SpaceX’s break-even synergy line dollar for dollar ($15bn of net PV per percentage point on $1,500bn Tesla equity) while lowering Tesla’s. Both sides gain at close only above SpaceX’s solid line.</p>
+  </div>
+  <figure class="frontier-figure">
+    <svg id="frontier-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="frontier-svg-title frontier-svg-desc">
+      <title id="frontier-svg-title">Mutual win zone by offer premium and annual gross synergy</title>
+      <desc id="frontier-svg-desc">
+        Plots SpaceX and Tesla break-even annual gross synergy from 0% to 30% offer premium, with the current scenario marked.
+      </desc>
+      <rect x={pad.left} y={pad.top} width={plotW} height={plotH} fill="#f4f5ef" stroke="#b6c2b5" stroke-width="1" />
+      <polygon id="frontier-win-poly" points={winPolygon} fill="#dfff5e" fill-opacity="0.55" />
+      {yTicks.map(tick => (
+        <g data-ytick>
+          <line x1={pad.left} x2={W - pad.right} y1={sy(tick)} y2={sy(tick)} stroke="#b6c2b5" stroke-width="1" stroke-dasharray={tick === 0 ? undefined : '2 3'} />
+          <text x={pad.left - 10} y={sy(tick) + 4} text-anchor="end" class="axis-tick">${tick}bn</text>
+        </g>
+      ))}
+      {xTicks.map(tick => (
+        <g>
+          <line x1={sx(tick)} x2={sx(tick)} y1={pad.top + plotH} y2={pad.top + plotH + 5} stroke="#142e28" stroke-width="1" />
+          <text x={sx(tick)} y={pad.top + plotH + 20} text-anchor="middle" class="axis-tick">{tick}%</text>
+        </g>
+      ))}
+      <line x1={pad.left} x2={pad.left} y1={pad.top} y2={pad.top + plotH} stroke="#142e28" stroke-width="1.5" />
+      <line x1={pad.left} x2={W - pad.right} y1={pad.top + plotH} y2={pad.top + plotH} stroke="#142e28" stroke-width="1.5" />
+      <polyline id="frontier-tsla-line" points={tslaZeroPoints} fill="none" stroke="#466357" stroke-width="2" stroke-dasharray="6 4" />
+      <polyline id="frontier-sx-line" points={sxLine} fill="none" stroke="#142e28" stroke-width="2.5" />
+      <text id="frontier-win-label" x={pad.left + 16} y={pad.top + 28} class="zone-label">BOTH WIN AT CLOSE</text>
+      <text id="frontier-mid-label" x={W - pad.right - 12} y={pad.top + plotH - 54} text-anchor="end" class="zone-sublabel">Tesla gains · SpaceX diluted</text>
+      <text id="frontier-sx-tag" x={sx(25) - 6} y={sy(initial.points[5].spaceXBreakEvenSynergyBn ?? 70) - 10} text-anchor="end" class="line-label">SpaceX break-even</text>
+      <text id="frontier-tsla-tag" x={sx(11)} y={pad.top + plotH - 8} class="line-sublabel">Tesla break-even (≤ $0bn/yr above ~7.7%)</text>
+      <circle id="frontier-dot" cx={curX} cy={curY} r="7" fill="#dfff5e" stroke="#142e28" stroke-width="2.5" />
+      <text id="frontier-dot-label" x={curX + 12} y={curY - 10} class="dot-label">
+        Current: {initial.currentPremiumPct}% · ${initial.currentAnnualGrossSynergyBn}bn/yr
+      </text>
+      <text x={pad.left + plotW / 2} y={H - 8} text-anchor="middle" class="axis-name">Offer premium to standalone Tesla equity (%)</text>
+      <text x={18} y={pad.top + plotH / 2} text-anchor="middle" transform={`rotate(-90 18 ${pad.top + plotH / 2})`} class="axis-name">Annual gross synergy ($bn/yr)</text>
+    </svg>
+    <figcaption id="frontier-summary" aria-live="polite">
+      <strong>{zoneLabel[initial.currentZone]}.</strong> At a {initial.currentPremiumPct}% premium and ${initial.currentAnnualGrossSynergyBn}bn/yr gross synergy, SpaceX needs {fmtBn(initial.currentSpaceXBreakEvenSynergyBn)} to break even at close and Tesla needs {fmtBn(initial.currentTeslaBreakEvenSynergyBn)}.
+    </figcaption>
+  </figure>
+</section>
+
+<script>
+  import { evaluateWinFrontier, type MergerInputs } from '../lib/tesla-spacex-merger';
+
+  const svg = document.getElementById('frontier-svg');
+  const winPoly = document.getElementById('frontier-win-poly');
+  const sxLine = document.getElementById('frontier-sx-line');
+  const tslaLine = document.getElementById('frontier-tsla-line');
+  const dot = document.getElementById('frontier-dot');
+  const dotLabel = document.getElementById('frontier-dot-label');
+  const summary = document.getElementById('frontier-summary');
+  const sxTag = document.getElementById('frontier-sx-tag');
+
+  const W = 680;
+  const H = 340;
+  const pad = { top: 24, right: 28, bottom: 52, left: 68 };
+  const plotW = W - pad.left - pad.right;
+  const plotH = H - pad.top - pad.bottom;
+
+  const zoneText: Record<string, string> = {
+    'both-win': 'Both shareholder groups gain at close',
+    'tesla-only': 'Tesla gains at close · external SpaceX holders are diluted',
+    'spacex-only': 'External SpaceX holders gain at close · Tesla holders are diluted',
+    'both-lose': 'Both shareholder groups lose at close',
+  };
+  const fmtBn = (n: number | null) => n === null ? 'Unavailable' : `${n < 0 ? '-' : ''}$${Math.abs(n).toFixed(2)}bn/yr`;
+
+  window.addEventListener('merger-scenario-inputs', event => {
+    if (!(event instanceof CustomEvent) || !event.detail || !svg || !winPoly || !sxLine || !tslaLine || !dot || !dotLabel || !summary) return;
+    const inputs = event.detail as MergerInputs;
+    try {
+      const xMin = 0;
+      const xMax = Math.max(30, Math.min(100, Math.ceil(inputs.premiumPct / 5) * 5));
+      const premiums = Array.from({ length: 7 }, (_, i) => xMin + ((xMax - xMin) * i) / 6);
+      const frontier = evaluateWinFrontier(inputs, premiums);
+      const sxVals = frontier.points.map(p => p.spaceXBreakEvenSynergyBn ?? 0);
+      const yMax = Math.max(90, Math.ceil(Math.max(...sxVals, inputs.annualGrossSynergyBn) / 10) * 10 + 10);
+      const sx = (p: number) => pad.left + ((Math.max(xMin, Math.min(xMax, p)) - xMin) / (xMax - xMin)) * plotW;
+      const sy = (g: number) => pad.top + plotH - (Math.max(0, Math.min(yMax, g)) / yMax) * plotH;
+
+      const validSx = frontier.points.filter(p => p.spaceXBreakEvenSynergyBn !== null);
+      if (validSx.length) {
+        sxLine.setAttribute('points', validSx.map(p => `${sx(p.premiumPct).toFixed(1)},${sy(p.spaceXBreakEvenSynergyBn!).toFixed(1)}`).join(' '));
+        winPoly.setAttribute('points', [
+          `${sx(xMin).toFixed(1)},${pad.top.toFixed(1)}`,
+          `${sx(xMax).toFixed(1)},${pad.top.toFixed(1)}`,
+          ...[...validSx].reverse().map(p => `${sx(p.premiumPct).toFixed(1)},${sy(p.spaceXBreakEvenSynergyBn!).toFixed(1)}`),
+        ].join(' '));
+        const anchor = validSx[Math.min(5, validSx.length - 1)];
+        if (sxTag) {
+          sxTag.setAttribute('x', (sx(anchor.premiumPct) - 6).toFixed(1));
+          sxTag.setAttribute('y', Math.max(pad.top + 18, sy(anchor.spaceXBreakEvenSynergyBn!) - 10).toFixed(1));
+        }
+      }
+      const validTsla = frontier.points.filter(p => p.teslaBreakEvenSynergyBn !== null);
+      tslaLine.setAttribute('points', validTsla.map(p => `${sx(p.premiumPct).toFixed(1)},${sy(Math.max(0, p.teslaBreakEvenSynergyBn!)).toFixed(1)}`).join(' '));
+
+      const cx = sx(inputs.premiumPct);
+      const cy = sy(inputs.annualGrossSynergyBn);
+      dot.setAttribute('cx', cx.toFixed(1));
+      dot.setAttribute('cy', cy.toFixed(1));
+      const alignRight = cx > pad.left + plotW * 0.62;
+      dotLabel.setAttribute('x', (alignRight ? cx - 12 : cx + 12).toFixed(1));
+      dotLabel.setAttribute('y', Math.max(pad.top + 16, cy - 10).toFixed(1));
+      dotLabel.setAttribute('text-anchor', alignRight ? 'end' : 'start');
+      dotLabel.textContent = `Current: ${inputs.premiumPct}% · $${inputs.annualGrossSynergyBn}bn/yr`;
+
+      const strong = document.createElement('strong');
+      strong.textContent = `${zoneText[frontier.currentZone]}.`;
+      summary.replaceChildren(
+        strong,
+        document.createTextNode(
+          ` At a ${inputs.premiumPct}% premium and $${inputs.annualGrossSynergyBn}bn/yr gross synergy, SpaceX needs ${fmtBn(frontier.currentSpaceXBreakEvenSynergyBn)} to break even at close and Tesla needs ${fmtBn(frontier.currentTeslaBreakEvenSynergyBn)}.`
+        ),
+      );
+    } catch {
+      // Keep last valid frontier render when inputs are invalid.
+    }
+  });
+</script>
+
+<style>
+  .frontier { margin-top: clamp(2.1rem, 6vw, 4rem); border-top: 2px solid var(--ink); padding-top: 1.2rem; }
+  .frontier-head p { max-width: 72ch; margin: .45rem 0 0; }
+  .frontier-figure { margin: 1.1rem 0 0; max-width: 52rem; }
+  .frontier-figure svg { display: block; width: 100%; height: auto; }
+  .frontier-figure figcaption { margin-top: .7rem; font-size: .92rem; line-height: 1.5; color: var(--secondary); }
+  .frontier-figure figcaption strong { color: var(--ink); }
+  .axis-tick { font-family: var(--font-mono); font-size: 11px; fill: #466357; }
+  .axis-name { font-family: var(--font-sans); font-size: 12px; font-weight: 600; fill: #142e28; }
+  .zone-label { font-family: var(--font-display); font-size: 13px; font-weight: 850; letter-spacing: .04em; fill: #142e28; }
+  .zone-sublabel { font-family: var(--font-sans); font-size: 12px; font-weight: 600; fill: #466357; }
+  .line-label { font-family: var(--font-sans); font-size: 12px; font-weight: 600; fill: #142e28; }
+  .line-sublabel { font-family: var(--font-sans); font-size: 11px; fill: #466357; }
+  .dot-label { font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; fill: #142e28; }
+</style>

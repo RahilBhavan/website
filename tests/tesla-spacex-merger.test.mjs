@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  cohortVoteDefaults, evaluateCohortVotes, evaluateMerger, mergerDefaults,
+  cohortVoteDefaults, evaluateCohortVotes, evaluateMerger, evaluateWinFrontier, mergerDefaults,
 } from '../src/lib/tesla-spacex-merger.ts';
 
 const evaluate = overrides => evaluateMerger({...mergerDefaults, ...overrides});
@@ -125,4 +125,22 @@ test('dated basic-count proxies match the engine defaults', () => {
   near(cohortVoteDefaults.spaceXPreCloseVotesBn, 8.246541218 + 10 * 5.334522491);
   const votes = evaluateCohortVotes(evaluateMerger(mergerDefaults), cohortVoteDefaults);
   assert.ok(votes.teslaVotingPct < votes.teslaEconomicPct);
+});
+
+test('win frontier classifies two-sided outcomes and matches analytical SpaceX break-even', () => {
+  const baseline = evaluateWinFrontier(mergerDefaults);
+  assert.equal(baseline.currentZone, 'tesla-only');
+  assert.equal(baseline.points.length, 7);
+  const at20 = baseline.points.find(point => point.premiumPct === 20);
+  const at5 = baseline.points.find(point => point.premiumPct === 5);
+  assert.ok(at20 && at5);
+  near(at20.spaceXBreakEvenNetBn, 300);
+  near(at5.spaceXBreakEvenNetBn, 75);
+  near(at20.teslaBreakEvenNetBn, -1000 * (0.2 / 1.2));
+  const bothWin = evaluateWinFrontier({...mergerDefaults, annualGrossSynergyBn: 65});
+  assert.equal(bothWin.currentZone, 'both-win');
+  const lowerPremiumWin = evaluateWinFrontier({...mergerDefaults, premiumPct: 5});
+  assert.equal(lowerPremiumWin.currentZone, 'both-win');
+  const bothLose = evaluateWinFrontier({...mergerDefaults, annualGrossSynergyBn: 15, annualIncrementalCapexBn: 35, upfrontIntegrationCostBn: 75});
+  assert.equal(bothLose.currentZone, 'both-lose');
 });

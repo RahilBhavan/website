@@ -147,23 +147,42 @@ test('TSLA impact compares all four Tesla paths to an editable reference', async
   await expect(rows.first().locator('[data-impact-change]')).toHaveText(/\$0\.00/);
 });
 
-for (const width of [320, 390]) {
-  test(`scenario presets and impact fit at ${width}px`, async ({ page }) => {
+for (const width of [320, 390, 401, 430]) {
+  test(`scenario presets and impact fit without numeric wrap at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(simulator);
     await expect(page.locator('#tsla-presets')).toBeVisible();
     await expect(page.locator('#tsla-impact')).toBeVisible();
-    await page.getByRole('button', {name:'Cost pressure', exact:true}).click();
+    await expect(page.locator('#win-frontier')).toBeVisible();
+    const spacing = await page.evaluate(() => {
+      const label = document.querySelector('#tsla-reference-control label');
+      const input = document.getElementById('tsla-reference');
+      return input.getBoundingClientRect().top - label.getBoundingClientRect().bottom;
+    });
+    expect(spacing).toBeGreaterThanOrEqual(6);
     await page.locator('#tsla-historical-close').click();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    const wrapped = await page.locator('#tsla-impact-values td').evaluateAll(cells => cells.flatMap(cell => {
-      const range = document.createRange();
-      range.selectNodeContents(cell);
-      return range.getClientRects().length > 1 ? [cell.textContent] : [];
-    }));
-    expect(wrapped).toEqual([]);
+    for (const preset of ['Baseline', 'Cost pressure', 'Delayed close', 'Lower premium', 'Synergy upside']) {
+      await page.getByRole('button', { name: preset, exact: true }).click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      const wrapped = await page.locator('#tsla-impact-values td').evaluateAll(cells => cells.flatMap(cell => {
+        const range = document.createRange();
+        range.selectNodeContents(cell);
+        return range.getClientRects().length > 1 ? [cell.textContent] : [];
+      }));
+      expect(wrapped).toEqual([]);
+    }
   });
 }
+
+test('mutual win frontier updates when switching presets', async ({ page }) => {
+  await page.goto(simulator);
+  const summary = page.locator('#frontier-summary');
+  await expect(summary).toContainText('Tesla gains at close');
+  await page.getByRole('button', { name: 'Lower premium', exact: true }).click();
+  await expect(summary).toContainText('Both shareholder groups gain at close');
+  await page.getByRole('button', { name: 'Cost pressure', exact: true }).click();
+  await expect(summary).toContainText('Both shareholder groups lose at close');
+});
 
 test.describe('default scenario without JavaScript', () => {
   test.use({ javaScriptEnabled: false });

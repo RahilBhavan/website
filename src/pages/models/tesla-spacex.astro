@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { evaluateTslaImpact, mergerScenarios } from '../../lib/tesla-spacex-scenarios';
 import MergerVotes from '../../components/MergerVotes.astro';
+import MutualWinZone from '../../components/MutualWinZone.astro';
 import { mergerEvidence } from '../../data/tesla-spacex-evidence';
 import { evaluateMerger, mergerDefaults, mergerInputBounds, type MergerInputs } from '../../lib/tesla-spacex-merger';
 
@@ -71,7 +72,10 @@ const description = 'An all-stock Tesla–SpaceX merger scenario. Change the off
 
     <aside class="evidence-rail" aria-label="Disclosure status">
       <div><p class="label">SEC filings checked {mergerEvidence.checkedAt}</p><strong>{mergerEvidence.status}</strong></div>
-      <a href="#disclosures">See disclosures</a>
+      <div class="evidence-links">
+        <a href="#disclosures">See disclosures</a>
+        <a href="/writing/why-a-20-percent-offer-shrinks-in-a-tesla-spacex-merger">Read the full analysis</a>
+      </div>
     </aside>
     <section id="tsla-presets" aria-labelledby="tsla-presets-title" hidden>
       <h2 id="tsla-presets-title">Start with a scenario</h2>
@@ -163,7 +167,11 @@ const description = 'An all-stock Tesla–SpaceX merger scenario. Change the off
             <tbody>
               {impactRows.map(([key, label]) => (
                 <tr data-impact-row={key}>
-                  <th scope="row">{label}{key === 'atClose' && <span class="impact-timing" data-impact-timing>After {mergerDefaults.delayYears} year</span>}</th>
+                  <th scope="row">
+                    {label}
+                    {key === 'noDeal' && <span class="impact-timing" data-nodeal-note hidden></span>}
+                    {key === 'atClose' && <span class="impact-timing" data-impact-timing>After {mergerDefaults.delayYears} year</span>}
+                  </th>
                   <td data-impact-price>{dollars(initialImpact[key].price)}</td>
                   <td data-impact-change>{key === 'atClose' ? '—' : signedMoney.format(initialImpact[key].change)}</td>
                   <td data-impact-percent>{key === 'atClose' ? '—' : signedPercent.format(initialImpact[key].percent / 100)}</td>
@@ -171,7 +179,7 @@ const description = 'An all-stock Tesla–SpaceX merger scenario. Change the off
               ))}
             </tbody>
           </table>
-          <p class="muted small">Stock consideration at close is the modeled future value of the SpaceX shares received per original TSLA share. Dashes mark changes that are omitted for the undiscounted future closing value. Use its present value to compare against the reference. The model treats the no-deal payoff as a valuation-date value and discounts only the closing leg. All figures are scenario valuations. The reference does not change the deal math.</p>
+          <p class="muted small">Stock consideration at close is the modeled value of the SpaceX shares received per original TSLA share at closing (undiscounted when closing is delayed). When closing is delayed, dashes omit unadjusted changes against today’s reference; use the delayed present value row instead. The model treats the no-deal payoff as a valuation-date value and discounts only the closing leg. All figures are scenario valuations, not a trading forecast. The reference does not change the deal math.</p>
         </section>
         <figure class="result-figure outcome-figure">
           <figcaption class="outcome-head">
@@ -226,12 +234,14 @@ const description = 'An all-stock Tesla–SpaceX merger scenario. Change the off
       </div>
     </section>
 
+    <MutualWinZone initialInputs={mergerDefaults} />
+
     <MergerVotes initialDeal={initial} />
 
     <section id="disclosures" class="disclosures" aria-labelledby="disclosures-title">
       <div><p class="label">Evidence checked {mergerEvidence.checkedAt}</p><h2 id="disclosures-title">What the companies disclosed</h2></div>
       <p class="disclosure-summary">{mergerEvidence.summary}</p>
-      <p class="muted small">Historical benchmark: {dollars(marketClose.price)} at the {marketClose.label} regular-session close. Cross-checked {marketClose.checkedAt}. <a href={marketClose.source}>Yahoo Finance history</a> · <a href={marketClose.corroboration}>Wedbush quote</a></p>
+      <p class="muted small">Historical benchmark: {dollars(marketClose.price)} at the {marketClose.label} unadjusted regular-session close. Cross-checked {marketClose.checkedAt}. <a href={marketClose.source}>Yahoo Finance history</a> · <a href={marketClose.corroboration}>Wedbush quote</a></p>
       <div class="filings">
         {mergerEvidence.disclosures.map(item => (
           <article>
@@ -288,6 +298,7 @@ const description = 'An all-stock Tesla–SpaceX merger scenario. Change the off
   let owner: Owner = 'tesla';
   let result = evaluateMerger(mergerDefaults);
   let closeDelay = mergerDefaults.delayYears;
+  let teslaNoDealMove = mergerDefaults.teslaNoDealMovePct;
   let lastValidReference: number | null = null;
 
   function display(id: string, value: string) {
@@ -362,8 +373,17 @@ const description = 'An all-stock Tesla–SpaceX merger scenario. Change the off
     display('tsla-reference-used', dollars(benchmark));
     display('tsla-reference-basis', custom ? 'entered as the reference price' : 'in modeled standalone value');
     if (custom) {
+      const gapNote = teslaNoDealMove === 0
+        ? ' With a 0% no-deal move, the No deal change reflects only this starting input gap.'
+        : '';
       display('tsla-reference-gap', 'Modeled standalone TSLA value is ' + dollars(standalone) + ' ('
-        + signedMoney.format(standalone - benchmark) + ' versus the reference) before any deal or no-deal adjustment.');
+        + signedMoney.format(standalone - benchmark) + ' versus the reference) before any deal or no-deal adjustment.' + gapNote);
+    }
+    const noDealNote = impactValues.querySelector<HTMLElement>('[data-nodeal-note]');
+    if (noDealNote) {
+      const showInputGap = custom && teslaNoDealMove === 0;
+      noDealNote.hidden = !showInputGap;
+      noDealNote.textContent = showInputGap ? 'Starting input gap only' : '';
     }
     for (const key of ['noDeal', 'atClose', 'delayed', 'weighted'] as const) {
       const row = impactValues.querySelector('[data-impact-row="' + key + '"]');
@@ -409,6 +429,7 @@ const description = 'An all-stock Tesla–SpaceX merger scenario. Change the off
     display('integration', billions(inputs.upfrontIntegrationCostBn));
     display('combined-equity', billions(modeled.combinedEquityAtCloseBn));
     window.dispatchEvent(new CustomEvent('merger-scenario-change', {detail: modeled}));
+    window.dispatchEvent(new CustomEvent('merger-scenario-inputs', {detail: inputs}));
   }
 
   if (form && message) {
@@ -417,6 +438,7 @@ const description = 'An all-stock Tesla–SpaceX merger scenario. Change the off
         const inputs = readInputs(form);
         result = evaluateMerger(inputs);
         closeDelay = inputs.delayYears;
+        teslaNoDealMove = inputs.teslaNoDealMovePct;
         message.hidden = true;
         if (staleImpact) staleImpact.hidden = true;
         if (preset) selectPreset(preset);
@@ -476,22 +498,32 @@ const description = 'An all-stock Tesla–SpaceX merger scenario. Change the off
   #tsla-preset-description, .preset-scope {margin: .5rem 0 0;}
   #tsla-impact {border-top: 1px solid var(--ink); padding-top: 1rem; margin-top: 1.35rem;}
   #tsla-impact h2 {margin: .15rem 0 .5rem;}
-  #tsla-reference-control label {display: block; font-weight: 600; margin-top: .75rem;}
+  #tsla-reference-control label {display: block; font-weight: 600; margin-top: .75rem; margin-bottom: .45rem;}
   #tsla-reference {max-width: 12rem;}
-  .close-reference {display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .75rem; font-size: .88rem;}
-  #tsla-impact-values {width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin-block: .75rem;}
+  .close-reference {display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .75rem; font-size: .88rem; margin-top: .5rem;}
+  #tsla-impact-values {width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin-block: .75rem; table-layout: fixed;}
   #tsla-impact-values th, #tsla-impact-values td {padding: .55rem .25rem; border-bottom: 1px solid var(--border);}
-  #tsla-impact-values th:first-child {text-align: left; padding-left: 0;}
+  #tsla-impact-values th:first-child {text-align: left; padding-left: 0; width: 37%;}
   #tsla-impact-values th:not(:first-child), #tsla-impact-values td {text-align: right;}
-  #tsla-impact-values td {overflow-wrap: anywhere;}
+  #tsla-impact-values td {font-family: var(--font-mono); font-size: .88rem; white-space: nowrap;}
+  #tsla-impact-values th:nth-child(2) {width: 21%;}
+  #tsla-impact-values th:nth-child(3) {width: 22%;}
+  #tsla-impact-values th:nth-child(4) {width: 20%;}
   #tsla-impact-values thead, #tsla-impact-values tbody th {font-size: .88rem;}
-  .impact-timing {display: block; font-weight: 400; color: var(--muted);}
-  #tsla-impact-values {table-layout: fixed;}
-  #tsla-impact-values th:not(:first-child) {width: 20.5%;}
+  .impact-timing {display: block; font-weight: 400; color: var(--secondary); font-size: .82rem;}
   #tsla-impact-values tr:last-child {font-weight: 600;}
-  @media (max-width: 400px) {
-    #tsla-impact-values th, #tsla-impact-values td {padding-inline: .14rem; font-size: .78rem;}
-    #tsla-impact-values th:not(:first-child) {width: 21%;}
+  @media (max-width: 540px) {
+    #tsla-impact-values th, #tsla-impact-values td {padding-inline: .18rem; font-size: .78rem;}
+    #tsla-impact-values td {font-size: .76rem;}
+    .impact-timing {font-size: .74rem;}
+  }
+  @media (max-width: 360px) {
+    #tsla-impact-values th, #tsla-impact-values td {padding-inline: .1rem; font-size: .72rem;}
+    #tsla-impact-values td {font-size: .68rem;}
+    #tsla-impact-values th:first-child {width: 34%;}
+    #tsla-impact-values th:nth-child(2) {width: 22%;}
+    #tsla-impact-values th:nth-child(3) {width: 23%;}
+    #tsla-impact-values th:nth-child(4) {width: 21%;}
   }
 
   .merger {padding-top: clamp(1.2rem, 3vw, 2.5rem); padding-bottom: 4.5rem;}
@@ -500,6 +532,7 @@ const description = 'An all-stock Tesla–SpaceX merger scenario. Change the off
   .hero h1 {font-size: clamp(2.65rem, 7vw, 6.5rem); max-width: 13ch; margin: .25rem 0 .85rem;}
   .hero > p:last-child {font-size: clamp(1.1rem, 2vw, 1.45rem); max-width: 48ch; margin-bottom: 0;}
   .evidence-rail {display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: .75rem 2rem; align-items: start; border-block: 1px solid var(--ink); padding-block: .95rem; margin-bottom: 1.8rem;}
+  .evidence-links {display: flex; flex-direction: column; gap: .3rem; align-items: flex-end;}
   .evidence-rail p {margin: 0;}
   .evidence-rail .label {margin-bottom: .2rem;}
   .workbench {display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); gap: clamp(24px, 4vw, 60px);}
@@ -563,6 +596,7 @@ const description = 'An all-stock Tesla–SpaceX merger scenario. Change the off
   }
   @media (max-width: 540px) {
     .evidence-rail,.filings {grid-template-columns: 1fr;}
+    .evidence-links {align-items: flex-start;}
     .facts dt {max-width: none;}
   }
 </style>

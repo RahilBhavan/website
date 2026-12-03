@@ -1,55 +1,84 @@
 ---
+import { modelPresets } from '../data/model-presets';
 import { getDemo, initialResult, plotScale, type DemoId } from '../lib/public-models';
 
-interface Props { id: DemoId }
-const { id } = Astro.props;
+interface Props { id: DemoId; featured?: boolean }
+const { id, featured = false } = Astro.props;
 const demo = getDemo(id);
 if (!demo) throw new Error('Missing public model: ' + id);
 const calculator = demo.controls.some(control => control.kind === 'number');
 const initial = initialResult(demo);
 const scale = plotScale(initial);
+const firstControl = demo.controls[0];
+const alternative = firstControl?.kind === 'select' ? firstControl.options[1] : undefined;
+const presets = modelPresets[id] ?? (alternative ? [[alternative.label, { [firstControl.name]: alternative.value }]] : []);
+const primaryControls = featured ? demo.controls.filter(control => control.name === 'shock') : demo.controls;
+const advancedControls = featured ? demo.controls.filter(control => control.name !== 'shock') : [];
+const Container = featured ? 'div' : 'details';
+const action = calculator ? 'Change assumptions' : 'Explore the evidence';
 ---
 
-<details class="model-demo" data-model-demo={id}>
-  <summary>{calculator ? 'Change assumptions' : 'Explore the evidence'}</summary>
-  <form data-controls hidden>
-    {demo.controls.map(control => (
-      <label>
-        {control.label}
-        {control.kind === 'number'
-          ? <input name={control.name} type="number" value={control.initial} min={control.min} max={control.max} step={control.step} required />
-          : <select name={control.name}>
-              {control.options.map(option => <option value={option.value}>{option.label}</option>)}
-            </select>}
-      </label>
-    ))}
-    <button type="reset">Reset</button>
+<Container class:list={['model-demo', { featured }]} data-model-demo={id}>
+  {!featured && <summary>{action}</summary>}
+  <form data-controls>
+    <div class="fields" data-enhance hidden>
+      {primaryControls.map(control => (
+        <label>
+          {featured ? 'Rate increase (basis points)' : control.label}
+          {control.kind === 'number'
+            ? <input name={control.name} type="number" value={control.initial} min={control.min} max={control.max} step={control.step} required />
+            : <select name={control.name} required>
+                {control.options.map(option => <option value={option.value}>{option.label}</option>)}
+              </select>}
+        </label>
+      ))}
+    </div>
+    <p class="input-message" data-error role="status" hidden></p>
+    <figure class="live-chart">
+      <figcaption>
+        <strong>{demo.chart}</strong><span data-scale>{scale.label}</span>
+      </figcaption>
+      <dl aria-live="polite" aria-atomic="true" data-values>
+        {initial.map(([label, value, amount]) => (
+          <div>
+            <dt>{label}</dt><dd><span data-value>{value}</span><span class="starting" hidden>Started at {value}</span></dd>
+            {amount !== undefined && <dd class="bar-track" aria-hidden="true">
+              <span class="bar" data-bar style={{ width: (scale.maximum ? amount / scale.maximum * 100 : 0) + '%' }}></span>
+            </dd>}
+          </div>
+        ))}
+      </dl>
+    </figure>
+    {advancedControls.length > 0 && <details class="advanced" data-enhance hidden>
+      <summary>Growth and forecast year</summary>
+      <div class="fields">
+        {advancedControls.map(control => control.kind === 'number' && (
+          <label>
+            {control.label}
+            <input name={control.name} type="number" value={control.initial} min={control.min} max={control.max} step={control.step} required />
+          </label>
+        ))}
+      </div>
+    </details>}
+    <div class="actions" data-enhance hidden>
+      {presets.map(([label, inputs]) => (
+        <button type="button" data-preset={JSON.stringify(inputs)}>{label}</button>
+      ))}
+      <button type="reset">Reset</button>
+      <button type="button" data-share>{calculator ? 'Copy scenario link' : 'Copy view link'}</button>
+    </div>
+    <p data-share-status role="status" hidden></p>
+    <label data-share-fallback hidden>Scenario link <input type="url" readonly /></label>
   </form>
   <p class="muted model-note">{demo.note}</p>
-  <p class="input-message" data-error role="status" hidden></p>
-  <figure class="live-chart">
-    <figcaption>
-      <strong>{demo.chart}</strong><span data-scale>{scale.label}</span>
-    </figcaption>
-    <dl aria-live="polite" aria-atomic="true" data-values>
-      {initial.map(([label, value, amount]) => (
-        <div>
-          <dt>{label}</dt><dd>{value}</dd>
-          {amount !== undefined && <span class="bar-track" aria-hidden="true">
-            <span class="bar" data-bar style={{ width: (scale.maximum ? amount / scale.maximum * 100 : 0) + '%' }}></span>
-          </span>}
-        </div>
-      ))}
-    </dl>
-  </figure>
-</details>
+</Container>
 
 <script>
   import { getDemo, plotScale } from '../lib/public-models';
 
   function openLinkedDemo() {
     const article = document.getElementById(location.hash.slice(1));
-    const demo = article?.querySelector<HTMLDetailsElement>('[data-model-demo]');
+    const demo = article?.querySelector<HTMLDetailsElement>('details[data-model-demo]');
     if (demo) demo.open = true;
   }
 
@@ -59,13 +88,47 @@ const scale = plotScale(initial);
   for (const panel of document.querySelectorAll<HTMLElement>('[data-model-demo]')) {
     const demo = getDemo(panel.dataset.modelDemo ?? '');
     const form = panel.querySelector('form');
-    const cells = panel.querySelectorAll<HTMLElement>('[data-values] dd');
+    const cells = panel.querySelectorAll<HTMLElement>('[data-value]');
     const scaleLabel = panel.querySelector<HTMLElement>('[data-scale]');
     const error = panel.querySelector<HTMLElement>('[data-error]');
-    if (!demo || !form || !cells.length || !error) continue;
+    const share = panel.querySelector<HTMLButtonElement>('[data-share]');
+    const shareStatus = panel.querySelector<HTMLElement>('[data-share-status]');
+    const fallback = panel.querySelector<HTMLElement>('[data-share-fallback]');
+    const fallbackInput = fallback?.querySelector('input');
+    if (!demo || !form || !cells.length || !error || !share || !shareStatus || !fallback || !fallbackInput) continue;
+
+    const fields = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[name]')];
+    const defaults = fields.map(field => field.value);
+    const initialValues = [...cells].map(cell => cell.textContent);
+    const getInputs = () => Object.fromEntries(fields.map(field => [field.name, field.value]));
+    const invalidField = () => fields.find(field => !field.validity.valid);
+    const clearShare = () => {
+      shareStatus.hidden = true;
+      fallback.hidden = true;
+    };
+
+    const applyInputs = (values: URLSearchParams) => {
+      for (const field of fields) {
+        const value = values.get(field.name);
+        if (value !== null) field.value = value;
+      }
+    };
+
+    const restore = () => {
+      const url = new URL(location.href);
+      if (url.hash !== '#' + panel.dataset.modelDemo || url.searchParams.get('scenario') !== '1') return;
+      fields.forEach((field, index) => { field.value = defaults[index]; });
+      applyInputs(url.searchParams);
+      if (invalidField()) fields.forEach((field, index) => { field.value = defaults[index]; });
+      const advanced = form.querySelector<HTMLDetailsElement>('.advanced');
+      if (advanced && fields.some((field, index) => advanced.contains(field) && field.value !== defaults[index])) advanced.open = true;
+      render();
+    };
 
     const render = () => {
-      const invalid = [...form.querySelectorAll('input')].find(field => !field.validity.valid);
+      clearShare();
+      const invalid = invalidField();
+      share.disabled = Boolean(invalid);
       if (invalid) {
         const label = invalid.labels?.[0]?.textContent?.trim() || 'this input';
         error.textContent = 'Enter a valid value for ' + label + '. The result still shows the previous valid inputs.';
@@ -73,17 +136,15 @@ const scale = plotScale(initial);
         return;
       }
       error.hidden = true;
-      const inputs = Object.fromEntries(demo.controls.map(control => {
-        const field = form.elements.namedItem(control.name);
-        return [control.name, field instanceof HTMLInputElement || field instanceof HTMLSelectElement ? field.value : ''];
-      }));
+      const inputs = getInputs();
       const results = demo.calculate(inputs);
       const scale = plotScale(results);
       if (scaleLabel) scaleLabel.textContent = scale.label;
       results.forEach(([, value, amount], index) => {
         const cell = cells[index];
         if (cell && cell.textContent !== value) cell.textContent = value;
-        const bar = cell?.parentElement?.querySelector<HTMLElement>('[data-bar]');
+        if (cell) cell.nextElementSibling?.toggleAttribute('hidden', initialValues[index] === value);
+        const bar = cell?.closest('div')?.querySelector<HTMLElement>('[data-bar]');
         if (bar && amount !== undefined) bar.style.width = (scale.maximum ? amount / scale.maximum * 100 : 0) + '%';
       });
     };
@@ -91,27 +152,67 @@ const scale = plotScale(initial);
     form.addEventListener('input', render);
     form.addEventListener('reset', () => requestAnimationFrame(render));
     form.addEventListener('submit', event => event.preventDefault());
-    form.hidden = false;
+    for (const preset of form.querySelectorAll<HTMLButtonElement>('[data-preset]')) {
+      preset.addEventListener('click', () => {
+        form.reset();
+        applyInputs(new URLSearchParams(JSON.parse(preset.dataset.preset ?? '{}')));
+        render();
+      });
+    }
+    share.addEventListener('click', async () => {
+      if (invalidField()) return;
+      const url = new URL(location.pathname, location.origin);
+      url.hash = panel.dataset.modelDemo ?? '';
+      url.search = new URLSearchParams({ scenario: '1', ...getInputs() }).toString();
+      try {
+        await navigator.clipboard.writeText(url.href);
+        shareStatus.textContent = 'Link copied.';
+        shareStatus.hidden = false;
+      } catch {
+        fallbackInput.value = url.href;
+        fallback.hidden = false;
+        fallbackInput.focus();
+        fallbackInput.select();
+      }
+    });
+    for (const control of form.querySelectorAll<HTMLElement>('[data-enhance]')) control.hidden = false;
+    restore();
+    window.addEventListener('hashchange', restore);
   }
 </script>
 
 <style>
   .model-demo { margin-top: 1rem; padding: .65rem 0; border-block: 1px solid var(--border); }
   summary { cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: .15em; }
-  form { display: flex; flex-wrap: wrap; align-items: end; gap: .65rem; margin: .85rem 0; }
+  form { display: grid; gap: .65rem; margin: .85rem 0; }
+  .fields, .actions { display: flex; flex-wrap: wrap; align-items: end; gap: .55rem; }
+  .advanced .fields { margin-top: .5rem; }
+  .featured { border: 0; margin: 0; padding: 0; }
+  .featured form { margin-top: 0; }
+  .featured .fields > label { max-width: 20rem; }
+  .featured .live-chart dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 .65rem; }
+  .featured .live-chart dl div { grid-template-columns: 1fr; gap: .2rem; }
+  .featured .live-chart dl div:last-child { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: .4rem; }
+  .featured .live-chart dl div:last-child dd, .featured .live-chart dl div:last-child .starting { text-align: right; }
+  .featured dd { text-align: start; }
+  .featured dl div:nth-child(-n+2) dd { font-size: clamp(1.25rem, 3.2vw, 2rem); }
+  .starting { display: block; font-size: .85rem; font-weight: 400; text-align: end; }
+  .featured .starting { text-align: start; }
   form[hidden], [hidden] { display: none; }
   label { display: grid; gap: .25rem; flex: 1 1 11rem; min-width: 0; }
   input, select, button { min-height: 44px; max-width: 100%; padding: .45rem .6rem; border: 1px solid currentColor; color: inherit; background: transparent; font: inherit; }
   input, select { width: 100%; }
-  button { cursor: pointer; }
-  button:hover { background: #dfff5e; color: #142e28; }
+  button { cursor: pointer; border-radius: 99px; padding-inline: .8rem; }
+  button:disabled { opacity: .6; cursor: default; }
+  [data-share-status] { margin: 0; }
+  button:hover { background: var(--accent); color: var(--ink); }
   .model-note, .input-message { margin: .65rem 0; }
   .input-message { font-weight: 600; }
-  .live-chart { margin: .8rem 0 0; }
+  .live-chart { margin: 0; }
   figcaption { display: flex; flex-wrap: wrap; gap: .15rem .6rem; justify-content: space-between; align-items: baseline; }
   figcaption span { font-size: .88rem; }
   .bar-track { grid-column: 1 / -1; height: .45rem; background: var(--border); display: block; }
-  .bar { display: block; height: 100%; background: #142e28; }
+  .bar { display: block; height: 100%; background: var(--ink); }
   dl { margin: .7rem 0 0; }
   dl div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .55rem; border-top: 1px solid var(--border); padding: .4rem 0; }
   dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }

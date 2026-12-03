@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ModelDemo from '../components/ModelDemo.astro';
+import ModelExhibit from '../components/ModelExhibit.astro';
+import { getDemo } from '../lib/public-models';
 import catalog from '../data/model-catalog.json';
 import { exhibits, publicResources } from '../data/model-exhibits';
 
@@ -8,45 +9,73 @@ export const prerender = true;
 
 const description = 'Explore Rahil Bhavan’s research models across Strategy financing, Bitcoin, Ethereum, macro, credit, portfolio risk and tokenized assets.';
 const groups = Object.entries(catalog);
-const interactive = new Map<string, string>(exhibits.map(({catalogTitle, id}) => [catalogTitle, id]));
+const interactive = new Map<string, string>(exhibits.map(({ catalogTitle, id }) => [catalogTitle, id]));
 const count = groups.reduce((sum, [, titles]) => sum + titles.length, 0);
+const featured = exhibits.find(item => item.id === 'macro');
+if (!featured) throw new Error('Missing federal debt exhibit');
+const starter = ['housing', 'bank-runoff', 'mining-economics', 'macro', 'ethereum', 'strategy'];
+const menu = exhibits.map(item => ({
+  ...item,
+  topic: item.id === 'housing' ? 'Housing' : (groups.find(([, titles]) => titles.includes(item.catalogTitle))?.[0] ?? item.area),
+  heading: item.id === 'housing' ? 'Can I afford this mortgage?' : item.question,
+  action: getDemo(item.id)?.controls.some(control => control.kind === 'number')
+    ? 'Change assumptions'
+    : ['crypto-risk', 'portfolio', 'macro-dollar-funding', 'bitcoin'].includes(item.id)
+      ? 'Replay evidence'
+      : 'Explore evidence',
+})).sort((a, b) => (starter.includes(a.id) ? starter.indexOf(a.id) : starter.length) -
+  (starter.includes(b.id) ? starter.indexOf(b.id) : starter.length));
+const topics = [...new Set(menu.map(item => item.topic))].sort();
 ---
 
 <BaseLayout title="Model library" description={description}>
-  <main id="main" class="wrap-wide page">
+  <main id="main" class="wrap-wide page model-library">
     <header class="intro">
-      <p class="label">Financial research</p>
       <h1>Model library</h1>
-      <p>A collection of models and research tools for asking what changes when a funding deadline, market assumption or data cutoff moves.</p>
-      <nav class="jump" aria-label="On this page">
-        <a href="#examples">Try {exhibits.length} interactive exhibits</a>
-        <a href="#resources">Public tools and code</a>
-        <a href="#catalog">Browse all {count} entries</a>
-      </nav>
+      <p>Test assumptions across economics, credit and crypto.</p>
+      <a href="#examples">Find an interactive model</a>
     </header>
+    <ModelExhibit item={featured} featured />
+    <section id="examples" class="model-index" aria-labelledby="examples-heading">
+      <div class="index-head">
+        <h2 id="examples-heading">Find a model to try</h2>
+        <a href="#catalog">Browse all {count} research entries</a>
+      </div>
+      <div data-exhibit-filters hidden>
+        <div class="index-controls">
+          <label for="exhibit-search">Search interactive models
+            <input type="search" id="exhibit-search" autocomplete="off" placeholder="Try mortgage, bank or Bitcoin" />
+          </label>
+          <label for="exhibit-topic">Topic
+            <select id="exhibit-topic">
+              <option value="">All topics</option>
+              {topics.map(topic => <option>{topic}</option>)}
+            </select>
+          </label>
+        </div>
+        <p class="muted filter-status" role="status" data-exhibit-count></p>
+        <button type="button" data-clear-models hidden>Clear filters</button>
+      </div>
+      <ul class="model-menu">
+        {menu.map((item) => (
+          <li data-exhibit-entry data-topic={item.topic} data-terms={`${item.topic} ${item.area} ${item.catalogTitle} ${item.heading}`}>
+            <a href={`#${item.id}`}>
+              <span><span class="label">{item.area}</span><strong>{item.heading}</strong></span>
+              <span class="entry-action">{item.action} <span aria-hidden="true">↗</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <button type="button" data-more-models hidden>Show all {menu.length} interactive models</button>
+    </section>
     <section class="merger-feature" aria-labelledby="merger-heading">
-      <p class="label">Deal simulator · Hypothetical terms</p>
       <h2 id="merger-heading"><a href="/models/tesla-spacex">Tesla–SpaceX merger simulator</a></h2>
       <p>Change the offer premium, expected synergies and closing assumptions to see how a possible deal could affect each group of shareholders.</p>
     </section>
-    <section id="examples" aria-labelledby="examples-heading">
-      <h2 id="examples-heading">Interactive worked examples</h2>
-      <p class="muted">Change assumptions or switch evidence views. The charts and exact values update together.</p>
+    <section class="exhibits-section" aria-labelledby="work-heading">
+      <h2 id="work-heading">Worked examples</h2>
       <div class="exhibits">
-        {exhibits.map((item) => (
-          <article id={item.id}>
-            <p class="label">{item.area} · {item.basis}</p>
-            <h3>{item.question}</h3>
-            <p class="result">{item.result}</p>
-            <ModelDemo id={item.id} />
-            <details>
-              <summary>Method and limits</summary>
-              <p>{item.method}</p>
-              <p class="muted">{item.limit}</p>
-              {'source' in item && <p><a href={item.source[1]}>{item.source[0]}</a></p>}
-            </details>
-          </article>
-        ))}
+        {exhibits.filter(item => item.id !== featured.id).map(item => <ModelExhibit item={item} />)}
       </div>
     </section>
     <section id="resources" aria-labelledby="resources-heading">
@@ -65,7 +94,7 @@ const count = groups.reduce((sum, [, titles]) => sum + titles.length, 0);
     </section>
     <section id="catalog" aria-labelledby="catalog-heading">
       <h2 id="catalog-heading">Research catalog</h2>
-      <p class="muted">Catalog snapshot from December 3, 2026. Entries include models, research replays and supporting tools. Each worked example opens from a fixed starting point.</p>
+      <p class="muted">Catalog snapshot from December 3, 2026. Entries include models, research replays and supporting tools. Linked entries open a worked example.</p>
       <div data-search-box hidden>
         <label for="model-search">Search the catalog</label>
         <input id="model-search" type="search" autocomplete="off" placeholder="Try Treasury, Bitcoin or collateral" />
@@ -85,6 +114,49 @@ const count = groups.reduce((sum, [, titles]) => sum + titles.length, 0);
 </BaseLayout>
 
 <script>
+  const exhibitControls = document.querySelector<HTMLElement>('[data-exhibit-filters]');
+  const exhibitSearch = document.querySelector<HTMLInputElement>('#exhibit-search');
+  const exhibitTopic = document.querySelector<HTMLSelectElement>('#exhibit-topic');
+  const exhibitCount = document.querySelector<HTMLElement>('[data-exhibit-count]');
+  const clearModels = document.querySelector<HTMLButtonElement>('[data-clear-models]');
+  const moreModels = document.querySelector<HTMLButtonElement>('[data-more-models]');
+  const exhibitEntries = [...document.querySelectorAll<HTMLElement>('[data-exhibit-entry]')];
+  if (exhibitControls && exhibitSearch && exhibitTopic && exhibitCount && clearModels && moreModels) {
+    let expanded = false;
+    const update = () => {
+      const terms = exhibitSearch.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const filtering = terms.length > 0 || exhibitTopic.value !== '';
+      let matches = 0;
+      for (const entry of exhibitEntries) {
+        const topicMatches = !exhibitTopic.value || exhibitTopic.value === entry.dataset.topic;
+        const searchMatches = terms.every(term => entry.dataset.terms?.toLowerCase().includes(term));
+        const matched = topicMatches && searchMatches;
+        if (matched) matches += 1;
+        entry.hidden = !matched || (!filtering && !expanded && matches > 6);
+      }
+      exhibitCount.textContent = filtering
+        ? (matches ? `${matches} matching ${matches === 1 ? 'model' : 'models'}` : 'No matching models. Try another term or topic.')
+        : '';
+      clearModels.hidden = !filtering;
+      moreModels.hidden = filtering || expanded;
+    };
+    exhibitSearch.addEventListener('input', update);
+    exhibitTopic.addEventListener('change', update);
+    moreModels.addEventListener('click', () => {
+      expanded = true;
+      update();
+      exhibitEntries[6]?.querySelector('a')?.focus();
+    });
+    clearModels.addEventListener('click', () => {
+      exhibitSearch.value = '';
+      exhibitTopic.value = '';
+      update();
+      exhibitSearch.focus();
+    });
+    exhibitControls.hidden = false;
+    update();
+  }
+
   const controls = document.querySelector<HTMLElement>('[data-search-box]');
   const search = document.querySelector<HTMLInputElement>('#model-search');
   const interactiveOnly = document.querySelector<HTMLInputElement>('#interactive-only');
@@ -123,20 +195,28 @@ const count = groups.reduce((sum, [, titles]) => sum + titles.length, 0);
 </script>
 
 <style>
-  .intro { margin-bottom: 2.5rem; max-width: 65ch; }
-  .intro p { margin-block: .7rem; }
-  .merger-feature { border-block: 1px solid var(--border); padding: 1.1rem 0; margin-bottom: 2.5rem; }
-  .merger-feature h2 { margin: .35rem 0; }
-  .merger-feature p { margin: .45rem 0; max-width: 65ch; }
-  .jump { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; margin-top: 1rem; }
+  .intro { margin-bottom: 1.3rem; max-width: 65ch; }
+  .intro p { margin-block: .45rem; }
+  .model-library { padding-top: clamp(1rem, 3vw, 2.35rem); }
+  .model-index { margin-block: 2rem 2.6rem; }
+  .index-head { display: flex; flex-wrap: wrap; gap: .25rem 1.4rem; align-items: baseline; justify-content: space-between; }
+  .index-head h2 { margin-block: 0 .5rem; }
+  .index-controls { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: .65rem; margin-block: .45rem .8rem; }
+  .index-controls label { display: grid; gap: .25rem; }
+  .index-controls input, .index-controls select { width: 100%; min-height: 44px; padding: .45rem .6rem; color: inherit; background: transparent; border: 1px solid currentColor; font: inherit; }
+  .filter-status:empty { display: none; }
+  .model-menu { list-style: none; margin: .75rem 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.6rem; }
+  .model-menu li { border-top: 1px solid var(--border); }
+  .model-menu a { display: flex; min-height: 60px; align-items: center; justify-content: space-between; gap: .75rem; padding: .55rem .15rem; text-decoration: none; }
+  .model-menu a:hover strong, .model-menu a:focus-visible strong { text-decoration: underline; }
+  .model-menu .label, .model-menu strong { display: block; }
+  .model-menu strong { line-height: 1.24; }
+  .entry-action { flex: 0 0 7.75rem; text-align: right; font-size: .85rem; text-decoration: underline; text-underline-offset: .16em; }
+  .model-index button { min-height: 44px; border-radius: 99px; padding-inline: .9rem; color: inherit; background: transparent; border: 1px solid currentColor; font: inherit; cursor: pointer; }
+  .model-index button:hover { background: var(--accent); }
+  .merger-feature { border-block: 1px solid var(--border); padding: .9rem 0; margin-bottom: 2rem; }
+  .merger-feature h2, .merger-feature p { margin: .35rem 0; max-width: 65ch; }
   .exhibits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2rem; margin-block: 1rem 3rem; }
-  article { border-top: 1px solid var(--border); padding-block: 1rem 1.5rem; }
-  article h3 { margin: .35rem 0 .6rem; }
-  article .result { font-weight: 600; }
-  article .label { margin: 0; }
-  details { margin-top: .6rem; }
-  details p { margin: .7rem 0; }
-  summary { cursor: pointer; text-decoration: underline; text-underline-offset: .15em; }
   #model-search { display: block; width: min(100%, 28rem); margin-top: .35rem; padding: .6em; color: inherit; background: transparent; border: 1px solid currentColor; font: inherit; }
   .interactive-filter { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; cursor: pointer; }
   .interactive-filter input { accent-color: #142e28; }
@@ -148,7 +228,8 @@ const count = groups.reduce((sum, [, titles]) => sum + titles.length, 0);
   #resources { margin-bottom: 2rem; }
   .group li { break-inside: avoid; margin-bottom: .4rem; }
   @media (max-width: 700px) {
-    .exhibits { grid-template-columns: 1fr; }
+    .exhibits, .model-menu { grid-template-columns: 1fr; }
+    .index-controls { grid-template-columns: minmax(0, 1fr); }
     .group ul { columns: 1; }
   }
 </style>

@@ -36,3 +36,25 @@ test('Admitted endpoint combinations keep the live result rows and chart marks v
     }
   }
 });
+
+test('named scenario presets use valid inputs on published demos', async () => {
+  const { modelPresets } = await import('../src/data/model-presets.ts');
+  for (const [id, presets] of Object.entries(modelPresets)) {
+    const demo = getDemo(id);
+    assert(demo, id);
+    for (const [label, inputs] of presets) {
+      for (const [name, value] of Object.entries(inputs)) {
+        const control = demo.controls.find(item => item.name === name);
+        assert(control, label);
+        if (control.kind === 'select') {
+          assert(control.options.some(option => option.value === value), label);
+        } else {
+          const amount = Number(value);
+          assert(amount >= control.min && amount <= control.max, label);
+          const steps = (amount - control.min) / control.step;
+          assert(Math.abs(steps - Math.round(steps)) < 1e-8, label);
+        }
+      }
+    }
+  }
+});

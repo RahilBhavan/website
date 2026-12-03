@@ -1,11 +1,13 @@
 ---
-import { getDemo, initialResult, type DemoId } from '../lib/public-models';
+import { getDemo, initialResult, plotScale, type DemoId } from '../lib/public-models';
 
 interface Props { id: DemoId }
 const { id } = Astro.props;
 const demo = getDemo(id);
 if (!demo) throw new Error('Missing public model: ' + id);
 const calculator = demo.controls.some(control => control.kind === 'number');
+const initial = initialResult(demo);
+const scale = plotScale(initial);
 ---
 
 <details class="model-demo" data-model-demo={id}>
@@ -25,20 +27,40 @@ const calculator = demo.controls.some(control => control.kind === 'number');
   </form>
   <p class="muted model-note">{demo.note}</p>
   <p class="input-message" data-error role="status" hidden></p>
-  <dl aria-live="polite" aria-atomic="true" data-values>
-    {initialResult(demo).map(([label, value]) => (
-      <div><dt>{label}</dt><dd>{value}</dd></div>
-    ))}
-  </dl>
+  <figure class="live-chart">
+    <figcaption>
+      <strong>{demo.chart}</strong><span data-scale>{scale.label}</span>
+    </figcaption>
+    <dl aria-live="polite" aria-atomic="true" data-values>
+      {initial.map(([label, value, amount]) => (
+        <div>
+          <dt>{label}</dt><dd>{value}</dd>
+          {amount !== undefined && <span class="bar-track" aria-hidden="true">
+            <span class="bar" data-bar style={{ width: (scale.maximum ? amount / scale.maximum * 100 : 0) + '%' }}></span>
+          </span>}
+        </div>
+      ))}
+    </dl>
+  </figure>
 </details>
 
 <script>
-  import { getDemo } from '../lib/public-models';
+  import { getDemo, plotScale } from '../lib/public-models';
+
+  function openLinkedDemo() {
+    const article = document.getElementById(location.hash.slice(1));
+    const demo = article?.querySelector<HTMLDetailsElement>('[data-model-demo]');
+    if (demo) demo.open = true;
+  }
+
+  openLinkedDemo();
+  window.addEventListener('hashchange', openLinkedDemo);
 
   for (const panel of document.querySelectorAll<HTMLElement>('[data-model-demo]')) {
     const demo = getDemo(panel.dataset.modelDemo ?? '');
     const form = panel.querySelector('form');
     const cells = panel.querySelectorAll<HTMLElement>('[data-values] dd');
+    const scaleLabel = panel.querySelector<HTMLElement>('[data-scale]');
     const error = panel.querySelector<HTMLElement>('[data-error]');
     if (!demo || !form || !cells.length || !error) continue;
 
@@ -55,9 +77,14 @@ const calculator = demo.controls.some(control => control.kind === 'number');
         const field = form.elements.namedItem(control.name);
         return [control.name, field instanceof HTMLInputElement || field instanceof HTMLSelectElement ? field.value : ''];
       }));
-      demo.calculate(inputs).forEach(([, value], index) => {
+      const results = demo.calculate(inputs);
+      const scale = plotScale(results);
+      if (scaleLabel) scaleLabel.textContent = scale.label;
+      results.forEach(([, value, amount], index) => {
         const cell = cells[index];
         if (cell && cell.textContent !== value) cell.textContent = value;
+        const bar = cell?.parentElement?.querySelector<HTMLElement>('[data-bar]');
+        if (bar && amount !== undefined) bar.style.width = (scale.maximum ? amount / scale.maximum * 100 : 0) + '%';
       });
     };
 
@@ -80,6 +107,11 @@ const calculator = demo.controls.some(control => control.kind === 'number');
   button:hover { background: #dfff5e; color: #142e28; }
   .model-note, .input-message { margin: .65rem 0; }
   .input-message { font-weight: 600; }
+  .live-chart { margin: .8rem 0 0; }
+  figcaption { display: flex; flex-wrap: wrap; gap: .15rem .6rem; justify-content: space-between; align-items: baseline; }
+  figcaption span { font-size: .88rem; }
+  .bar-track { grid-column: 1 / -1; height: .45rem; background: var(--border); display: block; }
+  .bar { display: block; height: 100%; background: #142e28; }
   dl { margin: .7rem 0 0; }
   dl div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .55rem; border-top: 1px solid var(--border); padding: .4rem 0; }
   dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }

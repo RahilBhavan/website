@@ -29,3 +29,22 @@ test('Unit and evidence selectors preserve the retained observations', () => {
   assert.equal(result('crypto-risk',{day:'3'})['End-of-day queue'], '$0B');
   assert.equal(result('portfolio',{time:'3'})['Transfer still in transit'], '$0.00');
 });
+
+test('New calculators reproduce the retained source fixtures', () => {
+  assert.deepEqual(Object.values(initial('housing')), ['$2,911', '$2,500', '$52,000']);
+  assert.deepEqual(Object.values(initial('bank-runoff')), ['$29.75M', '$0.00M', '$5.72M']);
+  assert.equal(initial('lightning')['Route result'], 'Insufficient directional liquidity');
+  assert.equal(result('lightning',{payment:'20000',balance:'21000'})['Route result'], 'Payment can clear');
+  assert.equal(initial('rollup-economics')['Contribution'], '5.58928 ETH');
+});
+
+test('A chart uses comparable nonnegative amounts from the same calculation', async () => {
+  const { plotScale } = await import('../src/lib/public-models.ts');
+  const model = getDemo('bank-runoff');
+  const before = initialResult(model);
+  const after = model.calculate({runoff:'100',haircut:'12'});
+  assert.equal(plotScale(before).maximum, 29.75);
+  assert.equal(after[1][2], 45.6);
+  assert.equal(plotScale(after).maximum, 45.6);
+  assert.equal(plotScale([['Unfunded', '$0', 0]]).maximum, 0);
+});

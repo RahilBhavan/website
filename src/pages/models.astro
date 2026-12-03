@@ -8,6 +8,7 @@ export const prerender = true;
 
 const description = 'Explore Rahil Bhavan’s research models across Strategy financing, Bitcoin, Ethereum, macro, credit, portfolio risk and tokenized assets.';
 const groups = Object.entries(catalog);
+const interactive = new Map<string, string>(exhibits.map(({catalogTitle, id}) => [catalogTitle, id]));
 const count = groups.reduce((sum, [, titles]) => sum + titles.length, 0);
 ---
 
@@ -25,7 +26,7 @@ const count = groups.reduce((sum, [, titles]) => sum + titles.length, 0);
     </header>
     <section id="examples" aria-labelledby="examples-heading">
       <h2 id="examples-heading">Interactive worked examples</h2>
-      <p class="muted">Change assumptions in the calculators, or use the evidence controls to explore a recorded result.</p>
+      <p class="muted">Change assumptions or switch evidence views. The charts and exact values update together.</p>
       <div class="exhibits">
         {exhibits.map((item) => (
           <article id={item.id}>
@@ -68,7 +69,9 @@ const count = groups.reduce((sum, [, titles]) => sum + titles.length, 0);
       {groups.map(([name, titles]) => (
         <section class="group" data-group={name}>
           <h3>{name}</h3>
-          <ul>{titles.map((title) => <li data-model>{title}</li>)}</ul>
+          <ul>{titles.map(title => (
+            <li data-model>{interactive.has(title) ? <a href={`#${interactive.get(title)}`}>{title}</a> : title}</li>
+          ))}</ul>
         </section>
       ))}
     </section>

@@ -9,7 +9,7 @@ const { item, featured = false } = Astro.props;
 <article id={item.id} class:list={[{ featured }]} aria-labelledby={item.id + '-title'} tabindex={-1}>
   <div class="intro">
     {featured
-      ? <h2 id={item.id + '-title'}>What does a higher interest rate do to federal debt?</h2>
+      ? <h2 id={item.id + '-title'}>{item.question}</h2>
       : <h3 id={item.id + '-title'}>{item.question}</h3>}
     <p class="label">{featured ? 'Hypothetical scenario · December 2, 2026 data' : `${item.area} · ${item.basis}`}</p>
     {!featured && <p class="result">{item.result}</p>}

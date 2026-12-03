@@ -39,10 +39,15 @@ test('Admitted endpoint combinations keep the live result rows and chart marks v
 
 test('named scenario presets use valid inputs on published demos', async () => {
   const { modelPresets } = await import('../src/data/model-presets.ts');
+  assert.deepEqual(new Set(Object.keys(modelPresets)), new Set(exhibits.map(item => item.id)));
   for (const [id, presets] of Object.entries(modelPresets)) {
     const demo = getDemo(id);
     assert(demo, id);
+    const defaults = Object.fromEntries(demo.controls.map(control => [
+      control.name, control.kind === 'number' ? String(control.initial) : control.options[0].value,
+    ]));
     for (const [label, inputs] of presets) {
+      assert.notDeepEqual(demo.calculate({ ...defaults, ...inputs }), initialResult(demo), label);
       for (const [name, value] of Object.entries(inputs)) {
         const control = demo.controls.find(item => item.name === name);
         assert(control, label);

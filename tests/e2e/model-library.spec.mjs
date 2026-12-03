@@ -34,6 +34,9 @@ test('a phone visitor can filter the exhibit list and immediately edit the mortg
   await expect(mortgage.getByText('Started at $2,911', { exact: true })).toBeVisible();
   expect(Date.now() - start).toBeLessThan(15000);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await index.getByLabel('Topic').selectOption('');
+  await index.getByLabel('Search interactive models').fill('federal debt');
+  await expect(index.getByRole('link', { name: /federal debt held by the public/i })).toBeVisible();
   await index.getByLabel('Search interactive models').fill('nothing here');
   await expect(index.getByRole('status')).toHaveText(/No matching models/);
   await index.getByRole('button', { name: 'Clear filters' }).click();
@@ -67,6 +70,7 @@ test('a scenario link reopens exact inputs and invalid inputs keep the last vali
   expect(await page.locator('#housing [data-value]').allTextContents()).toEqual(values);
   await page.goto('/models?scenario=1&rate=99#housing');
   await expect(page.locator('#housing').getByRole('spinbutton', { name: 'Annual mortgage rate (%)' })).toHaveValue('6.12');
+  await expect(page.locator('#housing').getByText(/scenario link contains invalid values/)).toBeVisible();
   await page.goto('/models?scenario=1&cutoff=invalid#bitcoin');
   await expect(page.locator('#bitcoin').getByRole('combobox')).toHaveValue('0');
 });
@@ -127,4 +131,19 @@ test('the baseline and linked model navigation remain readable without JavaScrip
   } finally {
     await context.close();
   }
+});
+
+test('returning to a shared model preserves edits and reset removes the shared inputs', async ({ page }) => {
+  await page.goto('/models?scenario=1&growth=3.5&shock=250&year=2028#macro');
+  const model = page.locator('#macro');
+  const rate = model.getByRole('spinbutton', { name: /rate increase/i });
+  await expect(rate).toHaveValue('250');
+  await rate.fill('50');
+  await page.getByRole('link', { name: 'Find an interactive model' }).click();
+  await page.locator('#examples').getByRole('link', { name: /federal debt held by the public/i }).click();
+  await expect(rate).toHaveValue('50');
+  await model.getByRole('button', { name: 'Reset' }).click();
+  await expect(page).toHaveURL(/\/models#macro$/);
+  await page.reload();
+  await expect(rate).toHaveValue('100');
 });

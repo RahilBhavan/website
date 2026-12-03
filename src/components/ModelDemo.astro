@@ -9,9 +9,7 @@ if (!demo) throw new Error('Missing public model: ' + id);
 const calculator = demo.controls.some(control => control.kind === 'number');
 const initial = initialResult(demo);
 const scale = plotScale(initial);
-const firstControl = demo.controls[0];
-const alternative = firstControl?.kind === 'select' ? firstControl.options[1] : undefined;
-const presets = modelPresets[id] ?? (alternative ? [[alternative.label, { [firstControl.name]: alternative.value }]] : []);
+const presets = modelPresets[id] ?? [];
 const primaryControls = featured ? demo.controls.filter(control => control.name === 'shock') : demo.controls;
 const advancedControls = featured ? demo.controls.filter(control => control.name !== 'shock') : [];
 const forecastYear = advancedControls.find(control => control.name === 'year' && control.kind === 'number');
@@ -120,17 +118,6 @@ const action = calculator ? 'Change assumptions' : 'Explore the evidence';
       }
     };
 
-    const restore = () => {
-      const url = new URL(location.href);
-      if (url.hash !== '#' + panel.dataset.modelDemo || url.searchParams.get('scenario') !== '1') return;
-      fields.forEach((field, index) => { field.value = defaults[index]; });
-      applyInputs(url.searchParams);
-      if (invalidField()) fields.forEach((field, index) => { field.value = defaults[index]; });
-      const advanced = form.querySelector<HTMLDetailsElement>('.advanced');
-      if (advanced && fields.some((field, index) => advanced.contains(field) && field.value !== defaults[index])) advanced.open = true;
-      render();
-    };
-
     const render = () => {
       clearShare();
       const invalid = invalidField();
@@ -157,6 +144,24 @@ const action = calculator ? 'Change assumptions' : 'Explore the evidence';
     };
 
     form.addEventListener('input', render);
+    const sharedURL = new URL(location.href);
+    if (sharedURL.hash === '#' + panel.dataset.modelDemo && sharedURL.searchParams.get('scenario') === '1') {
+      applyInputs(sharedURL.searchParams);
+      const invalid = invalidField();
+      if (invalid) fields.forEach((field, index) => { field.value = defaults[index]; });
+      const advanced = form.querySelector<HTMLDetailsElement>('.advanced');
+      if (advanced && fields.some((field, index) => advanced.contains(field) && field.value !== defaults[index])) advanced.open = true;
+      render();
+      if (invalid) {
+        error.textContent = 'This scenario link contains invalid values. Showing the starting results.';
+        error.hidden = false;
+      }
+      form.addEventListener('reset', () => {
+        const current = new URL(location.href);
+        for (const key of sharedURL.searchParams.keys()) current.searchParams.delete(key);
+        history.replaceState(history.state, '', current);
+      }, { once: true });
+    }
     form.addEventListener('reset', () => requestAnimationFrame(render));
     form.addEventListener('submit', event => event.preventDefault());
     for (const preset of form.querySelectorAll<HTMLButtonElement>('[data-preset]')) {
@@ -184,8 +189,6 @@ const action = calculator ? 'Change assumptions' : 'Explore the evidence';
     });
     for (const control of panel.querySelectorAll<HTMLElement>('[data-enhance]')) control.hidden = false;
     panel.querySelector('[data-static-summary]')?.setAttribute('hidden', '');
-    restore();
-    window.addEventListener('hashchange', restore);
   }
 </script>
 

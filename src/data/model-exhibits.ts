@@ -38,7 +38,7 @@ export const exhibits = [
   },
   {
     id: 'macro', catalogTitle: 'Fiscal debt and interest scenarios', area: 'Macro', basis: 'Conditional fiscal scenarios',
-    question: 'What does a higher effective interest rate do to debt?',
+    question: 'How do higher rates affect federal debt held by the public?',
     result: '5.08 percentage points higher debt-to-GDP by FY2030',
     method: 'Start from the FY2025 anchor and compare 109.95% debt-to-GDP in the baseline with 115.03% when the effective rate is 100 basis points higher. Hold the growth and primary-balance assumptions fixed.',
     limit: 'Uses the December 2, 2026 data vintage. The higher-rate path is a conditional scenario.',

@@ -4,10 +4,16 @@ type Preset = [label: string, values: Record<string, string>];
 
 export const modelPresets: Partial<Record<DemoId, Preset[]>> = {
   strategy: [['Settle before cutoff', { timing: 'before' }]],
+  bitcoin: [['Compare year-end 2024 holdings', { cutoff: '1' }]],
+  ethereum: [['Express posting costs in ETH', { unit: 'eth' }]],
+  'crypto-risk': [['Replay the first payouts', { day: '2' }]],
+  portfolio: [['Replay after the cash transfer settles', { time: '3' }]],
+  tokenized: [['Inspect the seven-unit difference', { unit: 'atomic' }]],
+  'macro-dollar-funding': [['Replay the September 2019 repo spike', { episode: '1' }]],
   macro: [['Rates rise 2 percentage points', { shock: '200' }], ['No rate increase', { shock: '0' }]],
   credit: [['Occupancy falls to 70%', { occupancy: '70' }]],
   housing: [['Mortgage rate rises to 8%', { rate: '8' }], ['Put 20% down', { down: '20' }]],
-  'bank-runoff': [['Deposits fall 35%', { runoff: '35' }], ['Deposits fall 50%', { runoff: '50' }]],
+  'bank-runoff': [['Deposits fall 20%', { runoff: '20' }], ['Deposits fall 50%', { runoff: '50' }]],
   lightning: [['Try a smaller payment', { payment: '1000' }]],
   'rollup-economics': [['Blob fee doubles', { blob: '20' }]],
   'mining-economics': [['Power costs double', { power: '0.08' }], ['Fleet idle 25% of the day', { curtailment: '25' }]],

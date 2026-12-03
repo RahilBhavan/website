@@ -147,3 +147,17 @@ test('returning to a shared model preserves edits and reset removes the shared i
   await page.reload();
   await expect(rate).toHaveValue('100');
 });
+
+test('a Firefox reload keeps the rate input and results in agreement', async ({ page }) => {
+  await page.goto('/models#macro');
+  const model = page.locator('#macro');
+  const rate = model.getByRole('spinbutton', { name: /rate increase/i });
+  const scenario = model.locator('[data-value]').nth(1);
+  await expect(scenario).toHaveText('115.03%');
+  await rate.fill('300');
+  await expect(scenario).toHaveText('125.77%');
+  await page.reload();
+  const restoredRate = await rate.inputValue();
+  expect(['100', '300']).toContain(restoredRate);
+  await expect(scenario).toHaveText(restoredRate === '300' ? '125.77%' : '115.03%');
+});

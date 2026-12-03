@@ -102,7 +102,9 @@ const action = calculator ? 'Change assumptions' : 'Explore the evidence';
     if (!demo || !form || !cells.length || !error || !share || !shareStatus || !fallback || !fallbackInput) continue;
 
     const fields = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[name]')];
-    const defaults = fields.map(field => field.value);
+    const defaults = fields.map(field => field instanceof HTMLInputElement
+      ? field.defaultValue
+      : ([...field.options].find(option => option.defaultSelected) ?? field.options[0]).value);
     const initialValues = [...cells].map(cell => cell.textContent);
     const getInputs = () => Object.fromEntries(fields.map(field => [field.name, field.value]));
     const invalidField = () => fields.find(field => !field.validity.valid);
@@ -144,6 +146,7 @@ const action = calculator ? 'Change assumptions' : 'Explore the evidence';
     };
 
     form.addEventListener('input', render);
+    render();
     const sharedURL = new URL(location.href);
     if (sharedURL.hash === '#' + panel.dataset.modelDemo && sharedURL.searchParams.get('scenario') === '1') {
       applyInputs(sharedURL.searchParams);

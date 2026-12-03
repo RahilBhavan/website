@@ -1,3 +1,6 @@
+import { macroSignalDemos } from './macro-signal-model-demos.ts';
+import { strategyCreditDemos } from './strategy-credit-model-demos.ts';
+import { defiRiskDemos } from './defi-risk-model-demos.ts';
 import { bitcoinDemos } from './bitcoin-model-demos.ts';
 import { defiDemos } from './defi-model-demos.ts';
 import { ethereumDemos } from './ethereum-model-demos.ts';
@@ -45,6 +48,9 @@ function debtRatio(growth: number, shock: number, years: number): number {
 }
 
 const demos = {
+  ...macroSignalDemos,
+  ...strategyCreditDemos,
+  ...defiRiskDemos,
   ...additionalDemos,
   ...bitcoinDemos,
   ...defiDemos,

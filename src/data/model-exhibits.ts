@@ -1,3 +1,6 @@
+import { macroSignalExhibits } from '../lib/macro-signal-model-demos.ts';
+import { strategyCreditExhibits } from '../lib/strategy-credit-model-demos.ts';
+import { defiRiskExhibits } from '../lib/defi-risk-model-demos.ts';
 import { bitcoinExhibits } from '../lib/bitcoin-model-demos.ts';
 import { defiExhibits } from '../lib/defi-model-demos.ts';
 import { ethereumExhibits } from '../lib/ethereum-model-demos.ts';
@@ -100,6 +103,9 @@ export const exhibits = [
   ...defiExhibits,
   ...ethereumExhibits,
   ...portfolioExhibits,
+  ...defiRiskExhibits,
+  ...strategyCreditExhibits,
+  ...macroSignalExhibits,
 ] as const;
 
 export const publicResources = [

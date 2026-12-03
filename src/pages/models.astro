@@ -64,13 +64,14 @@ const count = groups.reduce((sum, [, titles]) => sum + titles.length, 0);
       <div data-search-box hidden>
         <label for="model-search">Search the catalog</label>
         <input id="model-search" type="search" autocomplete="off" placeholder="Try Treasury, Bitcoin or collateral" />
+        <label class="interactive-filter"><input id="interactive-only" type="checkbox" /> Interactive models only</label>
         <p data-count aria-live="polite"></p>
       </div>
       {groups.map(([name, titles]) => (
         <section class="group" data-group={name}>
           <h3>{name}</h3>
           <ul>{titles.map(title => (
-            <li data-model>{interactive.has(title) ? <a href={`#${interactive.get(title)}`}>{title}</a> : title}</li>
+            <li data-model data-interactive={interactive.has(title) ? '' : undefined}>{interactive.has(title) ? <a href={`#${interactive.get(title)}`}>{title}</a> : title}</li>
           ))}</ul>
         </section>
       ))}
@@ -81,28 +82,38 @@ const count = groups.reduce((sum, [, titles]) => sum + titles.length, 0);
 <script>
   const controls = document.querySelector<HTMLElement>('[data-search-box]');
   const search = document.querySelector<HTMLInputElement>('#model-search');
+  const interactiveOnly = document.querySelector<HTMLInputElement>('#interactive-only');
   const count = document.querySelector<HTMLElement>('[data-count]');
-  if (controls && search && count) {
+  if (controls && search && interactiveOnly && count) {
     const groups = [...document.querySelectorAll<HTMLElement>('[data-group]')].map(group => ({
       group,
       name: (group.dataset.group ?? '').toLowerCase(),
-      entries: [...group.querySelectorAll<HTMLElement>('[data-model]')],
+      entries: [...group.querySelectorAll<HTMLElement>('[data-model]')].map(element => ({
+        element,
+        title: (element.textContent ?? '').toLowerCase(),
+        interactive: element.hasAttribute('data-interactive'),
+      })),
     }));
     controls.hidden = false;
-    search.addEventListener('input', () => {
+    const filter = () => {
       const query = search.value.trim().toLowerCase();
       let total = 0;
       for (const { group, name, entries } of groups) {
         let visible = 0;
-        for (const entry of entries) {
-          entry.hidden = !name.includes(query) && !(entry.textContent ?? '').toLowerCase().includes(query);
-          visible += Number(!entry.hidden);
+        for (const { element, title, interactive } of entries) {
+          const matches = (name.includes(query) || title.includes(query)) && (!interactiveOnly.checked || interactive);
+          element.hidden = !matches;
+          visible += Number(matches);
         }
         group.hidden = visible === 0;
         total += visible;
       }
-      count.textContent = query ? (total ? `${total} matching ${total === 1 ? 'entry' : 'entries'}` : 'No matching entries.') : '';
-    });
+      count.textContent = query || interactiveOnly.checked
+        ? (total ? `${total} matching ${total === 1 ? 'entry' : 'entries'}` : 'No matching entries.') : '';
+    };
+    search.addEventListener('input', filter);
+    interactiveOnly.addEventListener('change', filter);
+    filter();
   }
 </script>
 
@@ -119,6 +130,8 @@ const count = groups.reduce((sum, [, titles]) => sum + titles.length, 0);
   details p { margin: .7rem 0; }
   summary { cursor: pointer; text-decoration: underline; text-underline-offset: .15em; }
   #model-search { display: block; width: min(100%, 28rem); margin-top: .35rem; padding: .6em; color: inherit; background: transparent; border: 1px solid currentColor; font: inherit; }
+  .interactive-filter { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; cursor: pointer; }
+  .interactive-filter input { accent-color: #142e28; }
   [data-count]:empty { display: none; }
   .group { border-top: 1px solid var(--border); padding-block: 1rem; }
   .group ul { columns: 2; gap: 2rem; padding-left: 1.15rem; }

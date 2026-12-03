@@ -1,0 +1,118 @@
+---
+title: "Why a 20% all-stock offer shrinks to +1.1% in a Tesla-SpaceX merger"
+highlight: "shrinks to +1.1%"
+description: "An interactive merger model built from Tesla and SpaceX's Q3 2026 10-Qs shows why a +20% all-stock offer shrinks to +1.1% probability-weighted PV."
+publishDate: 2026-12-03T12:00:00Z
+tags: ["finance", "sec-filings", "models"]
+readingTime: "11 min"
+draft: false
+---
+
+Most arguments about a potential Tesla-SpaceX combination start with one number: what headline premium SpaceX would offer for Tesla.
+
+In an all-stock merger, the headline offer premium is the least important number in the deal. Under an illustrative $1.5T Tesla / $1.0T SpaceX starting split, a +20% offer translates to $455.38 per Tesla share on paper. Once you account for ownership dilution, deal costs, a 1-year delay, and 60% closing odds, modeled probability-weighted present value shrinks to **$383.58**, just **+1.1%** above the $379.48 modeled standalone value.
+
+Three other variables do almost all the work: who absorbs the synergy and capex risk, which voting class Tesla shareholders receive, and how long special-committee and regulatory reviews take.
+
+You can test every assumption yourself in the [interactive Tesla-SpaceX merger simulator](/models/tesla-spacex). This is independent educational work built from public SEC filings through December 3, 2026. Every merger term below is hypothetical scenario arithmetic, not a forecast or investment advice.
+
+## What the SEC filings actually say (as of December 3, 2026)
+
+Before running any deal math, it helps to separate filed facts from speculation.
+
+- **Special committees, no terms.** Both companies disclosed in their October 22, 2026 Q3 Form 10-Q filings that their boards formed special committees to evaluate a potential combination. Tesla's filing identifies a committee of disinterested directors; SpaceX's filing discloses a special committee and states it had made no determination. Both filings note further approvals would be required before anything proceeds.
+- **No merger vote on the December 3 annual-meeting ballot.** Tesla's [definitive proxy statement](https://www.sec.gov/Archives/edgar/data/1318605/000110465926116700/tm267596-1_def14a.htm) and [December 2 supplemental materials](https://www.sec.gov/Archives/edgar/data/1318605/000110465926133875/tm267596d19_defa14a.htm) for the December 3, 2026 annual meeting list director elections, an advisory compensation vote, and auditor ratification. No definitive merger agreement, exchange ratio, or consideration terms appeared in the SEC filings reviewed through December 3.
+- **Point-in-time share bases.** On the October 15, 2026 cover pages, [Tesla's Q3 10-Q](https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/tsla-20260930.htm) reports **3,952,757,946** common shares outstanding. [SpaceX's Q3 10-Q](https://www.sec.gov/Archives/edgar/data/1181412/000162828026066880/spcx-20260930.htm) reports **13,581,063,709** Class A and Class B shares combined: **8,246,541,218** Class A shares (1 vote each) and **5,334,522,491** Class B shares (10 votes each). Class C is nonvoting except where required by law.
+- **An existing cross-holding in the notes.** Notes 2 and 13 of Tesla's Q3 10-Q disclose a March 2026 investment of roughly **$2.00 billion** for less than 1% of SpaceX, carried at **$2.865 billion** fair value on September 30, 2026. Any real merger valuation has to retire those cross-held shares rather than double-counting them.
+
+## Why a +20% all-stock offer is not a +20% payout
+
+In an all-cash acquisition, a +20% offer pays you +20% at closing and transfers integration risk to the buyer. In an all-stock merger, the target's shareholders become majority owners of the combined balance sheet, so they keep bearing their own offer's dilution, capex, and execution risk.
+
+Take the simulator's baseline scenario: illustrative standalone equity values of **$1,500B** for Tesla ($379.48/share on October 15 basic shares) and **$1,000B** for SpaceX ($73.63/share), a **+20% offer premium** ($1,800B offer value, or $455.38/Tesla share at an exchange ratio of **6.185** SpaceX shares per Tesla share), **$30B/year** in gross synergies for 10 years at a 10% discount rate, **$10B/year** in incremental capex, **$10B** in upfront integration cost, a **1-year** closing delay, and a **60%** closing probability.
+
+Issuing 24.446 billion new SpaceX shares to Tesla holders leaves Tesla holders with **64.29%** of the combined equity (`24.446B / 38.027B`). That ownership fraction explains the gap between the headline offer and what holders actually receive:
+
+1. **Combined standalone equity** is $2,500.00B.
+2. **Net merger present value** is `+$184.34B` gross synergy PV minus `$61.45B` capex PV minus `$10.00B` upfront integration = **+$112.89B**.
+3. **Combined equity at close** is **$2,612.89B**, of which Tesla's 64.29% share is `$1,679.72B`, or **$424.95/share** (+12.0%, not +20.0%).
+4. **Discounting that closing payoff one year at 10%** brings the delayed deal present value down to **$386.32/share** (+1.8%).
+5. **Weighting 60% close odds against 40% no-deal** (at flat $379.48 standalone) leaves **$383.58/share** (**+1.1%**).
+
+![Horizontal bar chart showing baseline Tesla per-share value stepping down from $455.38 headline offer (+20.0%) to $424.95 at close (+12.0%), $386.32 delayed 1 year at 10% (+1.8%), and $383.58 probability-weighted PV (+1.1%) against a $379.48 standalone reference line.](/images/writing/tesla-spacex/01-offer-vs-weighted-pv.png)
+*Exhibit 1. Baseline all-stock step-down per original TSLA share. Because Tesla holders own 64.29% of the combined company, they fund almost two-thirds of the premium and deal costs.*
+
+## The two-sided asymmetry: SpaceX's break-even cliff
+
+Now flip the table to continuing SpaceX shareholders. In an all-stock deal, a higher premium shifts ownership from SpaceX's existing holders to Tesla's.
+
+Under the model's exact closing identity, external SpaceX holders break even at close only when net merger present value equals the dollar premium offered to Tesla:
+
+```
+SpaceX break-even net merger PV = Tesla standalone equity × Offer premium
+```
+
+On an illustrative $1,500B Tesla standalone valuation, every percentage point of offer premium raises SpaceX's break-even hurdle by **$15 billion** of net present value:
+
+- At a **20% premium**, SpaceX needs **+$300.00B** in net merger PV just to stay flat at close. After covering $10B/yr of incremental capex and $10B upfront over 10 years at 10%, that requires **$60.45B per year in gross synergies**, more than double the $30B/yr baseline. Meanwhile, Tesla holders can absorb up to **-$166.67B** in net merger value destruction and still break even at close.
+- Cut the offer premium to **5%** (the simulator's `Lower premium` preset), and SpaceX's break-even drops 75% to **+$75.00B** net PV, or **$23.83B/year** in gross synergies. At $30B/yr gross synergies, *both* shareholder groups gain at close.
+
+![Two-dimensional frontier chart plotting offer premium from 0% to 30% against annual gross synergy from $0 to $90B/yr. SpaceX's break-even line rises from $11.63B/yr at 0% to $60.45B/yr at 20%, with both sides winning at close only in the shaded region above it. Lower premium (5%, $30B) and Synergy upside (20%, $65B) sit inside the win zone; Baseline (20%, $30B) sits below it.](/images/writing/tesla-spacex/02-mutual-win-zone.png)
+*Exhibit 2. The two-sided closing frontier. Both shareholder groups gain at close only in the shaded region above SpaceX's break-even line.*
+
+That geometry shows the narrow window two special committees face when negotiating an all-stock ratio. Push the premium high enough to make Tesla's headline price look large, and SpaceX's committee faces a steep synergy hurdle to show accretion for continuing holders.
+
+## The governance cliff: 64.3% of the cash flows, 28.4% of the votes
+
+Economic ownership only answers half the question. Voting control depends on which share class Tesla holders receive.
+
+From the exact October 15, 2026 cover counts (`8,246,541,218 × 1` for Class A plus `5,334,522,491 × 10` for Class B, computed before rounding), SpaceX's share base carries **61.592 billion pre-close votes**. Under the exact same **6.185** baseline exchange ratio (issuing 24.446 billion new shares to Tesla holders), governance flips completely depending on the voting rights attached to the new stock:
+
+- **If Tesla holders receive 1-vote Class A-like shares:** Tesla's cohort owns **64.29%** of the economics, yet controls only **28.41%** of the combined votes (`24.446B / 86.038B`). Continuing SpaceX holders retain **71.59%** voting control despite holding only **35.71%** of the equity.
+- **If Tesla holders receive 10-vote Class B-like shares:** Tesla's cohort keeps the exact same **64.29%** economic stake, while voting control flips to **79.88%** (`244.459B / 306.051B`).
+
+![Three horizontal 100% stacked bars comparing Tesla and continuing SpaceX shares against a 50% majority line: 64.29% economic ownership, 28.41% voting power under 1-vote Class A-like shares, and 79.88% voting power under 10-vote Class B-like shares.](/images/writing/tesla-spacex/03-economics-vs-votes.png)
+*Exhibit 3. Same 6.185 exchange ratio, opposite governance outcomes. Allocation is by shareholder cohort only; the model does not attribute votes to individual holders.*
+
+Note 12 of SpaceX's Q3 10-Q establishes existing class rights; it does not dictate what share class a hypothetical merger would issue. Any real agreement would have to price that voting gap explicitly.
+
+## How closing timelines affect the spread
+
+Both Tesla and SpaceX are Texas corporations, and their Q3 10-Qs describe different corporate approval paths if a combination proceeds. Because overlapping leadership sits on both sides, a real transaction could involve extended special-committee negotiation, potential majority-of-the-minority shareholder vote conditions, and multi-agency reviews (antitrust, spectrum/FCC, and defense/launch contracting). The simulator models a 1-to-3-year delay as an editable scenario assumption rather than a legal forecast.
+
+Time hits an all-stock deal twice:
+
+1. **Discounting without interim cash flows.** Even if closing value stays at $424.95/share, pushing the close from 1 year to 3 years at a 10% discount rate cuts delayed present value from **$386.32** to **$319.27**.
+2. **Deal-break downside and floating-ratio risk.** In the simulator's `Delayed close` preset (3-year delay, 35% closing probability, and an 8% TSLA drop if the deal fails), probability-weighted present value drops to **$338.67/share** (-10.8% below standalone), with the exact same +$112.89B closing synergies as Baseline.
+
+Over a multi-year window, contract structure matters as much as the initial ratio. A **fixed exchange ratio** exposes both sides to relative stock-price swings between signing and close; a **collar** or **cash-and-stock mix** caps that exposure at the cost of financing complexity or a narrower tax-free reorganization path.
+
+## Four real-world forces outside a clean merger DCF
+
+A disciplined model isolates mechanics by holding everything else constant. Four forces outside a clean standalone-plus-synergy bridge could easily dominate any real outcome:
+
+1. **Valuation multiple re-rating swamping operating synergies.** The model sets combined equity to `Tesla + SpaceX + PV(net synergies)` with no multiple expansion or contraction. On a **$2.5 trillion** combined equity base, a **±10% valuation multiple shift is ±$250 billion**, more than double 10 years of baseline net synergies ($112.89B). In public markets, the debate between a *conglomerate discount* and a *vertical AI + Starlink + autonomy premium* moves more dollars than operating cost cuts.
+2. **Diluted share overhang.** Both Q3 10-Qs flag the gap between cover share counts and diluted denominators. Tesla's Q3 EPS note adds **301 million** stock-based awards to basic weighted-average shares (while still excluding restricted awards until deemed earned). SpaceX's Q3 EPS note adds **533 million** common equivalents from options, RSUs, and ESPP (`12,475M` diluted vs. `11,942M` basic). Fairness opinions and final exchange ratios have to be computed on fully diluted, treasury-stock-method share counts, not cover-page basic counts.
+3. **Capex collision.** Combining Starship and Starlink capital intensity with AI compute, robotaxi, and Optimus buildouts changes consolidated cash burn and debt capacity. In the simulator's `Cost pressure` preset (cutting gross synergies to $15B/yr while lifting incremental capex to $35B/yr and upfront integration to $75B), net merger value swings to **-$197.89B**, pushing modeled closing value *below* standalone (**$374.40** vs. $379.48) so both groups lose at close.
+4. **S&P 500 and passive-fund mechanics.** S&P Dow Jones Indices removed its categorical ban on multiple-share-class companies in 2023, so dual-class voting alone does not automatically bar index membership. Still, which legal entity survives as the public issuer, how SpaceX's insider lockups affect free-float weight, and how passive funds rebalance around index-inclusion decisions can drive large mechanical flows unrelated to discounted cash flows.
+
+![Comparison table of five hypothetical TSLA merger scenarios ranked by probability-weighted PV: Synergy upside ($423.76, +11.7%, both win at close), Baseline ($383.58, +1.1%, Tesla only at close, highlighted), Lower premium ($372.33, -1.9%, both win at close), Cost pressure ($356.01, -6.2%, both lose at close), and Delayed close ($338.67, -10.8%, Tesla only at close). All start from $379.48 modeled standalone; Dec. 2, 2026 unadjusted close is $424.59.](/images/writing/tesla-spacex/04-five-scenarios-comparison.png)
+*Exhibit 4. Five scenario presets ranked by probability-weighted PV per original TSLA share, with Baseline highlighted. The December 2, 2026 unadjusted regular-session TSLA close ($424.59) sits $45.11 above the $379.48 illustrative standalone base: a starting input gap, not deal-implied downside.*
+
+## Break the assumptions yourself
+
+Every scenario in this essay maps directly to the [interactive Tesla-SpaceX merger simulator](/models/tesla-spacex). Three fast tests show how sensitive the headline narrative is:
+
+1. **Test SpaceX's hurdle:** Switch from `Baseline` (20% premium) to `Lower premium` (5% premium) and watch SpaceX's annual gross synergy hurdle drop from **$60.45B/yr** to **$23.83B/yr** on the Mutual Win Zone frontier.
+2. **Test the governance cliff:** Keep every economic input unchanged, scroll to *Economic ownership and voting power*, and flip *Votes per new SpaceX share* from **1** to **10** (28.41% to 79.88% Tesla voting control).
+3. **Test market vs. modeled baseline:** Click *Use Dec. 2, 2026 close ($424.59)* in the TSLA impact panel to separate the $45.11 starting input gap from merger-driven changes.
+
+## How it was checked
+
+- The exhibit builder imports the same TypeScript modules ([`tesla-spacex-merger.ts`](https://github.com/RahilBhavan/website) and `tesla-spacex-scenarios.ts`) that power the live simulator to compute the plotted values and break-even crossover.
+- All share counts, voting-class structures, and cross-holding figures trace to Tesla's [Q3 2026 Form 10-Q](https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/tsla-20260930.htm), SpaceX's [Q3 2026 Form 10-Q](https://www.sec.gov/Archives/edgar/data/1181412/000162828026066880/spcx-20260930.htm), and Tesla's [2026 definitive proxy](https://www.sec.gov/Archives/edgar/data/1318605/000110465926116700/tm267596-1_def14a.htm), checked through December 3, 2026. The December 2, 2026 unadjusted regular-session TSLA close ($424.59) was cross-checked against [Yahoo Finance](https://finance.yahoo.com/quote/TSLA/history/) and [Wedbush](https://investor.wedbush.com/wedbush/quote/detailedquote?Symbol=nq%3Atsla).
+- The site build runs automated unit tests on the merger, scenario, cohort-vote, and win-frontier equations alongside headless Playwright browser checks across 320px, 390px, 401px, 430px, and 1440px viewports.
+
+## What's still open
+
+This model deliberately leaves out taxes, cash/debt consideration mixes, negotiated collars, break-up fees, full option/RSU dilution schedules, and valuation-multiple re-rating. If either special committee files a Form 8-K or S-4 with actual transaction terms, the first test will be replacing the illustrative $1.5T/$1.0T standalone values and basic share proxies with filed fully diluted share counts, real exchange terms, and the actual voting rights of the consideration stock.

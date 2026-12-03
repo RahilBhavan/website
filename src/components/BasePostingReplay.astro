@@ -1,0 +1,51 @@
+<form data-posting-replay hidden>
+  <p>Recalculate the posting fee from the transaction’s gas and fee inputs. Editing a value produces a hypothetical scenario.</p>
+  <div class="inputs">
+    <label>Execution gas used <input name="gas" inputmode="numeric" pattern="[0-9]{1,20}" value="21000" required /></label>
+    <label>Execution base fee (wei per gas) <input name="base" inputmode="numeric" pattern="[0-9]{1,20}" value="9492226846" required /></label>
+    <label>Effective execution price (wei per gas) <input name="effective" inputmode="numeric" pattern="[0-9]{1,20}" value="9742326846" required /></label>
+    <label>Blob count <input name="blobs" inputmode="numeric" pattern="[0-9]{1,20}" value="6" required /></label>
+    <label>Blob fee (wei per blob gas) <input name="blobFee" inputmode="numeric" pattern="[0-9]{1,20}" value="516001671" required /></label>
+  </div>
+  <button type="submit">Run posting fee model</button>
+  <p class="result" role="status"></p>
+</form>
+
+<script>
+  import { postingFees } from '../scripts/base-posting-fees.mjs';
+
+  const form = document.querySelector('form[data-posting-replay]');
+  const result = form?.querySelector('[role="status"]');
+  if (form instanceof HTMLFormElement && result) {
+    form.hidden = false;
+    form.addEventListener('input', () => { result.textContent = ''; });
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const fields = new FormData(form);
+      const value = (name: string) => BigInt(String(fields.get(name)));
+      try {
+        const fees = postingFees({
+          gas: value('gas'),
+          base: value('base'),
+          effective: value('effective'),
+          blobs: value('blobs'),
+          blobFee: value('blobFee'),
+        });
+        const units = (wei: bigint) => wei.toLocaleString('en-US');
+        result.textContent = `Total ${units(fees.total)} wei. Execution burn ${units(fees.burn)} wei, validator tip ${units(fees.tip)} wei, blob burn ${units(fees.blobBurn)} wei.`;
+      } catch (error) {
+        result.textContent = error instanceof Error ? error.message : 'The model could not run.';
+      }
+    });
+  }
+</script>
+
+<style>
+  form { margin-top: 1rem; border-top: 1px solid var(--border); padding-top: 1rem; }
+  .inputs { display: grid; gap: .75rem; margin-block: 1rem; }
+  label { display: grid; gap: .25rem; }
+  input { width: 100%; min-width: 0; box-sizing: border-box; font: inherit; padding: .4rem .55rem; color: inherit; background: transparent; border: 1px solid currentColor; }
+  button { font: inherit; font-weight: 600; padding: .5rem .85rem; color: var(--canvas); background: var(--ink); border: 1px solid currentColor; border-radius: 2rem; cursor: pointer; }
+  .result { overflow-wrap: anywhere; }
+  .result:empty { display: none; }
+</style>

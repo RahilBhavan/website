@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import BasePostingReplay from '../components/BasePostingReplay.astro';
 import catalog from '../data/model-catalog.json';
 import { exhibits, publicResources } from '../data/model-exhibits';
 
@@ -36,6 +37,7 @@ const count = groups.reduce((sum, [, titles]) => sum + titles.length, 0);
               <p class="muted">{item.limit}</p>
               {'source' in item && <p><a href={item.source[1]}>{item.source[0]}</a></p>}
             </details>
+            {item.id === 'ethereum' && <BasePostingReplay />}
           </article>
         ))}
       </div>
@@ -56,7 +58,7 @@ const count = groups.reduce((sum, [, titles]) => sum + titles.length, 0);
     </section>
     <section id="catalog" aria-labelledby="catalog-heading">
       <h2 id="catalog-heading">Research catalog</h2>
-      <p class="muted">Catalog snapshot from December 3, 2026. Entries include models, research replays and supporting tools. Results above use fixed examples.</p>
+      <p class="muted">Catalog snapshot from December 3, 2026. Entries include models, research replays and supporting tools. Worked examples use dated inputs or stated assumptions.</p>
       <div data-search-box hidden>
         <label for="model-search">Search the catalog</label>
         <input id="model-search" type="search" autocomplete="off" placeholder="Try Treasury, Bitcoin or collateral" />

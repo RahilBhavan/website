@@ -24,6 +24,11 @@ const count = groups.reduce((sum, [, titles]) => sum + titles.length, 0);
         <a href="#catalog">Browse all {count} entries</a>
       </nav>
     </header>
+    <section class="merger-feature" aria-labelledby="merger-heading">
+      <p class="label">Deal simulator · Hypothetical terms</p>
+      <h2 id="merger-heading"><a href="/models/tesla-spacex">Tesla–SpaceX merger simulator</a></h2>
+      <p>Change the offer premium, expected synergies and closing assumptions to see how a possible deal could affect each group of shareholders.</p>
+    </section>
     <section id="examples" aria-labelledby="examples-heading">
       <h2 id="examples-heading">Interactive worked examples</h2>
       <p class="muted">Change assumptions or switch evidence views. The charts and exact values update together.</p>
@@ -120,6 +125,9 @@ const count = groups.reduce((sum, [, titles]) => sum + titles.length, 0);
 <style>
   .intro { margin-bottom: 2.5rem; max-width: 65ch; }
   .intro p { margin-block: .7rem; }
+  .merger-feature { border-block: 1px solid var(--border); padding: 1.1rem 0; margin-bottom: 2.5rem; }
+  .merger-feature h2 { margin: .35rem 0; }
+  .merger-feature p { margin: .45rem 0; max-width: 65ch; }
   .jump { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; margin-top: 1rem; }
   .exhibits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2rem; margin-block: 1rem 3rem; }
   article { border-top: 1px solid var(--border); padding-block: 1rem 1.5rem; }

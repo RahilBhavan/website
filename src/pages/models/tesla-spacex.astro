@@ -1,0 +1,399 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MergerVotes from '../../components/MergerVotes.astro';
+import { mergerEvidence } from '../../data/tesla-spacex-evidence';
+import { evaluateMerger, mergerDefaults, mergerInputBounds, type MergerInputs } from '../../lib/tesla-spacex-merger';
+
+export const prerender = true;
+
+type Field = { name: keyof MergerInputs; label: string };
+const terms: Field[] = [
+  {name:'premiumPct', label:'Premium to standalone Tesla equity (%)'},
+  {name:'annualGrossSynergyBn', label:'Annual gross synergy ($bn)'},
+  {name:'annualIncrementalCapexBn', label:'Annual incremental capex ($bn)'},
+  {name:'upfrontIntegrationCostBn', label:'Upfront integration cost ($bn)'},
+  {name:'synergyYears', label:'Years of synergy and incremental capex'},
+  {name:'discountRatePct', label:'Annual discount rate (%)'},
+];
+const outcomes: Field[] = [
+  {name:'closeProbabilityPct', label:'Probability of closing (%)'},
+  {name:'delayYears', label:'Years to close'},
+  {name:'teslaNoDealMovePct', label:'Tesla equity move if no deal (%)'},
+  {name:'spaceXNoDealMovePct', label:'SpaceX equity move if no deal (%)'},
+];
+const capital: Field[] = [
+  {name:'teslaEquityBn', label:'Tesla standalone equity ($bn)'},
+  {name:'teslaSharesBn', label:'Tesla share-count proxy (billions)'},
+  {name:'spaceXEquityBn', label:'SpaceX standalone equity ($bn)'},
+  {name:'spaceXSharesBn', label:'SpaceX share-count proxy (billions)'},
+  {name:'teslaOwnsSpaceXPct', label:'SpaceX equity already held by Tesla (%)'},
+];
+const initial = evaluateMerger(mergerDefaults);
+const initialOutcomes = [
+  ['No deal', initial.tesla.noDealPerShare],
+  ['If the deal closes', initial.tesla.atClosePerShare],
+  ['Delayed deal, present value', initial.tesla.delayedDealPvPerShare],
+  ['Probability-weighted present value', initial.tesla.weightedPvPerShare],
+] as const;
+const outcomeMax = Math.max(...initialOutcomes.map(([, value]) => value));
+const initialOffer = [
+  ['Standalone value', initial.tesla.standalonePerShare],
+  ['Headline offer', initial.offerPerTeslaShare],
+  ['Modeled value at close', initial.tesla.atClosePerShare],
+] as const;
+const offerMax = Math.max(...initialOffer.map(([, value]) => value));
+const dollars = (value: number) => new Intl.NumberFormat('en-US', {style:'currency', currency:'USD', maximumFractionDigits:2, minimumFractionDigits:2}).format(value);
+const number = (value: number) => new Intl.NumberFormat('en-US', {maximumFractionDigits:3}).format(value);
+const billions = (value: number) => dollars(value) + 'bn';
+const percentage = (value: number) => value.toFixed(2) + '%';
+const description = 'An all-stock Tesla–SpaceX merger scenario. Change the offer, synergy, capex and timing assumptions to compare shareholder outcomes.';
+---
+
+<BaseLayout title="Tesla–SpaceX merger simulator" description={description}>
+  <main id="main" class="wrap-wide merger">
+    <nav class="crumb" aria-label="Model location"><a href="/models/">← Model library</a></nav>
+    <header class="hero">
+      <p class="label">Hypothetical transaction</p>
+      <h1>Tesla–SpaceX merger simulator</h1>
+      <p>What would an all-stock offer be worth once the deal’s costs, new shares and time to close are accounted for?</p>
+    </header>
+
+    <aside class="evidence-rail" aria-label="Disclosure status">
+      <div><p class="label">SEC filings checked {mergerEvidence.checkedAt}</p><strong>{mergerEvidence.status}</strong></div>
+      <a href="#disclosures">See disclosures</a>
+    </aside>
+    <p class="edit-link"><a href="#assumptions">Change assumptions</a></p>
+
+    <section class="workbench" aria-label="Merger scenario calculator">
+      <section id="assumptions" class="assumptions" tabindex="-1" aria-labelledby="assumptions-title">
+        <h2 id="assumptions-title">Deal assumptions</h2>
+        <p class="muted">The starting inputs are illustrative. Use the disclosures below to inform your own scenario.</p>
+        <noscript><p class="muted">The default scenario is shown. Enable JavaScript to change its assumptions.</p></noscript>
+        <form id="merger-form" hidden>
+          <div class="fields">
+            {terms.map(field => (
+              <label>{field.label}<input type="number" name={field.name} value={mergerDefaults[field.name]}
+                min={mergerInputBounds[field.name].min} max={mergerInputBounds[field.name].max} step={field.name === 'synergyYears' ? 1 : 'any'} required /></label>
+            ))}
+          </div>
+          <details class="input-group" open>
+            <summary>Closing and no-deal assumptions</summary>
+            <div class="fields">
+              {outcomes.map(field => (
+                <label>{field.label}<input type="number" name={field.name} value={mergerDefaults[field.name]}
+                  min={mergerInputBounds[field.name].min} max={mergerInputBounds[field.name].max} step={field.name === 'synergyYears' ? 1 : 'any'} required /></label>
+              ))}
+            </div>
+          </details>
+          <details class="input-group">
+            <summary>Standalone values and share counts</summary>
+            <div class="fields">
+              {capital.map(field => (
+                <label>{field.label}<input type="number" name={field.name} value={mergerDefaults[field.name]}
+                  min={mergerInputBounds[field.name].min} max={mergerInputBounds[field.name].max} step={field.name === 'synergyYears' ? 1 : 'any'} required /></label>
+              ))}
+            </div>
+            <p class="muted small">The defaults use dated basic share counts as proxies for transaction shares. The 0% starting stake omits Tesla’s disclosed investment until you enter an estimate. Tesla’s standalone equity includes any SpaceX stake entered above. The model removes the duplicated value and retires those SpaceX shares on close.</p>
+          </details>
+          <div class="form-actions"><button type="reset">Reset assumptions</button></div>
+          <p id="merger-error" class="model-error" role="alert" hidden></p>
+        </form>
+      </section>
+
+      <section class="results" aria-label="Scenario results">
+        <figure class="result-figure">
+          <figcaption>
+            <span class="label">Tesla holders · USD per Tesla share</span>
+            <h2>Offer vs. modeled value</h2>
+          </figcaption>
+          <p class="main-number" id="headline-value">{dollars(initial.tesla.atClosePerShare)}</p>
+          <p class="muted" id="headline-note">Modeled at close vs. {dollars(initial.offerPerTeslaShare)} headline offer</p>
+          <div class="comparison" id="offer-chart">
+            {initialOffer.map(([name, value], index) => (
+              <div class:list={['chart-row', {accent: index === 2}]}>
+                <div><span data-label>{name}</span><strong data-value>{dollars(value)}</strong></div>
+                <span class="bar-track" aria-hidden="true"><span data-mark style={{width: (offerMax ? value / offerMax * 100 : 0) + '%'}}></span></span>
+              </div>
+            ))}
+            <p class="chart-scale muted" data-scale>$0 – {dollars(offerMax)}</p>
+          </div>
+          <p class="muted small">The headline offer prices the exchanged shares using the assumed standalone SpaceX value. At close, those same shares represent a fraction of modeled combined equity.</p>
+        </figure>
+        <figure class="result-figure outcome-figure">
+          <figcaption class="outcome-head">
+            <div><span class="label" id="outcome-unit">Tesla holders · USD per Tesla share</span><h2>What each path is worth</h2></div>
+            <div class="side-switch" role="group" aria-label="Shareholder group" hidden>
+              <button type="button" data-side="tesla" aria-pressed="true">Tesla</button>
+              <button type="button" data-side="spaceX" aria-pressed="false">SpaceX</button>
+            </div>
+          </figcaption>
+          <div class="comparison" id="outcomes-chart">
+            {initialOutcomes.map(([name, value], index) => (
+              <div class:list={['chart-row', {accent: index === 3}]}>
+                <div><span data-label>{name}</span><strong data-value>{dollars(value)}</strong></div>
+                <span class="bar-track" aria-hidden="true"><span data-mark style={{width: (outcomeMax ? value / outcomeMax * 100 : 0) + '%'}}></span></span>
+              </div>
+            ))}
+            <p class="chart-scale muted" data-scale>$0 – {dollars(outcomeMax)}</p>
+          </div>
+          <p class="muted small">The delayed path discounts the future closing payoff. The weighted path combines that present value with the no-deal value using your closing probability.</p>
+        </figure>
+        <p class="sr-only" id="merger-result-status" aria-live="polite"></p>
+      </section>
+    </section>
+
+    <section class="mechanism" aria-labelledby="hurdle-title">
+      <div>
+        <p class="label">Closing economics</p>
+        <h2 id="hurdle-title">What the deal has to earn</h2>
+        <p>The annual gross synergy hurdle is the amount that makes each shareholder group whole against its standalone equity at close, given the selected price and deal costs.</p>
+      </div>
+      <div>
+        <dl class="facts">
+          <div><dt>Tesla annual gross synergy hurdle</dt><dd id="tesla-hurdle">{initial.tesla.annualGrossSynergyBreakEvenBn === null ? 'Unavailable' : billions(initial.tesla.annualGrossSynergyBreakEvenBn)}</dd></div>
+          <div><dt>External SpaceX annual gross synergy hurdle</dt><dd id="spacex-hurdle">{initial.spaceX.annualGrossSynergyBreakEvenBn === null ? 'Unavailable' : billions(initial.spaceX.annualGrossSynergyBreakEvenBn)}</dd></div>
+          <div><dt>Tesla holders’ share of combined equity</dt><dd id="tesla-ownership">{percentage(initial.tesla.ownershipPct)}</dd></div>
+          <div><dt>SpaceX shares offered per Tesla share</dt><dd id="exchange-ratio">{number(initial.exchangeRatio)}</dd></div>
+          <div><dt>SpaceX shares issued to Tesla holders</dt><dd id="shares-issued">{number(initial.spaceXSharesIssuedBn)}bn</dd></div>
+          <div><dt>Tesla’s SpaceX shares retired at close</dt><dd id="shares-retired">{number(initial.teslaOwnedSpaceXSharesRetiredBn)}bn</dd></div>
+        </dl>
+        <p class="muted small">A negative hurdle means no positive synergy is needed under these terms.</p>
+        <details class="bridge">
+          <summary>Show the modeled equity bridge</summary>
+          <dl class="facts">
+            <div><dt>Standalone equity before removing overlap</dt><dd id="gross-equity">{billions(mergerDefaults.teslaEquityBn + mergerDefaults.spaceXEquityBn)}</dd></div>
+            <div><dt>Duplicated SpaceX equity removed</dt><dd id="overlap">{billions(initial.crossHoldingValueEliminatedBn)}</dd></div>
+            <div><dt>Present value of gross synergy at closing</dt><dd id="synergy">{billions(initial.grossSynergyPvBn)}</dd></div>
+            <div><dt>Present value of incremental capex at closing</dt><dd id="capex">{billions(initial.capexPvBn)}</dd></div>
+            <div><dt>Upfront integration cost</dt><dd id="integration">{billions(mergerDefaults.upfrontIntegrationCostBn)}</dd></div>
+            <div><dt>Combined equity at close</dt><dd id="combined-equity">{billions(initial.combinedEquityAtCloseBn)}</dd></div>
+          </dl>
+        </details>
+      </div>
+    </section>
+
+    <MergerVotes initialDeal={initial} />
+
+    <section id="disclosures" class="disclosures" aria-labelledby="disclosures-title">
+      <div><p class="label">Evidence checked {mergerEvidence.checkedAt}</p><h2 id="disclosures-title">What the companies disclosed</h2></div>
+      <p class="disclosure-summary">{mergerEvidence.summary}</p>
+      <div class="filings">
+        {mergerEvidence.disclosures.map(item => (
+          <article>
+            <p class="label">{item.company} · {item.date}</p>
+            <h3>{item.metric}</h3>
+            <p><strong>{item.value}</strong></p>
+            <p class="muted">{item.definition}</p>
+            <a href={item.source.url}>{item.source.label}</a>
+          </article>
+        ))}
+      </div>
+      <details>
+        <summary>Source documents</summary>
+        <ul>
+          {mergerEvidence.sources.map(source => <li><a href={source.url}>{source.label}</a></li>)}
+        </ul>
+      </details>
+    </section>
+
+    <section class="limits" aria-labelledby="limits-title">
+      <h2 id="limits-title">What the model assumes</h2>
+      <p>The economic model treats every share as an equal claim on equity. The voting comparison uses a separate set of illustrative assumptions. Taxes, transaction financing, negotiated protections, dilution beyond the stated shares and regulatory conditions are outside the scenario.</p>
+      <p>Gross synergy and incremental capex recur annually for the selected period. Closing requires the upfront integration cost. The delayed path accrues no interim shareholder cash flows. Closing odds, deal terms, standalone valuations and no-deal moves are inputs to test.</p>
+    </section>
+  </main>
+</BaseLayout>
+
+<script>
+  import { evaluateMerger, mergerDefaults, type MergerInputs, type MergerResult } from '../../lib/tesla-spacex-merger';
+
+  const form = document.querySelector<HTMLFormElement>('#merger-form');
+  const message = document.getElementById('merger-error');
+  const sides = [...document.querySelectorAll<HTMLButtonElement>('[data-side]')];
+  const switcher = document.querySelector<HTMLElement>('.side-switch');
+  const money = new Intl.NumberFormat('en-US', {style:'currency', currency:'USD', maximumFractionDigits:2, minimumFractionDigits:2});
+  const number = new Intl.NumberFormat('en-US', {maximumFractionDigits:3});
+  const dollars = (value: number) => money.format(value);
+  const billions = (value: number) => dollars(value) + 'bn';
+  const percent = (value: number) => value.toFixed(2) + '%';
+  const hurdle = (value: number | null) => value === null ? 'Unavailable' : billions(value);
+  type Owner = 'tesla' | 'spaceX';
+  let owner: Owner = 'tesla';
+  let result = evaluateMerger(mergerDefaults);
+
+  function display(id: string, value: string) {
+    const element = document.getElementById(id);
+    if (element && element.textContent !== value) element.textContent = value;
+  }
+
+  function readInputs(fields: HTMLFormElement): MergerInputs {
+    const read = (name: keyof MergerInputs) => {
+      const field = fields.elements.namedItem(name);
+      if (!(field instanceof HTMLInputElement)) throw Error('An input is missing. Reset the scenario.');
+      if (!field.validity.valid) {
+        const label = field.labels?.[0]?.textContent?.trim() || name;
+        throw Error('Enter a valid value for ' + label + '.');
+      }
+      return field.valueAsNumber;
+    };
+    return {
+      teslaEquityBn: read('teslaEquityBn'), teslaSharesBn: read('teslaSharesBn'),
+      spaceXEquityBn: read('spaceXEquityBn'), spaceXSharesBn: read('spaceXSharesBn'),
+      teslaOwnsSpaceXPct: read('teslaOwnsSpaceXPct'), premiumPct: read('premiumPct'),
+      annualGrossSynergyBn: read('annualGrossSynergyBn'), annualIncrementalCapexBn: read('annualIncrementalCapexBn'),
+      upfrontIntegrationCostBn: read('upfrontIntegrationCostBn'), synergyYears: read('synergyYears'),
+      discountRatePct: read('discountRatePct'), closeProbabilityPct: read('closeProbabilityPct'),
+      delayYears: read('delayYears'), teslaNoDealMovePct: read('teslaNoDealMovePct'),
+      spaceXNoDealMovePct: read('spaceXNoDealMovePct'),
+    };
+  }
+
+  function paintChart(id: string, values: readonly number[]) {
+    const chart = document.getElementById(id);
+    if (!chart) return;
+    const max = Math.max(...values);
+    chart.querySelectorAll<HTMLElement>('.chart-row').forEach((row, index) => {
+      const value = values[index];
+      const readout = row.querySelector('[data-value]');
+      const mark = row.querySelector<HTMLElement>('[data-mark]');
+      if (readout) readout.textContent = dollars(value);
+      if (mark) mark.style.width = (max ? value / max * 100 : 0) + '%';
+    });
+    const scale = chart.querySelector('[data-scale]');
+    if (scale) scale.textContent = '$0 – ' + dollars(max);
+  }
+
+  function paintOutcomes(modeled: MergerResult) {
+    const side = modeled[owner];
+    const name = owner === 'tesla' ? 'Tesla' : 'SpaceX';
+    display('outcome-unit', owner === 'tesla'
+      ? 'Tesla holders · USD per Tesla share'
+      : 'External SpaceX holders · USD per SpaceX share');
+    paintChart('outcomes-chart', [
+      side.noDealPerShare, side.atClosePerShare, side.delayedDealPvPerShare, side.weightedPvPerShare,
+    ]);
+    display('merger-result-status', name + ' modeled value at close is ' + dollars(side.atClosePerShare)
+      + ' per share. The probability-weighted present value is ' + dollars(side.weightedPvPerShare) + ' per share.');
+  }
+
+  function paint(modeled: MergerResult, inputs: MergerInputs) {
+    display('headline-value', dollars(modeled.tesla.atClosePerShare));
+    display('headline-note', 'Modeled at close vs. ' + dollars(modeled.offerPerTeslaShare) + ' headline offer');
+    paintChart('offer-chart', [
+      modeled.tesla.standalonePerShare, modeled.offerPerTeslaShare, modeled.tesla.atClosePerShare,
+    ]);
+    paintOutcomes(modeled);
+    display('tesla-hurdle', hurdle(modeled.tesla.annualGrossSynergyBreakEvenBn));
+    display('spacex-hurdle', hurdle(modeled.spaceX.annualGrossSynergyBreakEvenBn));
+    display('tesla-ownership', percent(modeled.tesla.ownershipPct));
+    display('exchange-ratio', number.format(modeled.exchangeRatio));
+    display('shares-issued', number.format(modeled.spaceXSharesIssuedBn) + 'bn');
+    display('shares-retired', number.format(modeled.teslaOwnedSpaceXSharesRetiredBn) + 'bn');
+    display('gross-equity', billions(inputs.teslaEquityBn + inputs.spaceXEquityBn));
+    display('overlap', billions(modeled.crossHoldingValueEliminatedBn));
+    display('synergy', billions(modeled.grossSynergyPvBn));
+    display('capex', billions(modeled.capexPvBn));
+    display('integration', billions(inputs.upfrontIntegrationCostBn));
+    display('combined-equity', billions(modeled.combinedEquityAtCloseBn));
+    window.dispatchEvent(new CustomEvent('merger-scenario-change', {detail: modeled}));
+  }
+
+  if (form && message) {
+    const render = () => {
+      try {
+        const inputs = readInputs(form);
+        result = evaluateMerger(inputs);
+        message.hidden = true;
+        paint(result, inputs);
+      } catch (error) {
+        message.textContent = (error instanceof Error ? error.message : 'The inputs could not be evaluated.')
+          + ' The chart still shows the last valid scenario.';
+        message.hidden = false;
+      }
+    };
+    form.addEventListener('input', render);
+    form.addEventListener('reset', () => requestAnimationFrame(render));
+    form.addEventListener('submit', event => event.preventDefault());
+    for (const button of sides) button.addEventListener('click', () => {
+      owner = button.dataset.side === 'spaceX' ? 'spaceX' : 'tesla';
+      sides.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+      paintOutcomes(result);
+    });
+    form.hidden = false;
+    if (switcher) switcher.hidden = false;
+    render();
+  }
+</script>
+
+<style>
+  .merger {padding-top: clamp(1.2rem, 3vw, 2.5rem); padding-bottom: 4.5rem;}
+  .crumb {font-size: .9rem; margin-bottom: 1.2rem;}
+  .hero {padding-bottom: 1.6rem;}
+  .hero h1 {font-size: clamp(2.65rem, 7vw, 6.5rem); max-width: 13ch; margin: .25rem 0 .85rem;}
+  .hero > p:last-child {font-size: clamp(1.1rem, 2vw, 1.45rem); max-width: 48ch; margin-bottom: 0;}
+  .evidence-rail {display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: .75rem 2rem; align-items: start; border-block: 1px solid var(--ink); padding-block: .95rem; margin-bottom: 1.8rem;}
+  .evidence-rail p {margin: 0;}
+  .evidence-rail .label {margin-bottom: .2rem;}
+  .workbench {display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); gap: clamp(24px, 4vw, 60px);}
+  h2 {font-size: clamp(1.9rem, 3.5vw, 2.9rem); margin: 0 0 .5rem;}
+  h3 {font-size: 1.22rem; margin: .15rem 0 .4rem;}
+  .small {font-size: .91rem; line-height: 1.5;}
+  .assumptions > p {margin: .5rem 0 1rem;}
+  .fields {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .85rem .65rem;}
+  label {display: grid; grid-template-rows: 1fr auto; align-items: end; gap: .28rem; min-width: 0; font-size: .94rem; line-height: 1.35;}
+  input, button {border: 1px solid var(--ink); border-radius: 0; background: transparent; color: var(--ink); min-height: 44px; padding: .5rem .6rem; font: inherit;}
+  input {width: 100%; min-width: 0; font-variant-numeric: tabular-nums;}
+  button {cursor: pointer;}
+  button:hover {background: #dfff5e;}
+  summary {cursor: pointer; min-height: 44px; padding-block: .55rem; font-weight: 600; text-decoration: underline; text-underline-offset: .15em;}
+  summary:focus-visible, input:focus-visible, button:focus-visible {outline: 2px solid var(--ink); outline-offset: 3px;}
+  .input-group {border-top: 1px solid var(--border); margin-top: .9rem;}
+  .input-group .fields {margin-block: .3rem .75rem;}
+  .form-actions {margin-top: .8rem;}
+  .model-error {font-weight: 600; border-top: 1px solid var(--ink); padding-top: .65rem; overflow-wrap: anywhere;}
+  .results {min-width: 0; border-left: 1px solid var(--border); padding-left: clamp(20px, 3.6vw, 54px);}
+  .result-figure {margin: 0;}
+  .result-figure .label {display: block; margin-bottom: .35rem;}
+  .main-number {font-family: var(--font-display); font-size: clamp(2.75rem, 6.2vw, 6.1rem); font-weight: 900; letter-spacing: -.07em; line-height: .98; margin: .55rem 0 .32rem; overflow-wrap: anywhere;}
+  #headline-note {margin: 0 0 1.1rem;}
+  .chart-row {border-top: 1px solid var(--border); padding: .38rem 0 .5rem;}
+  .chart-row > div {display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .2rem .8rem;}
+  .chart-row strong {font-variant-numeric: tabular-nums; overflow-wrap: anywhere;}
+  .chart-row .bar-track {height: .39rem; display: block; margin-top: .22rem; background: var(--border);}
+  [data-mark] {display: block; height: 100%; background: var(--ink);}
+  .accent [data-mark] {background: var(--accent); box-shadow: inset 0 0 0 1px var(--ink);}
+  .chart-scale {border-top: 1px solid var(--border); font-size: .85rem; margin: 0; padding-top: .2rem; text-align: right;}
+  .outcome-figure {border-top: 2px solid var(--ink); margin-top: 1.25rem; padding-top: 1rem;}
+  .outcome-head {display: flex; flex-wrap: wrap; gap: .55rem 1rem; justify-content: space-between; align-items: start;}
+  .side-switch {display: flex; margin-block: .2rem .6rem;}
+  .side-switch > button + button {border-left: 0;}
+  .side-switch button[aria-pressed="true"] {background: var(--ink); color: #f4f5ef;}
+  .mechanism,.disclosures,.limits {margin-top: clamp(2.1rem, 6vw, 4rem); border-top: 2px solid var(--ink); padding-top: 1.2rem;}
+  .mechanism {display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); gap: 1rem clamp(20px, 5vw, 60px);}
+  .mechanism p {margin: .5rem 0;}
+  .facts {margin: 0;}
+  .facts div {display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem .75rem; align-items: baseline; border-bottom: 1px solid var(--border); padding: .47rem 0;}
+  .facts dt {max-width: 85%;}
+  .facts dd {font-variant-numeric: tabular-nums; font-weight: 600; margin: 0; overflow-wrap: anywhere;}
+  .bridge {margin-top: .5rem;}
+  .edit-link {display: none;}
+  .disclosure-summary {max-width: 70ch;}
+  .filings {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 2rem; margin-top: .9rem;}
+  .filings article {border-top: 1px solid var(--border); padding: .8rem 0 1.1rem; min-width: 0;}
+  .filings article p {margin: 0 0 .4rem;}
+  .filings article a {overflow-wrap: anywhere;}
+  .limits p {max-width: 69ch; margin: .6rem 0;}
+  [hidden] {display: none !important;}
+  @media (max-width: 870px) {
+    .workbench,.mechanism {grid-template-columns: 1fr;}
+    .results {display: contents;}
+    .result-figure:first-child {grid-row: 1;}
+    .assumptions {grid-row: 2; border-top: 2px solid var(--ink); padding-top: 1rem;}
+    .outcome-figure {grid-row: 3; margin-top: 0;}
+    .edit-link {display: block; margin: -.6rem 0 .7rem; font-size: .92rem;}
+  }
+  @media (max-width: 540px) {
+    .evidence-rail,.filings {grid-template-columns: 1fr;}
+    .facts dt {max-width: none;}
+  }
+</style>

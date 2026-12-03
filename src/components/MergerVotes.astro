@@ -1,0 +1,112 @@
+---
+import { cohortVoteDefaults, evaluateCohortVotes, type MergerResult } from '../lib/tesla-spacex-merger';
+
+interface Props { initialDeal: MergerResult }
+const { initialDeal } = Astro.props;
+const initial = evaluateCohortVotes(initialDeal, cohortVoteDefaults);
+const pct = (n: number) => n.toFixed(2) + '%';
+const groups = [
+  { label:'Economic ownership', tesla:initial.teslaEconomicPct, spacex:initial.spaceXEconomicPct },
+  { label:'Voting power under these assumptions', tesla:initial.teslaVotingPct, spacex:initial.spaceXVotingPct },
+];
+---
+
+<section class="cohort-votes" id="voting" aria-labelledby="voting-title">
+  <h2 id="voting-title">Economic ownership and voting power</h2>
+  <p>The shares issued to Tesla holders determine their economic stake. Their voting power also depends on the share class they receive.</p>
+  <div class="vote-inputs" id="vote-inputs" hidden>
+    <label>Votes per new SpaceX share
+      <select id="new-share-votes">
+        <option value="1">1 · Class A-like</option>
+        <option value="10">10 · Class B-like</option>
+      </select>
+    </label>
+    <label>Votes per retired cross-held share
+      <select id="retired-share-votes">
+        <option value="1">1 · Class A-like</option>
+        <option value="10">10 · Class B-like</option>
+      </select>
+    </label>
+    <label>SpaceX votes before the deal (billions)
+      <input id="existing-spacex-votes" type="number" min="0.000001" max="10000000" step="any" value={cohortVoteDefaults.spaceXPreCloseVotesBn} required />
+    </label>
+  </div>
+  <p class="muted">The starting vote count uses reported October 15 Class A and Class B shares and their existing voting rights. Adjust it if you change the assumed share count. This example allocates votes to shareholder groups without attributing any votes to individual holders.</p>
+  <p id="vote-error" role="status" hidden></p>
+  <div id="vote-results" aria-live="polite" aria-atomic="true">
+    {groups.map((group, index) => (
+      <div class="vote-row" data-vote-row>
+        <h3>{group.label}</h3>
+        <div class="vote-bar" aria-hidden="true">
+          <span class="tesla-vote" data-segment style={{width:pct(group.tesla)}}></span>
+        </div>
+        <div class="vote-legend">
+          <span>Tesla holders <strong data-tesla={index}>{pct(group.tesla)}</strong></span>
+          <span>Continuing SpaceX holders <strong data-spacex={index}>{pct(group.spacex)}</strong></span>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  import { evaluateMerger, evaluateCohortVotes, mergerDefaults, type MergerResult } from '../lib/tesla-spacex-merger';
+  const inputs = document.querySelector<HTMLElement>('#vote-inputs');
+  const newVotes = document.querySelector<HTMLSelectElement>('#new-share-votes');
+  const retiredVotes = document.querySelector<HTMLSelectElement>('#retired-share-votes');
+  const existing = document.querySelector<HTMLInputElement>('#existing-spacex-votes');
+  const output = document.querySelector<HTMLElement>('#vote-results');
+  const error = document.querySelector<HTMLElement>('#vote-error');
+  if (inputs && newVotes && retiredVotes && existing && output && error) {
+    let deal = evaluateMerger(mergerDefaults);
+    const format = (value: number) => value.toFixed(2) + '%';
+    const render = () => {
+      try {
+        const votes = evaluateCohortVotes(deal, {
+          spaceXPreCloseVotesBn: existing.valueAsNumber,
+          newVotesPerShare: newVotes.value === '10' ? 10 : 1,
+          retiredVotesPerShare: retiredVotes.value === '10' ? 10 : 1,
+        });
+        const pairs = [[votes.teslaEconomicPct, votes.spaceXEconomicPct], [votes.teslaVotingPct, votes.spaceXVotingPct]];
+        output.querySelectorAll<HTMLElement>('[data-vote-row]').forEach((row, index) => {
+          const [tesla, spacex] = pairs[index];
+          const segment = row.querySelector<HTMLElement>('[data-segment]');
+          const left = row.querySelector('[data-tesla]');
+          const right = row.querySelector('[data-spacex]');
+          if (segment) segment.style.width = format(tesla);
+          if (left) left.textContent = format(tesla);
+          if (right) right.textContent = format(spacex);
+        });
+        output.hidden = false;
+        error.hidden = true;
+      } catch (problem) {
+        output.hidden = true;
+        error.textContent = problem instanceof Error ? problem.message : 'Could not calculate voting power.';
+        error.hidden = false;
+      }
+    };
+    window.addEventListener('merger-scenario-change', event => {
+      if (event instanceof CustomEvent && event.detail) {
+        deal = event.detail as MergerResult;
+        render();
+      }
+    });
+    inputs.addEventListener('input', render);
+    inputs.hidden = false;
+  }
+</script>
+
+<style>
+  .cohort-votes { border-top: 1px solid var(--border); margin-block: 2.5rem; padding-block-start: 1.25rem; }
+  .cohort-votes p { max-width: 78ch; }
+  .vote-inputs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .75rem; max-width: 65rem; margin-block: 1rem; }
+  .vote-inputs[hidden] { display: none; }
+  .vote-inputs label { display: grid; align-content: end; gap: .3rem; }
+  .vote-inputs input,.vote-inputs select { min-width: 0; width: 100%; min-height: 44px; border: 1px solid currentColor; background: transparent; color: inherit; padding: .4em; font: inherit; }
+  .vote-row { margin-block: 1rem; max-width: 56rem; }
+  .vote-row h3 { font: inherit; font-weight: 600; margin: 0 0 .45rem; }
+  .vote-bar { height: .9rem; background: #142e28; border: 1px solid #142e28; }
+  .tesla-vote { display: block; height: 100%; background: #dfff5e; }
+  .vote-legend { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .3rem 1rem; margin-top: .4rem; }
+  @media (max-width: 680px) { .vote-inputs { grid-template-columns: minmax(0,1fr); } }
+</style>

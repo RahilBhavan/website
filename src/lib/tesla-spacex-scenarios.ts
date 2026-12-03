@@ -39,6 +39,12 @@ export const mergerScenarios: readonly MergerScenario[] = [
     },
   },
   {
+    id: 'lower-premium',
+    label: 'Lower premium',
+    description: 'A 5% offer premium issues fewer SpaceX shares to Tesla holders. All other inputs match Baseline.',
+    inputs: { ...mergerDefaults, premiumPct: 5 },
+  },
+  {
     id: 'synergy-upside',
     label: 'Synergy upside',
     description: 'Higher annual synergies, a six-month delay and a 75% chance of closing lift the probability-weighted value.',

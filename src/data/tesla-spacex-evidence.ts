@@ -11,6 +11,14 @@ const coverShares = {
 } as const;
 
 export const mergerEvidence = {
+  teslaReferenceClose: {
+    date: '2026-12-02',
+    label: 'Dec. 2, 2026',
+    checkedAt: '2026-12-03',
+    price: 424.59,
+    source: 'https://finance.yahoo.com/quote/TSLA/history/',
+    corroboration: 'https://investor.wedbush.com/wedbush/quote/detailedquote?Symbol=nq%3Atsla',
+  },
   checkedAt: '2026-12-03',
   status: 'Special committees disclosed. No definitive terms found in the SEC filings reviewed.',
   summary: 'Both companies disclosed special committees in their October 22 quarterly filings. The SEC check through December 3 found no filed definitive agreement, exchange ratio, consideration terms, or merger voting materials. Tesla’s published December 3 annual-meeting agenda lists director elections, an advisory compensation vote, and auditor ratification.',

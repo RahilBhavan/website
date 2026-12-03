@@ -26,7 +26,7 @@ test('scenario presets replace every economic assumption and reset restores the 
   const defaults = await readAssumptions(page);
   const baselinePrice = await page.locator('#headline-value').innerText();
   const presetCount = await presets.count();
-  expect(presetCount).toBeGreaterThanOrEqual(4);
+  expect(presetCount).toBe(5);
   expect(Object.keys(defaults)).toHaveLength(15);
 
   const profiles = [];
@@ -74,6 +74,8 @@ test('TSLA impact compares all four Tesla paths to an editable reference', async
   const error = page.locator('#tsla-reference-error');
   await expect(reference).toBeEditable();
   await expect(reference).toHaveValue('');
+  await expect(reference).toHaveAccessibleDescription(/Leave blank to use modeled standalone value/);
+  await expect(reference).not.toHaveAccessibleDescription(/whole cents/);
   await expect(rows).toHaveCount(paths.length);
   await expect(rows.first().locator('[data-impact-change]')).toHaveText(/\$0\.00/);
   const offerPrices = await page.locator('#offer-chart [data-value]').allTextContents();
@@ -87,6 +89,12 @@ test('TSLA impact compares all four Tesla paths to an editable reference', async
     const change = row.locator('[data-impact-change]');
     const percent = row.locator('[data-impact-percent]');
     await expect(row.locator('[data-impact-price]')).toHaveText(teslaPrices[index]);
+    if (path === 'atClose') {
+      await expect(row.locator('[data-impact-timing]')).toHaveText('After 1 year');
+      await expect(change).toHaveText('—');
+      await expect(percent).toHaveText('—');
+      continue;
+    }
     expect(Math.abs(readNumber(await change.innerText()) - (price - manualReference))).toBeLessThanOrEqual(0.011);
     expect(Math.abs(readNumber(await percent.innerText()) - (price / manualReference - 1) * 100)).toBeLessThan(0.06);
   }
@@ -97,8 +105,34 @@ test('TSLA impact compares all four Tesla paths to an editable reference', async
   await expect(page.locator('#outcome-unit')).toContainText('SpaceX holders');
   await expect(rows.locator('[data-impact-price]')).toHaveText(teslaPrices);
 
-  await page.locator('#tsla-historical-close').click();
+  const quote = page.locator('#tsla-historical-close');
+  await quote.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#tsla-reference-status')).toContainText('historical close of $424.59');
+  await expect(page.locator('#tsla-reference-gap')).toContainText('$379.48 (-$45.11 versus the reference)');
+  await expect(rows.first().locator('[data-impact-change]')).toHaveText('-$45.11');
+  await expect(rows.first().locator('[data-impact-percent]')).toHaveText('-10.62%');
+  const closingDelay = page.locator('input[name="delayYears"]');
+  await closingDelay.fill('31');
+  await reference.fill('400');
+  await expect(page.locator('#tsla-stale')).toBeVisible();
+  await closingDelay.fill('0');
+  await expect(page.locator('#tsla-stale')).toBeHidden();
+  await expect(rows.nth(1).locator('[data-impact-change]')).toHaveText('+$24.95');
+  await quote.click();
   await expect(reference).toHaveValue('424.59');
+  await expect(page.locator('#tsla-reference-used')).toHaveText('$424.59');
+  for (const invalid of ['0.005', '1000000001']) {
+    await reference.fill(invalid);
+    await expect(error).toBeVisible();
+    await quote.click();
+    await expect(error).toBeHidden();
+  }
+  await reference.fill('0.014');
+  await expect(error).toBeVisible();
+  await expect(reference).toHaveAttribute('aria-invalid', 'true');
+  await expect(reference).toHaveAccessibleDescription(/whole cents/);
+  await expect(rows.first()).toBeVisible();
   await expect(page.locator('#tsla-reference-used')).toHaveText('$424.59');
   await reference.fill('0');
   await expect(error).toBeVisible();
@@ -119,7 +153,15 @@ for (const width of [320, 390]) {
     await page.goto(simulator);
     await expect(page.locator('#tsla-presets')).toBeVisible();
     await expect(page.locator('#tsla-impact')).toBeVisible();
+    await page.getByRole('button', {name:'Cost pressure', exact:true}).click();
+    await page.locator('#tsla-historical-close').click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    const wrapped = await page.locator('#tsla-impact-values td').evaluateAll(cells => cells.flatMap(cell => {
+      const range = document.createRange();
+      range.selectNodeContents(cell);
+      return range.getClientRects().length > 1 ? [cell.textContent] : [];
+    }));
+    expect(wrapped).toEqual([]);
   });
 }
 
@@ -135,4 +177,25 @@ test.describe('default scenario without JavaScript', () => {
     expect(teslaPrices).toHaveLength(paths.length);
     await expect(page.locator('#tsla-impact [data-impact-price]')).toHaveText(teslaPrices);
   });
+});
+
+test('preset changes reconcile to the historical benchmark without JavaScript errors', async ({page}) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', event => {
+    if (event.type() === 'error') errors.push(event.text());
+  });
+  await page.goto(simulator);
+  await page.locator('#tsla-historical-close').click();
+  for (const [id, weighted] of [
+    ['cost-pressure', '$356.01'],
+    ['delayed-close', '$338.67'],
+    ['lower-premium', '$372.33'],
+    ['synergy-upside', '$423.76'],
+  ]) {
+    await page.locator(`[data-preset="${id}"]`).click();
+    await expect(page.locator('[data-impact-row="weighted"] [data-impact-price]')).toHaveText(weighted);
+    await expect(page.locator('#tsla-reference-used')).toHaveText('$424.59');
+  }
+  expect(errors).toEqual([]);
 });

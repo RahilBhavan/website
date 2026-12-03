@@ -1,3 +1,7 @@
+import { economicDemos } from './economic-model-demos.ts';
+import { capitalDemos } from './capital-model-demos.ts';
+import { onchainDemos } from './onchain-model-demos.ts';
+import { bitcoinAccessDemos } from './bitcoin-access-model-demo.ts';
 import { macroSignalDemos } from './macro-signal-model-demos.ts';
 import { strategyCreditDemos } from './strategy-credit-model-demos.ts';
 import { defiRiskDemos } from './defi-risk-model-demos.ts';
@@ -48,6 +52,10 @@ function debtRatio(growth: number, shock: number, years: number): number {
 }
 
 const demos = {
+  ...economicDemos,
+  ...capitalDemos,
+  ...onchainDemos,
+  ...bitcoinAccessDemos,
   ...macroSignalDemos,
   ...strategyCreditDemos,
   ...defiRiskDemos,

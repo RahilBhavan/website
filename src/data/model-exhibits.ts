@@ -1,3 +1,8 @@
+import { bitcoinExhibits } from '../lib/bitcoin-model-demos.ts';
+import { defiExhibits } from '../lib/defi-model-demos.ts';
+import { ethereumExhibits } from '../lib/ethereum-model-demos.ts';
+import { portfolioExhibits } from '../lib/portfolio-model-demos.ts';
+
 // Public-facing summaries of specific model exhibits. The archived inputs and
 // private dashboard metadata are separate from this publication.
 export const exhibits = [
@@ -91,6 +96,10 @@ export const exhibits = [
     method: 'Multiply gas and blob gas by their quoted prices, convert gwei to ETH, and compare modeled revenue with total daily costs.',
     limit: 'The case models one day of synthetic activity. It is separate from the observed Base posting example.',
   },
+  ...bitcoinExhibits,
+  ...defiExhibits,
+  ...ethereumExhibits,
+  ...portfolioExhibits,
 ] as const;
 
 export const publicResources = [

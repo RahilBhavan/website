@@ -1,3 +1,7 @@
+import { bitcoinDemos } from './bitcoin-model-demos.ts';
+import { defiDemos } from './defi-model-demos.ts';
+import { ethereumDemos } from './ethereum-model-demos.ts';
+import { portfolioDemos } from './portfolio-model-demos.ts';
 import { input, number, paymentFactor, percent, select, usd, type Demo, type Result } from './model-demo-types.ts';
 import { additionalDemos } from './additional-model-demos.ts';
 
@@ -42,6 +46,10 @@ function debtRatio(growth: number, shock: number, years: number): number {
 
 const demos = {
   ...additionalDemos,
+  ...bitcoinDemos,
+  ...defiDemos,
+  ...ethereumDemos,
+  ...portfolioDemos,
   strategy: {
     chart: 'Funding at the cutoff (USD)',
     controls: [

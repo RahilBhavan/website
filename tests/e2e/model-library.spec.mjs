@@ -13,6 +13,9 @@ test('the featured model compares the starting case with an edited scenario', as
   await featured.getByRole('button', { name: 'Reset' }).click();
   await expect(shock).toHaveValue('100');
   await expect(featured.getByText('Started at 115.03%', { exact: true })).toBeHidden();
+  await featured.getByText('Growth and forecast year', { exact: true }).click();
+  await featured.getByRole('spinbutton', { name: 'End fiscal year' }).fill('2028');
+  await expect(featured.locator('figcaption')).toContainText('FY2028');
 });
 
 test('a phone visitor can filter the exhibit list and immediately edit the mortgage rate', async ({ page }) => {

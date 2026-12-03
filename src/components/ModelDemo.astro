@@ -14,6 +14,7 @@ const alternative = firstControl?.kind === 'select' ? firstControl.options[1] : 
 const presets = modelPresets[id] ?? (alternative ? [[alternative.label, { [firstControl.name]: alternative.value }]] : []);
 const primaryControls = featured ? demo.controls.filter(control => control.name === 'shock') : demo.controls;
 const advancedControls = featured ? demo.controls.filter(control => control.name !== 'shock') : [];
+const forecastYear = advancedControls.find(control => control.name === 'year' && control.kind === 'number');
 const Container = featured ? 'div' : 'details';
 const action = calculator ? 'Change assumptions' : 'Explore the evidence';
 ---
@@ -26,17 +27,19 @@ const action = calculator ? 'Change assumptions' : 'Explore the evidence';
         <label>
           {featured ? 'Rate increase (basis points)' : control.label}
           {control.kind === 'number'
-            ? <input name={control.name} type="number" value={control.initial} min={control.min} max={control.max} step={control.step} required />
+            ? <input name={control.name} type="number" value={control.initial} min={control.min} max={control.max} step={control.step} aria-describedby={featured ? `${id}-rate-unit` : undefined} required />
             : <select name={control.name} required>
                 {control.options.map(option => <option value={option.value}>{option.label}</option>)}
               </select>}
         </label>
       ))}
+      {featured && <small id={`${id}-rate-unit`}>100 basis points = 1 percentage point</small>}
     </div>
     <p class="input-message" data-error role="status" hidden></p>
     <figure class="live-chart">
       <figcaption>
-        <strong>{demo.chart}</strong><span data-scale>{scale.label}</span>
+        <strong>{demo.chart}{forecastYear?.kind === 'number' && <> · FY<span data-forecast-year>{forecastYear.initial}</span></>}</strong>
+        <span data-scale>{scale.label}</span>
       </figcaption>
       <dl aria-live="polite" aria-atomic="true" data-values>
         {initial.map(([label, value, amount]) => (
@@ -90,6 +93,7 @@ const action = calculator ? 'Change assumptions' : 'Explore the evidence';
     const form = panel.querySelector('form');
     const cells = panel.querySelectorAll<HTMLElement>('[data-value]');
     const scaleLabel = panel.querySelector<HTMLElement>('[data-scale]');
+    const forecastLabel = panel.querySelector<HTMLElement>('[data-forecast-year]');
     const error = panel.querySelector<HTMLElement>('[data-error]');
     const share = panel.querySelector<HTMLButtonElement>('[data-share]');
     const shareStatus = panel.querySelector<HTMLElement>('[data-share-status]');
@@ -137,6 +141,7 @@ const action = calculator ? 'Change assumptions' : 'Explore the evidence';
       }
       error.hidden = true;
       const inputs = getInputs();
+      if (forecastLabel && forecastLabel.textContent !== inputs.year) forecastLabel.textContent = inputs.year;
       const results = demo.calculate(inputs);
       const scale = plotScale(results);
       if (scaleLabel) scaleLabel.textContent = scale.label;
@@ -190,6 +195,7 @@ const action = calculator ? 'Change assumptions' : 'Explore the evidence';
   .featured { border: 0; margin: 0; padding: 0; }
   .featured form { margin-top: 0; }
   .featured .fields > label { max-width: 20rem; }
+  .featured .fields > small { flex-basis: 100%; color: var(--secondary); }
   .featured .live-chart dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 .65rem; }
   .featured .live-chart dl div { grid-template-columns: 1fr; gap: .2rem; }
   .featured .live-chart dl div:last-child { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: .4rem; }

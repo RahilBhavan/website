@@ -1,73 +1,127 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import catalog from '../data/model-catalog.json';
+import { exhibits, publicResources } from '../data/model-exhibits';
 
 export const prerender = true;
 
-const description = 'An index of my economics, crypto and Strategy models, with public exhibits, workbooks and reproducible code.';
-const groups = [
-  {
-    title: 'Economics',
-    summary: 'Macro Lab studies the Treasury term premium, bank reserve scarcity, stablecoin demand for Treasury bills, downside growth risk and GDP nowcasting. The lab uses data vintages so a replay uses observations available at the time.',
-    entries: [
-      ['Treasury bill exposure', 'Study tokenized Treasury fund exposure, returns and redemption mechanics.', '/projects/openeden-rwa-intelligence-suite'],
-    ],
-  },
-  {
-    title: 'Bitcoin and crypto',
-    summary: 'Models for how a loan, fund or treasury behaves when prices, funding or liquidity change.',
-    entries: [
-      ['Digital asset treasury accretion', 'Compare how financings change net coins per share at Strategy, BitMine and SharpLink.', '/projects/dat-accretion-monitor'],
-      ['MARA secured credit', 'Trace the effect of lower bitcoin collateral values on the secured revolver.', '/projects/mara-credit-case'],
-      ['Coinbase revenue bridge', 'Trace how trading, stablecoins and other business lines contribute to revenue.', '/projects/coin-revenue-bridge'],
-    ],
-  },
-  {
-    title: 'Strategy (MSTR)',
-    summary: 'Models for the capital structure of a company that funds bitcoin purchases with common stock, preferred stock and convertibles.',
-    entries: [
-      ['Credit dashboard', 'Read the published exhibit on BTC price thresholds, liquidation order and upcoming cash calls.', '/tools/strategy-credit'],
-      ['Preferred coverage workbook', 'Change workbook assumptions to test how cash, common issuance and bitcoin sales cover preferred dividends.', '/projects/strategy-preferred-coverage-model-dividend-runway'],
-      ['Capital markets toolkit', 'Find code and worked examples for issuance costs, fair-value earnings, credit pricing, dividend accrual and the filing ledger.', '/projects/strategy-capital-markets-toolkit'],
-      ['Funding exhaustion simulation', 'Run the open-source Monte Carlo with different funding assumptions.', 'https://github.com/RahilBhavan/strategy-coverage-montecarlo'],
-      ['STRC rate controller', 'Replay monthly rate decisions and stress-test how the preferred might respond.', 'https://github.com/RahilBhavan/strc-rate-controller'],
-    ],
-  },
-];
+const description = 'Explore Rahil Bhavan’s research models across Strategy financing, Bitcoin, Ethereum, macro, credit, portfolio risk and tokenized assets.';
+const groups = Object.entries(catalog);
+const count = groups.reduce((sum, [, titles]) => sum + titles.length, 0);
 ---
 
-<BaseLayout title="Models" description={description}>
-  <main id="main" class="wrap page">
-    <h1>Models</h1>
-    <p class="intro">My research models in economics, crypto and Strategy. Open a public exhibit, download a workbook through its project page, or follow the code to reproduce a run.</p>
-    <nav aria-label="Model areas">
-      {groups.map(({ title }, index) => <a href={`#area-${index}`}>{title}</a>)}
-    </nav>
-
-    {groups.map(({ title, summary, entries }, index) => (
-      <section id={`area-${index}`} aria-labelledby={`heading-${index}`}>
-        <h2 id={`heading-${index}`}>{title}</h2>
-        <p>{summary}</p>
-        <ul>
-          {entries.map(([name, details, href]) => (
-            <li>
-              <h3><a href={href}>{name}</a></h3>
-              <p>{details}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-    ))}
+<BaseLayout title="Model library" description={description}>
+  <main id="main" class="wrap-wide page">
+    <header class="intro">
+      <p class="label">Financial research</p>
+      <h1>Model library</h1>
+      <p>A collection of models and research tools for asking what changes when a funding deadline, market assumption or data cutoff moves.</p>
+      <nav class="jump" aria-label="On this page">
+        <a href="#examples">Worked examples</a>
+        <a href="#resources">Public tools and code</a>
+        <a href="#catalog">Browse all {count} entries</a>
+      </nav>
+    </header>
+    <section id="examples" aria-labelledby="examples-heading">
+      <h2 id="examples-heading">Worked examples</h2>
+      <div class="exhibits">
+        {exhibits.map((item) => (
+          <article id={item.id}>
+            <p class="label">{item.area} · {item.basis}</p>
+            <h3>{item.question}</h3>
+            <p class="result">{item.result}</p>
+            <details>
+              <summary>Method and limits</summary>
+              <p>{item.method}</p>
+              <p class="muted">{item.limit}</p>
+              {'source' in item && <p><a href={item.source[1]}>{item.source[0]}</a></p>}
+            </details>
+          </article>
+        ))}
+      </div>
+    </section>
+    <section id="resources" aria-labelledby="resources-heading">
+      <h2 id="resources-heading">Public tools and code</h2>
+      {publicResources.map(({ title, summary, entries }, index) => (
+        <section class="group" id={`area-${index}`} aria-labelledby={`heading-${index}`}>
+          <h3 id={`heading-${index}`}>{title}</h3>
+          <p class="muted">{summary}</p>
+          <ul class="resource-list">
+            {entries.map(([name, details, href]) => (
+              <li><a href={href}>{name}</a><p>{details}</p></li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </section>
+    <section id="catalog" aria-labelledby="catalog-heading">
+      <h2 id="catalog-heading">Research catalog</h2>
+      <p class="muted">Catalog snapshot from December 3, 2026. Entries include models, research replays and supporting tools. Results above use fixed examples.</p>
+      <div data-search-box hidden>
+        <label for="model-search">Search the catalog</label>
+        <input id="model-search" type="search" autocomplete="off" placeholder="Try Treasury, Bitcoin or collateral" />
+        <p data-count aria-live="polite"></p>
+      </div>
+      {groups.map(([name, titles]) => (
+        <section class="group" data-group={name}>
+          <h3>{name}</h3>
+          <ul>{titles.map((title) => <li data-model>{title}</li>)}</ul>
+        </section>
+      ))}
+    </section>
   </main>
 </BaseLayout>
 
+<script>
+  const controls = document.querySelector<HTMLElement>('[data-search-box]');
+  const search = document.querySelector<HTMLInputElement>('#model-search');
+  const count = document.querySelector<HTMLElement>('[data-count]');
+  if (controls && search && count) {
+    const groups = [...document.querySelectorAll<HTMLElement>('[data-group]')].map(group => ({
+      group,
+      name: (group.dataset.group ?? '').toLowerCase(),
+      entries: [...group.querySelectorAll<HTMLElement>('[data-model]')],
+    }));
+    controls.hidden = false;
+    search.addEventListener('input', () => {
+      const query = search.value.trim().toLowerCase();
+      let total = 0;
+      for (const { group, name, entries } of groups) {
+        let visible = 0;
+        for (const entry of entries) {
+          entry.hidden = !name.includes(query) && !(entry.textContent ?? '').toLowerCase().includes(query);
+          visible += Number(!entry.hidden);
+        }
+        group.hidden = visible === 0;
+        total += visible;
+      }
+      count.textContent = query ? (total ? `${total} matching ${total === 1 ? 'entry' : 'entries'}` : 'No matching entries.') : '';
+    });
+  }
+</script>
+
 <style>
-  h1 { margin-bottom: 1rem; }
-  .intro { max-width: 66ch; }
-  nav { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: 1.5rem 0 2.5rem; }
-  section { margin-bottom: 2.5rem; scroll-margin-top: 5rem; }
-  section > p { max-width: 66ch; }
-  ul { list-style: none; padding: 0; border-top: 1px solid var(--border); }
-  li { padding: .9rem 0; border-bottom: 1px solid var(--border); }
-  li h3 { font-size: 1.13rem; margin: 0 0 .25rem; }
-  li p { margin: 0; }
+  .intro { margin-bottom: 2.5rem; max-width: 65ch; }
+  .intro p { margin-block: .7rem; }
+  .jump { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; margin-top: 1rem; }
+  .exhibits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2rem; margin-block: 1rem 3rem; }
+  article { border-top: 1px solid var(--border); padding-block: 1rem 1.5rem; }
+  article h3 { margin: .35rem 0 .6rem; }
+  article .result { font-weight: 600; }
+  article .label { margin: 0; }
+  details { margin-top: .6rem; }
+  details p { margin: .7rem 0; }
+  summary { cursor: pointer; text-decoration: underline; text-underline-offset: .15em; }
+  #model-search { display: block; width: min(100%, 28rem); margin-top: .35rem; padding: .6em; color: inherit; background: transparent; border: 1px solid currentColor; font: inherit; }
+  [data-count]:empty { display: none; }
+  .group { border-top: 1px solid var(--border); padding-block: 1rem; }
+  .group ul { columns: 2; gap: 2rem; padding-left: 1.15rem; }
+  .group .resource-list { columns: 1; }
+  .resource-list p { margin-block: .2rem .65rem; }
+  #resources { margin-bottom: 2rem; }
+  .group li { break-inside: avoid; margin-bottom: .4rem; }
+  @media (max-width: 700px) {
+    .exhibits { grid-template-columns: 1fr; }
+    .group ul { columns: 1; }
+  }
 </style>

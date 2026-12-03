@@ -136,7 +136,7 @@ const writing = groupWriting(await getCollection('blog', ({ data }) => !data.dra
       <div class="wrap-wide">
         <div class="wb-head">
           <h2 id="wb-title">Workbench</h2>
-          <p>Small tools you can run here. Each one says what it was checked against.</p>
+          <p>Small tools you can run here. Browse the <a href="/models">economics, crypto and Strategy models</a> for public exhibits, workbooks and code.</p>
         </div>
         <article class="tool" id="rack-current" aria-labelledby="rk-title">
           <div>
@@ -597,6 +597,9 @@ const writing = groupWriting(await getCollection('blog', ({ data }) => !data.dra
   .wb-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 3rem; margin-bottom: 2rem; }
   .wb-head h2 { color: var(--canvas); font-size: clamp(3rem, 6vw, 5rem); font-weight: 900; letter-spacing: -0.045em; line-height: 0.95; margin: 0; }
   .wb-head p { margin: 0; max-width: 40ch; font-size: 1.125rem; }
+  .wb-head a { color: var(--canvas); text-decoration: underline; }
+  .wb-head a:hover { color: var(--accent); background: transparent; }
+  .wb-head a:focus-visible { outline-color: var(--accent); }
   .tool {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+export const prerender = true;
+
+const description = 'An index of my economics, crypto and Strategy models, with public exhibits, workbooks and reproducible code.';
+const groups = [
+  {
+    title: 'Economics',
+    summary: 'Macro Lab studies the Treasury term premium, bank reserve scarcity, stablecoin demand for Treasury bills, downside growth risk and GDP nowcasting. The lab uses data vintages so a replay uses observations available at the time.',
+    entries: [
+      ['Treasury bill exposure', 'Study tokenized Treasury fund exposure, returns and redemption mechanics.', '/projects/openeden-rwa-intelligence-suite'],
+    ],
+  },
+  {
+    title: 'Bitcoin and crypto',
+    summary: 'Models for how a loan, fund or treasury behaves when prices, funding or liquidity change.',
+    entries: [
+      ['Digital asset treasury accretion', 'Compare how financings change net coins per share at Strategy, BitMine and SharpLink.', '/projects/dat-accretion-monitor'],
+      ['MARA secured credit', 'Trace the effect of lower bitcoin collateral values on the secured revolver.', '/projects/mara-credit-case'],
+      ['Coinbase revenue bridge', 'Trace how trading, stablecoins and other business lines contribute to revenue.', '/projects/coin-revenue-bridge'],
+    ],
+  },
+  {
+    title: 'Strategy (MSTR)',
+    summary: 'Models for the capital structure of a company that funds bitcoin purchases with common stock, preferred stock and convertibles.',
+    entries: [
+      ['Credit dashboard', 'Read the published exhibit on BTC price thresholds, liquidation order and upcoming cash calls.', '/tools/strategy-credit'],
+      ['Preferred coverage workbook', 'Change workbook assumptions to test how cash, common issuance and bitcoin sales cover preferred dividends.', '/projects/strategy-preferred-coverage-model-dividend-runway'],
+      ['Capital markets toolkit', 'Find code and worked examples for issuance costs, fair-value earnings, credit pricing, dividend accrual and the filing ledger.', '/projects/strategy-capital-markets-toolkit'],
+      ['Funding exhaustion simulation', 'Run the open-source Monte Carlo with different funding assumptions.', 'https://github.com/RahilBhavan/strategy-coverage-montecarlo'],
+      ['STRC rate controller', 'Replay monthly rate decisions and stress-test how the preferred might respond.', 'https://github.com/RahilBhavan/strc-rate-controller'],
+    ],
+  },
+];
+---
+
+<BaseLayout title="Models" description={description}>
+  <main id="main" class="wrap page">
+    <h1>Models</h1>
+    <p class="intro">My research models in economics, crypto and Strategy. Open a public exhibit, download a workbook through its project page, or follow the code to reproduce a run.</p>
+    <nav aria-label="Model areas">
+      {groups.map(({ title }, index) => <a href={`#area-${index}`}>{title}</a>)}
+    </nav>
+
+    {groups.map(({ title, summary, entries }, index) => (
+      <section id={`area-${index}`} aria-labelledby={`heading-${index}`}>
+        <h2 id={`heading-${index}`}>{title}</h2>
+        <p>{summary}</p>
+        <ul>
+          {entries.map(([name, details, href]) => (
+            <li>
+              <h3><a href={href}>{name}</a></h3>
+              <p>{details}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </main>
+</BaseLayout>
+
+<style>
+  h1 { margin-bottom: 1rem; }
+  .intro { max-width: 66ch; }
+  nav { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: 1.5rem 0 2.5rem; }
+  section { margin-bottom: 2.5rem; scroll-margin-top: 5rem; }
+  section > p { max-width: 66ch; }
+  ul { list-style: none; padding: 0; border-top: 1px solid var(--border); }
+  li { padding: .9rem 0; border-bottom: 1px solid var(--border); }
+  li h3 { font-size: 1.13rem; margin: 0 0 .25rem; }
+  li p { margin: 0; }
+</style>

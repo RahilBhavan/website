@@ -78,6 +78,39 @@ test('the homepage Workbench leads directly to an open model', async ({ page }) 
   await expect(page.locator('#macro').getByRole('spinbutton', { name: /rate increase/i })).toBeVisible();
 });
 
+test('keyboard navigation lands on the index and continues through a model at 320px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto('/models');
+  const jump = page.getByRole('link', { name: 'Find an interactive model' });
+  await jump.focus();
+  await page.keyboard.press('Enter');
+  const index = page.locator('#examples');
+  await expect(index).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(index.getByRole('link', { name: /browse all/i })).toBeFocused();
+  await page.keyboard.press('Tab');
+  const search = index.getByLabel('Search interactive models');
+  await expect(search).toBeFocused();
+  await page.keyboard.type('mortgage');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(index.getByRole('link', { name: /can i afford this mortgage/i })).toBeFocused();
+  await page.keyboard.press('Enter');
+  const mortgage = page.locator('#housing');
+  await expect(mortgage).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(mortgage.locator('summary').first()).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  const rate = mortgage.getByRole('spinbutton', { name: 'Annual mortgage rate (%)' });
+  await expect(rate).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(rate).toHaveValue('6.13');
+  await expect(mortgage.getByText('Started at $2,911', { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
 test('the baseline and linked model navigation remain readable without JavaScript', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
   try {
@@ -88,7 +121,8 @@ test('the baseline and linked model navigation remain readable without JavaScrip
     await expect(index.getByLabel('Search interactive models')).toBeHidden();
     await index.getByRole('link', { name: /can i afford this mortgage/i }).click();
     const mortgage = page.locator('#housing');
-    await mortgage.getByText('Change assumptions', { exact: true }).click();
+    await mortgage.getByText('Starting results', { exact: true }).click();
+    await expect(mortgage.getByRole('spinbutton')).toHaveCount(0);
     await expect(mortgage.getByText('$2,911', { exact: true })).toBeVisible();
   } finally {
     await context.close();

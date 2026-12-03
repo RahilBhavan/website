@@ -20,7 +20,9 @@ const action = calculator ? 'Change assumptions' : 'Explore the evidence';
 ---
 
 <Container class:list={['model-demo', { featured }]} data-model-demo={id}>
-  {!featured && <summary>{action}</summary>}
+  {!featured && <summary>
+    <span data-static-summary>Starting results</span><span data-enhance hidden>{action}</span>
+  </summary>}
   <form data-controls>
     <div class="fields" data-enhance hidden>
       {primaryControls.map(control => (
@@ -180,7 +182,8 @@ const action = calculator ? 'Change assumptions' : 'Explore the evidence';
         fallbackInput.select();
       }
     });
-    for (const control of form.querySelectorAll<HTMLElement>('[data-enhance]')) control.hidden = false;
+    for (const control of panel.querySelectorAll<HTMLElement>('[data-enhance]')) control.hidden = false;
+    panel.querySelector('[data-static-summary]')?.setAttribute('hidden', '');
     restore();
     window.addEventListener('hashchange', restore);
   }

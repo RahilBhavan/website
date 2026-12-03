@@ -36,7 +36,7 @@ const topics = [...new Set(menu.map(item => item.topic))].sort();
       <a href="#examples">Find an interactive model</a>
     </header>
     <ModelExhibit item={featured} featured />
-    <section id="examples" class="model-index" aria-labelledby="examples-heading">
+    <section id="examples" class="model-index" aria-labelledby="examples-heading" tabindex="-1">
       <div class="index-head">
         <h2 id="examples-heading">Find a model to try</h2>
         <a href="#catalog">Browse all {count} research entries</a>

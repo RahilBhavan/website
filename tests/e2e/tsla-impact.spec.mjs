@@ -164,24 +164,48 @@ for (const width of [320, 390, 401, 430]) {
     for (const preset of ['Baseline', 'Cost pressure', 'Delayed close', 'Lower premium', 'Synergy upside']) {
       await page.getByRole('button', { name: preset, exact: true }).click();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-      const wrapped = await page.locator('#tsla-impact-values td').evaluateAll(cells => cells.flatMap(cell => {
+      const wrappedOrBleed = await page.locator('#tsla-impact-values td').evaluateAll(cells => cells.flatMap(cell => {
         const range = document.createRange();
         range.selectNodeContents(cell);
-        return range.getClientRects().length > 1 ? [cell.textContent] : [];
+        const rects = range.getClientRects();
+        const box = cell.getBoundingClientRect();
+        const bleed = rects.length > 0 && (rects[0].left < box.left - 1 || rects[0].right > box.right + 1);
+        return (rects.length > 1 || bleed) ? [cell.textContent] : [];
       }));
-      expect(wrapped).toEqual([]);
+      expect(wrappedOrBleed).toEqual([]);
     }
+    // Extreme $1B reference stays contained inside its own cell without column overlap or page overflow.
+    await page.locator('#tsla-reference').fill('1000000000');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    const extremeBleed = await page.locator('#tsla-impact-values td').evaluateAll(cells => cells.flatMap(cell => {
+      const range = document.createRange();
+      range.selectNodeContents(cell);
+      const rects = range.getClientRects();
+      const box = cell.getBoundingClientRect();
+      return rects.length > 0 && (rects[0].left < box.left - 1 || rects[0].right > box.right + 1) ? [cell.textContent] : [];
+    }));
+    expect(extremeBleed).toEqual([]);
   });
 }
 
-test('mutual win frontier updates when switching presets', async ({ page }) => {
+test('mutual win frontier updates ticks, crossover, and unavailable state dynamically', async ({ page }) => {
   await page.goto(simulator);
   const summary = page.locator('#frontier-summary');
   await expect(summary).toContainText('Tesla gains at close');
   await page.getByRole('button', { name: 'Lower premium', exact: true }).click();
-  await expect(summary).toContainText('Both shareholder groups gain at close');
+  await expect(summary).toContainText('Both shareholder groups are at or above break-even at close');
   await page.getByRole('button', { name: 'Cost pressure', exact: true }).click();
-  await expect(summary).toContainText('Both shareholder groups lose at close');
+  await expect(summary).toContainText('Both shareholder groups lose economic value at close');
+  await expect(page.locator('#frontier-tsla-tag')).toContainText('40.9%');
+
+  // High custom premium rescales rendered X-axis ticks to match coordinates.
+  await page.locator('input[name="premiumPct"]').fill('60');
+  await expect(page.locator('[data-xtick-label]').last()).toHaveText('60%');
+
+  // Zero-year operating horizon hides stale plot geometry and shows unavailable notice.
+  await page.locator('input[name="synergyYears"]').fill('0');
+  await expect(page.locator('#frontier-plot-geometry')).toBeHidden();
+  await expect(page.locator('#frontier-unavailable')).toBeVisible();
 });
 
 test.describe('default scenario without JavaScript', () => {

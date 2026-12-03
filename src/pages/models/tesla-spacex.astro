@@ -162,6 +162,7 @@ const description = 'An all-stock Tesla–SpaceX merger scenario. Change the off
           <p class="muted small" id="tsla-reference-gap" hidden></p>
           <p class="model-error" id="tsla-stale" role="status" hidden>Showing the last valid scenario. Correct the deal assumptions to update these values.</p>
           <p class="sr-only" id="tsla-reference-status" role="status"></p>
+          <div class="impact-table-wrap">
           <table id="tsla-impact-values">
             <thead><tr><th scope="col">Scenario path</th><th scope="col">Value</th><th scope="col">Change ($)</th><th scope="col">Change (%)</th></tr></thead>
             <tbody>
@@ -179,6 +180,7 @@ const description = 'An all-stock Tesla–SpaceX merger scenario. Change the off
               ))}
             </tbody>
           </table>
+          </div>
           <p class="muted small">Stock consideration at close is the modeled value of the SpaceX shares received per original TSLA share at closing (undiscounted when closing is delayed). When closing is delayed, dashes omit unadjusted changes against today’s reference; use the delayed present value row instead. The model treats the no-deal payoff as a valuation-date value and discounts only the closing leg. All figures are scenario valuations, not a trading forecast. The reference does not change the deal math.</p>
         </section>
         <figure class="result-figure outcome-figure">
@@ -496,34 +498,28 @@ const description = 'An all-stock Tesla–SpaceX merger scenario. Change the off
   .preset-buttons {display: flex; flex-wrap: wrap; gap: .4rem;}
   .preset-buttons [aria-pressed="true"] {background: var(--ink); color: var(--canvas);}
   #tsla-preset-description, .preset-scope {margin: .5rem 0 0;}
-  #tsla-impact {border-top: 1px solid var(--ink); padding-top: 1rem; margin-top: 1.35rem;}
+  #tsla-impact {border-top: 1px solid var(--ink); padding-top: 1rem; margin-top: 1.35rem; min-width: 0;}
   #tsla-impact h2 {margin: .15rem 0 .5rem;}
   #tsla-reference-control label {display: block; font-weight: 600; margin-top: .75rem; margin-bottom: .45rem;}
   #tsla-reference {max-width: 12rem;}
   .close-reference {display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .75rem; font-size: .88rem; margin-top: .5rem;}
-  #tsla-impact-values {width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin-block: .75rem; table-layout: fixed;}
-  #tsla-impact-values th, #tsla-impact-values td {padding: .55rem .25rem; border-bottom: 1px solid var(--border);}
+  .impact-table-wrap {overflow-x: auto; max-width: 100%; margin-block: .75rem;}
+  #tsla-impact-values {width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin-block: 0; table-layout: auto;}
+  #tsla-impact-values th, #tsla-impact-values td {padding: .55rem .35rem; border-bottom: 1px solid var(--border);}
   #tsla-impact-values th:first-child {text-align: left; padding-left: 0; width: 37%;}
-  #tsla-impact-values th:not(:first-child), #tsla-impact-values td {text-align: right;}
-  #tsla-impact-values td {font-family: var(--font-mono); font-size: .88rem; white-space: nowrap;}
-  #tsla-impact-values th:nth-child(2) {width: 21%;}
-  #tsla-impact-values th:nth-child(3) {width: 22%;}
-  #tsla-impact-values th:nth-child(4) {width: 20%;}
+  #tsla-impact-values th:not(:first-child), #tsla-impact-values td {text-align: right; white-space: nowrap;}
+  #tsla-impact-values td {font-family: var(--font-mono); font-size: .88rem;}
   #tsla-impact-values thead, #tsla-impact-values tbody th {font-size: .88rem;}
   .impact-timing {display: block; font-weight: 400; color: var(--secondary); font-size: .82rem;}
   #tsla-impact-values tr:last-child {font-weight: 600;}
   @media (max-width: 540px) {
-    #tsla-impact-values th, #tsla-impact-values td {padding-inline: .18rem; font-size: .78rem;}
+    #tsla-impact-values th, #tsla-impact-values td {padding-inline: .22rem; font-size: .78rem;}
     #tsla-impact-values td {font-size: .76rem;}
     .impact-timing {font-size: .74rem;}
   }
   @media (max-width: 360px) {
-    #tsla-impact-values th, #tsla-impact-values td {padding-inline: .1rem; font-size: .72rem;}
+    #tsla-impact-values th, #tsla-impact-values td {padding-inline: .14rem; font-size: .72rem;}
     #tsla-impact-values td {font-size: .68rem;}
-    #tsla-impact-values th:first-child {width: 34%;}
-    #tsla-impact-values th:nth-child(2) {width: 22%;}
-    #tsla-impact-values th:nth-child(3) {width: 23%;}
-    #tsla-impact-values th:nth-child(4) {width: 21%;}
   }
 
   .merger {padding-top: clamp(1.2rem, 3vw, 2.5rem); padding-bottom: 4.5rem;}

@@ -137,10 +137,14 @@ test('win frontier classifies two-sided outcomes and matches analytical SpaceX b
   near(at20.spaceXBreakEvenNetBn, 300);
   near(at5.spaceXBreakEvenNetBn, 75);
   near(at20.teslaBreakEvenNetBn, -1000 * (0.2 / 1.2));
+  assert.ok(baseline.teslaZeroCrossoverPct !== null);
+  near(baseline.teslaZeroCrossoverPct, 7.694318805, 1e-4);
   const bothWin = evaluateWinFrontier({...mergerDefaults, annualGrossSynergyBn: 65});
   assert.equal(bothWin.currentZone, 'both-win');
   const lowerPremiumWin = evaluateWinFrontier({...mergerDefaults, premiumPct: 5});
   assert.equal(lowerPremiumWin.currentZone, 'both-win');
   const bothLose = evaluateWinFrontier({...mergerDefaults, annualGrossSynergyBn: 15, annualIncrementalCapexBn: 35, upfrontIntegrationCostBn: 75});
   assert.equal(bothLose.currentZone, 'both-lose');
+  assert.ok(bothLose.teslaZeroCrossoverPct !== null);
+  near(bothLose.teslaZeroCrossoverPct, 40.8569438, 1e-4);
 });

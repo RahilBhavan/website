@@ -249,7 +249,12 @@ export type FrontierPoint = {
   spaceXBreakEvenSynergyBn: number | null;
 };
 
-export type FrontierZone = 'both-win' | 'tesla-only' | 'spacex-only' | 'both-lose';
+export type FrontierZone =
+  | 'both-win'
+  | 'both-breakeven'
+  | 'tesla-only'
+  | 'spacex-only'
+  | 'both-lose';
 
 export type WinFrontierResult = {
   points: FrontierPoint[];
@@ -258,6 +263,7 @@ export type WinFrontierResult = {
   currentAnnualGrossSynergyBn: number;
   currentTeslaBreakEvenSynergyBn: number | null;
   currentSpaceXBreakEvenSynergyBn: number | null;
+  teslaZeroCrossoverPct: number | null;
 };
 
 export const defaultFrontierPremiums = [0, 5, 10, 15, 20, 25, 30] as const;
@@ -277,15 +283,29 @@ export function evaluateWinFrontier(
       spaceXBreakEvenSynergyBn: modeled.spaceX.annualGrossSynergyBreakEvenBn,
     };
   });
-  const teslaWins = current.tesla.atCloseGainBn >= -1e-9;
-  const spaceXWins = current.spaceX.atCloseGainBn >= -1e-9;
-  const currentZone: FrontierZone = teslaWins && spaceXWins
-    ? 'both-win'
-    : teslaWins
-      ? 'tesla-only'
-      : spaceXWins
-        ? 'spacex-only'
-        : 'both-lose';
+  const eps = 1e-6;
+  const tGain = current.tesla.atCloseGainBn;
+  const sGain = current.spaceX.atCloseGainBn;
+  const currentZone: FrontierZone =
+    Math.abs(tGain) <= eps && Math.abs(sGain) <= eps
+      ? 'both-breakeven'
+      : tGain >= -eps && sGain >= -eps
+        ? 'both-win'
+        : tGain > eps
+          ? 'tesla-only'
+          : sGain > eps
+            ? 'spacex-only'
+            : 'both-lose';
+
+  // Exact offer premium (%) where Tesla's break-even annual gross synergy crosses $0/yr:
+  // S_c * p / (1 + p) = capexPv + upfrontIntegrationCost  =>  p = costPv / (S_c - costPv)
+  const continuingSpaceXEquity = input.spaceXEquityBn * (1 - input.teslaOwnsSpaceXPct / 100);
+  const costPv = current.capexPvBn + input.upfrontIntegrationCostBn;
+  const teslaZeroCrossoverPct =
+    input.synergyYears > 0 && continuingSpaceXEquity > costPv
+      ? (costPv / (continuingSpaceXEquity - costPv)) * 100
+      : null;
+
   return {
     points,
     currentZone,
@@ -293,5 +313,6 @@ export function evaluateWinFrontier(
     currentAnnualGrossSynergyBn: input.annualGrossSynergyBn,
     currentTeslaBreakEvenSynergyBn: current.tesla.annualGrossSynergyBreakEvenBn,
     currentSpaceXBreakEvenSynergyBn: current.spaceX.annualGrossSynergyBreakEvenBn,
+    teslaZeroCrossoverPct,
   };
 }

@@ -1,0 +1,86 @@
+---
+import { getDemo, initialResult, type DemoId } from '../lib/public-models';
+
+interface Props { id: DemoId }
+const { id } = Astro.props;
+const demo = getDemo(id);
+if (!demo) throw new Error('Missing public model: ' + id);
+const calculator = demo.controls.some(control => control.kind === 'number');
+---
+
+<details class="model-demo" data-model-demo={id}>
+  <summary>{calculator ? 'Change assumptions' : 'Explore the evidence'}</summary>
+  <form data-controls hidden>
+    {demo.controls.map(control => (
+      <label>
+        {control.label}
+        {control.kind === 'number'
+          ? <input name={control.name} type="number" value={control.initial} min={control.min} max={control.max} step={control.step} required />
+          : <select name={control.name}>
+              {control.options.map(option => <option value={option.value}>{option.label}</option>)}
+            </select>}
+      </label>
+    ))}
+    <button type="reset">Reset</button>
+  </form>
+  <p class="muted model-note">{demo.note}</p>
+  <p class="input-message" data-error role="status" hidden></p>
+  <dl aria-live="polite" aria-atomic="true" data-values>
+    {initialResult(demo).map(([label, value]) => (
+      <div><dt>{label}</dt><dd>{value}</dd></div>
+    ))}
+  </dl>
+</details>
+
+<script>
+  import { getDemo } from '../lib/public-models';
+
+  for (const panel of document.querySelectorAll<HTMLElement>('[data-model-demo]')) {
+    const demo = getDemo(panel.dataset.modelDemo ?? '');
+    const form = panel.querySelector('form');
+    const cells = panel.querySelectorAll<HTMLElement>('[data-values] dd');
+    const error = panel.querySelector<HTMLElement>('[data-error]');
+    if (!demo || !form || !cells.length || !error) continue;
+
+    const render = () => {
+      const invalid = [...form.querySelectorAll('input')].find(field => !field.validity.valid);
+      if (invalid) {
+        const label = invalid.labels?.[0]?.textContent?.trim() || 'this input';
+        error.textContent = 'Enter a valid value for ' + label + '. The result still shows the previous valid inputs.';
+        error.hidden = false;
+        return;
+      }
+      error.hidden = true;
+      const inputs = Object.fromEntries(demo.controls.map(control => {
+        const field = form.elements.namedItem(control.name);
+        return [control.name, field instanceof HTMLInputElement || field instanceof HTMLSelectElement ? field.value : ''];
+      }));
+      demo.calculate(inputs).forEach(([, value], index) => {
+        const cell = cells[index];
+        if (cell && cell.textContent !== value) cell.textContent = value;
+      });
+    };
+
+    form.addEventListener('input', render);
+    form.addEventListener('reset', () => requestAnimationFrame(render));
+    form.addEventListener('submit', event => event.preventDefault());
+    form.hidden = false;
+  }
+</script>
+
+<style>
+  .model-demo { margin-top: 1rem; padding: .65rem 0; border-block: 1px solid var(--border); }
+  summary { cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: .15em; }
+  form { display: flex; flex-wrap: wrap; align-items: end; gap: .65rem; margin: .85rem 0; }
+  form[hidden], [hidden] { display: none; }
+  label { display: grid; gap: .25rem; flex: 1 1 11rem; min-width: 0; }
+  input, select, button { min-height: 44px; max-width: 100%; padding: .45rem .6rem; border: 1px solid currentColor; color: inherit; background: transparent; font: inherit; }
+  input, select { width: 100%; }
+  button { cursor: pointer; }
+  button:hover { background: #dfff5e; color: #142e28; }
+  .model-note, .input-message { margin: .65rem 0; }
+  .input-message { font-weight: 600; }
+  dl { margin: .7rem 0 0; }
+  dl div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .55rem; border-top: 1px solid var(--border); padding: .4rem 0; }
+  dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
+</style>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ModelDemo from '../components/ModelDemo.astro';
 import catalog from '../data/model-catalog.json';
 import { exhibits, publicResources } from '../data/model-exhibits';
 
@@ -23,13 +24,15 @@ const count = groups.reduce((sum, [, titles]) => sum + titles.length, 0);
       </nav>
     </header>
     <section id="examples" aria-labelledby="examples-heading">
-      <h2 id="examples-heading">Worked examples</h2>
+      <h2 id="examples-heading">Interactive worked examples</h2>
+      <p class="muted">Change assumptions in the calculators, or use the evidence controls to explore a recorded result.</p>
       <div class="exhibits">
         {exhibits.map((item) => (
           <article id={item.id}>
             <p class="label">{item.area} · {item.basis}</p>
             <h3>{item.question}</h3>
             <p class="result">{item.result}</p>
+            <ModelDemo id={item.id} />
             <details>
               <summary>Method and limits</summary>
               <p>{item.method}</p>
@@ -56,7 +59,7 @@ const count = groups.reduce((sum, [, titles]) => sum + titles.length, 0);
     </section>
     <section id="catalog" aria-labelledby="catalog-heading">
       <h2 id="catalog-heading">Research catalog</h2>
-      <p class="muted">Catalog snapshot from December 3, 2026. Entries include models, research replays and supporting tools. Results above use fixed examples.</p>
+      <p class="muted">Catalog snapshot from December 3, 2026. Entries include models, research replays and supporting tools. Each worked example opens from a fixed starting point.</p>
       <div data-search-box hidden>
         <label for="model-search">Search the catalog</label>
         <input id="model-search" type="search" autocomplete="off" placeholder="Try Treasury, Bitcoin or collateral" />

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { evaluateTslaImpact, mergerScenarios } from '../../lib/tesla-spacex-scenarios';
 import MergerVotes from '../../components/MergerVotes.astro';
 import { mergerEvidence } from '../../data/tesla-spacex-evidence';
 import { evaluateMerger, mergerDefaults, mergerInputBounds, type MergerInputs } from '../../lib/tesla-spacex-merger';
@@ -15,6 +16,12 @@ const terms: Field[] = [
   {name:'synergyYears', label:'Years of synergy and incremental capex'},
   {name:'discountRatePct', label:'Annual discount rate (%)'},
 ];
+const impactRows = [
+  ['noDeal', 'No deal'],
+  ['atClose', 'Stock consideration at close'],
+  ['delayed', 'Delayed close, present value'],
+  ['weighted', 'Probability-weighted present value'],
+] as const;
 const outcomes: Field[] = [
   {name:'closeProbabilityPct', label:'Probability of closing (%)'},
   {name:'delayYears', label:'Years to close'},
@@ -45,6 +52,9 @@ const offerMax = Math.max(...initialOffer.map(([, value]) => value));
 const dollars = (value: number) => new Intl.NumberFormat('en-US', {style:'currency', currency:'USD', maximumFractionDigits:2, minimumFractionDigits:2}).format(value);
 const number = (value: number) => new Intl.NumberFormat('en-US', {maximumFractionDigits:3}).format(value);
 const billions = (value: number) => dollars(value) + 'bn';
+const signedMoney = new Intl.NumberFormat('en-US', {style:'currency', currency:'USD', signDisplay:'exceptZero'});
+const signedPercent = new Intl.NumberFormat('en-US', {style:'percent', maximumFractionDigits:2, signDisplay:'exceptZero'});
+const initialImpact = evaluateTslaImpact(initial, initial.tesla.standalonePerShare);
 const percentage = (value: number) => value.toFixed(2) + '%';
 const description = 'An all-stock Tesla–SpaceX merger scenario. Change the offer, synergy, capex and timing assumptions to compare shareholder outcomes.';
 ---
@@ -62,6 +72,14 @@ const description = 'An all-stock Tesla–SpaceX merger scenario. Change the off
       <div><p class="label">SEC filings checked {mergerEvidence.checkedAt}</p><strong>{mergerEvidence.status}</strong></div>
       <a href="#disclosures">See disclosures</a>
     </aside>
+    <section id="tsla-presets" aria-labelledby="tsla-presets-title" hidden>
+      <h2 id="tsla-presets-title">Start with a scenario</h2>
+      <div class="preset-buttons" role="group" aria-label="Scenario presets">
+        {mergerScenarios.map(scenario => <button type="button" data-preset={scenario.id}
+          aria-pressed={scenario.id === 'baseline'}>{scenario.label}</button>)}
+      </div>
+      <p class="muted" id="tsla-preset-description" aria-live="polite">{mergerScenarios[0].description}</p>
+    </section>
     <p class="edit-link"><a href="#assumptions">Change assumptions</a></p>
 
     <section class="workbench" aria-label="Merger scenario calculator">
@@ -119,6 +137,37 @@ const description = 'An all-stock Tesla–SpaceX merger scenario. Change the off
           </div>
           <p class="muted small">The headline offer prices the exchanged shares using the assumed standalone SpaceX value. At close, those same shares represent a fraction of modeled combined equity.</p>
         </figure>
+        <section id="tsla-impact" aria-labelledby="tsla-impact-title">
+          <p class="label">USD per original TSLA share</p>
+          <h2 id="tsla-impact-title">Implied TSLA share impact</h2>
+          <p>Compare each modeled payoff with <strong id="tsla-reference-used">{dollars(initial.tesla.standalonePerShare)}</strong> <span id="tsla-reference-basis">in modeled standalone value</span>.</p>
+          <div id="tsla-reference-control" hidden>
+            <label for="tsla-reference">Optional reference price (USD)</label>
+            <input type="number" id="tsla-reference" min="0.01" max="1000000000" step="any"
+              inputmode="decimal" placeholder={initial.tesla.standalonePerShare.toFixed(2)}
+              aria-describedby="tsla-reference-help tsla-reference-error" />
+            <p class="muted small" id="tsla-reference-help">Leave blank to use modeled standalone value. The historical close below may already reflect merger speculation.</p>
+            <div class="close-reference">
+              <button type="button" id="tsla-historical-close" data-price="424.59">Use Dec. 2, 2026 close · $424.59</button>
+              <a href="https://finance.yahoo.com/quote/TSLA/history/?.tsrc=fin-srch&amp;p=TSLA">TSLA price history</a>
+            </div>
+          </div>
+          <p class="model-error" role="status" id="tsla-reference-error" hidden>Enter a reference price from $0.01 to $1 billion, or clear the field.</p>
+          <table id="tsla-impact-values">
+            <thead><tr><th scope="col">Scenario path</th><th scope="col">Value</th><th scope="col">Change ($)</th><th scope="col">Change (%)</th></tr></thead>
+            <tbody>
+              {impactRows.map(([key, label]) => (
+                <tr data-impact-row={key}>
+                  <th scope="row">{label}</th>
+                  <td data-impact-price>{dollars(initialImpact[key].price)}</td>
+                  <td data-impact-change>{signedMoney.format(initialImpact[key].change)}</td>
+                  <td data-impact-percent>{signedPercent.format(initialImpact[key].percent / 100)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p class="muted small">Stock consideration at close is the modeled future value of the SpaceX shares received per original TSLA share. The delayed and weighted rows express present values. The reference is a comparison point and does not change the deal math. These are scenario valuations, not predictions of how TSLA will trade.</p>
+        </section>
         <figure class="result-figure outcome-figure">
           <figcaption class="outcome-head">
             <div><span class="label" id="outcome-unit">Tesla holders · USD per Tesla share</span><h2>What each path is worth</h2></div>
@@ -205,8 +254,18 @@ const description = 'An all-stock Tesla–SpaceX merger scenario. Change the off
 </BaseLayout>
 
 <script>
+  import { evaluateTslaImpact, mergerScenarios } from '../../lib/tesla-spacex-scenarios';
   import { evaluateMerger, mergerDefaults, type MergerInputs, type MergerResult } from '../../lib/tesla-spacex-merger';
 
+  const presets = document.getElementById('tsla-presets');
+  const presetButtons = [...document.querySelectorAll<HTMLButtonElement>('#tsla-presets [data-preset]')];
+  const reference = document.querySelector<HTMLInputElement>('#tsla-reference');
+  const historicalClose = document.querySelector<HTMLButtonElement>('#tsla-historical-close');
+  const referenceControl = document.getElementById('tsla-reference-control');
+  const referenceError = document.getElementById('tsla-reference-error');
+  const impactValues = document.getElementById('tsla-impact-values');
+  const signedMoney = new Intl.NumberFormat('en-US', {style:'currency', currency:'USD', signDisplay:'exceptZero'});
+  const signedPercent = new Intl.NumberFormat('en-US', {style:'percent', maximumFractionDigits:2, signDisplay:'exceptZero'});
   const form = document.querySelector<HTMLFormElement>('#merger-form');
   const message = document.getElementById('merger-error');
   const sides = [...document.querySelectorAll<HTMLButtonElement>('[data-side]')];
@@ -276,6 +335,42 @@ const description = 'An all-stock Tesla–SpaceX merger scenario. Change the off
       + ' per share. The probability-weighted present value is ' + dollars(side.weightedPvPerShare) + ' per share.');
   }
 
+  function paintImpact() {
+    if (!reference || !referenceError || !impactValues) return;
+    const valid = reference.validity.valid;
+    reference.setAttribute('aria-invalid', String(!valid));
+    referenceError.hidden = valid;
+    impactValues.hidden = !valid;
+    const standalone = result.tesla.standalonePerShare;
+    reference.placeholder = standalone.toFixed(2);
+    if (!valid) {
+      display('tsla-reference-used', 'a valid reference');
+      display('tsla-reference-basis', '');
+      return;
+    }
+    const custom = reference.value !== '';
+    const benchmark = custom ? reference.valueAsNumber : standalone;
+    const impact = evaluateTslaImpact(result, benchmark);
+    display('tsla-reference-used', dollars(benchmark));
+    display('tsla-reference-basis', custom ? 'entered as the reference price' : 'in modeled standalone value');
+    for (const key of ['noDeal', 'atClose', 'delayed', 'weighted'] as const) {
+      const row = impactValues.querySelector('[data-impact-row="' + key + '"]');
+      const values = impact[key];
+      const price = row?.querySelector('[data-impact-price]');
+      const change = row?.querySelector('[data-impact-change]');
+      const percent = row?.querySelector('[data-impact-percent]');
+      if (price) price.textContent = dollars(values.price);
+      if (change) change.textContent = signedMoney.format(values.change);
+      if (percent) percent.textContent = signedPercent.format(values.percent / 100);
+    }
+  }
+
+  function selectPreset(id: string) {
+    const scenario = mergerScenarios.find(item => item.id === id);
+    presetButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.preset === id)));
+    display('tsla-preset-description', scenario?.description ?? 'Custom assumptions');
+  }
+
   function paint(modeled: MergerResult, inputs: MergerInputs) {
     display('headline-value', dollars(modeled.tesla.atClosePerShare));
     display('headline-note', 'Modeled at close vs. ' + dollars(modeled.offerPerTeslaShare) + ' headline offer');
@@ -283,6 +378,7 @@ const description = 'An all-stock Tesla–SpaceX merger scenario. Change the off
       modeled.tesla.standalonePerShare, modeled.offerPerTeslaShare, modeled.tesla.atClosePerShare,
     ]);
     paintOutcomes(modeled);
+    paintImpact();
     display('tesla-hurdle', hurdle(modeled.tesla.annualGrossSynergyBreakEvenBn));
     display('spacex-hurdle', hurdle(modeled.spaceX.annualGrossSynergyBreakEvenBn));
     display('tesla-ownership', percent(modeled.tesla.ownershipPct));
@@ -311,8 +407,33 @@ const description = 'An all-stock Tesla–SpaceX merger scenario. Change the off
         message.hidden = false;
       }
     };
-    form.addEventListener('input', render);
-    form.addEventListener('reset', () => requestAnimationFrame(render));
+    form.addEventListener('input', () => {
+      selectPreset('custom');
+      render();
+    });
+    form.addEventListener('reset', () => requestAnimationFrame(() => {
+      if (reference) reference.value = '';
+      selectPreset('baseline');
+      render();
+    }));
+    for (const button of presetButtons) button.addEventListener('click', () => {
+      const scenario = mergerScenarios.find(item => item.id === button.dataset.preset);
+      if (!scenario) return;
+      for (const [name, value] of Object.entries(scenario.inputs)) {
+        const field = form.elements.namedItem(name);
+        if (field instanceof HTMLInputElement) field.value = String(value);
+      }
+      selectPreset(scenario.id);
+      render();
+    });
+    reference?.addEventListener('input', paintImpact);
+    historicalClose?.addEventListener('click', () => {
+      if (!reference) return;
+      reference.value = historicalClose.dataset.price ?? '';
+      paintImpact();
+    });
+    if (presets) presets.hidden = false;
+    if (referenceControl) referenceControl.hidden = false;
     form.addEventListener('submit', event => event.preventDefault());
     for (const button of sides) button.addEventListener('click', () => {
       owner = button.dataset.side === 'spaceX' ? 'spaceX' : 'tesla';
@@ -326,6 +447,26 @@ const description = 'An all-stock Tesla–SpaceX merger scenario. Change the off
 </script>
 
 <style>
+  #tsla-presets {padding-block: 1rem; border-bottom: 1px solid var(--border);}
+  #tsla-presets h2 {font-size: 1.18rem; margin: 0 0 .55rem;}
+  .preset-buttons {display: flex; flex-wrap: wrap; gap: .4rem;}
+  .preset-buttons [aria-pressed="true"] {background: var(--ink); color: var(--paper, #f4f5ef);}
+  #tsla-preset-description {margin: .5rem 0 0;}
+  #tsla-impact {border-top: 1px solid var(--ink); padding-top: 1rem; margin-top: 1.35rem;}
+  #tsla-impact h2 {margin: .15rem 0 .5rem;}
+  #tsla-reference-control label {display: block; font-weight: 600; margin-top: .75rem;}
+  #tsla-reference {max-width: 12rem;}
+  .close-reference {display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .75rem; font-size: .88rem;}
+  #tsla-impact-values {width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin-block: .75rem;}
+  #tsla-impact-values th, #tsla-impact-values td {padding: .55rem .25rem; border-bottom: 1px solid var(--border);}
+  #tsla-impact-values th:first-child {text-align: left; padding-left: 0;}
+  #tsla-impact-values th:not(:first-child), #tsla-impact-values td {text-align: right; overflow-wrap: anywhere;}
+  #tsla-impact-values thead, #tsla-impact-values tbody th {font-size: .88rem;}
+  #tsla-impact-values tr:last-child {font-weight: 600;}
+  @media (max-width: 400px) {
+    #tsla-impact-values th, #tsla-impact-values td {padding-inline: .14rem; font-size: .78rem;}
+  }
+
   .merger {padding-top: clamp(1.2rem, 3vw, 2.5rem); padding-bottom: 4.5rem;}
   .crumb {font-size: .9rem; margin-bottom: 1.2rem;}
   .hero {padding-bottom: 1.6rem;}
@@ -389,7 +530,8 @@ const description = 'An all-stock Tesla–SpaceX merger scenario. Change the off
     .results {display: contents;}
     .result-figure:first-child {grid-row: 1;}
     .assumptions {grid-row: 2; border-top: 2px solid var(--ink); padding-top: 1rem;}
-    .outcome-figure {grid-row: 3; margin-top: 0;}
+    #tsla-impact {grid-row: 3; margin-top: 0;}
+    .outcome-figure {grid-row: 4; margin-top: 0;}
     .edit-link {display: block; margin: -.6rem 0 .7rem; font-size: .92rem;}
   }
   @media (max-width: 540px) {

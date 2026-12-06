@@ -16,3 +16,14 @@ test('USYC searches the investable interval above the subscription minimum', () 
   assert.equal(belowCutoff.buffer, 150_000);
   assert.equal(belowCutoff.principal, 0);
 });
+
+test('cent-denominated budgets keep an exactly funded minimum subscription eligible', () => {
+  const terms = snapshot.usyc_terms;
+  for (let cents = 0; cents < 100; cents++) {
+    const budget = 150_000 + cents / 100;
+    assert.equal(usyc(terms, { ...smallTreasury, budget }).buffer, 0);
+    const cutoff = usyc(terms, { ...smallTreasury, budget, cap: 220_000 - budget });
+    assert.equal(cutoff.buffer, 50_000 + cents / 100);
+    assert.equal(cutoff.principal, 100_000);
+  }
+});

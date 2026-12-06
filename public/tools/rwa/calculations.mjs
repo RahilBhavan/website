@@ -22,9 +22,10 @@ export function usyc(terms, { budget, need, cap, days, yieldPct, benchmark, hair
   const nav = 1 - haircut / 100;
   const fee = gross => Math.max(0, gross - waiver) * red;
   const principalAt = buffer => {
-    const funding = budget - buffer;
+    // Subtract whole cents before converting to dollars at the subscription boundary.
+    const funding = (Math.round(budget * 100) - Math.round(buffer * 100)) / 100;
     const principal = Math.min(funding, waiver) + Math.max(0, funding - waiver) / (1 + sub);
-    return principal >= terms.minimum_subscription_usd ? principal : 0;
+    return principal + 1e-6 >= terms.minimum_subscription_usd ? principal : 0;
   };
 
   const meetsCall = cents => {

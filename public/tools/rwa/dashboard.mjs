@@ -137,7 +137,10 @@ attach("usyc", [
   const comparison = result.pnl < -0.005 ? "below" : "above";
   const detail = Math.abs(result.pnl) < 0.005 ? "Modeled P&L matches the all-USDC alternative."
     : currency(Math.abs(result.pnl), 2) + " " + comparison + " the all-USDC alternative over the holding period.";
-  return { title: currency(result.buffer, 2) + " minimum USDC buffer", detail };
+  const title = result.principal > 0
+    ? currency(result.buffer, 2) + " minimum USDC buffer"
+    : currency(result.buffer, 2) + " held in USDC";
+  return { title, detail };
 });
 
 const revenuePresets = Object.fromEntries(packet.securitize_scenarios.map(caseData => [

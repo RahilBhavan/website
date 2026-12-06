@@ -1,4 +1,4 @@
-// Browser port of model-build-catalog/rwa_models.py. See source/check-rwa.mjs.
+// Browser port of model-build-catalog/rwa_models.py.
 export const deadlines = [[1, "instant"], [24, "24h"], [72, "3d"], [168, "7d"]];
 
 export function maple(snapshot, { shock, instant, treasuryDelay, loanDelay, queue }) {
@@ -27,16 +27,25 @@ export function usyc(terms, { budget, need, cap, days, yieldPct, benchmark, hair
     return principal >= terms.minimum_subscription_usd ? principal : 0;
   };
 
-  let low = 0;
-  let high = Math.round(need * 100);
-  while (low < high) {
-    const mid = Math.floor((low + high) / 2);
-    const buffer = mid / 100;
+  const meetsCall = cents => {
+    const buffer = cents / 100;
     const gross = Math.min(principalAt(buffer) * nav, cap);
-    if (buffer + gross - fee(gross) + 1e-8 >= need) high = mid;
-    else low = mid + 1;
+    return buffer + gross - fee(gross) + 1e-6 >= need;
+  };
+  // Coverage is monotone only while the remaining budget clears the subscription minimum.
+  const minimum = terms.minimum_subscription_usd;
+  const minimumCost = minimum + Math.max(0, minimum - waiver) * sub;
+  let low = 0;
+  let high = Math.min(Math.round(need * 100), Math.floor((budget - minimumCost) * 100 + 1e-6));
+  const canInvest = high >= 0 && meetsCall(high);
+  if (canInvest) {
+    while (low < high) {
+      const mid = Math.floor((low + high) / 2);
+      if (meetsCall(mid)) high = mid;
+      else low = mid + 1;
+    }
   }
-  const principal = principalAt(high / 100);
+  const principal = canInvest ? principalAt(high / 100) : 0;
   const buffer = principal ? high / 100 : budget;
   const subFee = budget - buffer - principal;
   const needed = Math.max(0, need - buffer);

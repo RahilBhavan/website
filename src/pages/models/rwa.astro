@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export const prerender = true;
+
+const description = 'Explore three tokenization scenarios for syrupUSDC withdrawals, USYC treasury buffers and Securitize revenue.';
+const dashboards = [
+  {
+    id: 'maple', title: 'syrupUSDC withdrawal stress',
+    question: 'How much of a withdrawal wave could the pool pay by each deadline?',
+    result: '$0 queued by day seven',
+    detail: '$71.16M remains queued after 24 hours in the default 20% wave.',
+    method: 'The December 6, 2026 snapshot covers $598.86M of deposits and a zero reported queue at 20:51 UTC. The model assumes available instant liquidity arrives within one hour and serves the existing queue first. Interest, new inflows and default losses are outside the model.',
+    source: ['Maple liquidity table', 'https://maple.finance/transparency/products/syrupusdc'],
+  },
+  {
+    id: 'usyc', title: 'USYC treasury allocation',
+    question: 'How much USDC should be held back for a cash call?',
+    result: '$1,000,300 minimum USDC buffer',
+    detail: 'The default scenario uses a $3M cash call and $2M of gross redemption capacity.',
+    method: 'Circle’s published fees and $100,000 minimum apply to an eligible, onboarded investor. Redemption capacity and yields are assumptions. The calculation uses separate fee-waiver days and values the remaining position at modeled NAV. It excludes network costs and after-hours pricing.',
+    source: ['Circle USYC terms', 'https://www.circle.com/usyc'],
+  },
+  {
+    id: 'securitize', title: 'Securitize revenue bridge',
+    question: 'How do fee-bearing assets, pricing and activity change quarterly revenue?',
+    result: '$18,610,270 reported Q3 revenue',
+    detail: 'Securitize reported $11,456,572 in Tokenization revenue and $7,153,698 in Asset Servicing.',
+    method: 'The baseline comes from Note 18 for Q3 2026. The scenario holds quarter length at 92 days and checks implied management fees against the $430,157 related-party subset in Note 13. Fee-bearing assets and fee rates are illustrative.',
+    source: ['Securitize Q3 filing', 'https://www.sec.gov/Archives/edgar/data/2094496/000162828026073937/a424b3-securitizecorpq32026.htm'],
+  },
+];
+---
+
+<BaseLayout title="Tokenization models" description={description}>
+  <link rel="stylesheet" href="/tools/rwa/dashboard.css" />
+  <main id="main" class="wrap-wide rwa-main">
+    <header class="rwa-intro">
+      <a href="/models">← Model library</a>
+      <h1>Tokenization models</h1>
+      <p>Test withdrawal timing, treasury reserves and platform revenue against dated evidence.</p>
+      <nav class="rwa-jump" aria-label="Tokenization dashboards">
+        {dashboards.map(({ id, title }) => <a href={`#${id}`}>{title}</a>)}
+      </nav>
+    </header>
+    <noscript><p>Enable JavaScript to edit scenarios. Default results and sources are below.</p></noscript>
+    {dashboards.map(({ id, title, question, result, detail, method, source }) => (
+      <section class="rwa-model" id={id} aria-labelledby={`${id}-title`}>
+        <header><h2 id={`${id}-title`}>{title}</h2><p>{question}</p></header>
+        <div class="rwa-layout">
+          <div class="rwa-results">
+            <div class="rwa-headline" role="status">
+              <strong data-main>{result}</strong><span data-detail>{detail}</span>
+            </div>
+            <div data-breakdown></div>
+          </div>
+          <form class="rwa-form" hidden>
+            <div class="rwa-form-heading"><h3>Scenario inputs</h3><button type="reset">Reset</button></div>
+            <label class="rwa-preset">Load a scenario <select data-presets></select></label>
+            <div class="rwa-fields"></div>
+          </form>
+        </div>
+        <details class="rwa-method">
+          <summary>Source and assumptions</summary>
+          <p>{method}</p>
+          <a href={source[1]}>{source[0]}</a>
+        </details>
+      </section>
+    ))}
+  </main>
+  <script is:inline type="module" src="/tools/rwa/dashboard.mjs"></script>
+</BaseLayout>

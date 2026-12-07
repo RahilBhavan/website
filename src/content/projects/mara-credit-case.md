@@ -3,7 +3,7 @@ title: "MARA Credit Case: Sizing a Secured Revolver"
 tagline: "A $5M request. A $3M conditional limit. Collateral sets the ceiling."
 description: "A credit committee package that sizes a hypothetical $5.0M, 12-month secured revolver to MARA Holdings from public filings: a tested decision engine, a two-page memo, and a conditional $3.0M limit set by stressed collateral proceeds."
 problem: "A lender is asked for a $5.0M, 12-month secured revolver by a bitcoin miner with $421.3M of cash, 35,577 bitcoin, and about $2.4B of debt. How much should it lend, against what, and on which conditions? The borrower's size says little about the answer, because the facility is only as good as the collateral behind it and the route from that collateral to repayment cash."
-solution: "Built a standard-library Python decision engine with Decimal arithmetic that runs a collateral waterfall and four caps (obligor, collateral, single-name, concentration) across eleven scenarios, from issuer facts pulled out of MARA's filing XBRL and a fictional collateral schedule. The engine feeds a two-page credit memo, an opposing memo, a committee packet, a 16-sheet formula workbook, and a live decision view, all checked by 65 unit tests and a 49-check validator."
+solution: "Built a standard-library Python decision engine with Decimal arithmetic that runs a collateral waterfall and four caps (obligor, collateral, single-name, concentration) across eleven scenarios, from issuer facts pulled out of MARA's filing XBRL and a fictional collateral schedule. The engine feeds a two-page credit memo, an opposing memo, a committee packet and a live decision view. A validator checks the committed 16-sheet formula workbook against the engine."
 result: "Sizes a hypothetical $5.0M secured revolver request to a conditional $3.0M limit, set by $3,870,600 of stressed collateral proceeds at 1.25x coverage."
 status: "prototype"
 verification: "65 unit tests and a 49-check validator that reconciles the engine, workbook, memos and hashes, plus a 16-sheet workbook audited cell by cell against the engine."
@@ -64,7 +64,7 @@ At the $3.0M limit, pro forma exposure is $3.05M and coverage is 1.27x. A fully 
 ### Approach
 
 - **Freeze the evidence.** Five public sources are stored with SHA-256 hashes. A script pulls the issuer facts from the filing XBRL and reconciles them to the values in the memo.
-- **One engine, many outputs.** A standard-library Python engine with `Decimal` arithmetic reads the case inputs, runs the collateral waterfall and the four caps for each scenario, and writes a decision record. Every PDF, the workbook, and the decision view are generated from that record.
+- **One engine, many outputs.** A standard-library Python engine with `Decimal` arithmetic reads the case inputs, runs the collateral waterfall and the four caps for each scenario, and writes a decision record. The build generates the PDFs and decision view from that record. It checks the committed workbook against the record.
 - **Argue against it.** An opposing memo makes the strongest case against the recommendation, next to the credit memo.
 
 ### Checks

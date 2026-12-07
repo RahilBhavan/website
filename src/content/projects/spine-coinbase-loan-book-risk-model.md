@@ -2,12 +2,12 @@
 title: "Spine: On-Chain Loan Book Stress Test"
 tagline: "Would a slow-crash survival record hold in a fast liquidation queue?"
 description: "A live risk dashboard and liquidation-queue backtest over Coinbase's on-chain loan book on Morpho (Base): $1.6B of debt, 67,000+ positions, replayed through seven crash paths to argue what haircut BTC and ETH collateral should take."
-problem: "Coinbase's app routes USDC loans against cbBTC and ETH to Morpho markets on Base at an 86% liquidation LTV, funded by Morpho vault suppliers. The book has survived three real stress events with zero bad debt, but those events gave borrowers hours of warning. This model replays the book through a March 2020-style cliff with finite liquidator capacity and a borrower-response fit from the observed events."
+problem: "Coinbase's app routes USDC loans against cbBTC and ETH to Morpho markets on Base at an 86% liquidation LTV, funded by Morpho vault suppliers. The book has survived three real stress events with no observed bad debt in the stressed cbBTC sample, but those events gave borrowers hours of warning. This model replays the book through a March 2020-style cliff with finite liquidator capacity and a borrower-response fit from the observed events."
 solution: "Built a stdlib-only Python pipeline that fetches every position, liquidation, oracle update, and order book snapshot from public sources, calibrates liquidator latency and borrower response on the three lived events, and replays the book through seven historical crash paths under alternative LLTVs and liquidator capacity scenarios. The result is an hourly-refreshed dashboard on GitHub Pages and a written recommendation per asset."
 result: "Replays the cbBTC loans in Coinbase's Morpho book through a March 2020 crash at 86% LLTV: $9.2M modeled realized loss and $158.4M (10.0%) exposed at the trough."
 status: "shipped"
 verification: "21 tests and script-generated writeup figures. Borrower response reproduces three cbBTC calibration events at 0.85–0.99x observed volume; this is an in-sample fit, not independent validation."
-next: "Test borrower response on additional held-out events and replace scaled live depth with historical order-book data. Crash-time liquidator capital remains unobserved."
+next: "Five later held-out cbBTC replays reached 0.42–1.08× observed liquidation volume. Historical order-book depth and crash-time liquidator capital remain open."
 figure:
   src: "/images/projects/spine/dashboard-now-2026-10-21.webp"
   alt: "Spine dashboard's Now panel: $1.8B borrowed across nine markets, BTC 10% from liquidator capacity, and the worst modeled path's $9.2M loss and $158M exposure."
@@ -39,7 +39,7 @@ Independent research from public data; not affiliated with or endorsed by Coinba
 
 ### The Challenge
 
-Coinbase's app routes USDC loans against cbBTC and ETH to Morpho (Base) at an 86% liquidation LTV with a 4.38% liquidation bonus. The cbBTC market alone is $1.41B of debt against $2.86B of collateral, 39,000 positions. It has been through three real stress events (Oct 2025, Feb 2026, Jun 2026), cleared $256M of liquidations in the four stress weeks alone, and taken zero bad debt.
+Coinbase's app routes USDC loans against cbBTC and ETH to Morpho (Base) at an 86% liquidation LTV with a 4.38% liquidation bonus. The cbBTC market alone is $1.41B of debt against $2.86B of collateral, 39,000 positions. It has been through three real stress events (Oct 2025, Feb 2026, Jun 2026), cleared $256M of liquidations in the four stress weeks alone, and recorded no bad debt in the stressed cbBTC sample. The September snapshot recorded $0.07 across all nine markets.
 
 That record is not the test. The lived events gave borrowers hours to days of warning before liquidation; March 2020 gave 25 minutes. A -10% instantaneous move puts $30M of debt over the 86% line; -20%, $112M; -30%, $336M.
 
@@ -81,7 +81,7 @@ The repository is two lanes that meet through files, not function calls. Lane A 
 **Methodology:**
 - **Measure the lived events first.** Every liquidation in the three stress events, valued at the Chainlink price in the liquidation block, gives latency, bonus, throughput, and how often bots close in full.
 - **Fit borrower response.** A two-parameter model (responsive share, reaction time) fit on the three cbBTC events.
-- **Replay today's book.** Drop it onto each crash path at five-minute resolution with a queue served largest-first from finite capacity.
+- **Replay the September 2026 snapshot.** Drop it onto each crash path at five-minute resolution with a queue served largest-first from finite capacity.
 - **Report two numbers per path.** Loss realized by the end of the path, and exposure at the lowest print. The second becomes the first if the price does not bounce.
 
 ### Technology Stack

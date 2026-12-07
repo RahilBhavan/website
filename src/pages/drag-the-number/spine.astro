@@ -10,10 +10,10 @@ const start = { cap: 0, lltv: grid.lltv.length - 1 };
 const first = grid.cells[grid.capital[start.cap].id][grid.lltv[start.lltv].value];
 const { bookDate } = data.source;
 const bookLabel = new Date(`${bookDate}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-const description = `Drag liquidator capital and the liquidation LTV to see how much of Coinbase's Morpho cbBTC book a March 2020 style crash leaves underwater and unserved. Precomputed from Spine's backtest on the ${bookLabel} book.`;
+const description = `Drag liquidator capital and the liquidation LTV to compare trough exposure and end-of-replay loss on Coinbase's Morpho cbBTC book in a March 2020 style crash. Precomputed from Spine's backtest on the ${bookLabel} book.`;
 
 const tables: { key: 'unserved' | 'loss'; title: string }[] = [
-  { key: 'unserved', title: 'Underwater and unserved at the trough' },
+  { key: 'unserved', title: 'Exposure at the trough' },
   { key: 'loss', title: 'Realized loss by the end of the path' },
 ];
 ---
@@ -66,7 +66,7 @@ const tables: { key: 'unserved' | 'loss'; title: string }[] = [
           {grid.lltv[start.lltv].label} LLTV, {grid.capital[start.cap].text}
         </p>
         <div class="stat">
-          <p class="stat-label">Underwater and unserved at the trough</p>
+          <p class="stat-label">Exposure at the trough</p>
           <p class="stat-value"><span id="unserved-usd">{first.unserved.usd}</span> <span class="stat-share" id="unserved-share">{first.unserved.share}</span> <span class="stat-of">of supply</span></p>
           <div class="track"><div class="bar bar-unserved" id="unserved-bar" style={`width:${first.unserved.width}%`}></div></div>
         </div>
@@ -126,7 +126,7 @@ const tables: { key: 'unserved' | 'loss'; title: string }[] = [
       <h2 id="facts-title">Reading the numbers</h2>
       <dl class="facts">
         <div>
-          <dt>Unserved</dt>
+          <dt>Exposure at the trough</dt>
           <dd>
             The loss already taken plus the shortfall on positions still open, marked at the lowest price in the
             crash. It is what lenders are exposed to if the price does not bounce, and it becomes loss if it does not.
@@ -139,7 +139,7 @@ const tables: { key: 'unserved' | 'loss'; title: string }[] = [
         <div>
           <dt>The crash</dt>
           <dd>
-            Today's {bookLabel} book dropped onto the March 2020 price path from its pre-crash peak at 5 minute steps.
+            The {bookLabel} book dropped onto the March 2020 price path from its pre-crash peak at 5 minute steps.
             Borrowers behave as fitted on three real events: {Math.round(data.behaviour.respondingShare * 100)}% respond,
             after about {data.behaviour.reactionMinutes / 60} hours. March 2020 gave 25 minutes of warning, so most
             cannot act in time.
@@ -153,7 +153,7 @@ const tables: { key: 'unserved' | 'loss'; title: string }[] = [
             <code>{data.source.commit.slice(0, 7)}</code> by <code>scripts/export-spine-data.mjs</code>. The script picks
             each run by exact parameters and stops if it finds zero or more than one, or if the supply implied by the
             runs differs by more than 0.01%. A test compares the file with figures the Spine write-up printed
-            ($9.2M loss and $158.4M, 10.0% unserved at 86% and 1×; 8.4% at 77%; 6.2% at 3×; 0.8% with a backstop).
+            ($9.2M loss and $158.4M, 10.0% exposure at 86% and 1×; 8.4% at 77%; 6.2% at 3×; 0.8% with a backstop).
             The page only rounds and looks up values. Spine's model reproduces the three real cbBTC liquidation events
             at 0.85 to 0.99 times the observed volume, as the <a href="/projects/spine-coinbase-loan-book-risk-model">case study</a>{' '}
             reports.

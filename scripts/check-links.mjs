@@ -4,7 +4,7 @@ import { join, relative } from 'node:path';
 
 const root = 'dist/client';
 // Paths served by redirects in astro.config.mjs, vercel.json, or the /blog server route.
-const redirected = [/^\/books$/, /^\/analytics$/, /^\/tools\/watts-to-tokens/, /^\/projects\/watts-to-tokens$/, /^\/mara-credit-case/, /^\/blog\//];
+const redirected = [/^\/books$/, /^\/analytics$/, /^\/tools\/watts-to-tokens/, /^\/projects\/watts-to-tokens$/, /^\/mara-credit-case/, /^\/models\/bitcoin-workbench$/, /^\/blog\//];
 
 const htmlFiles = (dir) =>
   readdirSync(dir).flatMap((name) => {

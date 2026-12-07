@@ -3,7 +3,18 @@
   "outputDirectory": "dist",
   "framework": "astro",
   "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/bitcoin-workbench/:path*",
+      "destination": "https://box.tail93593c.ts.net:8443/proofline/:path*"
+    }
+  ],
   "redirects": [
+    {
+      "source": "/models/bitcoin-workbench",
+      "destination": "/bitcoin-workbench/model-library/workbench.html",
+      "permanent": false
+    },
     {
       "source": "/mara-credit-case",
       "destination": "https://mara.rahilbhavan.com/",

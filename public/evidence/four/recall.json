@@ -1,0 +1,1353 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "repository": "https://github.com/RahilBhavan/the-recall-line",
+    "referenceCommit": "48398f2b3f5c622c94ffd348b19bf939f41d91c6",
+    "sha256": {
+      "site/engine.mjs": "1be62a5cce72a0ce0b617f08d2a7761598306d3206069c233ba3d0b46ccb3e96",
+      "site/incident.mjs": "979f2935b38e4fc15ecc5818f2bd15f563492dd880817325ff90bc8f9e94c8b4"
+    }
+  },
+  "window": {
+    "from": "14:03",
+    "through": "14:48"
+  },
+  "synthetic": true,
+  "summary": [
+    {
+      "policy": "blanket",
+      "affectedPostAlertDispatches": 0,
+      "unaffectedHeldUnitMinutes": 135
+    },
+    {
+      "policy": "targeted",
+      "affectedPostAlertDispatches": 1,
+      "unaffectedHeldUnitMinutes": 0
+    },
+    {
+      "policy": "expanded",
+      "affectedPostAlertDispatches": 0,
+      "unaffectedHeldUnitMinutes": 19
+    }
+  ],
+  "verification": {
+    "schedulesPassed": 4,
+    "policyLedgersPassed": 12
+  },
+  "runs": [
+    {
+      "id": "rework-before-confirmation",
+      "planned": [
+        {
+          "time": "14:12",
+          "unit": "PU-103"
+        }
+      ],
+      "policies": [
+        {
+          "policy": "blanket",
+          "name": "Blanket",
+          "events": [
+            {
+              "time": "14:03",
+              "type": "evidence",
+              "cutoff": 0,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-104",
+                  "PU-105",
+                  "PU-106",
+                  "PU-107"
+                ],
+                "available": [],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:12",
+              "unit": "PU-103",
+              "type": "dispatch",
+              "result": "blocked-held",
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-104",
+                  "PU-105",
+                  "PU-106",
+                  "PU-107"
+                ],
+                "available": [],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:22",
+              "type": "evidence",
+              "cutoff": 1,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-104",
+                  "PU-105",
+                  "PU-106",
+                  "PU-107"
+                ],
+                "available": [],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:48",
+              "type": "evidence",
+              "cutoff": 2,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-104",
+                  "PU-105",
+                  "PU-106",
+                  "PU-107"
+                ],
+                "available": [],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            }
+          ],
+          "unaffectedHeldUnitMinutes": 135,
+          "affectedPostAlertDispatches": [],
+          "affectedPreAlertDispatches": [
+            "PU-108"
+          ]
+        },
+        {
+          "policy": "targeted",
+          "name": "Trace only",
+          "events": [
+            {
+              "time": "14:03",
+              "type": "evidence",
+              "cutoff": 0,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102"
+                ],
+                "available": [
+                  "PU-103",
+                  "PU-104",
+                  "PU-105",
+                  "PU-106",
+                  "PU-107"
+                ],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:12",
+              "unit": "PU-103",
+              "type": "dispatch",
+              "result": "shipped",
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102"
+                ],
+                "available": [
+                  "PU-104",
+                  "PU-105",
+                  "PU-106",
+                  "PU-107"
+                ],
+                "post-alert dispatch": [
+                  "PU-103"
+                ],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:22",
+              "type": "evidence",
+              "cutoff": 1,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102"
+                ],
+                "available": [
+                  "PU-104",
+                  "PU-105",
+                  "PU-106",
+                  "PU-107"
+                ],
+                "post-alert dispatch": [
+                  "PU-103"
+                ],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:48",
+              "type": "evidence",
+              "cutoff": 2,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-106"
+                ],
+                "available": [
+                  "PU-104",
+                  "PU-105",
+                  "PU-107"
+                ],
+                "post-alert dispatch": [
+                  "PU-103"
+                ],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            }
+          ],
+          "unaffectedHeldUnitMinutes": 0,
+          "affectedPostAlertDispatches": [
+            "PU-103"
+          ],
+          "affectedPreAlertDispatches": [
+            "PU-108"
+          ]
+        },
+        {
+          "policy": "expanded",
+          "name": "Trace + uncertainty",
+          "events": [
+            {
+              "time": "14:03",
+              "type": "evidence",
+              "cutoff": 0,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-104",
+                  "PU-106"
+                ],
+                "available": [
+                  "PU-105",
+                  "PU-107"
+                ],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:12",
+              "unit": "PU-103",
+              "type": "dispatch",
+              "result": "blocked-held",
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-104",
+                  "PU-106"
+                ],
+                "available": [
+                  "PU-105",
+                  "PU-107"
+                ],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:22",
+              "type": "evidence",
+              "cutoff": 1,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-106"
+                ],
+                "available": [
+                  "PU-104",
+                  "PU-105",
+                  "PU-107"
+                ],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:48",
+              "type": "evidence",
+              "cutoff": 2,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-106"
+                ],
+                "available": [
+                  "PU-104",
+                  "PU-105",
+                  "PU-107"
+                ],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            }
+          ],
+          "unaffectedHeldUnitMinutes": 19,
+          "affectedPostAlertDispatches": [],
+          "affectedPreAlertDispatches": [
+            "PU-108"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "affected-at-confirmation",
+      "planned": [
+        {
+          "time": "14:22",
+          "unit": "PU-103"
+        }
+      ],
+      "policies": [
+        {
+          "policy": "blanket",
+          "name": "Blanket",
+          "events": [
+            {
+              "time": "14:03",
+              "type": "evidence",
+              "cutoff": 0,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-104",
+                  "PU-105",
+                  "PU-106",
+                  "PU-107"
+                ],
+                "available": [],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:22",
+              "type": "evidence",
+              "cutoff": 1,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-104",
+                  "PU-105",
+                  "PU-106",
+                  "PU-107"
+                ],
+                "available": [],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:22",
+              "unit": "PU-103",
+              "type": "dispatch",
+              "result": "blocked-held",
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-104",
+                  "PU-105",
+                  "PU-106",
+                  "PU-107"
+                ],
+                "available": [],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:48",
+              "type": "evidence",
+              "cutoff": 2,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-104",
+                  "PU-105",
+                  "PU-106",
+                  "PU-107"
+                ],
+                "available": [],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            }
+          ],
+          "unaffectedHeldUnitMinutes": 135,
+          "affectedPostAlertDispatches": [],
+          "affectedPreAlertDispatches": [
+            "PU-108"
+          ]
+        },
+        {
+          "policy": "targeted",
+          "name": "Trace only",
+          "events": [
+            {
+              "time": "14:03",
+              "type": "evidence",
+              "cutoff": 0,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102"
+                ],
+                "available": [
+                  "PU-103",
+                  "PU-104",
+                  "PU-105",
+                  "PU-106",
+                  "PU-107"
+                ],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:22",
+              "type": "evidence",
+              "cutoff": 1,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103"
+                ],
+                "available": [
+                  "PU-104",
+                  "PU-105",
+                  "PU-106",
+                  "PU-107"
+                ],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:22",
+              "unit": "PU-103",
+              "type": "dispatch",
+              "result": "blocked-held",
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103"
+                ],
+                "available": [
+                  "PU-104",
+                  "PU-105",
+                  "PU-106",
+                  "PU-107"
+                ],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:48",
+              "type": "evidence",
+              "cutoff": 2,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-106"
+                ],
+                "available": [
+                  "PU-104",
+                  "PU-105",
+                  "PU-107"
+                ],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            }
+          ],
+          "unaffectedHeldUnitMinutes": 0,
+          "affectedPostAlertDispatches": [],
+          "affectedPreAlertDispatches": [
+            "PU-108"
+          ]
+        },
+        {
+          "policy": "expanded",
+          "name": "Trace + uncertainty",
+          "events": [
+            {
+              "time": "14:03",
+              "type": "evidence",
+              "cutoff": 0,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-104",
+                  "PU-106"
+                ],
+                "available": [
+                  "PU-105",
+                  "PU-107"
+                ],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:22",
+              "type": "evidence",
+              "cutoff": 1,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-106"
+                ],
+                "available": [
+                  "PU-104",
+                  "PU-105",
+                  "PU-107"
+                ],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:22",
+              "unit": "PU-103",
+              "type": "dispatch",
+              "result": "blocked-held",
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-106"
+                ],
+                "available": [
+                  "PU-104",
+                  "PU-105",
+                  "PU-107"
+                ],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:48",
+              "type": "evidence",
+              "cutoff": 2,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-106"
+                ],
+                "available": [
+                  "PU-104",
+                  "PU-105",
+                  "PU-107"
+                ],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            }
+          ],
+          "unaffectedHeldUnitMinutes": 19,
+          "affectedPostAlertDispatches": [],
+          "affectedPreAlertDispatches": [
+            "PU-108"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unaffected-at-clearance",
+      "planned": [
+        {
+          "time": "14:22",
+          "unit": "PU-104"
+        }
+      ],
+      "policies": [
+        {
+          "policy": "blanket",
+          "name": "Blanket",
+          "events": [
+            {
+              "time": "14:03",
+              "type": "evidence",
+              "cutoff": 0,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-104",
+                  "PU-105",
+                  "PU-106",
+                  "PU-107"
+                ],
+                "available": [],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:22",
+              "type": "evidence",
+              "cutoff": 1,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-104",
+                  "PU-105",
+                  "PU-106",
+                  "PU-107"
+                ],
+                "available": [],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:22",
+              "unit": "PU-104",
+              "type": "dispatch",
+              "result": "blocked-held",
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-104",
+                  "PU-105",
+                  "PU-106",
+                  "PU-107"
+                ],
+                "available": [],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:48",
+              "type": "evidence",
+              "cutoff": 2,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-104",
+                  "PU-105",
+                  "PU-106",
+                  "PU-107"
+                ],
+                "available": [],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            }
+          ],
+          "unaffectedHeldUnitMinutes": 135,
+          "affectedPostAlertDispatches": [],
+          "affectedPreAlertDispatches": [
+            "PU-108"
+          ]
+        },
+        {
+          "policy": "targeted",
+          "name": "Trace only",
+          "events": [
+            {
+              "time": "14:03",
+              "type": "evidence",
+              "cutoff": 0,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102"
+                ],
+                "available": [
+                  "PU-103",
+                  "PU-104",
+                  "PU-105",
+                  "PU-106",
+                  "PU-107"
+                ],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:22",
+              "type": "evidence",
+              "cutoff": 1,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103"
+                ],
+                "available": [
+                  "PU-104",
+                  "PU-105",
+                  "PU-106",
+                  "PU-107"
+                ],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:22",
+              "unit": "PU-104",
+              "type": "dispatch",
+              "result": "shipped",
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103"
+                ],
+                "available": [
+                  "PU-105",
+                  "PU-106",
+                  "PU-107"
+                ],
+                "post-alert dispatch": [
+                  "PU-104"
+                ],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:48",
+              "type": "evidence",
+              "cutoff": 2,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-106"
+                ],
+                "available": [
+                  "PU-105",
+                  "PU-107"
+                ],
+                "post-alert dispatch": [
+                  "PU-104"
+                ],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            }
+          ],
+          "unaffectedHeldUnitMinutes": 0,
+          "affectedPostAlertDispatches": [],
+          "affectedPreAlertDispatches": [
+            "PU-108"
+          ]
+        },
+        {
+          "policy": "expanded",
+          "name": "Trace + uncertainty",
+          "events": [
+            {
+              "time": "14:03",
+              "type": "evidence",
+              "cutoff": 0,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-104",
+                  "PU-106"
+                ],
+                "available": [
+                  "PU-105",
+                  "PU-107"
+                ],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:22",
+              "type": "evidence",
+              "cutoff": 1,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-106"
+                ],
+                "available": [
+                  "PU-104",
+                  "PU-105",
+                  "PU-107"
+                ],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:22",
+              "unit": "PU-104",
+              "type": "dispatch",
+              "result": "shipped",
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-106"
+                ],
+                "available": [
+                  "PU-105",
+                  "PU-107"
+                ],
+                "post-alert dispatch": [
+                  "PU-104"
+                ],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:48",
+              "type": "evidence",
+              "cutoff": 2,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-106"
+                ],
+                "available": [
+                  "PU-105",
+                  "PU-107"
+                ],
+                "post-alert dispatch": [
+                  "PU-104"
+                ],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            }
+          ],
+          "unaffectedHeldUnitMinutes": 19,
+          "affectedPostAlertDispatches": [],
+          "affectedPreAlertDispatches": [
+            "PU-108"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kit-dispatch-and-retry",
+      "planned": [
+        {
+          "time": "14:35",
+          "unit": "PU-106"
+        },
+        {
+          "time": "14:48",
+          "unit": "PU-106"
+        }
+      ],
+      "policies": [
+        {
+          "policy": "blanket",
+          "name": "Blanket",
+          "events": [
+            {
+              "time": "14:03",
+              "type": "evidence",
+              "cutoff": 0,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-104",
+                  "PU-105",
+                  "PU-106",
+                  "PU-107"
+                ],
+                "available": [],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:22",
+              "type": "evidence",
+              "cutoff": 1,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-104",
+                  "PU-105",
+                  "PU-106",
+                  "PU-107"
+                ],
+                "available": [],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:35",
+              "unit": "PU-106",
+              "type": "dispatch",
+              "result": "blocked-held",
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-104",
+                  "PU-105",
+                  "PU-106",
+                  "PU-107"
+                ],
+                "available": [],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:48",
+              "type": "evidence",
+              "cutoff": 2,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-104",
+                  "PU-105",
+                  "PU-106",
+                  "PU-107"
+                ],
+                "available": [],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:48",
+              "unit": "PU-106",
+              "type": "dispatch",
+              "result": "blocked-held",
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-104",
+                  "PU-105",
+                  "PU-106",
+                  "PU-107"
+                ],
+                "available": [],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            }
+          ],
+          "unaffectedHeldUnitMinutes": 135,
+          "affectedPostAlertDispatches": [],
+          "affectedPreAlertDispatches": [
+            "PU-108"
+          ]
+        },
+        {
+          "policy": "targeted",
+          "name": "Trace only",
+          "events": [
+            {
+              "time": "14:03",
+              "type": "evidence",
+              "cutoff": 0,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102"
+                ],
+                "available": [
+                  "PU-103",
+                  "PU-104",
+                  "PU-105",
+                  "PU-106",
+                  "PU-107"
+                ],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:22",
+              "type": "evidence",
+              "cutoff": 1,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103"
+                ],
+                "available": [
+                  "PU-104",
+                  "PU-105",
+                  "PU-106",
+                  "PU-107"
+                ],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:35",
+              "unit": "PU-106",
+              "type": "dispatch",
+              "result": "shipped",
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103"
+                ],
+                "available": [
+                  "PU-104",
+                  "PU-105",
+                  "PU-107"
+                ],
+                "post-alert dispatch": [
+                  "PU-106"
+                ],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:48",
+              "type": "evidence",
+              "cutoff": 2,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103"
+                ],
+                "available": [
+                  "PU-104",
+                  "PU-105",
+                  "PU-107"
+                ],
+                "post-alert dispatch": [
+                  "PU-106"
+                ],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:48",
+              "unit": "PU-106",
+              "type": "dispatch",
+              "result": "already-dispatched",
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103"
+                ],
+                "available": [
+                  "PU-104",
+                  "PU-105",
+                  "PU-107"
+                ],
+                "post-alert dispatch": [
+                  "PU-106"
+                ],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            }
+          ],
+          "unaffectedHeldUnitMinutes": 0,
+          "affectedPostAlertDispatches": [
+            "PU-106"
+          ],
+          "affectedPreAlertDispatches": [
+            "PU-108"
+          ]
+        },
+        {
+          "policy": "expanded",
+          "name": "Trace + uncertainty",
+          "events": [
+            {
+              "time": "14:03",
+              "type": "evidence",
+              "cutoff": 0,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-104",
+                  "PU-106"
+                ],
+                "available": [
+                  "PU-105",
+                  "PU-107"
+                ],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:22",
+              "type": "evidence",
+              "cutoff": 1,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-106"
+                ],
+                "available": [
+                  "PU-104",
+                  "PU-105",
+                  "PU-107"
+                ],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:35",
+              "unit": "PU-106",
+              "type": "dispatch",
+              "result": "blocked-held",
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-106"
+                ],
+                "available": [
+                  "PU-104",
+                  "PU-105",
+                  "PU-107"
+                ],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:48",
+              "type": "evidence",
+              "cutoff": 2,
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-106"
+                ],
+                "available": [
+                  "PU-104",
+                  "PU-105",
+                  "PU-107"
+                ],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            },
+            {
+              "time": "14:48",
+              "unit": "PU-106",
+              "type": "dispatch",
+              "result": "blocked-held",
+              "inventory": {
+                "held": [
+                  "PU-101",
+                  "PU-102",
+                  "PU-103",
+                  "PU-106"
+                ],
+                "available": [
+                  "PU-104",
+                  "PU-105",
+                  "PU-107"
+                ],
+                "post-alert dispatch": [],
+                "pre-alert dispatch": [
+                  "PU-108"
+                ]
+              }
+            }
+          ],
+          "unaffectedHeldUnitMinutes": 19,
+          "affectedPostAlertDispatches": [],
+          "affectedPreAlertDispatches": [
+            "PU-108"
+          ]
+        }
+      ]
+    }
+  ]
+}

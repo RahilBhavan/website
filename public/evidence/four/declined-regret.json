@@ -1,0 +1,5578 @@
+{
+  "schema": "declined-contribution-regret/v1",
+  "provenance": {
+    "repository": "https://github.com/RahilBhavan/the-declined-file",
+    "commit": "2607267ba02045d9e530c2075f34496a6aa22325",
+    "sha256": {
+      "src/simulator.mjs": "58e51a618531f8a89f33f72eefe0c3f399a8a2a84b4158612c1b7526015018c7",
+      "benchmark/results.json": "444cbd63b66ab8e0fd49fec75a19084de98b410da00ee1497ac0bcef7c152f2c"
+    }
+  },
+  "study": {
+    "seeds": [
+      2001,
+      2002,
+      2003,
+      2004,
+      2005,
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026,
+      2027,
+      2028,
+      2029,
+      2030,
+      2031,
+      2032,
+      2033,
+      2034,
+      2035,
+      2036,
+      2037,
+      2038,
+      2039,
+      2040,
+      2041,
+      2042,
+      2043,
+      2044,
+      2045,
+      2046,
+      2047,
+      2048
+    ],
+    "observationWeek": 11,
+    "maturityWeek": 14,
+    "weeklyReviewSlots": 8,
+    "applicantsPerSeed": 560,
+    "decisionRule": "Choose a policy with the lowest funded default rate. Rates with no denominator are ineligible. Among exact rate ties, use the tied policy with the highest simulated contribution.",
+    "score": "Regret is the highest contribution among all three policies minus the highest contribution among the eligible lowest-rate policies.",
+    "contribution": "US dollars of simulated repayment margin less funded default loss. Excludes funding, servicing and review costs.",
+    "cohorts": {
+      "steady": "Default probabilities follow the base generator.",
+      "stress": "A shared 9.5 percentage point increase in default probability applies from origination week 5 onward."
+    },
+    "limits": [
+      "The 48 paired seeds vary one synthetic model. They do not represent a sample of real lenders or borrowers.",
+      "Funded rates use separate denominators by policy. Visible rates use only funded loans with available labels. Fully matured funded rates still exclude declined applicants.",
+      "Comparing either default-rate rule with contribution compares different objectives. Their regret gap does not identify a causal effect of delayed labels.",
+      "Ties use simulator contribution, which a lender would not know in advance. Reported regret is a lower bound for any decision restricted to the tied lowest-rate policies.",
+      "The experiment replays three fixed credit policies. It does not train or deploy an adaptive lending policy."
+    ]
+  },
+  "openingCase": {
+    "cohort": "stress",
+    "seed": 104729,
+    "policy": "middle",
+    "observationWeek": 11,
+    "weeklyReviewSlots": 8,
+    "rows": [
+      {
+        "id": "visible",
+        "label": "Funded loans with labels",
+        "defaults": 16,
+        "total": 185
+      },
+      {
+        "id": "mature",
+        "label": "Funded loans at maturity",
+        "defaults": 34,
+        "total": 295
+      },
+      {
+        "id": "hypothetical",
+        "label": "All applicants if funded",
+        "defaults": 90,
+        "total": 560
+      }
+    ],
+    "pendingFunded": 110,
+    "declinedWithoutLabels": 265
+  },
+  "contributionTradeoffs": [
+    {
+      "cohort": "steady",
+      "week": 14,
+      "weeklyReviewSlots": 8,
+      "seedCount": 48,
+      "bestPolicyByMeanContribution": "wide",
+      "policies": [
+        {
+          "id": "tight",
+          "meanContributionUsd": 32272.625,
+          "meanFundedLossUsd": 12585.416667,
+          "meanFalseDeclineRate": 0.647538
+        },
+        {
+          "id": "middle",
+          "meanContributionUsd": 44326.6875,
+          "meanFundedLossUsd": 25937.5,
+          "meanFalseDeclineRate": 0.4472
+        },
+        {
+          "id": "wide",
+          "meanContributionUsd": 48802,
+          "meanFundedLossUsd": 44020.833333,
+          "meanFalseDeclineRate": 0.266959
+        }
+      ]
+    },
+    {
+      "cohort": "stress",
+      "week": 14,
+      "weeklyReviewSlots": 8,
+      "seedCount": 48,
+      "bestPolicyByMeanContribution": "middle",
+      "policies": [
+        {
+          "id": "tight",
+          "meanContributionUsd": 17696.375,
+          "meanFundedLossUsd": 25043.75,
+          "meanFalseDeclineRate": 0.646053
+        },
+        {
+          "id": "middle",
+          "meanContributionUsd": 19927.3125,
+          "meanFundedLossUsd": 46791.666667,
+          "meanFalseDeclineRate": 0.446472
+        },
+        {
+          "id": "wide",
+          "meanContributionUsd": 16719.625,
+          "meanFundedLossUsd": 71441.666667,
+          "meanFalseDeclineRate": 0.265791
+        }
+      ]
+    }
+  ],
+  "cohorts": [
+    {
+      "id": "steady",
+      "visible": {
+        "seedCount": 48,
+        "excludesBestContributionCount": 46,
+        "totalRegretUsd": 639433,
+        "meanRegretUsd": 13321.520833333334
+      },
+      "mature": {
+        "seedCount": 48,
+        "excludesBestContributionCount": 45,
+        "totalRegretUsd": 634155,
+        "meanRegretUsd": 13211.5625
+      },
+      "perSeed": [
+        {
+          "seed": 2001,
+          "bestContributionUsd": 42201,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 4,
+                "funded": 117
+              },
+              "mature": {
+                "defaults": 5,
+                "funded": 195
+              },
+              "contributionUsd": 40171
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 13,
+                "funded": 184
+              },
+              "mature": {
+                "defaults": 21,
+                "funded": 301
+              },
+              "contributionUsd": 42201
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 21,
+                "funded": 248
+              },
+              "mature": {
+                "defaults": 39,
+                "funded": 410
+              },
+              "contributionUsd": 41379
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 40171,
+            "regretUsd": 2030
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 40171,
+            "regretUsd": 2030
+          }
+        },
+        {
+          "seed": 2002,
+          "bestContributionUsd": 38742,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 4,
+                "funded": 111
+              },
+              "mature": {
+                "defaults": 6,
+                "funded": 186
+              },
+              "contributionUsd": 36921
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 13,
+                "funded": 180
+              },
+              "mature": {
+                "defaults": 21,
+                "funded": 287
+              },
+              "contributionUsd": 35806
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 21,
+                "funded": 238
+              },
+              "mature": {
+                "defaults": 32,
+                "funded": 381
+              },
+              "contributionUsd": 38742
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 36921,
+            "regretUsd": 1821
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 36921,
+            "regretUsd": 1821
+          }
+        },
+        {
+          "seed": 2003,
+          "bestContributionUsd": 65604,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 3,
+                "funded": 112
+              },
+              "mature": {
+                "defaults": 5,
+                "funded": 171
+              },
+              "contributionUsd": 36125
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 9,
+                "funded": 184
+              },
+              "mature": {
+                "defaults": 15,
+                "funded": 283
+              },
+              "contributionUsd": 49910
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 14,
+                "funded": 252
+              },
+              "mature": {
+                "defaults": 23,
+                "funded": 400
+              },
+              "contributionUsd": 65604
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 36125,
+            "regretUsd": 29479
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 36125,
+            "regretUsd": 29479
+          }
+        },
+        {
+          "seed": 2004,
+          "bestContributionUsd": 65305,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 5,
+                "funded": 139
+              },
+              "mature": {
+                "defaults": 8,
+                "funded": 204
+              },
+              "contributionUsd": 37932
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 11,
+                "funded": 205
+              },
+              "mature": {
+                "defaults": 17,
+                "funded": 316
+              },
+              "contributionUsd": 53537
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 15,
+                "funded": 258
+              },
+              "mature": {
+                "defaults": 23,
+                "funded": 398
+              },
+              "contributionUsd": 65305
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 37932,
+            "regretUsd": 27373
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 37932,
+            "regretUsd": 27373
+          }
+        },
+        {
+          "seed": 2005,
+          "bestContributionUsd": 20921,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 11,
+                "funded": 117
+              },
+              "mature": {
+                "defaults": 14,
+                "funded": 181
+              },
+              "contributionUsd": 20921
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 26,
+                "funded": 198
+              },
+              "mature": {
+                "defaults": 37,
+                "funded": 312
+              },
+              "contributionUsd": 8907
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 36,
+                "funded": 269
+              },
+              "mature": {
+                "defaults": 50,
+                "funded": 422
+              },
+              "contributionUsd": 20203
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 20921,
+            "regretUsd": 0
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 20921,
+            "regretUsd": 0
+          }
+        },
+        {
+          "seed": 2006,
+          "bestContributionUsd": 53622,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 4,
+                "funded": 110
+              },
+              "mature": {
+                "defaults": 7,
+                "funded": 183
+              },
+              "contributionUsd": 38104
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 11,
+                "funded": 176
+              },
+              "mature": {
+                "defaults": 17,
+                "funded": 288
+              },
+              "contributionUsd": 43480
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 18,
+                "funded": 243
+              },
+              "mature": {
+                "defaults": 25,
+                "funded": 389
+              },
+              "contributionUsd": 53622
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 38104,
+            "regretUsd": 15518
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 38104,
+            "regretUsd": 15518
+          }
+        },
+        {
+          "seed": 2007,
+          "bestContributionUsd": 34554,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 3,
+                "funded": 121
+              },
+              "mature": {
+                "defaults": 6,
+                "funded": 179
+              },
+              "contributionUsd": 32099
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 13,
+                "funded": 190
+              },
+              "mature": {
+                "defaults": 19,
+                "funded": 290
+              },
+              "contributionUsd": 34554
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 21,
+                "funded": 241
+              },
+              "mature": {
+                "defaults": 31,
+                "funded": 383
+              },
+              "contributionUsd": 33065
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 32099,
+            "regretUsd": 2455
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 32099,
+            "regretUsd": 2455
+          }
+        },
+        {
+          "seed": 2008,
+          "bestContributionUsd": 44126,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 5,
+                "funded": 113
+              },
+              "mature": {
+                "defaults": 10,
+                "funded": 182
+              },
+              "contributionUsd": 32139
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 9,
+                "funded": 182
+              },
+              "mature": {
+                "defaults": 18,
+                "funded": 295
+              },
+              "contributionUsd": 44126
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 17,
+                "funded": 244
+              },
+              "mature": {
+                "defaults": 34,
+                "funded": 397
+              },
+              "contributionUsd": 42173
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 32139,
+            "regretUsd": 11987
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 32139,
+            "regretUsd": 11987
+          }
+        },
+        {
+          "seed": 2009,
+          "bestContributionUsd": 46590,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 5,
+                "funded": 126
+              },
+              "mature": {
+                "defaults": 7,
+                "funded": 192
+              },
+              "contributionUsd": 35458
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 11,
+                "funded": 205
+              },
+              "mature": {
+                "defaults": 20,
+                "funded": 308
+              },
+              "contributionUsd": 46004
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 17,
+                "funded": 251
+              },
+              "mature": {
+                "defaults": 35,
+                "funded": 404
+              },
+              "contributionUsd": 46590
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 35458,
+            "regretUsd": 11132
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 35458,
+            "regretUsd": 11132
+          }
+        },
+        {
+          "seed": 2010,
+          "bestContributionUsd": 47340,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 7,
+                "funded": 113
+              },
+              "mature": {
+                "defaults": 11,
+                "funded": 184
+              },
+              "contributionUsd": 27636
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 9,
+                "funded": 195
+              },
+              "mature": {
+                "defaults": 18,
+                "funded": 307
+              },
+              "contributionUsd": 45600
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 19,
+                "funded": 258
+              },
+              "mature": {
+                "defaults": 31,
+                "funded": 404
+              },
+              "contributionUsd": 47340
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 45600,
+            "regretUsd": 1740
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 45600,
+            "regretUsd": 1740
+          }
+        },
+        {
+          "seed": 2011,
+          "bestContributionUsd": 39355,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 7,
+                "funded": 106
+              },
+              "mature": {
+                "defaults": 12,
+                "funded": 177
+              },
+              "contributionUsd": 24238
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 11,
+                "funded": 167
+              },
+              "mature": {
+                "defaults": 18,
+                "funded": 272
+              },
+              "contributionUsd": 38434
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 18,
+                "funded": 235
+              },
+              "mature": {
+                "defaults": 35,
+                "funded": 386
+              },
+              "contributionUsd": 39355
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 38434,
+            "regretUsd": 921
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 38434,
+            "regretUsd": 921
+          }
+        },
+        {
+          "seed": 2012,
+          "bestContributionUsd": 63700,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 4,
+                "funded": 117
+              },
+              "mature": {
+                "defaults": 8,
+                "funded": 184
+              },
+              "contributionUsd": 32145
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 8,
+                "funded": 186
+              },
+              "mature": {
+                "defaults": 15,
+                "funded": 297
+              },
+              "contributionUsd": 50555
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 13,
+                "funded": 247
+              },
+              "mature": {
+                "defaults": 22,
+                "funded": 397
+              },
+              "contributionUsd": 63700
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 32145,
+            "regretUsd": 31555
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 32145,
+            "regretUsd": 31555
+          }
+        },
+        {
+          "seed": 2013,
+          "bestContributionUsd": 43269,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 4,
+                "funded": 114
+              },
+              "mature": {
+                "defaults": 11,
+                "funded": 195
+              },
+              "contributionUsd": 31004
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 12,
+                "funded": 182
+              },
+              "mature": {
+                "defaults": 20,
+                "funded": 292
+              },
+              "contributionUsd": 39520
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 20,
+                "funded": 257
+              },
+              "mature": {
+                "defaults": 33,
+                "funded": 410
+              },
+              "contributionUsd": 43269
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 31004,
+            "regretUsd": 12265
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 31004,
+            "regretUsd": 12265
+          }
+        },
+        {
+          "seed": 2014,
+          "bestContributionUsd": 58732,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 4,
+                "funded": 113
+              },
+              "mature": {
+                "defaults": 9,
+                "funded": 187
+              },
+              "contributionUsd": 34208
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 6,
+                "funded": 186
+              },
+              "mature": {
+                "defaults": 13,
+                "funded": 304
+              },
+              "contributionUsd": 55163
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 15,
+                "funded": 251
+              },
+              "mature": {
+                "defaults": 28,
+                "funded": 417
+              },
+              "contributionUsd": 58732
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 55163,
+            "regretUsd": 3569
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 55163,
+            "regretUsd": 3569
+          }
+        },
+        {
+          "seed": 2015,
+          "bestContributionUsd": 52944,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 4,
+                "funded": 123
+              },
+              "mature": {
+                "defaults": 6,
+                "funded": 193
+              },
+              "contributionUsd": 36154
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 10,
+                "funded": 202
+              },
+              "mature": {
+                "defaults": 14,
+                "funded": 319
+              },
+              "contributionUsd": 52944
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 18,
+                "funded": 248
+              },
+              "mature": {
+                "defaults": 26,
+                "funded": 407
+              },
+              "contributionUsd": 50018
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 36154,
+            "regretUsd": 16790
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 36154,
+            "regretUsd": 16790
+          }
+        },
+        {
+          "seed": 2016,
+          "bestContributionUsd": 58053,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 4,
+                "funded": 114
+              },
+              "mature": {
+                "defaults": 7,
+                "funded": 189
+              },
+              "contributionUsd": 39454
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 7,
+                "funded": 170
+              },
+              "mature": {
+                "defaults": 15,
+                "funded": 285
+              },
+              "contributionUsd": 50591
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 14,
+                "funded": 247
+              },
+              "mature": {
+                "defaults": 26,
+                "funded": 394
+              },
+              "contributionUsd": 58053
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 39454,
+            "regretUsd": 18599
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 39454,
+            "regretUsd": 18599
+          }
+        },
+        {
+          "seed": 2017,
+          "bestContributionUsd": 36083,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 6,
+                "funded": 118
+              },
+              "mature": {
+                "defaults": 12,
+                "funded": 177
+              },
+              "contributionUsd": 23251
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 10,
+                "funded": 178
+              },
+              "mature": {
+                "defaults": 18,
+                "funded": 269
+              },
+              "contributionUsd": 36083
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 17,
+                "funded": 242
+              },
+              "mature": {
+                "defaults": 34,
+                "funded": 369
+              },
+              "contributionUsd": 32965
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 23251,
+            "regretUsd": 12832
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 36083,
+            "regretUsd": 0
+          }
+        },
+        {
+          "seed": 2018,
+          "bestContributionUsd": 51002,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 5,
+                "funded": 112
+              },
+              "mature": {
+                "defaults": 7,
+                "funded": 181
+              },
+              "contributionUsd": 31976
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 11,
+                "funded": 179
+              },
+              "mature": {
+                "defaults": 16,
+                "funded": 287
+              },
+              "contributionUsd": 42180
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 17,
+                "funded": 243
+              },
+              "mature": {
+                "defaults": 25,
+                "funded": 380
+              },
+              "contributionUsd": 51002
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 31976,
+            "regretUsd": 19026
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 31976,
+            "regretUsd": 19026
+          }
+        },
+        {
+          "seed": 2019,
+          "bestContributionUsd": 44384,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 6,
+                "funded": 124
+              },
+              "mature": {
+                "defaults": 12,
+                "funded": 188
+              },
+              "contributionUsd": 23190
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 10,
+                "funded": 183
+              },
+              "mature": {
+                "defaults": 20,
+                "funded": 290
+              },
+              "contributionUsd": 33864
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 17,
+                "funded": 245
+              },
+              "mature": {
+                "defaults": 29,
+                "funded": 388
+              },
+              "contributionUsd": 44384
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 23190,
+            "regretUsd": 21194
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 23190,
+            "regretUsd": 21194
+          }
+        },
+        {
+          "seed": 2020,
+          "bestContributionUsd": 42077,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 9,
+                "funded": 120
+              },
+              "mature": {
+                "defaults": 12,
+                "funded": 187
+              },
+              "contributionUsd": 27816
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 13,
+                "funded": 186
+              },
+              "mature": {
+                "defaults": 21,
+                "funded": 294
+              },
+              "contributionUsd": 38814
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 22,
+                "funded": 254
+              },
+              "mature": {
+                "defaults": 34,
+                "funded": 398
+              },
+              "contributionUsd": 42077
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 38814,
+            "regretUsd": 3263
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 27816,
+            "regretUsd": 14261
+          }
+        },
+        {
+          "seed": 2021,
+          "bestContributionUsd": 60689,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 5,
+                "funded": 109
+              },
+              "mature": {
+                "defaults": 7,
+                "funded": 169
+              },
+              "contributionUsd": 32594
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 9,
+                "funded": 185
+              },
+              "mature": {
+                "defaults": 11,
+                "funded": 290
+              },
+              "contributionUsd": 54664
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 15,
+                "funded": 250
+              },
+              "mature": {
+                "defaults": 20,
+                "funded": 390
+              },
+              "contributionUsd": 60689
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 32594,
+            "regretUsd": 28095
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 54664,
+            "regretUsd": 6025
+          }
+        },
+        {
+          "seed": 2022,
+          "bestContributionUsd": 70036,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 3,
+                "funded": 108
+              },
+              "mature": {
+                "defaults": 6,
+                "funded": 183
+              },
+              "contributionUsd": 39211
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 10,
+                "funded": 190
+              },
+              "mature": {
+                "defaults": 15,
+                "funded": 300
+              },
+              "contributionUsd": 57635
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 19,
+                "funded": 259
+              },
+              "mature": {
+                "defaults": 25,
+                "funded": 408
+              },
+              "contributionUsd": 70036
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 39211,
+            "regretUsd": 30825
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 39211,
+            "regretUsd": 30825
+          }
+        },
+        {
+          "seed": 2023,
+          "bestContributionUsd": 38216,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 6,
+                "funded": 109
+              },
+              "mature": {
+                "defaults": 9,
+                "funded": 167
+              },
+              "contributionUsd": 26613
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 14,
+                "funded": 186
+              },
+              "mature": {
+                "defaults": 21,
+                "funded": 285
+              },
+              "contributionUsd": 33193
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 19,
+                "funded": 244
+              },
+              "mature": {
+                "defaults": 33,
+                "funded": 383
+              },
+              "contributionUsd": 38216
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 26613,
+            "regretUsd": 11603
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 26613,
+            "regretUsd": 11603
+          }
+        },
+        {
+          "seed": 2024,
+          "bestContributionUsd": 46252,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 3,
+                "funded": 109
+              },
+              "mature": {
+                "defaults": 7,
+                "funded": 181
+              },
+              "contributionUsd": 32209
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 8,
+                "funded": 163
+              },
+              "mature": {
+                "defaults": 15,
+                "funded": 283
+              },
+              "contributionUsd": 46252
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 15,
+                "funded": 234
+              },
+              "mature": {
+                "defaults": 29,
+                "funded": 387
+              },
+              "contributionUsd": 46092
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 32209,
+            "regretUsd": 14043
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 32209,
+            "regretUsd": 14043
+          }
+        },
+        {
+          "seed": 2025,
+          "bestContributionUsd": 53188,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 7,
+                "funded": 116
+              },
+              "mature": {
+                "defaults": 11,
+                "funded": 188
+              },
+              "contributionUsd": 30060
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 9,
+                "funded": 177
+              },
+              "mature": {
+                "defaults": 15,
+                "funded": 285
+              },
+              "contributionUsd": 46666
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 18,
+                "funded": 239
+              },
+              "mature": {
+                "defaults": 26,
+                "funded": 388
+              },
+              "contributionUsd": 53188
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 46666,
+            "regretUsd": 6522
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 46666,
+            "regretUsd": 6522
+          }
+        },
+        {
+          "seed": 2026,
+          "bestContributionUsd": 48558,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 5,
+                "funded": 109
+              },
+              "mature": {
+                "defaults": 9,
+                "funded": 171
+              },
+              "contributionUsd": 31974
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 9,
+                "funded": 176
+              },
+              "mature": {
+                "defaults": 17,
+                "funded": 286
+              },
+              "contributionUsd": 47712
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 16,
+                "funded": 237
+              },
+              "mature": {
+                "defaults": 32,
+                "funded": 385
+              },
+              "contributionUsd": 48558
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 31974,
+            "regretUsd": 16584
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 31974,
+            "regretUsd": 16584
+          }
+        },
+        {
+          "seed": 2027,
+          "bestContributionUsd": 46773,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 5,
+                "funded": 116
+              },
+              "mature": {
+                "defaults": 6,
+                "funded": 176
+              },
+              "contributionUsd": 34778
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 9,
+                "funded": 187
+              },
+              "mature": {
+                "defaults": 15,
+                "funded": 286
+              },
+              "contributionUsd": 46773
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 17,
+                "funded": 258
+              },
+              "mature": {
+                "defaults": 32,
+                "funded": 398
+              },
+              "contributionUsd": 42751
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 34778,
+            "regretUsd": 11995
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 34778,
+            "regretUsd": 11995
+          }
+        },
+        {
+          "seed": 2028,
+          "bestContributionUsd": 66291,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 2,
+                "funded": 115
+              },
+              "mature": {
+                "defaults": 5,
+                "funded": 185
+              },
+              "contributionUsd": 36867
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 3,
+                "funded": 181
+              },
+              "mature": {
+                "defaults": 6,
+                "funded": 292
+              },
+              "contributionUsd": 62577
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 11,
+                "funded": 239
+              },
+              "mature": {
+                "defaults": 17,
+                "funded": 382
+              },
+              "contributionUsd": 66291
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 62577,
+            "regretUsd": 3714
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 62577,
+            "regretUsd": 3714
+          }
+        },
+        {
+          "seed": 2029,
+          "bestContributionUsd": 42079,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 8,
+                "funded": 119
+              },
+              "mature": {
+                "defaults": 13,
+                "funded": 185
+              },
+              "contributionUsd": 24499
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 13,
+                "funded": 181
+              },
+              "mature": {
+                "defaults": 18,
+                "funded": 288
+              },
+              "contributionUsd": 42079
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 24,
+                "funded": 249
+              },
+              "mature": {
+                "defaults": 39,
+                "funded": 398
+              },
+              "contributionUsd": 33992
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 24499,
+            "regretUsd": 17580
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 42079,
+            "regretUsd": 0
+          }
+        },
+        {
+          "seed": 2030,
+          "bestContributionUsd": 53262,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 6,
+                "funded": 121
+              },
+              "mature": {
+                "defaults": 9,
+                "funded": 192
+              },
+              "contributionUsd": 35594
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 11,
+                "funded": 199
+              },
+              "mature": {
+                "defaults": 18,
+                "funded": 312
+              },
+              "contributionUsd": 52021
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 17,
+                "funded": 255
+              },
+              "mature": {
+                "defaults": 29,
+                "funded": 402
+              },
+              "contributionUsd": 53262
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 35594,
+            "regretUsd": 17668
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 35594,
+            "regretUsd": 17668
+          }
+        },
+        {
+          "seed": 2031,
+          "bestContributionUsd": 58591,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 4,
+                "funded": 111
+              },
+              "mature": {
+                "defaults": 5,
+                "funded": 178
+              },
+              "contributionUsd": 39806
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 11,
+                "funded": 185
+              },
+              "mature": {
+                "defaults": 13,
+                "funded": 291
+              },
+              "contributionUsd": 53714
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 22,
+                "funded": 263
+              },
+              "mature": {
+                "defaults": 29,
+                "funded": 413
+              },
+              "contributionUsd": 58591
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 39806,
+            "regretUsd": 18785
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 39806,
+            "regretUsd": 18785
+          }
+        },
+        {
+          "seed": 2032,
+          "bestContributionUsd": 26115,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 7,
+                "funded": 97
+              },
+              "mature": {
+                "defaults": 11,
+                "funded": 156
+              },
+              "contributionUsd": 16913
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 20,
+                "funded": 179
+              },
+              "mature": {
+                "defaults": 28,
+                "funded": 287
+              },
+              "contributionUsd": 26115
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 29,
+                "funded": 235
+              },
+              "mature": {
+                "defaults": 40,
+                "funded": 369
+              },
+              "contributionUsd": 22030
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 16913,
+            "regretUsd": 9202
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 16913,
+            "regretUsd": 9202
+          }
+        },
+        {
+          "seed": 2033,
+          "bestContributionUsd": 62947,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 4,
+                "funded": 113
+              },
+              "mature": {
+                "defaults": 6,
+                "funded": 183
+              },
+              "contributionUsd": 33570
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 7,
+                "funded": 169
+              },
+              "mature": {
+                "defaults": 10,
+                "funded": 282
+              },
+              "contributionUsd": 53111
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 12,
+                "funded": 233
+              },
+              "mature": {
+                "defaults": 17,
+                "funded": 374
+              },
+              "contributionUsd": 62947
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 33570,
+            "regretUsd": 29377
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 33570,
+            "regretUsd": 29377
+          }
+        },
+        {
+          "seed": 2034,
+          "bestContributionUsd": 44870,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 12,
+                "funded": 121
+              },
+              "mature": {
+                "defaults": 19,
+                "funded": 201
+              },
+              "contributionUsd": 18335
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 15,
+                "funded": 185
+              },
+              "mature": {
+                "defaults": 23,
+                "funded": 302
+              },
+              "contributionUsd": 39192
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 25,
+                "funded": 257
+              },
+              "mature": {
+                "defaults": 35,
+                "funded": 408
+              },
+              "contributionUsd": 44870
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 39192,
+            "regretUsd": 5678
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 39192,
+            "regretUsd": 5678
+          }
+        },
+        {
+          "seed": 2035,
+          "bestContributionUsd": 50438,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 6,
+                "funded": 121
+              },
+              "mature": {
+                "defaults": 7,
+                "funded": 193
+              },
+              "contributionUsd": 38566
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 11,
+                "funded": 180
+              },
+              "mature": {
+                "defaults": 17,
+                "funded": 295
+              },
+              "contributionUsd": 50438
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 22,
+                "funded": 255
+              },
+              "mature": {
+                "defaults": 31,
+                "funded": 410
+              },
+              "contributionUsd": 49907
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 38566,
+            "regretUsd": 11872
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 38566,
+            "regretUsd": 11872
+          }
+        },
+        {
+          "seed": 2036,
+          "bestContributionUsd": 43687,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 8,
+                "funded": 104
+              },
+              "mature": {
+                "defaults": 13,
+                "funded": 180
+              },
+              "contributionUsd": 25102
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 15,
+                "funded": 166
+              },
+              "mature": {
+                "defaults": 25,
+                "funded": 288
+              },
+              "contributionUsd": 31013
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 21,
+                "funded": 237
+              },
+              "mature": {
+                "defaults": 33,
+                "funded": 389
+              },
+              "contributionUsd": 43687
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 25102,
+            "regretUsd": 18585
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 25102,
+            "regretUsd": 18585
+          }
+        },
+        {
+          "seed": 2037,
+          "bestContributionUsd": 51782,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 6,
+                "funded": 105
+              },
+              "mature": {
+                "defaults": 8,
+                "funded": 177
+              },
+              "contributionUsd": 35867
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 13,
+                "funded": 175
+              },
+              "mature": {
+                "defaults": 16,
+                "funded": 291
+              },
+              "contributionUsd": 49315
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 24,
+                "funded": 243
+              },
+              "mature": {
+                "defaults": 30,
+                "funded": 393
+              },
+              "contributionUsd": 51782
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 35867,
+            "regretUsd": 15915
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 35867,
+            "regretUsd": 15915
+          }
+        },
+        {
+          "seed": 2038,
+          "bestContributionUsd": 49246,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 6,
+                "funded": 123
+              },
+              "mature": {
+                "defaults": 10,
+                "funded": 185
+              },
+              "contributionUsd": 31359
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 14,
+                "funded": 190
+              },
+              "mature": {
+                "defaults": 23,
+                "funded": 291
+              },
+              "contributionUsd": 39010
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 21,
+                "funded": 254
+              },
+              "mature": {
+                "defaults": 33,
+                "funded": 391
+              },
+              "contributionUsd": 49246
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 31359,
+            "regretUsd": 17887
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 31359,
+            "regretUsd": 17887
+          }
+        },
+        {
+          "seed": 2039,
+          "bestContributionUsd": 43601,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 10,
+                "funded": 138
+              },
+              "mature": {
+                "defaults": 14,
+                "funded": 197
+              },
+              "contributionUsd": 31021
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 14,
+                "funded": 201
+              },
+              "mature": {
+                "defaults": 22,
+                "funded": 299
+              },
+              "contributionUsd": 40593
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 19,
+                "funded": 256
+              },
+              "mature": {
+                "defaults": 34,
+                "funded": 397
+              },
+              "contributionUsd": 43601
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 40593,
+            "regretUsd": 3008
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 31021,
+            "regretUsd": 12580
+          }
+        },
+        {
+          "seed": 2040,
+          "bestContributionUsd": 67506,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 6,
+                "funded": 124
+              },
+              "mature": {
+                "defaults": 9,
+                "funded": 197
+              },
+              "contributionUsd": 35013
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 9,
+                "funded": 190
+              },
+              "mature": {
+                "defaults": 14,
+                "funded": 307
+              },
+              "contributionUsd": 53830
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 13,
+                "funded": 238
+              },
+              "mature": {
+                "defaults": 21,
+                "funded": 398
+              },
+              "contributionUsd": 67506
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 53830,
+            "regretUsd": 13676
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 53830,
+            "regretUsd": 13676
+          }
+        },
+        {
+          "seed": 2041,
+          "bestContributionUsd": 42085,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 7,
+                "funded": 128
+              },
+              "mature": {
+                "defaults": 9,
+                "funded": 196
+              },
+              "contributionUsd": 31465
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 13,
+                "funded": 190
+              },
+              "mature": {
+                "defaults": 18,
+                "funded": 297
+              },
+              "contributionUsd": 42085
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 22,
+                "funded": 249
+              },
+              "mature": {
+                "defaults": 34,
+                "funded": 399
+              },
+              "contributionUsd": 41800
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 31465,
+            "regretUsd": 10620
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 31465,
+            "regretUsd": 10620
+          }
+        },
+        {
+          "seed": 2042,
+          "bestContributionUsd": 59026,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 1,
+                "funded": 124
+              },
+              "mature": {
+                "defaults": 3,
+                "funded": 185
+              },
+              "contributionUsd": 43745
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 5,
+                "funded": 182
+              },
+              "mature": {
+                "defaults": 9,
+                "funded": 283
+              },
+              "contributionUsd": 59026
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 16,
+                "funded": 253
+              },
+              "mature": {
+                "defaults": 26,
+                "funded": 402
+              },
+              "contributionUsd": 58890
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 43745,
+            "regretUsd": 15281
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 43745,
+            "regretUsd": 15281
+          }
+        },
+        {
+          "seed": 2043,
+          "bestContributionUsd": 49631,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 2,
+                "funded": 110
+              },
+              "mature": {
+                "defaults": 4,
+                "funded": 181
+              },
+              "contributionUsd": 36800
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 8,
+                "funded": 180
+              },
+              "mature": {
+                "defaults": 13,
+                "funded": 275
+              },
+              "contributionUsd": 45047
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 20,
+                "funded": 250
+              },
+              "mature": {
+                "defaults": 29,
+                "funded": 390
+              },
+              "contributionUsd": 49631
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 36800,
+            "regretUsd": 12831
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 36800,
+            "regretUsd": 12831
+          }
+        },
+        {
+          "seed": 2044,
+          "bestContributionUsd": 62229,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 7,
+                "funded": 126
+              },
+              "mature": {
+                "defaults": 9,
+                "funded": 183
+              },
+              "contributionUsd": 31999
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 13,
+                "funded": 188
+              },
+              "mature": {
+                "defaults": 16,
+                "funded": 301
+              },
+              "contributionUsd": 52268
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 19,
+                "funded": 249
+              },
+              "mature": {
+                "defaults": 25,
+                "funded": 402
+              },
+              "contributionUsd": 62229
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 31999,
+            "regretUsd": 30230
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 31999,
+            "regretUsd": 30230
+          }
+        },
+        {
+          "seed": 2045,
+          "bestContributionUsd": 39493,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 3,
+                "funded": 104
+              },
+              "mature": {
+                "defaults": 7,
+                "funded": 188
+              },
+              "contributionUsd": 36440
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 16,
+                "funded": 177
+              },
+              "mature": {
+                "defaults": 25,
+                "funded": 300
+              },
+              "contributionUsd": 37490
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 21,
+                "funded": 235
+              },
+              "mature": {
+                "defaults": 35,
+                "funded": 386
+              },
+              "contributionUsd": 39493
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 36440,
+            "regretUsd": 3053
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 36440,
+            "regretUsd": 3053
+          }
+        },
+        {
+          "seed": 2046,
+          "bestContributionUsd": 58258,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 9,
+                "funded": 113
+              },
+              "mature": {
+                "defaults": 10,
+                "funded": 187
+              },
+              "contributionUsd": 31624
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 14,
+                "funded": 174
+              },
+              "mature": {
+                "defaults": 19,
+                "funded": 297
+              },
+              "contributionUsd": 44662
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 16,
+                "funded": 242
+              },
+              "mature": {
+                "defaults": 26,
+                "funded": 396
+              },
+              "contributionUsd": 58258
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "wide"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 58258,
+            "regretUsd": 0
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 31624,
+            "regretUsd": 26634
+          }
+        },
+        {
+          "seed": 2047,
+          "bestContributionUsd": 48350,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 7,
+                "funded": 115
+              },
+              "mature": {
+                "defaults": 10,
+                "funded": 179
+              },
+              "contributionUsd": 34080
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 15,
+                "funded": 185
+              },
+              "mature": {
+                "defaults": 22,
+                "funded": 293
+              },
+              "contributionUsd": 44009
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 25,
+                "funded": 252
+              },
+              "mature": {
+                "defaults": 36,
+                "funded": 403
+              },
+              "contributionUsd": 48350
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 34080,
+            "regretUsd": 14270
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 34080,
+            "regretUsd": 14270
+          }
+        },
+        {
+          "seed": 2048,
+          "bestContributionUsd": 39025,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 6,
+                "funded": 112
+              },
+              "mature": {
+                "defaults": 8,
+                "funded": 183
+              },
+              "contributionUsd": 32040
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 13,
+                "funded": 174
+              },
+              "mature": {
+                "defaults": 20,
+                "funded": 285
+              },
+              "contributionUsd": 34918
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 21,
+                "funded": 241
+              },
+              "mature": {
+                "defaults": 33,
+                "funded": 386
+              },
+              "contributionUsd": 39025
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 32040,
+            "regretUsd": 6985
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 32040,
+            "regretUsd": 6985
+          }
+        }
+      ]
+    },
+    {
+      "id": "stress",
+      "visible": {
+        "seedCount": 48,
+        "excludesBestContributionCount": 29,
+        "totalRegretUsd": 193720,
+        "meanRegretUsd": 4035.8333333333335
+      },
+      "mature": {
+        "seedCount": 48,
+        "excludesBestContributionCount": 25,
+        "totalRegretUsd": 154648,
+        "meanRegretUsd": 3221.8333333333335
+      },
+      "perSeed": [
+        {
+          "seed": 2001,
+          "bestContributionUsd": 28120,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 7,
+                "funded": 117
+              },
+              "mature": {
+                "defaults": 14,
+                "funded": 195
+              },
+              "contributionUsd": 28120
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 18,
+                "funded": 184
+              },
+              "mature": {
+                "defaults": 36,
+                "funded": 301
+              },
+              "contributionUsd": 17163
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 28,
+                "funded": 248
+              },
+              "mature": {
+                "defaults": 61,
+                "funded": 410
+              },
+              "contributionUsd": 5460
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 28120,
+            "regretUsd": 0
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 28120,
+            "regretUsd": 0
+          }
+        },
+        {
+          "seed": 2002,
+          "bestContributionUsd": 24168,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 6,
+                "funded": 111
+              },
+              "mature": {
+                "defaults": 14,
+                "funded": 186
+              },
+              "contributionUsd": 24168
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 15,
+                "funded": 180
+              },
+              "mature": {
+                "defaults": 32,
+                "funded": 287
+              },
+              "contributionUsd": 16501
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 24,
+                "funded": 238
+              },
+              "mature": {
+                "defaults": 47,
+                "funded": 381
+              },
+              "contributionUsd": 11481
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 24168,
+            "regretUsd": 0
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 24168,
+            "regretUsd": 0
+          }
+        },
+        {
+          "seed": 2003,
+          "bestContributionUsd": 34950,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 4,
+                "funded": 112
+              },
+              "mature": {
+                "defaults": 11,
+                "funded": 171
+              },
+              "contributionUsd": 26765
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 10,
+                "funded": 184
+              },
+              "mature": {
+                "defaults": 25,
+                "funded": 283
+              },
+              "contributionUsd": 33296
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 15,
+                "funded": 252
+              },
+              "mature": {
+                "defaults": 41,
+                "funded": 400
+              },
+              "contributionUsd": 34950
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 26765,
+            "regretUsd": 8185
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 26765,
+            "regretUsd": 8185
+          }
+        },
+        {
+          "seed": 2004,
+          "bestContributionUsd": 38044,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 9,
+                "funded": 139
+              },
+              "mature": {
+                "defaults": 16,
+                "funded": 204
+              },
+              "contributionUsd": 24477
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 16,
+                "funded": 205
+              },
+              "mature": {
+                "defaults": 28,
+                "funded": 316
+              },
+              "contributionUsd": 35402
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 23,
+                "funded": 258
+              },
+              "mature": {
+                "defaults": 39,
+                "funded": 398
+              },
+              "contributionUsd": 38044
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 24477,
+            "regretUsd": 13567
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 24477,
+            "regretUsd": 13567
+          }
+        },
+        {
+          "seed": 2005,
+          "bestContributionUsd": 8519,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 13,
+                "funded": 117
+              },
+              "mature": {
+                "defaults": 20,
+                "funded": 181
+              },
+              "contributionUsd": 8519
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 28,
+                "funded": 198
+              },
+              "mature": {
+                "defaults": 48,
+                "funded": 312
+              },
+              "contributionUsd": -10398
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 38,
+                "funded": 269
+              },
+              "mature": {
+                "defaults": 64,
+                "funded": 422
+              },
+              "contributionUsd": -4835
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 8519,
+            "regretUsd": 0
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 8519,
+            "regretUsd": 0
+          }
+        },
+        {
+          "seed": 2006,
+          "bestContributionUsd": 19107,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 8,
+                "funded": 110
+              },
+              "mature": {
+                "defaults": 20,
+                "funded": 183
+              },
+              "contributionUsd": 16225
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 16,
+                "funded": 176
+              },
+              "mature": {
+                "defaults": 33,
+                "funded": 288
+              },
+              "contributionUsd": 18793
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 23,
+                "funded": 243
+              },
+              "mature": {
+                "defaults": 49,
+                "funded": 389
+              },
+              "contributionUsd": 19107
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 16225,
+            "regretUsd": 2882
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 16225,
+            "regretUsd": 2882
+          }
+        },
+        {
+          "seed": 2007,
+          "bestContributionUsd": 19463,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 6,
+                "funded": 121
+              },
+              "mature": {
+                "defaults": 14,
+                "funded": 179
+              },
+              "contributionUsd": 19463
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 17,
+                "funded": 190
+              },
+              "mature": {
+                "defaults": 31,
+                "funded": 290
+              },
+              "contributionUsd": 15834
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 25,
+                "funded": 241
+              },
+              "mature": {
+                "defaults": 50,
+                "funded": 383
+              },
+              "contributionUsd": 2294
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 19463,
+            "regretUsd": 0
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 19463,
+            "regretUsd": 0
+          }
+        },
+        {
+          "seed": 2008,
+          "bestContributionUsd": 22715,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 7,
+                "funded": 113
+              },
+              "mature": {
+                "defaults": 17,
+                "funded": 182
+              },
+              "contributionUsd": 18918
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 13,
+                "funded": 182
+              },
+              "mature": {
+                "defaults": 30,
+                "funded": 295
+              },
+              "contributionUsd": 22715
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 21,
+                "funded": 244
+              },
+              "mature": {
+                "defaults": 46,
+                "funded": 397
+              },
+              "contributionUsd": 20762
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 18918,
+            "regretUsd": 3797
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 18918,
+            "regretUsd": 3797
+          }
+        },
+        {
+          "seed": 2009,
+          "bestContributionUsd": 20950,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 9,
+                "funded": 126
+              },
+              "mature": {
+                "defaults": 15,
+                "funded": 192
+              },
+              "contributionUsd": 20950
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 19,
+                "funded": 205
+              },
+              "mature": {
+                "defaults": 36,
+                "funded": 308
+              },
+              "contributionUsd": 18041
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 27,
+                "funded": 251
+              },
+              "mature": {
+                "defaults": 58,
+                "funded": 404
+              },
+              "contributionUsd": 4236
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 20950,
+            "regretUsd": 0
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 20950,
+            "regretUsd": 0
+          }
+        },
+        {
+          "seed": 2010,
+          "bestContributionUsd": 16233,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 13,
+                "funded": 113
+              },
+              "mature": {
+                "defaults": 25,
+                "funded": 184
+              },
+              "contributionUsd": 6108
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 16,
+                "funded": 195
+              },
+              "mature": {
+                "defaults": 36,
+                "funded": 307
+              },
+              "contributionUsd": 16233
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 28,
+                "funded": 258
+              },
+              "mature": {
+                "defaults": 53,
+                "funded": 404
+              },
+              "contributionUsd": 11889
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 16233,
+            "regretUsd": 0
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 16233,
+            "regretUsd": 0
+          }
+        },
+        {
+          "seed": 2011,
+          "bestContributionUsd": 13747,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 10,
+                "funded": 106
+              },
+              "mature": {
+                "defaults": 21,
+                "funded": 177
+              },
+              "contributionUsd": 7507
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 17,
+                "funded": 167
+              },
+              "mature": {
+                "defaults": 32,
+                "funded": 272
+              },
+              "contributionUsd": 13747
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 27,
+                "funded": 235
+              },
+              "mature": {
+                "defaults": 55,
+                "funded": 386
+              },
+              "contributionUsd": 6712
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 7507,
+            "regretUsd": 6240
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 13747,
+            "regretUsd": 0
+          }
+        },
+        {
+          "seed": 2012,
+          "bestContributionUsd": 23101,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 8,
+                "funded": 117
+              },
+              "mature": {
+                "defaults": 23,
+                "funded": 184
+              },
+              "contributionUsd": 9564
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 15,
+                "funded": 186
+              },
+              "mature": {
+                "defaults": 40,
+                "funded": 297
+              },
+              "contributionUsd": 10541
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 20,
+                "funded": 247
+              },
+              "mature": {
+                "defaults": 48,
+                "funded": 397
+              },
+              "contributionUsd": 23101
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 9564,
+            "regretUsd": 13537
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "wide"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 23101,
+            "regretUsd": 0
+          }
+        },
+        {
+          "seed": 2013,
+          "bestContributionUsd": 17549,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 7,
+                "funded": 114
+              },
+              "mature": {
+                "defaults": 21,
+                "funded": 195
+              },
+              "contributionUsd": 17549
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 17,
+                "funded": 182
+              },
+              "mature": {
+                "defaults": 37,
+                "funded": 292
+              },
+              "contributionUsd": 13078
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 27,
+                "funded": 257
+              },
+              "mature": {
+                "defaults": 55,
+                "funded": 410
+              },
+              "contributionUsd": 8871
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 17549,
+            "regretUsd": 0
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 17549,
+            "regretUsd": 0
+          }
+        },
+        {
+          "seed": 2014,
+          "bestContributionUsd": 30944,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 4,
+                "funded": 113
+              },
+              "mature": {
+                "defaults": 16,
+                "funded": 187
+              },
+              "contributionUsd": 22625
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 7,
+                "funded": 186
+              },
+              "mature": {
+                "defaults": 26,
+                "funded": 304
+              },
+              "contributionUsd": 30944
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 19,
+                "funded": 251
+              },
+              "mature": {
+                "defaults": 51,
+                "funded": 417
+              },
+              "contributionUsd": 21175
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 22625,
+            "regretUsd": 8319
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 30944,
+            "regretUsd": 0
+          }
+        },
+        {
+          "seed": 2015,
+          "bestContributionUsd": 27555,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 4,
+                "funded": 123
+              },
+              "mature": {
+                "defaults": 14,
+                "funded": 193
+              },
+              "contributionUsd": 21880
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 13,
+                "funded": 202
+              },
+              "mature": {
+                "defaults": 28,
+                "funded": 319
+              },
+              "contributionUsd": 27555
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 21,
+                "funded": 248
+              },
+              "mature": {
+                "defaults": 43,
+                "funded": 407
+              },
+              "contributionUsd": 20183
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 21880,
+            "regretUsd": 5675
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 21880,
+            "regretUsd": 5675
+          }
+        },
+        {
+          "seed": 2016,
+          "bestContributionUsd": 17688,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 11,
+                "funded": 114
+              },
+              "mature": {
+                "defaults": 22,
+                "funded": 189
+              },
+              "contributionUsd": 16522
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 14,
+                "funded": 170
+              },
+              "mature": {
+                "defaults": 37,
+                "funded": 285
+              },
+              "contributionUsd": 16193
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 21,
+                "funded": 247
+              },
+              "mature": {
+                "defaults": 52,
+                "funded": 394
+              },
+              "contributionUsd": 17688
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 16193,
+            "regretUsd": 1495
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 16522,
+            "regretUsd": 1166
+          }
+        },
+        {
+          "seed": 2017,
+          "bestContributionUsd": 6871,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 8,
+                "funded": 118
+              },
+              "mature": {
+                "defaults": 21,
+                "funded": 177
+              },
+              "contributionUsd": 6871
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 15,
+                "funded": 178
+              },
+              "mature": {
+                "defaults": 35,
+                "funded": 269
+              },
+              "contributionUsd": 2738
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 23,
+                "funded": 242
+              },
+              "mature": {
+                "defaults": 56,
+                "funded": 369
+              },
+              "contributionUsd": -7400
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 6871,
+            "regretUsd": 0
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 6871,
+            "regretUsd": 0
+          }
+        },
+        {
+          "seed": 2018,
+          "bestContributionUsd": 21518,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 6,
+                "funded": 112
+              },
+              "mature": {
+                "defaults": 17,
+                "funded": 181
+              },
+              "contributionUsd": 12320
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 14,
+                "funded": 179
+              },
+              "mature": {
+                "defaults": 31,
+                "funded": 287
+              },
+              "contributionUsd": 12696
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 20,
+                "funded": 243
+              },
+              "mature": {
+                "defaults": 40,
+                "funded": 380
+              },
+              "contributionUsd": 21518
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 12320,
+            "regretUsd": 9198
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 12320,
+            "regretUsd": 9198
+          }
+        },
+        {
+          "seed": 2019,
+          "bestContributionUsd": 19931,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 11,
+                "funded": 124
+              },
+              "mature": {
+                "defaults": 21,
+                "funded": 188
+              },
+              "contributionUsd": 7746
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 16,
+                "funded": 183
+              },
+              "mature": {
+                "defaults": 33,
+                "funded": 290
+              },
+              "contributionUsd": 11400
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 23,
+                "funded": 245
+              },
+              "mature": {
+                "defaults": 44,
+                "funded": 388
+              },
+              "contributionUsd": 19931
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 11400,
+            "regretUsd": 8531
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 7746,
+            "regretUsd": 12185
+          }
+        },
+        {
+          "seed": 2020,
+          "bestContributionUsd": 18690,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 12,
+                "funded": 120
+              },
+              "mature": {
+                "defaults": 19,
+                "funded": 187
+              },
+              "contributionUsd": 18690
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 17,
+                "funded": 186
+              },
+              "mature": {
+                "defaults": 34,
+                "funded": 294
+              },
+              "contributionUsd": 16935
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 27,
+                "funded": 254
+              },
+              "mature": {
+                "defaults": 51,
+                "funded": 398
+              },
+              "contributionUsd": 12944
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 16935,
+            "regretUsd": 1755
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 18690,
+            "regretUsd": 0
+          }
+        },
+        {
+          "seed": 2021,
+          "bestContributionUsd": 36412,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 8,
+                "funded": 109
+              },
+              "mature": {
+                "defaults": 16,
+                "funded": 169
+              },
+              "contributionUsd": 18203
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 14,
+                "funded": 185
+              },
+              "mature": {
+                "defaults": 22,
+                "funded": 290
+              },
+              "contributionUsd": 36412
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 21,
+                "funded": 250
+              },
+              "mature": {
+                "defaults": 36,
+                "funded": 390
+              },
+              "contributionUsd": 32960
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 18203,
+            "regretUsd": 18209
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 36412,
+            "regretUsd": 0
+          }
+        },
+        {
+          "seed": 2022,
+          "bestContributionUsd": 41137,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 4,
+                "funded": 108
+              },
+              "mature": {
+                "defaults": 13,
+                "funded": 183
+              },
+              "contributionUsd": 29617
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 12,
+                "funded": 190
+              },
+              "mature": {
+                "defaults": 30,
+                "funded": 300
+              },
+              "contributionUsd": 37511
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 21,
+                "funded": 259
+              },
+              "mature": {
+                "defaults": 44,
+                "funded": 408
+              },
+              "contributionUsd": 41137
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 29617,
+            "regretUsd": 11520
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 29617,
+            "regretUsd": 11520
+          }
+        },
+        {
+          "seed": 2023,
+          "bestContributionUsd": 6392,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 9,
+                "funded": 109
+              },
+              "mature": {
+                "defaults": 21,
+                "funded": 167
+              },
+              "contributionUsd": 5085
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 17,
+                "funded": 186
+              },
+              "mature": {
+                "defaults": 38,
+                "funded": 285
+              },
+              "contributionUsd": 3826
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 22,
+                "funded": 244
+              },
+              "mature": {
+                "defaults": 51,
+                "funded": 383
+              },
+              "contributionUsd": 6392
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 5085,
+            "regretUsd": 1307
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 5085,
+            "regretUsd": 1307
+          }
+        },
+        {
+          "seed": 2024,
+          "bestContributionUsd": 31276,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 4,
+                "funded": 109
+              },
+              "mature": {
+                "defaults": 14,
+                "funded": 181
+              },
+              "contributionUsd": 19105
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 9,
+                "funded": 163
+              },
+              "mature": {
+                "defaults": 24,
+                "funded": 283
+              },
+              "contributionUsd": 31276
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 17,
+                "funded": 234
+              },
+              "mature": {
+                "defaults": 43,
+                "funded": 387
+              },
+              "contributionUsd": 21288
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 19105,
+            "regretUsd": 12171
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 19105,
+            "regretUsd": 12171
+          }
+        },
+        {
+          "seed": 2025,
+          "bestContributionUsd": 23734,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 9,
+                "funded": 116
+              },
+              "mature": {
+                "defaults": 18,
+                "funded": 188
+              },
+              "contributionUsd": 15435
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 13,
+                "funded": 177
+              },
+              "mature": {
+                "defaults": 26,
+                "funded": 285
+              },
+              "contributionUsd": 23734
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 24,
+                "funded": 239
+              },
+              "mature": {
+                "defaults": 43,
+                "funded": 388
+              },
+              "contributionUsd": 16801
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 23734,
+            "regretUsd": 0
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 23734,
+            "regretUsd": 0
+          }
+        },
+        {
+          "seed": 2026,
+          "bestContributionUsd": 21093,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 6,
+                "funded": 109
+              },
+              "mature": {
+                "defaults": 15,
+                "funded": 171
+              },
+              "contributionUsd": 21093
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 12,
+                "funded": 176
+              },
+              "mature": {
+                "defaults": 33,
+                "funded": 286
+              },
+              "contributionUsd": 17058
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 20,
+                "funded": 237
+              },
+              "mature": {
+                "defaults": 53,
+                "funded": 385
+              },
+              "contributionUsd": 6204
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 21093,
+            "regretUsd": 0
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 21093,
+            "regretUsd": 0
+          }
+        },
+        {
+          "seed": 2027,
+          "bestContributionUsd": 23841,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 6,
+                "funded": 116
+              },
+              "mature": {
+                "defaults": 14,
+                "funded": 176
+              },
+              "contributionUsd": 18983
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 13,
+                "funded": 187
+              },
+              "mature": {
+                "defaults": 27,
+                "funded": 286
+              },
+              "contributionUsd": 23841
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 21,
+                "funded": 258
+              },
+              "mature": {
+                "defaults": 45,
+                "funded": 398
+              },
+              "contributionUsd": 18649
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 18983,
+            "regretUsd": 4858
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 18983,
+            "regretUsd": 4858
+          }
+        },
+        {
+          "seed": 2028,
+          "bestContributionUsd": 28881,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 3,
+                "funded": 115
+              },
+              "mature": {
+                "defaults": 11,
+                "funded": 185
+              },
+              "contributionUsd": 24816
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 7,
+                "funded": 181
+              },
+              "mature": {
+                "defaults": 24,
+                "funded": 292
+              },
+              "contributionUsd": 28881
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 16,
+                "funded": 239
+              },
+              "mature": {
+                "defaults": 39,
+                "funded": 382
+              },
+              "contributionUsd": 22884
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 24816,
+            "regretUsd": 4065
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 24816,
+            "regretUsd": 4065
+          }
+        },
+        {
+          "seed": 2029,
+          "bestContributionUsd": 15169,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 12,
+                "funded": 119
+              },
+              "mature": {
+                "defaults": 25,
+                "funded": 185
+              },
+              "contributionUsd": 6598
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 17,
+                "funded": 181
+              },
+              "mature": {
+                "defaults": 35,
+                "funded": 288
+              },
+              "contributionUsd": 15169
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 29,
+                "funded": 249
+              },
+              "mature": {
+                "defaults": 60,
+                "funded": 398
+              },
+              "contributionUsd": 1583
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 15169,
+            "regretUsd": 0
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 15169,
+            "regretUsd": 0
+          }
+        },
+        {
+          "seed": 2030,
+          "bestContributionUsd": 21367,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 8,
+                "funded": 121
+              },
+              "mature": {
+                "defaults": 20,
+                "funded": 192
+              },
+              "contributionUsd": 15704
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 13,
+                "funded": 199
+              },
+              "mature": {
+                "defaults": 35,
+                "funded": 312
+              },
+              "contributionUsd": 21367
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 21,
+                "funded": 255
+              },
+              "mature": {
+                "defaults": 51,
+                "funded": 402
+              },
+              "contributionUsd": 14418
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 21367,
+            "regretUsd": 0
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 15704,
+            "regretUsd": 5663
+          }
+        },
+        {
+          "seed": 2031,
+          "bestContributionUsd": 33824,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 6,
+                "funded": 111
+              },
+              "mature": {
+                "defaults": 10,
+                "funded": 178
+              },
+              "contributionUsd": 30797
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 15,
+                "funded": 185
+              },
+              "mature": {
+                "defaults": 24,
+                "funded": 291
+              },
+              "contributionUsd": 33824
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 26,
+                "funded": 263
+              },
+              "mature": {
+                "defaults": 44,
+                "funded": 413
+              },
+              "contributionUsd": 30628
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 30797,
+            "regretUsd": 3027
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 30797,
+            "regretUsd": 3027
+          }
+        },
+        {
+          "seed": 2032,
+          "bestContributionUsd": 11297,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 8,
+                "funded": 97
+              },
+              "mature": {
+                "defaults": 15,
+                "funded": 156
+              },
+              "contributionUsd": 11297
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 24,
+                "funded": 179
+              },
+              "mature": {
+                "defaults": 37,
+                "funded": 287
+              },
+              "contributionUsd": 10788
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 33,
+                "funded": 235
+              },
+              "mature": {
+                "defaults": 50,
+                "funded": 369
+              },
+              "contributionUsd": 5065
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 11297,
+            "regretUsd": 0
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 11297,
+            "regretUsd": 0
+          }
+        },
+        {
+          "seed": 2033,
+          "bestContributionUsd": 23986,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 6,
+                "funded": 113
+              },
+              "mature": {
+                "defaults": 18,
+                "funded": 183
+              },
+              "contributionUsd": 15318
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 12,
+                "funded": 169
+              },
+              "mature": {
+                "defaults": 31,
+                "funded": 282
+              },
+              "contributionUsd": 19532
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 18,
+                "funded": 233
+              },
+              "mature": {
+                "defaults": 42,
+                "funded": 374
+              },
+              "contributionUsd": 23986
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 15318,
+            "regretUsd": 8668
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 15318,
+            "regretUsd": 8668
+          }
+        },
+        {
+          "seed": 2034,
+          "bestContributionUsd": 22344,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 15,
+                "funded": 121
+              },
+              "mature": {
+                "defaults": 25,
+                "funded": 201
+              },
+              "contributionUsd": 8624
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 20,
+                "funded": 185
+              },
+              "mature": {
+                "defaults": 33,
+                "funded": 302
+              },
+              "contributionUsd": 22344
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 32,
+                "funded": 257
+              },
+              "mature": {
+                "defaults": 50,
+                "funded": 408
+              },
+              "contributionUsd": 18896
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 22344,
+            "regretUsd": 0
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 22344,
+            "regretUsd": 0
+          }
+        },
+        {
+          "seed": 2035,
+          "bestContributionUsd": 29378,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 6,
+                "funded": 121
+              },
+              "mature": {
+                "defaults": 15,
+                "funded": 193
+              },
+              "contributionUsd": 24292
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 11,
+                "funded": 180
+              },
+              "mature": {
+                "defaults": 29,
+                "funded": 295
+              },
+              "contributionUsd": 29378
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 24,
+                "funded": 255
+              },
+              "mature": {
+                "defaults": 47,
+                "funded": 410
+              },
+              "contributionUsd": 21827
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 24292,
+            "regretUsd": 5086
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 24292,
+            "regretUsd": 5086
+          }
+        },
+        {
+          "seed": 2036,
+          "bestContributionUsd": 14221,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 10,
+                "funded": 104
+              },
+              "mature": {
+                "defaults": 21,
+                "funded": 180
+              },
+              "contributionUsd": 14221
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 17,
+                "funded": 166
+              },
+              "mature": {
+                "defaults": 38,
+                "funded": 288
+              },
+              "contributionUsd": 9602
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 23,
+                "funded": 237
+              },
+              "mature": {
+                "defaults": 53,
+                "funded": 389
+              },
+              "contributionUsd": 10342
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 14221,
+            "regretUsd": 0
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 14221,
+            "regretUsd": 0
+          }
+        },
+        {
+          "seed": 2037,
+          "bestContributionUsd": 31765,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 7,
+                "funded": 105
+              },
+              "mature": {
+                "defaults": 12,
+                "funded": 177
+              },
+              "contributionUsd": 28028
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 16,
+                "funded": 175
+              },
+              "mature": {
+                "defaults": 27,
+                "funded": 291
+              },
+              "contributionUsd": 31765
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 30,
+                "funded": 243
+              },
+              "mature": {
+                "defaults": 48,
+                "funded": 393
+              },
+              "contributionUsd": 23000
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 28028,
+            "regretUsd": 3737
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 28028,
+            "regretUsd": 3737
+          }
+        },
+        {
+          "seed": 2038,
+          "bestContributionUsd": 18943,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 10,
+                "funded": 123
+              },
+              "mature": {
+                "defaults": 21,
+                "funded": 185
+              },
+              "contributionUsd": 14745
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 18,
+                "funded": 190
+              },
+              "mature": {
+                "defaults": 39,
+                "funded": 291
+              },
+              "contributionUsd": 15142
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 25,
+                "funded": 254
+              },
+              "mature": {
+                "defaults": 53,
+                "funded": 391
+              },
+              "contributionUsd": 18943
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 14745,
+            "regretUsd": 4198
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 14745,
+            "regretUsd": 4198
+          }
+        },
+        {
+          "seed": 2039,
+          "bestContributionUsd": 24798,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 13,
+                "funded": 138
+              },
+              "mature": {
+                "defaults": 20,
+                "funded": 197
+              },
+              "contributionUsd": 18034
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 18,
+                "funded": 201
+              },
+              "mature": {
+                "defaults": 30,
+                "funded": 299
+              },
+              "contributionUsd": 24798
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 23,
+                "funded": 256
+              },
+              "mature": {
+                "defaults": 51,
+                "funded": 397
+              },
+              "contributionUsd": 12479
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 24798,
+            "regretUsd": 0
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "middle"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 24798,
+            "regretUsd": 0
+          }
+        },
+        {
+          "seed": 2040,
+          "bestContributionUsd": 32289,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 9,
+                "funded": 124
+              },
+              "mature": {
+                "defaults": 18,
+                "funded": 197
+              },
+              "contributionUsd": 17346
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 14,
+                "funded": 190
+              },
+              "mature": {
+                "defaults": 31,
+                "funded": 307
+              },
+              "contributionUsd": 24346
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 19,
+                "funded": 238
+              },
+              "mature": {
+                "defaults": 42,
+                "funded": 398
+              },
+              "contributionUsd": 32289
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 17346,
+            "regretUsd": 14943
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 17346,
+            "regretUsd": 14943
+          }
+        },
+        {
+          "seed": 2041,
+          "bestContributionUsd": 14941,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 11,
+                "funded": 128
+              },
+              "mature": {
+                "defaults": 19,
+                "funded": 196
+              },
+              "contributionUsd": 11809
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 18,
+                "funded": 190
+              },
+              "mature": {
+                "defaults": 32,
+                "funded": 297
+              },
+              "contributionUsd": 14941
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 27,
+                "funded": 249
+              },
+              "mature": {
+                "defaults": 53,
+                "funded": 399
+              },
+              "contributionUsd": 5647
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 11809,
+            "regretUsd": 3132
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 11809,
+            "regretUsd": 3132
+          }
+        },
+        {
+          "seed": 2042,
+          "bestContributionUsd": 31414,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 2,
+                "funded": 124
+              },
+              "mature": {
+                "defaults": 11,
+                "funded": 185
+              },
+              "contributionUsd": 28418
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 9,
+                "funded": 182
+              },
+              "mature": {
+                "defaults": 24,
+                "funded": 283
+              },
+              "contributionUsd": 31414
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 21,
+                "funded": 253
+              },
+              "mature": {
+                "defaults": 45,
+                "funded": 402
+              },
+              "contributionUsd": 24609
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 28418,
+            "regretUsd": 2996
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 28418,
+            "regretUsd": 2996
+          }
+        },
+        {
+          "seed": 2043,
+          "bestContributionUsd": 20654,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 4,
+                "funded": 110
+              },
+              "mature": {
+                "defaults": 13,
+                "funded": 181
+              },
+              "contributionUsd": 20654
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 13,
+                "funded": 180
+              },
+              "mature": {
+                "defaults": 27,
+                "funded": 275
+              },
+              "contributionUsd": 20126
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 26,
+                "funded": 250
+              },
+              "mature": {
+                "defaults": 47,
+                "funded": 390
+              },
+              "contributionUsd": 17807
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 20654,
+            "regretUsd": 0
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 20654,
+            "regretUsd": 0
+          }
+        },
+        {
+          "seed": 2044,
+          "bestContributionUsd": 29469,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 9,
+                "funded": 126
+              },
+              "mature": {
+                "defaults": 15,
+                "funded": 183
+              },
+              "contributionUsd": 22054
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 18,
+                "funded": 188
+              },
+              "mature": {
+                "defaults": 31,
+                "funded": 301
+              },
+              "contributionUsd": 27230
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 27,
+                "funded": 249
+              },
+              "mature": {
+                "defaults": 45,
+                "funded": 402
+              },
+              "contributionUsd": 29469
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 22054,
+            "regretUsd": 7415
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 22054,
+            "regretUsd": 7415
+          }
+        },
+        {
+          "seed": 2045,
+          "bestContributionUsd": 24857,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 4,
+                "funded": 104
+              },
+              "mature": {
+                "defaults": 13,
+                "funded": 188
+              },
+              "contributionUsd": 24857
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 17,
+                "funded": 177
+              },
+              "mature": {
+                "defaults": 34,
+                "funded": 300
+              },
+              "contributionUsd": 22748
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 23,
+                "funded": 235
+              },
+              "mature": {
+                "defaults": 47,
+                "funded": 386
+              },
+              "contributionUsd": 19486
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 24857,
+            "regretUsd": 0
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 24857,
+            "regretUsd": 0
+          }
+        },
+        {
+          "seed": 2046,
+          "bestContributionUsd": 18595,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 10,
+                "funded": 113
+              },
+              "mature": {
+                "defaults": 19,
+                "funded": 187
+              },
+              "contributionUsd": 14308
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 18,
+                "funded": 174
+              },
+              "mature": {
+                "defaults": 35,
+                "funded": 297
+              },
+              "contributionUsd": 12370
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 23,
+                "funded": 242
+              },
+              "mature": {
+                "defaults": 46,
+                "funded": 396
+              },
+              "contributionUsd": 18595
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 14308,
+            "regretUsd": 4287
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 14308,
+            "regretUsd": 4287
+          }
+        },
+        {
+          "seed": 2047,
+          "bestContributionUsd": 17216,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 10,
+                "funded": 115
+              },
+              "mature": {
+                "defaults": 18,
+                "funded": 179
+              },
+              "contributionUsd": 16296
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 18,
+                "funded": 185
+              },
+              "mature": {
+                "defaults": 35,
+                "funded": 293
+              },
+              "contributionUsd": 17216
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 30,
+                "funded": 252
+              },
+              "mature": {
+                "defaults": 55,
+                "funded": 403
+              },
+              "contributionUsd": 10910
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 16296,
+            "regretUsd": 920
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 16296,
+            "regretUsd": 920
+          }
+        },
+        {
+          "seed": 2048,
+          "bestContributionUsd": 18702,
+          "policies": [
+            {
+              "id": "tight",
+              "visible": {
+                "defaults": 8,
+                "funded": 112
+              },
+              "mature": {
+                "defaults": 16,
+                "funded": 183
+              },
+              "contributionUsd": 18702
+            },
+            {
+              "id": "middle",
+              "visible": {
+                "defaults": 17,
+                "funded": 174
+              },
+              "mature": {
+                "defaults": 34,
+                "funded": 285
+              },
+              "contributionUsd": 10465
+            },
+            {
+              "id": "wide",
+              "visible": {
+                "defaults": 26,
+                "funded": 241
+              },
+              "mature": {
+                "defaults": 50,
+                "funded": 386
+              },
+              "contributionUsd": 8137
+            }
+          ],
+          "visible": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 18702,
+            "regretUsd": 0
+          },
+          "mature": {
+            "lowestRatePolicies": [
+              "tight"
+            ],
+            "contributionAmongLowestRatePoliciesUsd": 18702,
+            "regretUsd": 0
+          }
+        }
+      ]
+    }
+  ]
+}

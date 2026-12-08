@@ -1,0 +1,2686 @@
+{
+  "schema": "portfolio/cash-burn-and-delay-frontier/v1",
+  "source": {
+    "commit": "86ba6f61b8b3ea09f9cb0e75ebd1872ee905f245",
+    "fileSha256": {
+      "data/case.mjs": "38dc4eacc9ba04eef4c0c9d830a94e11350d44396dc628f53629a34112b0c801",
+      "data/results.json": "6470f92169879c166c1f624db3ca19ec7fdd1a22ecac6de05ebdc8dc5f0ea36b",
+      "model.mjs": "30ea73f995ed51c254cfccf0b4b66c70cbc4d3e8917fb427b2bc00897d72cc8b"
+    },
+    "secDocuments": {
+      "q2": {
+        "date": "2022-09-30",
+        "sha256": "d1a8882d50f87162d0ddbad86ce88ce532696f85be3087cfa1e67c744a55606f",
+        "url": "https://www.sec.gov/Archives/edgar/data/886158/000088615822000150/bbby-20220827.htm"
+      },
+      "extension": {
+        "date": "2022-12-20",
+        "sha256": "6a99127e9d2506282853a9a5492fa4e1c30c681fbd101a76a52d700fbb4ed7f4",
+        "url": "https://www.sec.gov/Archives/edgar/data/886158/000119312522308768/d432604d8k.htm"
+      },
+      "termination": {
+        "date": "2023-01-05",
+        "sha256": "8190049cfabb6d0a7de4b271a6379b72d810b7520d3bc46ba254db92a3f2a80a",
+        "url": "https://www.sec.gov/Archives/edgar/data/886158/000119312523002004/d427733d8k.htm"
+      },
+      "earnings": {
+        "date": "2023-01-10",
+        "sha256": "b817e0d36c83d14f30a04e9829380e093f75860217bee9358ff13846a9a9ba4f",
+        "url": "https://www.sec.gov/Archives/edgar/data/886158/000088615823000002/exhibit991-pressreleaseq32.htm"
+      },
+      "q3": {
+        "date": "2023-01-26",
+        "sha256": "04d2ffbc9bdf7d8e12951cf2ed5c74001c8d7c6ef96f409537bc4d760112ee8e",
+        "url": "https://www.sec.gov/Archives/edgar/data/886158/000088615823000026/bbby-20221126.htm"
+      }
+    }
+  },
+  "scope": "Illustrative scenario. Close at the start of a model week, measure the cash floor at week end, and treat negative balances as modeled funding needs.",
+  "assumptions": {
+    "openingUSDm": 160,
+    "floorUSDm": 25,
+    "horizonWeeks": 13,
+    "burnGridStepUSDm": 0.1,
+    "searchedThroughUSDm": 45,
+    "couponUSDm": 25,
+    "couponDate": "2023-02-01"
+  },
+  "assertions": {
+    "comparisonsAgainstIndependentCumulativeFlow": 126280,
+    "boundaryRows": 280,
+    "undefinedScenarioOutcomes": 0
+  },
+  "stress": {
+    "date": "2022-12-20",
+    "burnUSDm": 24,
+    "options": [
+      {
+        "id": "none",
+        "close": null,
+        "reason": null,
+        "floorBreach": 6,
+        "shortfall": 7,
+        "lowUSDm": -177
+      },
+      {
+        "id": "exchange",
+        "close": 1,
+        "reason": null,
+        "floorBreach": 6,
+        "shortfall": 7,
+        "lowUSDm": -160,
+        "lastViableClose": null
+      },
+      {
+        "id": "sale",
+        "close": 4,
+        "reason": null,
+        "floorBreach": 12,
+        "shortfall": 13,
+        "lowUSDm": -27,
+        "lastViableClose": null
+      },
+      {
+        "id": "equity",
+        "close": 2,
+        "reason": null,
+        "floorBreach": 11,
+        "shortfall": 12,
+        "lowUSDm": -27,
+        "lastViableClose": null
+      }
+    ]
+  },
+  "grids": [
+    {
+      "date": "2022-12-20",
+      "modeledForbearance": false,
+      "scenarios": {
+        "none": [
+          {
+            "extraDelayWeeks": 0,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 1,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 2,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 3,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 4,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 5,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 6,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 7,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 8,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 9,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 10,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 11,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 12,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 13,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          }
+        ],
+        "exchange": [
+          {
+            "extraDelayWeeks": 0,
+            "plannedCloseWeek": 1,
+            "maxBurnUSDmPerWeek": 9.7,
+            "atFloorMinimumUSDm": 25.9,
+            "firstFailingBurnUSDmPerWeek": 9.8,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 1,
+            "plannedCloseWeek": 2,
+            "maxBurnUSDmPerWeek": 9.7,
+            "atFloorMinimumUSDm": 25.9,
+            "firstFailingBurnUSDmPerWeek": 9.8,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 2,
+            "plannedCloseWeek": 3,
+            "maxBurnUSDmPerWeek": 9.7,
+            "atFloorMinimumUSDm": 25.9,
+            "firstFailingBurnUSDmPerWeek": 9.8,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 3,
+            "plannedCloseWeek": 4,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange deadline passed"
+          },
+          {
+            "extraDelayWeeks": 4,
+            "plannedCloseWeek": 5,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange deadline passed"
+          },
+          {
+            "extraDelayWeeks": 5,
+            "plannedCloseWeek": 6,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange deadline passed"
+          },
+          {
+            "extraDelayWeeks": 6,
+            "plannedCloseWeek": 7,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange deadline passed"
+          },
+          {
+            "extraDelayWeeks": 7,
+            "plannedCloseWeek": 8,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange deadline passed"
+          },
+          {
+            "extraDelayWeeks": 8,
+            "plannedCloseWeek": 9,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange deadline passed"
+          },
+          {
+            "extraDelayWeeks": 9,
+            "plannedCloseWeek": 10,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange deadline passed"
+          },
+          {
+            "extraDelayWeeks": 10,
+            "plannedCloseWeek": 11,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange deadline passed"
+          },
+          {
+            "extraDelayWeeks": 11,
+            "plannedCloseWeek": 12,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange deadline passed"
+          },
+          {
+            "extraDelayWeeks": 12,
+            "plannedCloseWeek": 13,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange deadline passed"
+          },
+          {
+            "extraDelayWeeks": 13,
+            "plannedCloseWeek": 14,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange deadline passed"
+          }
+        ],
+        "sale": [
+          {
+            "extraDelayWeeks": 0,
+            "plannedCloseWeek": 4,
+            "maxBurnUSDmPerWeek": 20,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 20.1,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 1,
+            "plannedCloseWeek": 5,
+            "maxBurnUSDmPerWeek": 20.2,
+            "atFloorMinimumUSDm": 25.4,
+            "firstFailingBurnUSDmPerWeek": 20.3,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 2,
+            "plannedCloseWeek": 6,
+            "maxBurnUSDmPerWeek": 20.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 20.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 3,
+            "plannedCloseWeek": 7,
+            "maxBurnUSDmPerWeek": 20.6,
+            "atFloorMinimumUSDm": 26.2,
+            "firstFailingBurnUSDmPerWeek": 20.7,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 4,
+            "plannedCloseWeek": 8,
+            "maxBurnUSDmPerWeek": 15.7,
+            "atFloorMinimumUSDm": 25.1,
+            "firstFailingBurnUSDmPerWeek": 15.8,
+            "firstFailingWeek": 7,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 5,
+            "plannedCloseWeek": 9,
+            "maxBurnUSDmPerWeek": 13.7,
+            "atFloorMinimumUSDm": 25.4,
+            "firstFailingBurnUSDmPerWeek": 13.8,
+            "firstFailingWeek": 8,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 6,
+            "plannedCloseWeek": 10,
+            "maxBurnUSDmPerWeek": 12.2,
+            "atFloorMinimumUSDm": 25.2,
+            "firstFailingBurnUSDmPerWeek": 12.3,
+            "firstFailingWeek": 9,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 7,
+            "plannedCloseWeek": 11,
+            "maxBurnUSDmPerWeek": 11,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 11.1,
+            "firstFailingWeek": 10,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 8,
+            "plannedCloseWeek": 12,
+            "maxBurnUSDmPerWeek": 10,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 10.1,
+            "firstFailingWeek": 11,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 9,
+            "plannedCloseWeek": 13,
+            "maxBurnUSDmPerWeek": 9.1,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 9.2,
+            "firstFailingWeek": 12,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 10,
+            "plannedCloseWeek": 14,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Closing falls outside the horizon"
+          },
+          {
+            "extraDelayWeeks": 11,
+            "plannedCloseWeek": 15,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Closing falls outside the horizon"
+          },
+          {
+            "extraDelayWeeks": 12,
+            "plannedCloseWeek": 16,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Closing falls outside the horizon"
+          },
+          {
+            "extraDelayWeeks": 13,
+            "plannedCloseWeek": 17,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Closing falls outside the horizon"
+          }
+        ],
+        "equity": [
+          {
+            "extraDelayWeeks": 0,
+            "plannedCloseWeek": 2,
+            "maxBurnUSDmPerWeek": 20,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 20.1,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 1,
+            "plannedCloseWeek": 3,
+            "maxBurnUSDmPerWeek": 20,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 20.1,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 2,
+            "plannedCloseWeek": 4,
+            "maxBurnUSDmPerWeek": 20,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 20.1,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 3,
+            "plannedCloseWeek": 5,
+            "maxBurnUSDmPerWeek": 20,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 20.1,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 4,
+            "plannedCloseWeek": 6,
+            "maxBurnUSDmPerWeek": 20,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 20.1,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 5,
+            "plannedCloseWeek": 7,
+            "maxBurnUSDmPerWeek": 20,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 20.1,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 6,
+            "plannedCloseWeek": 8,
+            "maxBurnUSDmPerWeek": 15.7,
+            "atFloorMinimumUSDm": 25.1,
+            "firstFailingBurnUSDmPerWeek": 15.8,
+            "firstFailingWeek": 7,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 7,
+            "plannedCloseWeek": 9,
+            "maxBurnUSDmPerWeek": 13.7,
+            "atFloorMinimumUSDm": 25.4,
+            "firstFailingBurnUSDmPerWeek": 13.8,
+            "firstFailingWeek": 8,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 8,
+            "plannedCloseWeek": 10,
+            "maxBurnUSDmPerWeek": 12.2,
+            "atFloorMinimumUSDm": 25.2,
+            "firstFailingBurnUSDmPerWeek": 12.3,
+            "firstFailingWeek": 9,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 9,
+            "plannedCloseWeek": 11,
+            "maxBurnUSDmPerWeek": 11,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 11.1,
+            "firstFailingWeek": 10,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 10,
+            "plannedCloseWeek": 12,
+            "maxBurnUSDmPerWeek": 10,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 10.1,
+            "firstFailingWeek": 11,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 11,
+            "plannedCloseWeek": 13,
+            "maxBurnUSDmPerWeek": 9.1,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 9.2,
+            "firstFailingWeek": 12,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 12,
+            "plannedCloseWeek": 14,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Closing falls outside the horizon"
+          },
+          {
+            "extraDelayWeeks": 13,
+            "plannedCloseWeek": 15,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Closing falls outside the horizon"
+          }
+        ]
+      }
+    },
+    {
+      "date": "2023-01-05",
+      "modeledForbearance": false,
+      "scenarios": {
+        "none": [
+          {
+            "extraDelayWeeks": 0,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 1,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 2,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 3,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 4,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 5,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 6,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 7,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 8,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 9,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 10,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 11,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 12,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 13,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          }
+        ],
+        "exchange": [
+          {
+            "extraDelayWeeks": 0,
+            "plannedCloseWeek": 1,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 1,
+            "plannedCloseWeek": 2,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 2,
+            "plannedCloseWeek": 3,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 3,
+            "plannedCloseWeek": 4,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 4,
+            "plannedCloseWeek": 5,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 5,
+            "plannedCloseWeek": 6,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 6,
+            "plannedCloseWeek": 7,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 7,
+            "plannedCloseWeek": 8,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 8,
+            "plannedCloseWeek": 9,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 9,
+            "plannedCloseWeek": 10,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 10,
+            "plannedCloseWeek": 11,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 11,
+            "plannedCloseWeek": 12,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 12,
+            "plannedCloseWeek": 13,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 13,
+            "plannedCloseWeek": 14,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          }
+        ],
+        "sale": [
+          {
+            "extraDelayWeeks": 0,
+            "plannedCloseWeek": 4,
+            "maxBurnUSDmPerWeek": 20,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 20.1,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 1,
+            "plannedCloseWeek": 5,
+            "maxBurnUSDmPerWeek": 20.2,
+            "atFloorMinimumUSDm": 25.4,
+            "firstFailingBurnUSDmPerWeek": 20.3,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 2,
+            "plannedCloseWeek": 6,
+            "maxBurnUSDmPerWeek": 20.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 20.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 3,
+            "plannedCloseWeek": 7,
+            "maxBurnUSDmPerWeek": 18.3,
+            "atFloorMinimumUSDm": 25.2,
+            "firstFailingBurnUSDmPerWeek": 18.4,
+            "firstFailingWeek": 6,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 4,
+            "plannedCloseWeek": 8,
+            "maxBurnUSDmPerWeek": 15.7,
+            "atFloorMinimumUSDm": 25.1,
+            "firstFailingBurnUSDmPerWeek": 15.8,
+            "firstFailingWeek": 7,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 5,
+            "plannedCloseWeek": 9,
+            "maxBurnUSDmPerWeek": 13.7,
+            "atFloorMinimumUSDm": 25.4,
+            "firstFailingBurnUSDmPerWeek": 13.8,
+            "firstFailingWeek": 8,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 6,
+            "plannedCloseWeek": 10,
+            "maxBurnUSDmPerWeek": 12.2,
+            "atFloorMinimumUSDm": 25.2,
+            "firstFailingBurnUSDmPerWeek": 12.3,
+            "firstFailingWeek": 9,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 7,
+            "plannedCloseWeek": 11,
+            "maxBurnUSDmPerWeek": 11,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 11.1,
+            "firstFailingWeek": 10,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 8,
+            "plannedCloseWeek": 12,
+            "maxBurnUSDmPerWeek": 10,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 10.1,
+            "firstFailingWeek": 11,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 9,
+            "plannedCloseWeek": 13,
+            "maxBurnUSDmPerWeek": 9.1,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 9.2,
+            "firstFailingWeek": 12,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 10,
+            "plannedCloseWeek": 14,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Closing falls outside the horizon"
+          },
+          {
+            "extraDelayWeeks": 11,
+            "plannedCloseWeek": 15,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Closing falls outside the horizon"
+          },
+          {
+            "extraDelayWeeks": 12,
+            "plannedCloseWeek": 16,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Closing falls outside the horizon"
+          },
+          {
+            "extraDelayWeeks": 13,
+            "plannedCloseWeek": 17,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Closing falls outside the horizon"
+          }
+        ],
+        "equity": [
+          {
+            "extraDelayWeeks": 0,
+            "plannedCloseWeek": 2,
+            "maxBurnUSDmPerWeek": 20,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 20.1,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 1,
+            "plannedCloseWeek": 3,
+            "maxBurnUSDmPerWeek": 20,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 20.1,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 2,
+            "plannedCloseWeek": 4,
+            "maxBurnUSDmPerWeek": 20,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 20.1,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 3,
+            "plannedCloseWeek": 5,
+            "maxBurnUSDmPerWeek": 20,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 20.1,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 4,
+            "plannedCloseWeek": 6,
+            "maxBurnUSDmPerWeek": 20,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 20.1,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 5,
+            "plannedCloseWeek": 7,
+            "maxBurnUSDmPerWeek": 18.3,
+            "atFloorMinimumUSDm": 25.2,
+            "firstFailingBurnUSDmPerWeek": 18.4,
+            "firstFailingWeek": 6,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 6,
+            "plannedCloseWeek": 8,
+            "maxBurnUSDmPerWeek": 15.7,
+            "atFloorMinimumUSDm": 25.1,
+            "firstFailingBurnUSDmPerWeek": 15.8,
+            "firstFailingWeek": 7,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 7,
+            "plannedCloseWeek": 9,
+            "maxBurnUSDmPerWeek": 13.7,
+            "atFloorMinimumUSDm": 25.4,
+            "firstFailingBurnUSDmPerWeek": 13.8,
+            "firstFailingWeek": 8,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 8,
+            "plannedCloseWeek": 10,
+            "maxBurnUSDmPerWeek": 12.2,
+            "atFloorMinimumUSDm": 25.2,
+            "firstFailingBurnUSDmPerWeek": 12.3,
+            "firstFailingWeek": 9,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 9,
+            "plannedCloseWeek": 11,
+            "maxBurnUSDmPerWeek": 11,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 11.1,
+            "firstFailingWeek": 10,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 10,
+            "plannedCloseWeek": 12,
+            "maxBurnUSDmPerWeek": 10,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 10.1,
+            "firstFailingWeek": 11,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 11,
+            "plannedCloseWeek": 13,
+            "maxBurnUSDmPerWeek": 9.1,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 9.2,
+            "firstFailingWeek": 12,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 12,
+            "plannedCloseWeek": 14,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Closing falls outside the horizon"
+          },
+          {
+            "extraDelayWeeks": 13,
+            "plannedCloseWeek": 15,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Closing falls outside the horizon"
+          }
+        ]
+      }
+    },
+    {
+      "date": "2023-01-10",
+      "modeledForbearance": false,
+      "scenarios": {
+        "none": [
+          {
+            "extraDelayWeeks": 0,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 1,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 2,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 3,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 4,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 5,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 6,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 7,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 8,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 9,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 10,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 11,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 12,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 13,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          }
+        ],
+        "exchange": [
+          {
+            "extraDelayWeeks": 0,
+            "plannedCloseWeek": 1,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 1,
+            "plannedCloseWeek": 2,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 2,
+            "plannedCloseWeek": 3,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 3,
+            "plannedCloseWeek": 4,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 4,
+            "plannedCloseWeek": 5,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 5,
+            "plannedCloseWeek": 6,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 6,
+            "plannedCloseWeek": 7,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 7,
+            "plannedCloseWeek": 8,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 8,
+            "plannedCloseWeek": 9,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 9,
+            "plannedCloseWeek": 10,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 10,
+            "plannedCloseWeek": 11,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 11,
+            "plannedCloseWeek": 12,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 12,
+            "plannedCloseWeek": 13,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 13,
+            "plannedCloseWeek": 14,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          }
+        ],
+        "sale": [
+          {
+            "extraDelayWeeks": 0,
+            "plannedCloseWeek": 4,
+            "maxBurnUSDmPerWeek": 20,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 20.1,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 1,
+            "plannedCloseWeek": 5,
+            "maxBurnUSDmPerWeek": 20.2,
+            "atFloorMinimumUSDm": 25.4,
+            "firstFailingBurnUSDmPerWeek": 20.3,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 2,
+            "plannedCloseWeek": 6,
+            "maxBurnUSDmPerWeek": 20.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 20.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 3,
+            "plannedCloseWeek": 7,
+            "maxBurnUSDmPerWeek": 18.3,
+            "atFloorMinimumUSDm": 25.2,
+            "firstFailingBurnUSDmPerWeek": 18.4,
+            "firstFailingWeek": 6,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 4,
+            "plannedCloseWeek": 8,
+            "maxBurnUSDmPerWeek": 15.7,
+            "atFloorMinimumUSDm": 25.1,
+            "firstFailingBurnUSDmPerWeek": 15.8,
+            "firstFailingWeek": 7,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 5,
+            "plannedCloseWeek": 9,
+            "maxBurnUSDmPerWeek": 13.7,
+            "atFloorMinimumUSDm": 25.4,
+            "firstFailingBurnUSDmPerWeek": 13.8,
+            "firstFailingWeek": 8,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 6,
+            "plannedCloseWeek": 10,
+            "maxBurnUSDmPerWeek": 12.2,
+            "atFloorMinimumUSDm": 25.2,
+            "firstFailingBurnUSDmPerWeek": 12.3,
+            "firstFailingWeek": 9,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 7,
+            "plannedCloseWeek": 11,
+            "maxBurnUSDmPerWeek": 11,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 11.1,
+            "firstFailingWeek": 10,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 8,
+            "plannedCloseWeek": 12,
+            "maxBurnUSDmPerWeek": 10,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 10.1,
+            "firstFailingWeek": 11,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 9,
+            "plannedCloseWeek": 13,
+            "maxBurnUSDmPerWeek": 9.1,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 9.2,
+            "firstFailingWeek": 12,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 10,
+            "plannedCloseWeek": 14,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Closing falls outside the horizon"
+          },
+          {
+            "extraDelayWeeks": 11,
+            "plannedCloseWeek": 15,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Closing falls outside the horizon"
+          },
+          {
+            "extraDelayWeeks": 12,
+            "plannedCloseWeek": 16,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Closing falls outside the horizon"
+          },
+          {
+            "extraDelayWeeks": 13,
+            "plannedCloseWeek": 17,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Closing falls outside the horizon"
+          }
+        ],
+        "equity": [
+          {
+            "extraDelayWeeks": 0,
+            "plannedCloseWeek": 2,
+            "maxBurnUSDmPerWeek": 20,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 20.1,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 1,
+            "plannedCloseWeek": 3,
+            "maxBurnUSDmPerWeek": 20,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 20.1,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 2,
+            "plannedCloseWeek": 4,
+            "maxBurnUSDmPerWeek": 20,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 20.1,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 3,
+            "plannedCloseWeek": 5,
+            "maxBurnUSDmPerWeek": 20,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 20.1,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 4,
+            "plannedCloseWeek": 6,
+            "maxBurnUSDmPerWeek": 20,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 20.1,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 5,
+            "plannedCloseWeek": 7,
+            "maxBurnUSDmPerWeek": 18.3,
+            "atFloorMinimumUSDm": 25.2,
+            "firstFailingBurnUSDmPerWeek": 18.4,
+            "firstFailingWeek": 6,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 6,
+            "plannedCloseWeek": 8,
+            "maxBurnUSDmPerWeek": 15.7,
+            "atFloorMinimumUSDm": 25.1,
+            "firstFailingBurnUSDmPerWeek": 15.8,
+            "firstFailingWeek": 7,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 7,
+            "plannedCloseWeek": 9,
+            "maxBurnUSDmPerWeek": 13.7,
+            "atFloorMinimumUSDm": 25.4,
+            "firstFailingBurnUSDmPerWeek": 13.8,
+            "firstFailingWeek": 8,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 8,
+            "plannedCloseWeek": 10,
+            "maxBurnUSDmPerWeek": 12.2,
+            "atFloorMinimumUSDm": 25.2,
+            "firstFailingBurnUSDmPerWeek": 12.3,
+            "firstFailingWeek": 9,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 9,
+            "plannedCloseWeek": 11,
+            "maxBurnUSDmPerWeek": 11,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 11.1,
+            "firstFailingWeek": 10,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 10,
+            "plannedCloseWeek": 12,
+            "maxBurnUSDmPerWeek": 10,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 10.1,
+            "firstFailingWeek": 11,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 11,
+            "plannedCloseWeek": 13,
+            "maxBurnUSDmPerWeek": 9.1,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 9.2,
+            "firstFailingWeek": 12,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 12,
+            "plannedCloseWeek": 14,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Closing falls outside the horizon"
+          },
+          {
+            "extraDelayWeeks": 13,
+            "plannedCloseWeek": 15,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Closing falls outside the horizon"
+          }
+        ]
+      }
+    },
+    {
+      "date": "2023-01-26",
+      "modeledForbearance": false,
+      "scenarios": {
+        "none": [
+          {
+            "extraDelayWeeks": 0,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 1,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 2,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 3,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 4,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 5,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 6,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 7,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 8,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 9,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 10,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 11,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 12,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 13,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": null
+          }
+        ],
+        "exchange": [
+          {
+            "extraDelayWeeks": 0,
+            "plannedCloseWeek": 1,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 1,
+            "plannedCloseWeek": 2,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 2,
+            "plannedCloseWeek": 3,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 3,
+            "plannedCloseWeek": 4,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 4,
+            "plannedCloseWeek": 5,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 5,
+            "plannedCloseWeek": 6,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 6,
+            "plannedCloseWeek": 7,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 7,
+            "plannedCloseWeek": 8,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 8,
+            "plannedCloseWeek": 9,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 9,
+            "plannedCloseWeek": 10,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 10,
+            "plannedCloseWeek": 11,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 11,
+            "plannedCloseWeek": 12,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 12,
+            "plannedCloseWeek": 13,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 13,
+            "plannedCloseWeek": 14,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Exchange terminated"
+          }
+        ],
+        "sale": [
+          {
+            "extraDelayWeeks": 0,
+            "plannedCloseWeek": 4,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Needs lender forbearance"
+          },
+          {
+            "extraDelayWeeks": 1,
+            "plannedCloseWeek": 5,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Needs lender forbearance"
+          },
+          {
+            "extraDelayWeeks": 2,
+            "plannedCloseWeek": 6,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Needs lender forbearance"
+          },
+          {
+            "extraDelayWeeks": 3,
+            "plannedCloseWeek": 7,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Needs lender forbearance"
+          },
+          {
+            "extraDelayWeeks": 4,
+            "plannedCloseWeek": 8,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Needs lender forbearance"
+          },
+          {
+            "extraDelayWeeks": 5,
+            "plannedCloseWeek": 9,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Needs lender forbearance"
+          },
+          {
+            "extraDelayWeeks": 6,
+            "plannedCloseWeek": 10,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Needs lender forbearance"
+          },
+          {
+            "extraDelayWeeks": 7,
+            "plannedCloseWeek": 11,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Needs lender forbearance"
+          },
+          {
+            "extraDelayWeeks": 8,
+            "plannedCloseWeek": 12,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Needs lender forbearance"
+          },
+          {
+            "extraDelayWeeks": 9,
+            "plannedCloseWeek": 13,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Needs lender forbearance"
+          },
+          {
+            "extraDelayWeeks": 10,
+            "plannedCloseWeek": 14,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Needs lender forbearance"
+          },
+          {
+            "extraDelayWeeks": 11,
+            "plannedCloseWeek": 15,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Needs lender forbearance"
+          },
+          {
+            "extraDelayWeeks": 12,
+            "plannedCloseWeek": 16,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Needs lender forbearance"
+          },
+          {
+            "extraDelayWeeks": 13,
+            "plannedCloseWeek": 17,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Needs lender forbearance"
+          }
+        ],
+        "equity": [
+          {
+            "extraDelayWeeks": 0,
+            "plannedCloseWeek": 2,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Needs lender forbearance"
+          },
+          {
+            "extraDelayWeeks": 1,
+            "plannedCloseWeek": 3,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Needs lender forbearance"
+          },
+          {
+            "extraDelayWeeks": 2,
+            "plannedCloseWeek": 4,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Needs lender forbearance"
+          },
+          {
+            "extraDelayWeeks": 3,
+            "plannedCloseWeek": 5,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Needs lender forbearance"
+          },
+          {
+            "extraDelayWeeks": 4,
+            "plannedCloseWeek": 6,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Needs lender forbearance"
+          },
+          {
+            "extraDelayWeeks": 5,
+            "plannedCloseWeek": 7,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Needs lender forbearance"
+          },
+          {
+            "extraDelayWeeks": 6,
+            "plannedCloseWeek": 8,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Needs lender forbearance"
+          },
+          {
+            "extraDelayWeeks": 7,
+            "plannedCloseWeek": 9,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Needs lender forbearance"
+          },
+          {
+            "extraDelayWeeks": 8,
+            "plannedCloseWeek": 10,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Needs lender forbearance"
+          },
+          {
+            "extraDelayWeeks": 9,
+            "plannedCloseWeek": 11,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Needs lender forbearance"
+          },
+          {
+            "extraDelayWeeks": 10,
+            "plannedCloseWeek": 12,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Needs lender forbearance"
+          },
+          {
+            "extraDelayWeeks": 11,
+            "plannedCloseWeek": 13,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Needs lender forbearance"
+          },
+          {
+            "extraDelayWeeks": 12,
+            "plannedCloseWeek": 14,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Needs lender forbearance"
+          },
+          {
+            "extraDelayWeeks": 13,
+            "plannedCloseWeek": 15,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": 1,
+            "firstFailingRestriction": "Needs lender forbearance"
+          }
+        ]
+      }
+    },
+    {
+      "date": "2023-01-26",
+      "modeledForbearance": true,
+      "scenarios": {
+        "none": [
+          {
+            "extraDelayWeeks": 0,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 1,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 2,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 3,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 4,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 5,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 6,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 7,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 8,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 9,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 10,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 11,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 12,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 13,
+            "plannedCloseWeek": null,
+            "maxBurnUSDmPerWeek": 8.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 8.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          }
+        ],
+        "exchange": [
+          {
+            "extraDelayWeeks": 0,
+            "plannedCloseWeek": 1,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 1,
+            "plannedCloseWeek": 2,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 2,
+            "plannedCloseWeek": 3,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 3,
+            "plannedCloseWeek": 4,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 4,
+            "plannedCloseWeek": 5,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 5,
+            "plannedCloseWeek": 6,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 6,
+            "plannedCloseWeek": 7,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 7,
+            "plannedCloseWeek": 8,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 8,
+            "plannedCloseWeek": 9,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 9,
+            "plannedCloseWeek": 10,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 10,
+            "plannedCloseWeek": 11,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 11,
+            "plannedCloseWeek": 12,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 12,
+            "plannedCloseWeek": 13,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          },
+          {
+            "extraDelayWeeks": 13,
+            "plannedCloseWeek": 14,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Exchange terminated"
+          }
+        ],
+        "sale": [
+          {
+            "extraDelayWeeks": 0,
+            "plannedCloseWeek": 4,
+            "maxBurnUSDmPerWeek": 20,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 20.1,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 1,
+            "plannedCloseWeek": 5,
+            "maxBurnUSDmPerWeek": 20.2,
+            "atFloorMinimumUSDm": 25.4,
+            "firstFailingBurnUSDmPerWeek": 20.3,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 2,
+            "plannedCloseWeek": 6,
+            "maxBurnUSDmPerWeek": 20.4,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 20.5,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 3,
+            "plannedCloseWeek": 7,
+            "maxBurnUSDmPerWeek": 18.3,
+            "atFloorMinimumUSDm": 25.2,
+            "firstFailingBurnUSDmPerWeek": 18.4,
+            "firstFailingWeek": 6,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 4,
+            "plannedCloseWeek": 8,
+            "maxBurnUSDmPerWeek": 15.7,
+            "atFloorMinimumUSDm": 25.1,
+            "firstFailingBurnUSDmPerWeek": 15.8,
+            "firstFailingWeek": 7,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 5,
+            "plannedCloseWeek": 9,
+            "maxBurnUSDmPerWeek": 13.7,
+            "atFloorMinimumUSDm": 25.4,
+            "firstFailingBurnUSDmPerWeek": 13.8,
+            "firstFailingWeek": 8,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 6,
+            "plannedCloseWeek": 10,
+            "maxBurnUSDmPerWeek": 12.2,
+            "atFloorMinimumUSDm": 25.2,
+            "firstFailingBurnUSDmPerWeek": 12.3,
+            "firstFailingWeek": 9,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 7,
+            "plannedCloseWeek": 11,
+            "maxBurnUSDmPerWeek": 11,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 11.1,
+            "firstFailingWeek": 10,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 8,
+            "plannedCloseWeek": 12,
+            "maxBurnUSDmPerWeek": 10,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 10.1,
+            "firstFailingWeek": 11,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 9,
+            "plannedCloseWeek": 13,
+            "maxBurnUSDmPerWeek": 9.1,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 9.2,
+            "firstFailingWeek": 12,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 10,
+            "plannedCloseWeek": 14,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Closing falls outside the horizon"
+          },
+          {
+            "extraDelayWeeks": 11,
+            "plannedCloseWeek": 15,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Closing falls outside the horizon"
+          },
+          {
+            "extraDelayWeeks": 12,
+            "plannedCloseWeek": 16,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Closing falls outside the horizon"
+          },
+          {
+            "extraDelayWeeks": 13,
+            "plannedCloseWeek": 17,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Closing falls outside the horizon"
+          }
+        ],
+        "equity": [
+          {
+            "extraDelayWeeks": 0,
+            "plannedCloseWeek": 2,
+            "maxBurnUSDmPerWeek": 20,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 20.1,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 1,
+            "plannedCloseWeek": 3,
+            "maxBurnUSDmPerWeek": 20,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 20.1,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 2,
+            "plannedCloseWeek": 4,
+            "maxBurnUSDmPerWeek": 20,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 20.1,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 3,
+            "plannedCloseWeek": 5,
+            "maxBurnUSDmPerWeek": 20,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 20.1,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 4,
+            "plannedCloseWeek": 6,
+            "maxBurnUSDmPerWeek": 20,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 20.1,
+            "firstFailingWeek": 13,
+            "firstFailingRestriction": null
+          },
+          {
+            "extraDelayWeeks": 5,
+            "plannedCloseWeek": 7,
+            "maxBurnUSDmPerWeek": 18.3,
+            "atFloorMinimumUSDm": 25.2,
+            "firstFailingBurnUSDmPerWeek": 18.4,
+            "firstFailingWeek": 6,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 6,
+            "plannedCloseWeek": 8,
+            "maxBurnUSDmPerWeek": 15.7,
+            "atFloorMinimumUSDm": 25.1,
+            "firstFailingBurnUSDmPerWeek": 15.8,
+            "firstFailingWeek": 7,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 7,
+            "plannedCloseWeek": 9,
+            "maxBurnUSDmPerWeek": 13.7,
+            "atFloorMinimumUSDm": 25.4,
+            "firstFailingBurnUSDmPerWeek": 13.8,
+            "firstFailingWeek": 8,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 8,
+            "plannedCloseWeek": 10,
+            "maxBurnUSDmPerWeek": 12.2,
+            "atFloorMinimumUSDm": 25.2,
+            "firstFailingBurnUSDmPerWeek": 12.3,
+            "firstFailingWeek": 9,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 9,
+            "plannedCloseWeek": 11,
+            "maxBurnUSDmPerWeek": 11,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 11.1,
+            "firstFailingWeek": 10,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 10,
+            "plannedCloseWeek": 12,
+            "maxBurnUSDmPerWeek": 10,
+            "atFloorMinimumUSDm": 25,
+            "firstFailingBurnUSDmPerWeek": 10.1,
+            "firstFailingWeek": 11,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 11,
+            "plannedCloseWeek": 13,
+            "maxBurnUSDmPerWeek": 9.1,
+            "atFloorMinimumUSDm": 25.8,
+            "firstFailingBurnUSDmPerWeek": 9.2,
+            "firstFailingWeek": 12,
+            "firstFailingRestriction": "Cash floor prevents closing"
+          },
+          {
+            "extraDelayWeeks": 12,
+            "plannedCloseWeek": 14,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Closing falls outside the horizon"
+          },
+          {
+            "extraDelayWeeks": 13,
+            "plannedCloseWeek": 15,
+            "maxBurnUSDmPerWeek": null,
+            "atFloorMinimumUSDm": null,
+            "firstFailingBurnUSDmPerWeek": 0,
+            "firstFailingWeek": null,
+            "firstFailingRestriction": "Closing falls outside the horizon"
+          }
+        ]
+      }
+    }
+  ]
+}

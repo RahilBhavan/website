@@ -1,0 +1,12 @@
+---
+import '../styles/decision-case-exhibit.css';
+interface Props {
+  exhibit: string;
+  evidence: string;
+}
+const { exhibit, evidence } = Astro.props;
+---
+<section class="wrap-wide decision-case-exhibit" aria-label="Decision exhibit">
+  <Fragment set:html={exhibit} />
+  <a class="decision-case-download" href={evidence} download>Download exhibit data <span aria-hidden="true">↓</span></a>
+</section>

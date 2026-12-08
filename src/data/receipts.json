@@ -103,5 +103,60 @@
   "x402-exception-desk": {
     "question": "Which x402 payment exception should an operator handle first?",
     "readings": [["64%", "Overdue time cut by deadline-first", "Value-weighted"], ["6", "Cases overdue either way"], ["3,600", "Synthetic scenarios"]]
+  },
+  "the-recall-line": {
+    "question": "How narrow can a factory recall be?",
+    "readings": [
+      [
+        "1",
+        "Affected unit shipped under trace-only",
+        "Simulated dock attempt"
+      ],
+      [
+        "19 vs 135",
+        "Unaffected unit-minutes held",
+        "Uncertainty hold vs blanket hold"
+      ]
+    ]
+  },
+  "run-it-as-of-tuesday": {
+    "question": "How much of a score change belongs to the model?",
+    "readings": [
+      [
+        "24",
+        "Replay orders",
+        "One synthetic Orchard case"
+      ],
+      [
+        "12.50–40.48 pp",
+        "Assigned to revised predictions",
+        "Across the 24 replay orders"
+      ]
+    ]
+  },
+  "the-declined-file": {
+    "question": "What does a lender miss when it only sees funded loans?",
+    "readings": [
+      [
+        "8.6% vs 16.1%",
+        "Defaults in different groups",
+        "Visible funded vs all applicants if funded"
+      ],
+      [
+        "$4,036",
+        "Mean stress contribution gap",
+        "Lowest visible funded default rate"
+      ]
+    ]
+  },
+  "the-last-week-of-cash": {
+    "question": "How much time could a sale buy before cash runs out?",
+    "readings": [
+      [
+        "$20.6M → $15.7M",
+        "Maximum weekly burn",
+        "Week seven vs week eight close"
+      ]
+    ]
   }
 }

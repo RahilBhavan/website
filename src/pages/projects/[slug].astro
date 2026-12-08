@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Toc from '../../components/Toc.astro';
 import ProjectEvidence from '../../components/ProjectEvidence.astro';
+import DecisionCaseExhibit from '../../components/DecisionCaseExhibit.astro';
 import { getCollection, render } from 'astro:content';
 import { demoLabel, groupWriting, monthYear, slug, splitTitle, statusLabel } from '../../lib/content';
 import evidence from '../../data/project-evidence.json';
@@ -20,6 +21,18 @@ export async function getStaticPaths() {
 const { project } = Astro.props;
 const { Content, headings } = await render(project);
 const { data } = project;
+const id = slug(project.id);
+const decisionExhibits = import.meta.glob<string>('../../data/case-exhibits/*.html', {
+  eager: true, query: '?raw', import: 'default',
+});
+const decisionExhibit = decisionExhibits[`../../data/case-exhibits/${id}.html`];
+const evidenceNames: Record<string, string> = {
+  'the-recall-line': 'recall',
+  'run-it-as-of-tuesday': 'replay',
+  'the-declined-file': 'declined-regret',
+  'the-last-week-of-cash': 'cash',
+};
+const decisionEvidence = evidenceNames[id];
 const studyPages = new Set([
   'strategy-preferred-coverage-model-dividend-runway', 'dat-accretion-monitor',
   'mara-credit-case', 'spine-coinbase-loan-book-risk-model',
@@ -65,6 +78,10 @@ const facts = [
       )}
       {isStudy && <a href="#project-write-up" class="write-up-shortcut">Jump to the full write-up ↓</a>}
     </header>
+
+    {decisionExhibit && decisionEvidence && (
+      <DecisionCaseExhibit exhibit={decisionExhibit} evidence={`/evidence/four/${decisionEvidence}.json`} />
+    )}
 
     <section class={`wrap-wide case-layout${data.figure || isStudy ? '' : ' no-figure'}`} aria-label="Summary">
       <dl class="facts">

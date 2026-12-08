@@ -1,0 +1,1594 @@
+{
+  "schema": "portfolio/replay-order-sensitivity/v1",
+  "source": {
+    "commit": "37a0c869060f41f866e3bba76c848302848b0c57",
+    "fileSha256": {
+      "data/design-cases.mjs": "f44deaebf7569edabd3a64fdfb76146ceb4b0f63fa8e233246d097748a75ada5",
+      "data/benchmark.json": "1ebc164679037935a8f493c6d752801e64e5fc8578a415652861858edbaa93b3",
+      "data/results.json": "56c2b18db834890b07d04454bbfa4677641ab4301cde01787be9f195f6f566f3",
+      "src/engine.mjs": "7e3fd5c0f1ac92ad844aca932b4c0859fa9808f7e48a3ee27984b175d59e0479",
+      "src/store.mjs": "f80f2f3a13a12d70d9d45126702ee1aeba4f5d88791789e1ee1821c44a9cb38a"
+    },
+    "fixtureHash": "sha256:6ff412917156f3659d0ffefeba1250e1f03ea023f30257a8e1225799b775c8a3",
+    "original": "sha256:f3bbdef9865c55ac0b604609180f58abce992d0ddf5548a58e7dae4cbe3d8783",
+    "revised": "sha256:c8c118be8bdedcefee8414776000e0558bf7a3a894e0180ffb9d5c85c2ed32e8",
+    "shippedBridges": [
+      {
+        "name": "evidence",
+        "bridgeRef": "sha256:0a9336413daf2c0eb014d6b7258c9256afca7da0b273878edd33a2e78e559c3c"
+      },
+      {
+        "name": "scoring",
+        "bridgeRef": "sha256:2e473b6e66f4b73b0bf71e84f2825a43dbc7a385db9f61309c7335c8b1b9c77b"
+      }
+    ]
+  },
+  "scope": "Synthetic Orchard driving-classification fixture. Margins are conditional on the factor order. The two scores use different metrics and scenario sets.",
+  "fixture": "orchard",
+  "orderCount": 24,
+  "undefinedOrders": 0,
+  "original": {
+    "n": 5,
+    "d": 8
+  },
+  "revised": {
+    "n": 11,
+    "d": 12
+  },
+  "netPp": {
+    "n": 175,
+    "d": 6
+  },
+  "extrema": [
+    {
+      "id": "corrections",
+      "min": {
+        "order": [
+          "late",
+          "metric",
+          "model",
+          "corrections"
+        ],
+        "pp": {
+          "n": 125,
+          "d": 21
+        }
+      },
+      "max": {
+        "order": [
+          "metric",
+          "corrections",
+          "model",
+          "late"
+        ],
+        "pp": {
+          "n": 15,
+          "d": 1
+        }
+      }
+    },
+    {
+      "id": "late",
+      "min": {
+        "order": [
+          "corrections",
+          "late",
+          "metric",
+          "model"
+        ],
+        "pp": {
+          "n": -15,
+          "d": 1
+        }
+      },
+      "max": {
+        "order": [
+          "model",
+          "late",
+          "metric",
+          "corrections"
+        ],
+        "pp": {
+          "n": 5,
+          "d": 1
+        }
+      }
+    },
+    {
+      "id": "metric",
+      "min": {
+        "order": [
+          "late",
+          "metric",
+          "corrections",
+          "model"
+        ],
+        "pp": {
+          "n": -100,
+          "d": 21
+        }
+      },
+      "max": {
+        "order": [
+          "model",
+          "metric",
+          "late",
+          "corrections"
+        ],
+        "pp": {
+          "n": 25,
+          "d": 3
+        }
+      }
+    },
+    {
+      "id": "model",
+      "min": {
+        "order": [
+          "corrections",
+          "model",
+          "late",
+          "metric"
+        ],
+        "pp": {
+          "n": 25,
+          "d": 2
+        }
+      },
+      "max": {
+        "order": [
+          "metric",
+          "late",
+          "model",
+          "corrections"
+        ],
+        "pp": {
+          "n": 850,
+          "d": 21
+        }
+      }
+    }
+  ],
+  "orders": [
+    {
+      "order": [
+        "corrections",
+        "late",
+        "metric",
+        "model"
+      ],
+      "scores": [
+        {
+          "n": 5,
+          "d": 8
+        },
+        {
+          "n": 3,
+          "d": 4
+        },
+        {
+          "n": 3,
+          "d": 5
+        },
+        {
+          "n": 7,
+          "d": 12
+        },
+        {
+          "n": 11,
+          "d": 12
+        }
+      ],
+      "contributions": [
+        {
+          "id": "corrections",
+          "pp": {
+            "n": 25,
+            "d": 2
+          }
+        },
+        {
+          "id": "late",
+          "pp": {
+            "n": -15,
+            "d": 1
+          }
+        },
+        {
+          "id": "metric",
+          "pp": {
+            "n": -5,
+            "d": 3
+          }
+        },
+        {
+          "id": "model",
+          "pp": {
+            "n": 100,
+            "d": 3
+          }
+        }
+      ]
+    },
+    {
+      "order": [
+        "corrections",
+        "late",
+        "model",
+        "metric"
+      ],
+      "scores": [
+        {
+          "n": 5,
+          "d": 8
+        },
+        {
+          "n": 3,
+          "d": 4
+        },
+        {
+          "n": 3,
+          "d": 5
+        },
+        {
+          "n": 9,
+          "d": 10
+        },
+        {
+          "n": 11,
+          "d": 12
+        }
+      ],
+      "contributions": [
+        {
+          "id": "corrections",
+          "pp": {
+            "n": 25,
+            "d": 2
+          }
+        },
+        {
+          "id": "late",
+          "pp": {
+            "n": -15,
+            "d": 1
+          }
+        },
+        {
+          "id": "model",
+          "pp": {
+            "n": 30,
+            "d": 1
+          }
+        },
+        {
+          "id": "metric",
+          "pp": {
+            "n": 5,
+            "d": 3
+          }
+        }
+      ]
+    },
+    {
+      "order": [
+        "corrections",
+        "metric",
+        "late",
+        "model"
+      ],
+      "scores": [
+        {
+          "n": 5,
+          "d": 8
+        },
+        {
+          "n": 3,
+          "d": 4
+        },
+        {
+          "n": 11,
+          "d": 15
+        },
+        {
+          "n": 7,
+          "d": 12
+        },
+        {
+          "n": 11,
+          "d": 12
+        }
+      ],
+      "contributions": [
+        {
+          "id": "corrections",
+          "pp": {
+            "n": 25,
+            "d": 2
+          }
+        },
+        {
+          "id": "metric",
+          "pp": {
+            "n": -5,
+            "d": 3
+          }
+        },
+        {
+          "id": "late",
+          "pp": {
+            "n": -15,
+            "d": 1
+          }
+        },
+        {
+          "id": "model",
+          "pp": {
+            "n": 100,
+            "d": 3
+          }
+        }
+      ]
+    },
+    {
+      "order": [
+        "corrections",
+        "metric",
+        "model",
+        "late"
+      ],
+      "scores": [
+        {
+          "n": 5,
+          "d": 8
+        },
+        {
+          "n": 3,
+          "d": 4
+        },
+        {
+          "n": 11,
+          "d": 15
+        },
+        {
+          "n": 9,
+          "d": 10
+        },
+        {
+          "n": 11,
+          "d": 12
+        }
+      ],
+      "contributions": [
+        {
+          "id": "corrections",
+          "pp": {
+            "n": 25,
+            "d": 2
+          }
+        },
+        {
+          "id": "metric",
+          "pp": {
+            "n": -5,
+            "d": 3
+          }
+        },
+        {
+          "id": "model",
+          "pp": {
+            "n": 50,
+            "d": 3
+          }
+        },
+        {
+          "id": "late",
+          "pp": {
+            "n": 5,
+            "d": 3
+          }
+        }
+      ]
+    },
+    {
+      "order": [
+        "corrections",
+        "model",
+        "late",
+        "metric"
+      ],
+      "scores": [
+        {
+          "n": 5,
+          "d": 8
+        },
+        {
+          "n": 3,
+          "d": 4
+        },
+        {
+          "n": 7,
+          "d": 8
+        },
+        {
+          "n": 9,
+          "d": 10
+        },
+        {
+          "n": 11,
+          "d": 12
+        }
+      ],
+      "contributions": [
+        {
+          "id": "corrections",
+          "pp": {
+            "n": 25,
+            "d": 2
+          }
+        },
+        {
+          "id": "model",
+          "pp": {
+            "n": 25,
+            "d": 2
+          }
+        },
+        {
+          "id": "late",
+          "pp": {
+            "n": 5,
+            "d": 2
+          }
+        },
+        {
+          "id": "metric",
+          "pp": {
+            "n": 5,
+            "d": 3
+          }
+        }
+      ]
+    },
+    {
+      "order": [
+        "corrections",
+        "model",
+        "metric",
+        "late"
+      ],
+      "scores": [
+        {
+          "n": 5,
+          "d": 8
+        },
+        {
+          "n": 3,
+          "d": 4
+        },
+        {
+          "n": 7,
+          "d": 8
+        },
+        {
+          "n": 9,
+          "d": 10
+        },
+        {
+          "n": 11,
+          "d": 12
+        }
+      ],
+      "contributions": [
+        {
+          "id": "corrections",
+          "pp": {
+            "n": 25,
+            "d": 2
+          }
+        },
+        {
+          "id": "model",
+          "pp": {
+            "n": 25,
+            "d": 2
+          }
+        },
+        {
+          "id": "metric",
+          "pp": {
+            "n": 5,
+            "d": 2
+          }
+        },
+        {
+          "id": "late",
+          "pp": {
+            "n": 5,
+            "d": 3
+          }
+        }
+      ]
+    },
+    {
+      "order": [
+        "late",
+        "corrections",
+        "metric",
+        "model"
+      ],
+      "scores": [
+        {
+          "n": 5,
+          "d": 8
+        },
+        {
+          "n": 1,
+          "d": 2
+        },
+        {
+          "n": 3,
+          "d": 5
+        },
+        {
+          "n": 7,
+          "d": 12
+        },
+        {
+          "n": 11,
+          "d": 12
+        }
+      ],
+      "contributions": [
+        {
+          "id": "late",
+          "pp": {
+            "n": -25,
+            "d": 2
+          }
+        },
+        {
+          "id": "corrections",
+          "pp": {
+            "n": 10,
+            "d": 1
+          }
+        },
+        {
+          "id": "metric",
+          "pp": {
+            "n": -5,
+            "d": 3
+          }
+        },
+        {
+          "id": "model",
+          "pp": {
+            "n": 100,
+            "d": 3
+          }
+        }
+      ]
+    },
+    {
+      "order": [
+        "late",
+        "corrections",
+        "model",
+        "metric"
+      ],
+      "scores": [
+        {
+          "n": 5,
+          "d": 8
+        },
+        {
+          "n": 1,
+          "d": 2
+        },
+        {
+          "n": 3,
+          "d": 5
+        },
+        {
+          "n": 9,
+          "d": 10
+        },
+        {
+          "n": 11,
+          "d": 12
+        }
+      ],
+      "contributions": [
+        {
+          "id": "late",
+          "pp": {
+            "n": -25,
+            "d": 2
+          }
+        },
+        {
+          "id": "corrections",
+          "pp": {
+            "n": 10,
+            "d": 1
+          }
+        },
+        {
+          "id": "model",
+          "pp": {
+            "n": 30,
+            "d": 1
+          }
+        },
+        {
+          "id": "metric",
+          "pp": {
+            "n": 5,
+            "d": 3
+          }
+        }
+      ]
+    },
+    {
+      "order": [
+        "late",
+        "metric",
+        "corrections",
+        "model"
+      ],
+      "scores": [
+        {
+          "n": 5,
+          "d": 8
+        },
+        {
+          "n": 1,
+          "d": 2
+        },
+        {
+          "n": 19,
+          "d": 42
+        },
+        {
+          "n": 7,
+          "d": 12
+        },
+        {
+          "n": 11,
+          "d": 12
+        }
+      ],
+      "contributions": [
+        {
+          "id": "late",
+          "pp": {
+            "n": -25,
+            "d": 2
+          }
+        },
+        {
+          "id": "metric",
+          "pp": {
+            "n": -100,
+            "d": 21
+          }
+        },
+        {
+          "id": "corrections",
+          "pp": {
+            "n": 275,
+            "d": 21
+          }
+        },
+        {
+          "id": "model",
+          "pp": {
+            "n": 100,
+            "d": 3
+          }
+        }
+      ]
+    },
+    {
+      "order": [
+        "late",
+        "metric",
+        "model",
+        "corrections"
+      ],
+      "scores": [
+        {
+          "n": 5,
+          "d": 8
+        },
+        {
+          "n": 1,
+          "d": 2
+        },
+        {
+          "n": 19,
+          "d": 42
+        },
+        {
+          "n": 6,
+          "d": 7
+        },
+        {
+          "n": 11,
+          "d": 12
+        }
+      ],
+      "contributions": [
+        {
+          "id": "late",
+          "pp": {
+            "n": -25,
+            "d": 2
+          }
+        },
+        {
+          "id": "metric",
+          "pp": {
+            "n": -100,
+            "d": 21
+          }
+        },
+        {
+          "id": "model",
+          "pp": {
+            "n": 850,
+            "d": 21
+          }
+        },
+        {
+          "id": "corrections",
+          "pp": {
+            "n": 125,
+            "d": 21
+          }
+        }
+      ]
+    },
+    {
+      "order": [
+        "late",
+        "model",
+        "corrections",
+        "metric"
+      ],
+      "scores": [
+        {
+          "n": 5,
+          "d": 8
+        },
+        {
+          "n": 1,
+          "d": 2
+        },
+        {
+          "n": 4,
+          "d": 5
+        },
+        {
+          "n": 9,
+          "d": 10
+        },
+        {
+          "n": 11,
+          "d": 12
+        }
+      ],
+      "contributions": [
+        {
+          "id": "late",
+          "pp": {
+            "n": -25,
+            "d": 2
+          }
+        },
+        {
+          "id": "model",
+          "pp": {
+            "n": 30,
+            "d": 1
+          }
+        },
+        {
+          "id": "corrections",
+          "pp": {
+            "n": 10,
+            "d": 1
+          }
+        },
+        {
+          "id": "metric",
+          "pp": {
+            "n": 5,
+            "d": 3
+          }
+        }
+      ]
+    },
+    {
+      "order": [
+        "late",
+        "model",
+        "metric",
+        "corrections"
+      ],
+      "scores": [
+        {
+          "n": 5,
+          "d": 8
+        },
+        {
+          "n": 1,
+          "d": 2
+        },
+        {
+          "n": 4,
+          "d": 5
+        },
+        {
+          "n": 6,
+          "d": 7
+        },
+        {
+          "n": 11,
+          "d": 12
+        }
+      ],
+      "contributions": [
+        {
+          "id": "late",
+          "pp": {
+            "n": -25,
+            "d": 2
+          }
+        },
+        {
+          "id": "model",
+          "pp": {
+            "n": 30,
+            "d": 1
+          }
+        },
+        {
+          "id": "metric",
+          "pp": {
+            "n": 40,
+            "d": 7
+          }
+        },
+        {
+          "id": "corrections",
+          "pp": {
+            "n": 125,
+            "d": 21
+          }
+        }
+      ]
+    },
+    {
+      "order": [
+        "metric",
+        "corrections",
+        "late",
+        "model"
+      ],
+      "scores": [
+        {
+          "n": 5,
+          "d": 8
+        },
+        {
+          "n": 7,
+          "d": 12
+        },
+        {
+          "n": 11,
+          "d": 15
+        },
+        {
+          "n": 7,
+          "d": 12
+        },
+        {
+          "n": 11,
+          "d": 12
+        }
+      ],
+      "contributions": [
+        {
+          "id": "metric",
+          "pp": {
+            "n": -25,
+            "d": 6
+          }
+        },
+        {
+          "id": "corrections",
+          "pp": {
+            "n": 15,
+            "d": 1
+          }
+        },
+        {
+          "id": "late",
+          "pp": {
+            "n": -15,
+            "d": 1
+          }
+        },
+        {
+          "id": "model",
+          "pp": {
+            "n": 100,
+            "d": 3
+          }
+        }
+      ]
+    },
+    {
+      "order": [
+        "metric",
+        "corrections",
+        "model",
+        "late"
+      ],
+      "scores": [
+        {
+          "n": 5,
+          "d": 8
+        },
+        {
+          "n": 7,
+          "d": 12
+        },
+        {
+          "n": 11,
+          "d": 15
+        },
+        {
+          "n": 9,
+          "d": 10
+        },
+        {
+          "n": 11,
+          "d": 12
+        }
+      ],
+      "contributions": [
+        {
+          "id": "metric",
+          "pp": {
+            "n": -25,
+            "d": 6
+          }
+        },
+        {
+          "id": "corrections",
+          "pp": {
+            "n": 15,
+            "d": 1
+          }
+        },
+        {
+          "id": "model",
+          "pp": {
+            "n": 50,
+            "d": 3
+          }
+        },
+        {
+          "id": "late",
+          "pp": {
+            "n": 5,
+            "d": 3
+          }
+        }
+      ]
+    },
+    {
+      "order": [
+        "metric",
+        "late",
+        "corrections",
+        "model"
+      ],
+      "scores": [
+        {
+          "n": 5,
+          "d": 8
+        },
+        {
+          "n": 7,
+          "d": 12
+        },
+        {
+          "n": 19,
+          "d": 42
+        },
+        {
+          "n": 7,
+          "d": 12
+        },
+        {
+          "n": 11,
+          "d": 12
+        }
+      ],
+      "contributions": [
+        {
+          "id": "metric",
+          "pp": {
+            "n": -25,
+            "d": 6
+          }
+        },
+        {
+          "id": "late",
+          "pp": {
+            "n": -275,
+            "d": 21
+          }
+        },
+        {
+          "id": "corrections",
+          "pp": {
+            "n": 275,
+            "d": 21
+          }
+        },
+        {
+          "id": "model",
+          "pp": {
+            "n": 100,
+            "d": 3
+          }
+        }
+      ]
+    },
+    {
+      "order": [
+        "metric",
+        "late",
+        "model",
+        "corrections"
+      ],
+      "scores": [
+        {
+          "n": 5,
+          "d": 8
+        },
+        {
+          "n": 7,
+          "d": 12
+        },
+        {
+          "n": 19,
+          "d": 42
+        },
+        {
+          "n": 6,
+          "d": 7
+        },
+        {
+          "n": 11,
+          "d": 12
+        }
+      ],
+      "contributions": [
+        {
+          "id": "metric",
+          "pp": {
+            "n": -25,
+            "d": 6
+          }
+        },
+        {
+          "id": "late",
+          "pp": {
+            "n": -275,
+            "d": 21
+          }
+        },
+        {
+          "id": "model",
+          "pp": {
+            "n": 850,
+            "d": 21
+          }
+        },
+        {
+          "id": "corrections",
+          "pp": {
+            "n": 125,
+            "d": 21
+          }
+        }
+      ]
+    },
+    {
+      "order": [
+        "metric",
+        "model",
+        "corrections",
+        "late"
+      ],
+      "scores": [
+        {
+          "n": 5,
+          "d": 8
+        },
+        {
+          "n": 7,
+          "d": 12
+        },
+        {
+          "n": 5,
+          "d": 6
+        },
+        {
+          "n": 9,
+          "d": 10
+        },
+        {
+          "n": 11,
+          "d": 12
+        }
+      ],
+      "contributions": [
+        {
+          "id": "metric",
+          "pp": {
+            "n": -25,
+            "d": 6
+          }
+        },
+        {
+          "id": "model",
+          "pp": {
+            "n": 25,
+            "d": 1
+          }
+        },
+        {
+          "id": "corrections",
+          "pp": {
+            "n": 20,
+            "d": 3
+          }
+        },
+        {
+          "id": "late",
+          "pp": {
+            "n": 5,
+            "d": 3
+          }
+        }
+      ]
+    },
+    {
+      "order": [
+        "metric",
+        "model",
+        "late",
+        "corrections"
+      ],
+      "scores": [
+        {
+          "n": 5,
+          "d": 8
+        },
+        {
+          "n": 7,
+          "d": 12
+        },
+        {
+          "n": 5,
+          "d": 6
+        },
+        {
+          "n": 6,
+          "d": 7
+        },
+        {
+          "n": 11,
+          "d": 12
+        }
+      ],
+      "contributions": [
+        {
+          "id": "metric",
+          "pp": {
+            "n": -25,
+            "d": 6
+          }
+        },
+        {
+          "id": "model",
+          "pp": {
+            "n": 25,
+            "d": 1
+          }
+        },
+        {
+          "id": "late",
+          "pp": {
+            "n": 50,
+            "d": 21
+          }
+        },
+        {
+          "id": "corrections",
+          "pp": {
+            "n": 125,
+            "d": 21
+          }
+        }
+      ]
+    },
+    {
+      "order": [
+        "model",
+        "corrections",
+        "late",
+        "metric"
+      ],
+      "scores": [
+        {
+          "n": 5,
+          "d": 8
+        },
+        {
+          "n": 3,
+          "d": 4
+        },
+        {
+          "n": 7,
+          "d": 8
+        },
+        {
+          "n": 9,
+          "d": 10
+        },
+        {
+          "n": 11,
+          "d": 12
+        }
+      ],
+      "contributions": [
+        {
+          "id": "model",
+          "pp": {
+            "n": 25,
+            "d": 2
+          }
+        },
+        {
+          "id": "corrections",
+          "pp": {
+            "n": 25,
+            "d": 2
+          }
+        },
+        {
+          "id": "late",
+          "pp": {
+            "n": 5,
+            "d": 2
+          }
+        },
+        {
+          "id": "metric",
+          "pp": {
+            "n": 5,
+            "d": 3
+          }
+        }
+      ]
+    },
+    {
+      "order": [
+        "model",
+        "corrections",
+        "metric",
+        "late"
+      ],
+      "scores": [
+        {
+          "n": 5,
+          "d": 8
+        },
+        {
+          "n": 3,
+          "d": 4
+        },
+        {
+          "n": 7,
+          "d": 8
+        },
+        {
+          "n": 9,
+          "d": 10
+        },
+        {
+          "n": 11,
+          "d": 12
+        }
+      ],
+      "contributions": [
+        {
+          "id": "model",
+          "pp": {
+            "n": 25,
+            "d": 2
+          }
+        },
+        {
+          "id": "corrections",
+          "pp": {
+            "n": 25,
+            "d": 2
+          }
+        },
+        {
+          "id": "metric",
+          "pp": {
+            "n": 5,
+            "d": 2
+          }
+        },
+        {
+          "id": "late",
+          "pp": {
+            "n": 5,
+            "d": 3
+          }
+        }
+      ]
+    },
+    {
+      "order": [
+        "model",
+        "late",
+        "corrections",
+        "metric"
+      ],
+      "scores": [
+        {
+          "n": 5,
+          "d": 8
+        },
+        {
+          "n": 3,
+          "d": 4
+        },
+        {
+          "n": 4,
+          "d": 5
+        },
+        {
+          "n": 9,
+          "d": 10
+        },
+        {
+          "n": 11,
+          "d": 12
+        }
+      ],
+      "contributions": [
+        {
+          "id": "model",
+          "pp": {
+            "n": 25,
+            "d": 2
+          }
+        },
+        {
+          "id": "late",
+          "pp": {
+            "n": 5,
+            "d": 1
+          }
+        },
+        {
+          "id": "corrections",
+          "pp": {
+            "n": 10,
+            "d": 1
+          }
+        },
+        {
+          "id": "metric",
+          "pp": {
+            "n": 5,
+            "d": 3
+          }
+        }
+      ]
+    },
+    {
+      "order": [
+        "model",
+        "late",
+        "metric",
+        "corrections"
+      ],
+      "scores": [
+        {
+          "n": 5,
+          "d": 8
+        },
+        {
+          "n": 3,
+          "d": 4
+        },
+        {
+          "n": 4,
+          "d": 5
+        },
+        {
+          "n": 6,
+          "d": 7
+        },
+        {
+          "n": 11,
+          "d": 12
+        }
+      ],
+      "contributions": [
+        {
+          "id": "model",
+          "pp": {
+            "n": 25,
+            "d": 2
+          }
+        },
+        {
+          "id": "late",
+          "pp": {
+            "n": 5,
+            "d": 1
+          }
+        },
+        {
+          "id": "metric",
+          "pp": {
+            "n": 40,
+            "d": 7
+          }
+        },
+        {
+          "id": "corrections",
+          "pp": {
+            "n": 125,
+            "d": 21
+          }
+        }
+      ]
+    },
+    {
+      "order": [
+        "model",
+        "metric",
+        "corrections",
+        "late"
+      ],
+      "scores": [
+        {
+          "n": 5,
+          "d": 8
+        },
+        {
+          "n": 3,
+          "d": 4
+        },
+        {
+          "n": 5,
+          "d": 6
+        },
+        {
+          "n": 9,
+          "d": 10
+        },
+        {
+          "n": 11,
+          "d": 12
+        }
+      ],
+      "contributions": [
+        {
+          "id": "model",
+          "pp": {
+            "n": 25,
+            "d": 2
+          }
+        },
+        {
+          "id": "metric",
+          "pp": {
+            "n": 25,
+            "d": 3
+          }
+        },
+        {
+          "id": "corrections",
+          "pp": {
+            "n": 20,
+            "d": 3
+          }
+        },
+        {
+          "id": "late",
+          "pp": {
+            "n": 5,
+            "d": 3
+          }
+        }
+      ]
+    },
+    {
+      "order": [
+        "model",
+        "metric",
+        "late",
+        "corrections"
+      ],
+      "scores": [
+        {
+          "n": 5,
+          "d": 8
+        },
+        {
+          "n": 3,
+          "d": 4
+        },
+        {
+          "n": 5,
+          "d": 6
+        },
+        {
+          "n": 6,
+          "d": 7
+        },
+        {
+          "n": 11,
+          "d": 12
+        }
+      ],
+      "contributions": [
+        {
+          "id": "model",
+          "pp": {
+            "n": 25,
+            "d": 2
+          }
+        },
+        {
+          "id": "metric",
+          "pp": {
+            "n": 25,
+            "d": 3
+          }
+        },
+        {
+          "id": "late",
+          "pp": {
+            "n": 50,
+            "d": 21
+          }
+        },
+        {
+          "id": "corrections",
+          "pp": {
+            "n": 125,
+            "d": 21
+          }
+        }
+      ]
+    }
+  ]
+}

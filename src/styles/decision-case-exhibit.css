@@ -1,0 +1,52 @@
+/* Proofline exhibits ported from portfolio PR #4. Uses the live site’s existing design tokens. */
+.decision-case-exhibit .replay-figure{background:var(--ink);color:var(--canvas);margin:0;padding:24px clamp(13px,3.2vw,42px) 27px}
+.decision-case-exhibit .replay-figure figcaption{margin-bottom:20px;max-width:76ch;line-height:1.38}
+.decision-case-exhibit .replay-figure figcaption strong{display:block;font:850 clamp(22px,3vw,38px)/1.08 var(--font-display);letter-spacing:-.022em;word-spacing:.075em;text-wrap:balance}
+.decision-case-exhibit .replay-figure figcaption span{display:block;margin-top:8px;font-size:16px}
+.decision-case-exhibit .replay-table{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums;font-size:17px;line-height:1.32}
+.decision-case-exhibit .replay-table th,.decision-case-exhibit .replay-table td{text-align:left;vertical-align:top;border-top:1px solid currentColor;padding:9px 10px;overflow-wrap:anywhere}
+.decision-case-exhibit .replay-table thead th{font-size:14px}
+.decision-case-exhibit .replay-table th:first-child{width:38%}
+.decision-case-exhibit .replay-table tbody td{font-weight:600}
+.decision-case-exhibit .replay-table .replay-row-highlight{background:var(--accent);color:var(--ink)}
+.decision-case-exhibit .replay-ranges,.decision-case-exhibit .replay-bars{margin:0;padding:0;list-style:none}
+.decision-case-exhibit .replay-ranges{--range-columns:minmax(130px,1fr) minmax(70px,2fr) minmax(125px,1fr)}
+.decision-case-exhibit .replay-range{display:grid;grid-template-columns:var(--range-columns);gap:14px;align-items:center;padding:8px 0;border-top:1px solid #f4f5ef55;font-size:16px}
+.decision-case-exhibit .replay-range strong{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.decision-case-exhibit .replay-range-track{position:relative;height:16px;border-inline:1px solid #f4f5ef77}
+.decision-case-exhibit .replay-range-track::before{content:"";position:absolute;inset:0 auto 0 30.7692%;border-left:1px dotted var(--canvas)}
+.decision-case-exhibit .replay-range-track i{position:absolute;top:5px;left:var(--start);width:var(--span);height:6px;background:var(--canvas)}
+.decision-case-exhibit .replay-range-highlight .replay-range-track i{background:var(--accent)}
+.decision-case-exhibit .replay-axis{display:grid;grid-template-columns:var(--range-columns);gap:14px;margin-top:4px;font-size:14px;line-height:1.4}
+.decision-case-exhibit .replay-axis div{grid-column:2;display:grid;grid-template-columns:30.769% 1fr auto}
+.decision-case-exhibit .replay-bars{max-width:720px}
+.decision-case-exhibit .replay-bars li{padding:5px 0 11px}
+.decision-case-exhibit .replay-bar-meta{display:flex;justify-content:space-between;gap:12px;align-items:start;font-size:16px}
+.decision-case-exhibit .replay-bar-meta small{display:inline-block;font-size:14px;margin-left:10px}
+.decision-case-exhibit .replay-bar-meta strong{font-variant-numeric:tabular-nums}
+.decision-case-exhibit .replay-bar{height:10px;margin-top:5px;border-inline:1px solid currentColor;background:#f4f5ef22}
+.decision-case-exhibit .replay-bar i{display:block;width:var(--share);height:100%;background:var(--canvas)}
+.decision-case-exhibit .replay-bars li:first-child .replay-bar i{background:var(--accent)}
+.decision-case-exhibit .replay-bars .replay-bar-axis{display:flex;justify-content:space-between;font-size:14px;line-height:1.3;padding:0}
+.decision-case-exhibit .replay-appendix{margin-top:26px;border:1px solid var(--ink);padding:12px clamp(12px,2.4vw,28px) 14px}
+.decision-case-exhibit .replay-appendix summary{min-height:44px;line-height:1.35;padding:11px 0;font-size:17px}
+.decision-case-exhibit .replay-appendix p{max-width:70ch;font-size:17px;margin:4px 0 18px}
+
+@media(max-width:620px){
+.decision-case-exhibit .replay-range{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;font-size:15px}
+.decision-case-exhibit .replay-range strong{grid-column:2;grid-row:1}
+.decision-case-exhibit .replay-range-track{grid-column:1/-1;grid-row:2}
+.decision-case-exhibit .replay-axis{display:block}
+.decision-case-exhibit .replay-bar-meta small{display:block;margin-left:0}
+.decision-case-exhibit .replay-table{font-size:15px}
+.decision-case-exhibit .replay-table thead th{font-size:13px}
+.decision-case-exhibit .replay-table th,.decision-case-exhibit .replay-table td{padding:8px 4px}
+}
+@media(forced-colors:active){
+.decision-case-exhibit .replay-bar i,.decision-case-exhibit .replay-range-track i{background:Highlight;forced-color-adjust:none}
+.decision-case-exhibit .replay-table tr.replay-row-highlight th{outline:2px solid Highlight;outline-offset:-2px}
+}
+.decision-case-exhibit{margin-top:2rem}
+.decision-case-exhibit .replay-figure{position:relative}
+.decision-case-exhibit .replay-appendix{margin-top:1rem}
+.decision-case-download{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;margin-top:.25rem}

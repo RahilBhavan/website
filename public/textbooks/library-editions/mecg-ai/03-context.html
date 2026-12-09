@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3. Manage context across a whole project</title><link rel="stylesheet" href="/textbooks/public-edition.css"></head><body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><main class="public-book-prose"><p><a href="/textbooks/mecg-ai">Chapter list</a></p><h1 id="3-manage-context-across-a-whole-project">3. Manage context across a whole project</h1>
+<p><strong>You will learn to:</strong> prepare a small context pack, distinguish memory mechanisms, and restart a thread without losing accepted decisions.</p>
+<h2 id="give-the-next-message-the-right-material">Give the next message the right material</h2>
+<p>Context is the material the model can use for the current response. A file on your laptop is not useful context until the app or a tool makes its contents available.</p>
+<p>Keep the task in BRIEF.md. Keep the current result and next step in STATUS.md. At the start of a new thread, tell the agent to read both files. Check that their contents are still accurate.</p>
+<!-- diagram:context -->
+<h2 id="the-context-is-the-working-material">The context is the working material</h2>
+<p>A model can only use information made available to it through the product and tools in that interaction. Context may include instructions, conversation messages, file contents, tool results and retrieved material. The <strong>context window</strong> is the amount of material available for one model interaction. It has a limit. A large advertised capacity does not guarantee that every detail receives equal attention or is applied correctly. [R-CONTEXT]</p>
+<p>Prompt engineering focuses on how you state the task. Context management also asks what material the model should see, when it should see it, and which information is obsolete. This is an editorial and engineering problem: retain the facts that change the decision and remove unrelated noise.</p>
+<h2 id="a-concrete-handoff-between-two-threads">A concrete handoff between two threads</h2>
+<p>Suppose thread one builds the Add button. Its STATUS.md says “Add works; refresh loses tasks; storage is next.” Thread two should read that note and inspect index.html. It should not assume storage works because the first thread sounded finished.</p>
+<p>Keep the evidence close to the statement: the actual file, the check performed and the observed result. If you accept a new requirement, update BRIEF.md too.</p>
+<h2 id="four-things-people-call-memory">Four things people call memory</h2>
+<p><strong>Conversation history</strong> is material from the ongoing thread, subject to the application’s limits. <strong>Compaction</strong> replaces portions of a conversation with a shorter representation; it can omit important detail. <strong>Persistent product memory</strong> stores selected information according to product settings. <strong>Project files</strong> are durable artifacts the agent can read when it has access. None of these should be assumed to imply the others. [R-CLAUDE-MEMORY, R-CONTEXT]</p>
+<p>A handoff file is often a simple solution. It does not magically enter every new model call. Tell the next session to read it, and keep it accurate. An instruction file such as AGENTS.md or CLAUDE.md may receive special handling in a supported harness; support, scope and precedence differ. Begin with ordinary explicitly requested project documents, then consult your harness’s instruction documentation before relying on automatic loading. [R-CODEX-AGENTS, R-CLAUDE-MEMORY]</p>
+<h3 id="worked-example-the-smallest-useful-project-pack">Worked example: the smallest useful project pack</h3>
+<pre><code class="language-text">mecg-first-project/
+  BRIEF.md      # user, problem, scope, acceptance checks
+  STATUS.md     # current state, verified checks, next step
+  SOURCES.md    # source URLs, checked dates, limitations
+  README.md     # how to run the project
+  index.html    # the thing the user opens
+</code></pre>
+<p>At the start of a session, give a specific instruction: “Read BRIEF.md and STATUS.md. Confirm the current task and the files you need before editing.” This makes the context selection visible. It also catches a common mistake: an agent working in the wrong project directory.</p>
+<h2 id="keep-fact-decision-and-suggestion-separate">Keep fact, decision and suggestion separate</h2>
+<p>A source fact might be “the prototype stores tasks locally.” An accepted decision might be “cloud sync is excluded from version one.” A suggestion might be “consider shared storage later.” If a summary turns that suggestion into a commitment, the next agent can build the wrong feature confidently.</p>
+<p>Use explicit language in status notes: “Observed,” “Accepted,” “Proposed” and “Unknown.” Keep links to original evidence when a statement matters. A summary is an index to the evidence, not authority to replace it. Update the brief when you accept a scope change, rather than leaving contradictory instructions scattered through a long thread.</p>
+<h2 id="restart-cleanly">Restart cleanly</h2>
+<p>Start a fresh thread when the goal changes materially, old decisions dominate the conversation, or the agent repeatedly follows obsolete assumptions. Ask for a handoff before leaving, then check it against the current files.</p>
+<pre><code class="language-prompt">Write a handoff to STATUS.md with: current goal; accepted
+constraints; changed files; checks actually run and their results;
+known failures; unresolved questions; and the next smallest action.
+Separate suggestions from decisions. Do not include credentials.
+</code></pre>
+<p>The next session should read that handoff and inspect the relevant files. It should not repeat the entire project history just to appear thorough. If the summary says a test passed but there is no supporting result, mark that statement unverified until it is exercised.</p>
+<h2 id="when-retrieval-helps">When retrieval helps</h2>
+<p>If your evidence library is large, search for the question’s distinctive words and inspect the source passages that fit. Retrieval selects material for the model; it does not establish that the material is correct or current. A retrieved page can be irrelevant, out of date or malicious. Keep its author, date and exact passage attached to the claim. [R-RETRIEVAL]</p></main></body></html>

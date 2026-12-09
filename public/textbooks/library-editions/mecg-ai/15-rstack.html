@@ -1,0 +1,148 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>15. Have your AI install rstack from GitHub</title><link rel="stylesheet" href="/textbooks/public-edition.css"></head><body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><main class="public-book-prose"><p><a href="/textbooks/mecg-ai">Chapter list</a></p><h1 id="15-have-your-ai-install-rstack-from-github">15. Have your AI install rstack from GitHub</h1>
+<p><strong>You will learn to:</strong> give an agent the real source repository, verify a pinned release, install six skill packages and distinguish local file installation from client discovery.</p>
+<h2 id="install-the-method-as-well-as-the-router">Install the method as well as the router</h2>
+<p>The public source is <strong><a href="https://github.com/RahilBhavan/rstack">github.com/RahilBhavan/rstack</a></strong>. Tell your coding agent to read it and install the versioned release. You do not need to download a ZIP first or create your own GitHub repository. A public clone requires no GitHub sign-in. [R-RSTACK-GITHUB]</p>
+<p>Rstack helps an agent find and combine installed skills. Each skill is a folder with a SKILL.md instruction file and optional supporting files. The CLI inventories files and returns plans; it does not run a model, execute a leaf workflow or grant account access. Local skill discovery follows the client’s supported directory rules. [R-OAI-SKILLS, R-CLAUDE-SKILLS]</p>
+<!-- diagram:rstack -->
+<h2 id="the-release-includes-the-upstream-skill-collections">The release includes the upstream skill collections</h2>
+<p>Release <strong>v0.2.0</strong> contains six directly linked entry packages: rstack, exam-prep, practice-exam-factory, socratic-tutor, learnharness and study-loop. It also includes the pinned upstream collections below. The two exam skills came from Rahil’s MacBook. Socratic Tutor and LearnHarness retain their upstream notices; the root MIT license does not relicense LearnHarness’s AGPL-3.0-only code. Preserve ATTRIBUTION.md, SOURCE records, license files and manifests. [R-RSTACK-INSTALL]</p>
+<p>This is a selected learning kit. It does not bundle every skill on Rahil’s machine, paid provider subscriptions, private course data or connected accounts. Rstack-Skill-Catalog.md lists the current distributed packages and their source status; the older local inventory remains historical reference.</p>
+<p>The older Rstack-Learning-Bundle.zip remains a frozen <strong>three-package offline fallback</strong> with its own installer and narrower verification. Do not expect that ZIP to contain the six-package GitHub release. Use GitHub for the installation taught below.</p>
+<h2 id="matt-pocock-poteto-and-theo-are-included">Matt Pocock, Poteto and Theo are included</h2>
+<p>The pinned source libraries cover engineering practice, verification and delivery. Read UPSTREAM-SKILLS.md for the complete author/category counts, experimental-draft status, licenses and per-skill catalog. They are optional references after the six entry packages work; they are not extra prerequisites for your first project. [R-MATT-SKILLS, R-PSTACK, R-TSTACK]</p>
+<p>The installer creates twelve core links. The upstream libraries stay in the checkout’s vendor tree and are read through rstack, rather than registered as native slash commands. Use author-qualified IDs when names collide, such as vendor/mattpocock/tdd and vendor/poteto/tdd. The catalog explains each included skill before you choose one.</p>
+<h2 id="let-the-agent-read-github-and-install-it">Let the agent read GitHub and install it</h2>
+<p><strong>Place: T3, in a fresh project thread.</strong> Use a tool-enabled agent with network and Terminal access. Keep <strong>Full access</strong> selected. A writing-only chat can explain the steps but cannot install files on your Mac.</p>
+<p>Copy this prompt into the T3 message. The identical plain-text copy is Learning-Kit/RSTACK-SETUP-PROMPT.txt. It authorizes installation from the named public release; it does not ask the reader to publish a repository.</p>
+<pre><code class="language-prompt">Read https://github.com/RahilBhavan/rstack at release v0.2.0.
+Read README.md, INSTALL_WITH_AI.md, ATTRIBUTION.md and
+docs/learning-bundle.md before running anything.
+Expected commit: 9c6b8bfa973b305ba648c60e391c9ae2927ea772.
+
+Install this public source on my Mac at ~/Projects/rstack.
+Keep T3 Full access selected. I do not need a GitHub account
+or my own repository to install this public release.
+
+1. Check Git and Python 3.10+. Reuse working installs. Guide
+me through only missing official setup steps. Never request
+passwords, tokens or recovery codes in chat.
+
+2. Clone v0.2.0 if absent. For a clean matching older checkout,
+fetch the requested tag, review differences and switch to it.
+Preserve local edits and foreign folders. Verify the full
+commit above after checkout; stop on a mismatch.
+
+3. Create a local .venv and install requirements.txt with its
+Python. Inspect install_learning.py. Preview ~/.agents/skills
+and ~/.claude/skills. Apply only create/unchanged actions for
+rstack, exam-prep, practice-exam-factory, socratic-tutor,
+learnharness and study-loop. Refuse foreign existing paths.
+
+4. Verify all twelve links resolve to this checkout. Repeat
+preview: all twelve must be unchanged. Refresh inventory in
+private local state, resolve all six skills and run doctor.
+Resolve vendor/mattpocock/tdd, vendor/poteto/tdd and
+vendor/theo/full-stop too. Report missing/ambiguous companions.
+Do not activate upstream plugins, hooks or automations.
+
+5. Show the actual first client invocation or explain what
+requires a fresh provider session. Write a non-secret receipt:
+source URL, tag, full commit, versions, links and actual checks.
+Keep the checkout in place. Do not run the exam factory,
+connect accounts or create/push my own GitHub repo just to
+finish installation. Explain deliberate version updates.
+</code></pre>
+<p><strong>Expected result:</strong> the stable checkout contains six source packages; twelve owned directory links resolve across the two client roots; repeat installation reports unchanged links; inventory can resolve all six names. A fresh provider session can then discover and use the instructions. The agent returns the actual checks and any blockers. File installation and visible client discovery are separate observations.</p>
+<h2 id="understand-the-github-source">Understand the GitHub source</h2>
+<p>The public repository is Rahil’s upstream. Your Mac holds a checkout at a selected release; installed skill links point to that local checkout. GitHub hosting does not itself install files, and deleting the checkout breaks the links.</p>
+<p>A tag such as v0.2.0 is a readable release label. This edition additionally pins full commit <strong>9c6b8bfa973b305ba648c60e391c9ae2927ea772</strong>. The agent compares the actual clone with that value before installation. A mismatch needs investigation; do not install a different revision while claiming the pinned one was checked.</p>
+<p>Creating your own fork or private backup is optional, separate work. It is unnecessary for public-source installation. If you later ask for a private copy, preserve attribution, inspect what will be pushed and verify the intended account and visibility. Do not upload private inventories, course material or credentials. Git setup and GitHub CLI references remain in Chapter 10. [R-GH-INSTALL, R-GH-AUTH, R-GH-CREATE]</p>
+<h2 id="install-python-only-when-the-next-step-needs-it">Install Python only when the next step needs it</h2>
+<p>The router requires Python <strong>3.10 or newer</strong> and PyYAML 6. The shared learner setup in Chapter 5 uses Python 3.11 or newer, which also covers the Canvas kit. Follow that installation section before continuing if Python is missing. Do not replace Apple’s Python. [R-PYTHON-MAC]</p>
+<p>A virtual environment keeps this checkout’s Python packages separate from other projects. Installing PyYAML lets the CLI parse its files; it does not install an AI model or every optional dependency used by an exam/tutor workflow.</p>
+<!-- diagram:python_env -->
+<h2 id="install-on-your-macbook">Install on your MacBook</h2>
+<p>The agent should do these steps from the repository instructions. They are also shown here for troubleshooting. Use a stable folder; inspect an existing folder rather than replacing it.</p>
+<p><strong>Place: Terminal.</strong> For a new, absent checkout:</p>
+<pre><code class="language-sh">mkdir -p "$HOME/Projects"
+git clone --branch v0.2.0 --depth 1 \
+  https://github.com/RahilBhavan/rstack.git \
+  "$HOME/Projects/rstack"
+cd "$HOME/Projects/rstack"
+git rev-parse HEAD
+python3 --version
+</code></pre>
+<p><strong>Checkpoint:</strong> HEAD equals the full pinned commit above; Python is at least 3.10. A tagged checkout normally reports a detached HEAD. That is expected for a pinned release, not an instruction to create a new branch or run a blind pull.</p>
+<pre><code class="language-sh">python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -c "import yaml; print('PyYAML is ready')"
+</code></pre>
+<p>Use <code>.venv/bin/python</code> for the remaining commands. Activation is optional. If installation fails, inspect the network/version error; do not switch to sudo or change system Python to make it pass.</p>
+<h2 id="preview-then-apply-the-six-package-installer">Preview, then apply the six-package installer</h2>
+<p>Read install_learning.py before executing it. The first command previews links and does not install them:</p>
+<pre><code class="language-sh">.venv/bin/python install_learning.py \
+  --target "$HOME/.agents/skills" \
+  --target "$HOME/.claude/skills"
+</code></pre>
+<p><strong>Checkpoint:</strong> exactly twelve actions, all create or unchanged, for the six named packages. Apply the inspected plan, then repeat the preview:</p>
+<pre><code class="language-sh">.venv/bin/python install_learning.py \
+  --target "$HOME/.agents/skills" \
+  --target "$HOME/.claude/skills" --apply
+.venv/bin/python install_learning.py \
+  --target "$HOME/.agents/skills" \
+  --target "$HOME/.claude/skills"
+</code></pre>
+<p>The repeat must report twelve unchanged actions. The helper preflights targets and refuses a foreign path. A symlink points to the source directory; it is not another independent copy. Keep the source in place. The router-only <code>rstack.py install</code> command manages just rstack, so use install_learning.py for this six-package setup.</p>
+<h2 id="if-the-bundle-setup-fails">If the bundle setup fails</h2>
+<p><strong>The GitHub page cannot be read:</strong> inspect the actual URL and network failure. Do not invent a mirror or paste access tokens into chat for this public repository. The older offline ZIP is a limited fallback, not proof that the GitHub path worked.</p>
+<p><strong>The pinned commit differs:</strong> stop before running installation, record the actual tag/commit and inspect the discrepancy. Do not silently change the guide’s expected hash.</p>
+<p><strong>An existing checkout or skill conflicts:</strong> preserve it and report the path. Do not remove another installation or overwrite local work merely to complete the task. Inspect which client root is actually used before adding another target.</p>
+<p><strong>The command is missing or Python is too old:</strong> return to the prerequisite/version check. Use the environment’s Python consistently. Installing a skill folder does not install a provider CLI or optional leaf dependencies automatically.</p>
+<p><strong>The skill does not appear:</strong> verify the link and SKILL.md path, then start a fresh provider session. Give the agent the exact installed SKILL.md path as a fallback. Do not claim menu discovery from a symlink check alone.</p>
+<h2 id="discover-and-invoke-a-skill">Discover and invoke a skill</h2>
+<p>The first inventory can target this checkout; later use the actual project you want help with. Keep machine-specific state outside Git:</p>
+<pre><code class="language-sh">.venv/bin/python rstack.py inventory \
+  --project "$HOME/Projects/rstack"
+.venv/bin/python rstack.py show exam-prep
+.venv/bin/python rstack.py show practice-exam-factory
+.venv/bin/python rstack.py show study-loop
+.venv/bin/python rstack.py doctor
+</code></pre>
+<p>The default state is private local state; explicit <code>--state-dir</code> is available. Inventory reports discovered packages and doctor can flag drift/collisions. Missing companion skills remain missing; do not claim a connector works because its file was found.</p>
+<p>In a fresh Codex session, ask to use <code>$rstack</code>; in Claude Code use the supported <code>/rstack</code> invocation or explicitly ask it to read the installed entry file. Tell it the actual project and permitted inputs. These are agent messages, not shell commands.</p>
+<h2 id="update-or-remove-deliberately">Update or remove deliberately</h2>
+<p>The shallow tagged checkout stays pinned until you deliberately select another release. Inspect local edits, fetch a specific later tag, review changed source and terms, then switch to that version. Stop on conflicts. Reinstall changed requirements, preview/apply links, refresh inventory and reopen the provider session. Do not blindly run <code>git pull --ff-only</code> on a detached release checkout.</p>
+<p>To remove this installation, use the same installer and target roots with <code>--remove</code> to preview; add <code>--apply</code> only when removal is intended. It unlinks only paths owned by that checkout. Preserve unrelated skills, private state and source files.</p>
+<h2 id="use-the-right-place-for-each-command">Use the right place for each command</h2>
+<p>Run <code>.venv/bin/python rstack.py find 'exam practice'</code> in Terminal. It prints discovery results. It does not generate a study guide.</p>
+<p>Send <code>$exam-prep</code> in a Codex message, or <code>/exam-prep</code> in a Claude Code message. That asks the agent to use the skill. Supply the authorized course files and the output you need.</p>
+<p>Use a small first request: one topic, one worked explanation, and the notation used in your notes. Inspect the result before requesting a whole course pack.</p>
+<h2 id="choose-the-right-exam-skill">Choose the right exam skill</h2>
+<h3 id="exam-prep-understand-practise-once-or-check-answers">exam-prep: understand, practise once, or check answers</h3>
+<p>Use exam-prep for a question-first study guide, detailed course notes, an allowed cheat sheet, one practice exam, an answer check or a predicted-topic list with evidence. It reads the supplied material and establishes scope, format, calculator rules, timing and marking language. It aims to match the real exam rather than make a generic topic dump.</p>
+<p>Its default study artifact is HTML with answers hidden until you try. Ask explicitly for PDF, Word or Markdown if you need that format. Study topics open with retrieval questions, followed by explanations, a worked example, fresh practice and traps. For large builds the skill asks for a plan/go-ahead before production. Predictions are evidence-based guesses, not knowledge of a future exam.</p>
+<pre><code class="language-prompt">Use exam-prep with these authorized course notes and past practice
+exam. Cover these two lectures. Match its MC and T/F format,
+use the course notation, hide answers until I try, explain the
+common traps and re-solve the key. Use MECG colours.
+</code></pre>
+<p><strong>Supporting files:</strong> learning-science.md explains its practice structure; practice-exam.md specifies exam-blueprint/item/key checks; output-format.md covers HTML, print, math rendering and diagrams. They guide the agent; they do not independently establish learning gains.</p>
+<h3 id="practice-exam-factory-a-checked-batch-of-objective-exams">practice-exam-factory: a checked batch of objective exams</h3>
+<p><strong>MC</strong> means multiple choice. <strong>T/F</strong> means true or false. These are the objective formats described below.</p>
+<p>Use the factory when you need multiple MC/T/F exams in a known real-exam format. Supply the course scope, notes, instructor practice/past exam as a style anchor, section counts, points, options and time limit. Agree on a small initial batch and resource limit before commissioning a large run. For essays, proofs, notes or one practice exam, use exam-prep instead.</p>
+<p>The factory combines generated calculation families with written concept questions. Separate selftests re-solve calculations. Blind reviewers receive questions without the key, then disagreements and ambiguity are adjudicated. Assembly controls format, repetition, unit spread and difficulty/scope caps. A large requested count is not permission to weaken the correctness checks.</p>
+<p><strong>Scripts:</strong> harness.py initializes the work folder and checks pools; review.py makes blind packets, compares results and tracks changed items; build_exams.py assembles the app/PDF; verify_outputs.py checks PDF keys/math and tests browser scoring/mistake behavior. Writer, reviewer and repair briefs explain those roles. The example JSON is a configuration starter; exams_app.html is the app template.</p>
+<p>The scripts’ complete run needs more than the router’s PyYAML dependency: selftests may need uv/scipy/sympy/numpy, PDF verification needs PyMuPDF, and rendering needs Chrome/Chromium plus access to CDN-hosted KaTeX. Set an absolute on-disk blind-review directory outside the question-writer work folder. Use the current agent platform’s supported orchestration and repair limits; do not copy another platform’s tool names as commands.</p>
+<p>Expected outputs are a timed/scoring HTML exam app, worked solutions and a PDF with keys. Inspect the actual output and checks before accepting it. Reviewers are AI agents, not the instructor. Local scores do not automatically sync; use its progress export/import. Historical large-run statements in the imported skill were not reproduced for this guide.</p>
+<h2 id="choose-a-tutoring-or-study-workflow">Choose a tutoring or study workflow</h2>
+<h3 id="socratic-tutor-guided-understanding">socratic-tutor: guided understanding</h3>
+<p>Use this when you want an agent to diagnose your current understanding and guide you through a topic with short steps, hints and fresh applications. It is a teaching method, not a repository of course answers. Supply permitted source material and inspect whether its explanation agrees with your course.</p>
+<h3 id="learnharness-read-existing-learning-history">learnharness: read existing learning history</h3>
+<p>This skill reads supported local LearnHarness session and concept-graph files when those files exist. It can help the agent find prior attempts and recurring difficulties. Installing the reader does not create a history database, import private chats or connect a learning platform. If the data is absent, continue without pretending history was retrieved. Check the actual data location and permission before reading personal records.</p>
+<h3 id="study-loop-continue-across-sessions">study-loop: continue across sessions</h3>
+<p>This companion combines the tutor with a local review queue. It prioritizes due topics, records confidence and failures, and spaces later practice. Its beginner mode starts with a worked example; higher mastery levels require independent checks. LearnHarness can provide history when available.</p>
+<p>The queue is private local state outside the checkout. Running its due command is a manual review step, not permission to install a recurring reminder. Its seven-day trial procedure is a proposed way to gather evidence; installing it does not establish learning gains or let an agent invent learner results. Follow the skill’s actual grading and resource boundaries.</p>
+<h2 id="what-was-verified-for-this-github-route">What was verified for this GitHub route</h2>
+<p>The expanded source passed 65 Linux tests, including upstream-integrity, author-qualified discovery and collision checks. A fresh anonymous clone of v0.2.0 was checked using an existing compatible Python/PyYAML environment and isolated skill directories: twelve entry links, unchanged repeat preview, 104 enabled entries with qualified upstream lookup, verified source hashes and healthy inventory diagnostics. The exact commit is pinned above. The learning pack includes rstack-public-install-receipt.json with the environment and scope.</p>
+<p>This is filesystem/CLI proof on Linux. The six-package GitHub route has not been exercised in a clean Mac T3 account. The earlier frozen three-package ZIP has narrower Mac evidence; do not transfer that result to every package or client. Complete exam generation, tutoring quality and learner outcomes remain separate checks.</p>
+<p>Source packages, private study records and unrelated skills remain distinct. The CLI starts no server and installs no recurring job. Keep learner attempts, course permissions and generated assistance separate.</p></main></body></html>

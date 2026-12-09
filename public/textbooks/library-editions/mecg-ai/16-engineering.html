@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>16. Use engineering habits you can explain</title><link rel="stylesheet" href="/textbooks/public-edition.css"></head><body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><main class="public-book-prose"><p><a href="/textbooks/mecg-ai">Chapter list</a></p><h1 id="16-use-engineering-habits-you-can-explain">16. Use engineering habits you can explain</h1>
+<p><strong>You will learn to:</strong> choose a simple design, divide work into reviewable changes, inspect AI-generated code and plan a safe release.</p>
+<h2 id="expert-practice-is-a-sequence-of-decisions">Expert practice is a sequence of decisions</h2>
+<p>Experienced engineers do more than request code. They identify the real requirement, choose a design, inspect changes and test behavior. AI can help with each step. The engineer still owns the decision to accept the result.</p>
+<p>The methods below adapt published work from Google and Anthropic. They are not a ranking of engineers. No source establishes that copying these steps puts a reader in a particular percentile.</p>
+<!-- diagram:engineering -->
+<h2 id="choose-a-design-from-the-job">Choose a design from the job</h2>
+<p><strong>Architecture</strong> means the important parts of a system and how they interact. A <strong>tradeoff</strong> is a benefit that comes with a cost.</p>
+<p>For the tracker, local browser storage keeps the first build small. It also means another teammate cannot automatically see the same data. A shared database can support shared records, but adds accounts, permissions, network failures and maintenance.</p>
+<p>Choose the first design for one learner using fictional tasks. Choose the second only after agreeing that shared editing is a requirement. A more complex design is not automatically better. Google advises reviewers to examine the design and avoid speculative complexity. [R-GOOGLE-REVIEW]</p>
+<h3 id="worked-example-a-request-for-shared-tasks">Worked example: a request for shared tasks</h3>
+<p><strong>New request:</strong> two teammates must see the same updates from different computers.</p>
+<p><strong>Current evidence:</strong> reference-tracker.html stores data in one browser. Sending the file to another person sends the app, not a live copy of its stored tasks.</p>
+<p><strong>Decision:</strong> the local prototype cannot satisfy shared editing. Keep it as a reference. Plan a separate shared version with authentication, authorization and a server data store.</p>
+<p><strong>Cost of the decision:</strong> the shared version needs deployment, recovery, conflict handling and ongoing ownership. Do not hide those costs inside “add cloud sync.”</p>
+<h2 id="apply-the-design-method">Apply the design method</h2>
+<ol>
+<li>Write the required user action and the data it touches.</li>
+<li>Draw where that data enters, changes, is saved and is read again.</li>
+<li>Compare the simplest design with one plausible alternative.</li>
+<li>Record the benefit, cost and evidence that would change the choice.</li>
+<li>Build one path through the selected design before expanding it.</li>
+</ol>
+<p>A useful decision note is short: “Local storage is accepted for this single-browser prototype. Shared editing is excluded. Revisit when a second person needs the same live records.”</p>
+<p><strong>Check the decision:</strong> use it against the actual requirement. For shared tasks, inspect the same record on two different clients. A beautiful local demo cannot pass that requirement.</p>
+<h2 id="make-one-reviewable-change">Make one reviewable change</h2>
+<p>Google recommends small, self-contained changes because they are easier to inspect and reason about. A change should include the related checks and enough context to understand it. A tiny fragment that cannot be exercised is not the goal. [R-GOOGLE-SMALL]</p>
+<h3 id="worked-example-fixing-duplicate-titles">Worked example: fixing duplicate titles</h3>
+<p><strong>Failure:</strong> two tasks named Agenda both change when only one is edited.</p>
+<p><strong>Proposed change:</strong> update tasks by stable ID instead of matching their title. Keep the page design, storage key and filter behavior unchanged.</p>
+<p><strong>Before accepting:</strong> create two Agenda tasks with different owners. Edit the first. Confirm that the second retains its ID and owner. Then refresh and repeat the check on the saved data.</p>
+<p>The review is now about identity handling. A simultaneous redesign would make that cause harder to inspect.</p>
+<h2 id="apply-a-review-that-goes-beyond-formatting">Apply a review that goes beyond formatting</h2>
+<ol>
+<li>Read the agreed requirement before reading the diff.</li>
+<li>Follow the data from input to output.</li>
+<li>Inspect changed responsibilities and any new dependencies.</li>
+<li>Exercise the ordinary case and the failure that motivated the change.</li>
+<li>Check complexity, names, errors and the instructions needed to run it.</li>
+<li>Accept, request a specific repair, or keep it unverified.</li>
+</ol>
+<p>A reviewer can say: “The edit now uses the ID, but the save-error path still reports success. Reproduce a failed write and correct that message.” This is actionable evidence. “Looks clean” is not a behavior check. [R-GOOGLE-REVIEW]</p>
+<h2 id="prefer-a-small-module-with-a-clear-boundary">Prefer a small module with a clear boundary</h2>
+<p>A <strong>module</strong> groups a responsibility behind an interface. An <strong>interface</strong> states what other code can ask it to do.</p>
+<p>In the tracker, the save function is a useful boundary. Its caller supplies current tasks. The function attempts a write and reports success or failure. Rendering the page should not secretly create a second storage format.</p>
+<p>Keep validation at the point where data enters: form input, imported files or saved JSON. Inside a validated task, use the agreed fields consistently. Do not scatter different missing-value rules across the app.</p>
+<p><strong>Failure case:</strong> a page accepts duplicate IDs from saved data. Editing one ID can then affect multiple rows. The reference validates stored rows and checks ID uniqueness before accepting them.</p>
+<p><strong>Check the boundary:</strong> load a malformed saved value in a disposable browser context. The page should preserve that value and report the problem. It should not silently replace it with an empty array.</p>
+<h2 id="plan-release-observation-and-recovery-separately">Plan release, observation and recovery separately</h2>
+<p>A <strong>release</strong> makes a version available to its intended users. <strong>Observability</strong> means having enough evidence to understand the running system. <strong>Rollback</strong> restores a known version when a release fails.</p>
+<p>The local tracker is a teaching prototype. Its trace and state panels expose a few important events: validation, memory changes, saving and rendering. A real shared service needs its own operational design.</p>
+<p>Before a shared release, name the owner, affected users, deployment target, access rules, backup method and recovery path. Define the signal that would trigger a rollback. Test recovery on disposable data first.</p>
+<h3 id="worked-example-a-changed-storage-format">Worked example: a changed storage format</h3>
+<p>A new version renames a stored field. Old records can no longer load.</p>
+<p><strong>Weak response:</strong> erase the stored data so the new version starts cleanly.</p>
+<p><strong>Better response:</strong> preserve a copy of the old data, reproduce the failure, and choose a compatible migration or restoration. Verify the old records after the repair.</p>
+<p><strong>Limit:</strong> restoring old code does not necessarily reverse a data change. Treat code rollback and data recovery as separate operations.</p>
+<h2 id="use-agents-where-their-results-remain-inspectable">Use agents where their results remain inspectable</h2>
+<p>Anthropic’s long-running harness work combines incremental tasks, progress notes and end-to-end checks. Those are useful beginner habits without building a complicated orchestration system. [R-ANTHROPIC-HARNESS]</p>
+<p>Start a session by reading the current brief, status and code state. End it with the changed files, observed checks, unresolved failures and next smallest step. A fresh session should verify that state rather than trust a completion message.</p>
+<p>Keep independent work independent. If two agents edit the same file, explain how their changes will be reconciled before starting both. More agents create coordination and review work; they do not automatically create better results.</p>
+<h2 id="keep-ownership-while-learning">Keep ownership while learning</h2>
+<p>A correct AI-generated artifact and your ability to maintain it are different outcomes. Follow one input through the code. Identify the function that changes state. Inspect what happens when a dependency fails.</p>
+<p>A study of developers learning a Python library found lower immediate mastery in its AI-assisted condition. That does not prove that every AI learning workflow fails. It supports treating completion and understanding as separate observations. [R-AI-LEARNING]</p>
+<p>Use AI for a targeted explanation when a step is unclear. Apply the method to your own work, then return later with different material. The facilitator protocol records assistance and fresh application without adding quizzes to this book.</p></main></body></html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>practice · FPGA Engineering Textbook</title>
+    <style>html{color-scheme:light;background:#f4f5ef;color:#142e28;font:17px/1.65 system-ui,sans-serif}body{margin:auto;max-width:72ch;padding:1.4rem}a{color:#245743;text-underline-offset:.18em}main{overflow-wrap:anywhere}pre{overflow:auto;background:#e0eadb;padding:1em}table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:.5em;border:1px solid #a5b7a9}img,svg{max-width:100%;height:auto}</style><link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+    <body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><nav aria-label="Library"><a>← Textbook library</a></nav><main><h1 id="fp18-practice--attempt-before-opening-answersmd">FP18 practice — attempt before opening answers.md</h1>
+<p>No generated learner answers are supplied. Record assistance honestly; these are preparation tasks, not mastery evidence.</p>
+<p>G1–G4 are the prediction questions in lesson.md. G5: run the assisted lab, inspect the first stalled last beat in reference/trace.txt and explain the next acceptance using stimuli.json. G6: predict what valid-depends-ready breaks, run the actual mutant and connect its first rejection to the source/destination roles. Repair in your own copy and retain the changed RTL and command. Passing the supplied finite suite alone does not establish general correctness.</p>
+<p>T1 — Fresh address/data join, unimplemented reference task. Design a two-credit ordered joiner for an internal single-clock interface. Address payload is (8-bit address, 2-bit ticket); data payload is (16-bit value, two byte enables). Tickets label results but pairing is FIFO order, not associative matching. Addresses and data can arrive independently; up to TWO unmatched items of each kind may be accepted. A third waits. Emit (address,value,enables,ticket) through ready/valid only when both oldest halves exist. Do not execute a memory write or generate a B response. Maintain stable output through stalls. Coordinate reset discards all queued halves/output and begins a new epoch. Decide explicitly whether the output register consumes extra capacity or whether it holds ownership in the input queues; include that capacity in admission rules. Test W-before-AW and AW-before-W analogues with skew longer than queue depth, a stalled output, simultaneous replacement, and reset with only one half populated. Present a capacity invariant and exact accepted sequences. This differs from the assisted stream buffer in independent input ownership, two ordered queues and join semantics. It is not the same one-slot AXI-Lite solution with renamed signals.</p>
+<p>T2 — A monitor counts every BVALID edge as a completed write. Give a stalled-response trace that makes it report duplicates. State the repaired event and how you would detect an actual repeated side effect separately.</p>
+<p>T3 — Replace the lab buffer’s combinational ready path by a registered stop signal with one-cycle delay. Specify a storage/capacity solution and derive the worst-case extra acceptance after the downstream blocks. Show why a single occupied slot cannot absorb that acceptance. No synthesis frequency claim is requested.</p>
+<p>Delayed transfer, on a later session without the key: modify T1 so each data item has a ticket and pairing becomes associative, while responses must preserve accepted address order. Explain why FIFO pairing fails and what state/ownership must change. Do not grade yourself from this packet.</p>
+<p>T4 — New independent transfer: ticketed completion window. T1 is now guided
+extension practice because the packet exposes independent AW/W joining. For the
+fresh task design an internal two-entry command window. Commands contain
+(2-bit ticket, 8-bit destination). Results contain (ticket,16-bit value).
+Commands allocate ownership in accepted command order; results may arrive in
+reverse order. A result is ready only if its ticket owns an unfinished command;
+unknown/duplicate results must wait without changing state. A completed younger
+command must wait for the oldest command before emitting (destination,value,ticket).
+Each accepted command owns one of exactly TWO slots until its output transfers;
+accepting a result does not release that credit. Do not reuse a ticket while its
+command owns a slot. For simplicity disallow replacement on an output-pop edge.
+Reset cancels every owned command and matched result; peers must restart together.
+No memory side effect or B response is part of this internal interface.</p>
+<p>Specify all ready rules including unknown/duplicate tickets, preserve stalled
+output, derive conservation and test reversed results, full window with oldest
+unfinished, repeated tickets, and reset with a matched younger result blocked
+behind an unmatched head. Supply your own RTL, peers, complete trace oracle and
+actual wrong FIFO-pairing/early-credit/drop/reset faults. No reference RTL for T4
+is supplied. This changes pairing from FIFO to ticket matching, admission from
+independent fragment credits to command ownership, and completion from immediate
+join to ordered retirement. Do not inspect the separate key before your attempt.</p></main></body></html>

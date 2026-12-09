@@ -1,0 +1,215 @@
+<!DOCTYPE html><!-- design-owner: Ignition 1.1.0 because Rahil explicitly approved the guide-only navy/blue/orange identity (docs/guides/ai-from-zero/design-system). --><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The programming bridge · AI from zero</title>
+<meta name="description" content="Functions, data, errors, environments and HTTP.">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="The programming bridge">
+<meta property="og:description" content="Functions, data, errors, environments and HTTP.">
+<meta property="og:url" content="https://ai-from-zero-rahil.rbhavanzim.chatgpt.site/learn/00-programming-bridge.html">
+<meta name="theme-color" content="#070B24">
+<link rel="icon" href="/textbooks/library-editions/ai-from-zero/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/textbooks/library-editions/ai-from-zero/assets/Archivo-VF.ttf" as="font" type="font/ttf" crossorigin="">
+<link rel="stylesheet" href="/textbooks/library-editions/ai-from-zero/assets/site.css">
+
+
+<link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+<body class="page-lesson" data-page-id="00-programming-bridge"><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav>
+<a class="skip" href="#article">Skip to the lesson</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a class="nav-optional" href="/textbooks/ai-from-zero#curriculum">Course</a>
+      <a class="nav-optional" href="/textbooks/library-editions/ai-from-zero/resources/operator-card.html">Operator card</a>
+      <a class="contents-link" href="#lesson-contents">Contents</a>
+      <button class="tool-button contents-button" type="button" data-open-contents="" hidden="" aria-haspopup="dialog">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
+        <span>Contents</span>
+      </button>
+      <button class="tool-button" type="button" data-open-search="" hidden="" aria-haspopup="dialog" aria-keyshortcuts="/">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg>
+        <span class="tool-label">Search</span><kbd aria-hidden="true">/</kbd>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <header class="lesson-head">
+    <div class="lesson-head-art" aria-hidden="true"><img src="/textbooks/library-editions/ai-from-zero/assets/blue-fold.webp" width="1536" height="1024" alt="" decoding="async"></div>
+    <div class="wrap">
+      <p class="kicker">01 / Make your first change</p>
+      <h1 id="lesson-title">The programming bridge</h1>
+      <p class="lesson-dek">Functions, data, errors, environments and HTTP.</p>
+      <p class="lesson-state" id="lesson-state"></p>
+    </div>
+  </header>
+
+  <div class="lesson-body">
+    <div class="wrap lesson-layout">
+      <div class="rail course-rail">
+<nav class="course-nav" aria-label="Course lessons"><div class="nav-group"><h3>01 / Make your first change</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/01-foundations.html" data-lesson-id="01-foundations">Your first working change</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/00-programming-bridge.html" data-lesson-id="00-programming-bridge" aria-current="page">The programming bridge</a></li></ul></div><div class="nav-group"><h3>02 / Give agents useful context</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/02-workspace.html" data-lesson-id="02-workspace">Context, folders and skills</a></li></ul></div><div class="nav-group"><h3>03 / Build software you can trust</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/03-engineering.html" data-lesson-id="03-engineering">Reliable software and agent teams</a></li></ul></div><div class="nav-group"><h3>04 / Understand and build AI systems</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html" data-lesson-id="07-learning-foundations">How a model learns</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/12-optimizer-and-probability.html" data-lesson-id="12-optimizer-and-probability">Optimizers and probability</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/13-generalization-workshop.html" data-lesson-id="13-generalization-workshop">The generalization workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/10-language-models-and-adaptation.html" data-lesson-id="10-language-models-and-adaptation">Language models and adaptation</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/04-ai-systems.html" data-lesson-id="04-ai-systems">Build an AI system you can evaluate</a></li></ul></div><div class="nav-group"><h3>05 / Investigate the mechanism</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/papers/attention.html" data-lesson-id="attention">Attention</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/lora.html" data-lesson-id="lora">LoRA</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/dpo.html" data-lesson-id="dpo">Direct Preference Optimization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/rag.html" data-lesson-id="rag">Original RAG</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html" data-lesson-id="08-research-practice">From paper to experiment</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/research-case.html" data-lesson-id="research-case">A completed mechanism study</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/05-performance.html" data-lesson-id="05-performance">Model and performance specialization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/14-vision-workshop.html" data-lesson-id="14-vision-workshop">The vision workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/09-specialization-and-assessment.html" data-lesson-id="09-specialization-and-assessment">Choose a depth</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/11-audio-rl-and-interpretability.html" data-lesson-id="11-audio-rl-and-interpretability">Audio, decisions and interventions</a></li></ul></div><div class="nav-group"><h3>06 / Put your chosen branch into practice</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/17-tested-agent-boundaries.html" data-lesson-id="17-tested-agent-boundaries">Test coding-agent boundaries</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/18-datasets-labels-and-graders.html" data-lesson-id="18-datasets-labels-and-graders">Construct datasets and labels</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/16-real-model-evaluation.html" data-lesson-id="16-real-model-evaluation">Evaluate a real model</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/15-tensors-autodiff-and-decoder.html" data-lesson-id="15-tensors-autodiff-and-decoder">Train a tiny decoder</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/19-operate-and-recover.html" data-lesson-id="19-operate-and-recover">Operate and recover a local service</a></li></ul></div><div class="nav-group"><h3>07 / Prove independence</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/06-mastery.html" data-lesson-id="06-mastery">Independent work and the capstone</a></li></ul></div></nav>
+      </div>
+
+      <div class="lesson-main">
+        <article class="prose" id="article" tabindex="-1" aria-labelledby="lesson-title">
+<p>Complete this after chapter 1 and before extending the app. If experienced, attempt each prediction and variant without AI; skip only the concepts you can demonstrate. These are worked examples, not a complete language course. Use the <a href="https://docs.python.org/3/tutorial/">official Python tutorial</a> sections on control flow, data structures, modules and errors for a deeper explanation.</p>
+<h2 id="values-and-control-flow">Values and control flow</h2>
+<p>Create a new <code>scratch_example.py</code> in your disposable copy:</p>
+<pre><code class="language-python">def accepted_scores(rows):
+    scores = []
+    for row in rows:
+        if row["score"] &gt;= 3:
+            scores.append(row["score"])
+    return scores
+
+rows = [{"score": 2}, {"score": 5}, {"score": 3}]
+result = accepted_scores(rows)
+assert result == [5, 3]
+print(sum(result) / len(result))
+</code></pre>
+<p>Predict the output, then run <code>python scratch_example.py</code>. It prints 4.0. <code>=</code> assigns a value; <code>==</code> compares values. A list preserves an ordered sequence. A dictionary associates a key such as <code>score</code> with a value. Square brackets index a collection. The loop names each row in turn. Indentation defines the function and conditional bodies. <code>append</code> changes the list; <code>return</code> sends a value to the caller. <code>scores</code> is local to this function.</p>
+<p>Change <code>&gt;= 3</code> to <code>&gt; 3</code>. Predict the new list and mean before changing the assertion. The list becomes <code>[5]</code>, so the mean becomes 5.0. Explain why the old assertion should now fail. A failed assertion is evidence of a mismatch, not necessarily a broken program: determine whether you intentionally changed the requirement.</p>
+<p><strong>Unaided variant:</strong> write <code>count_topic(rows, topic)</code> for dictionaries containing a topic. It must return zero on an empty list. Use three tiny assertions, including one topic absent from the data. Trace one row by hand before running.</p>
+<h2 id="names-mutation-and-numerical-approximation">Names, mutation and numerical approximation</h2>
+<p>Predict each assertion before running this separate scratch file:</p>
+<pre><code class="language-python">rows = [{"score": 2}]
+alias = rows
+shallow = rows.copy()
+independent = [row.copy() for row in rows]
+
+def revise(items):
+    items[0]["score"] = 5
+    items.append({"score": 3})
+
+revise(alias)
+assert len(rows) == 2
+assert len(shallow) == 1
+assert shallow[0]["score"] == 5
+assert independent == [{"score": 2}]
+</code></pre>
+<p><code>alias = rows</code> binds another name to the same list; it does not copy it. Passing that list to a function binds its local parameter to the same object. Appending through <code>items</code> therefore changes <code>rows</code>. <code>rows.copy()</code> creates a new outer list but retains references to the original dictionaries: it avoids the append but still sees the score mutation. The comprehension creates a new list and a new dictionary per row. Here each dictionary contains only immutable integers, so this is enough; another nested mutable value would still be shared. Return a new value when the caller expects its input to remain unchanged. A function-local name does not imply private ownership of its object. See the <a href="https://docs.python.org/3/tutorial/introduction.html#lists">Python tutorial's list-copy explanation</a>.</p>
+<p><strong>Unaided variant:</strong> add <code>items = []</code> at the end of <code>revise</code>. Does it empty <code>rows</code>? No: rebinding a local name changes which object it refers to; it does not undo earlier mutations. Write an input-preservation assertion for a nonmutating replacement before implementing it.</p>
+<pre><code class="language-python">import math
+assert 0.1 + 0.2 != 0.3
+assert math.isclose(0.1 + 0.2, 0.3, rel_tol=1e-12, abs_tol=1e-12)
+</code></pre>
+<p>Binary floating-point stores many decimal fractions approximately; the first sum is typically displayed as <code>0.30000000000000004</code>. Approximate equality needs a tolerance justified by the calculation and required accuracy. <code>abs_tol</code> matters near zero, where relative tolerance alone is insufficient. Do not use approximate equality for response IDs or integer counts. For money, choose an explicit decimal or integer-minor-unit policy rather than rounding arbitrarily until a test passes. The <a href="https://docs.python.org/3/tutorial/floatingpoint.html">Python floating-point tutorial</a> explains representation error. Later numerical gradient checks need tolerances too.</p>
+<p><strong>Unaided variant:</strong> compare <code>1e-15</code> with zero using relative tolerance alone and then with <code>abs_tol=1e-12</code>. Explain why a test with an excessively large tolerance could accept a broken calculation.</p>
+<h2 id="modules-errors-and-test-boundaries">Modules, errors and test boundaries</h2>
+<p>In another small file:</p>
+<pre><code class="language-python">from app import summarize
+
+try:
+    summary = summarize("data/survey.csv")
+except (ValueError, OSError) as error:
+    print("Could not summarize:", error)
+else:
+    assert summary["responses"] == 3
+    print(summary["topics"])
+</code></pre>
+<p><code>import</code> loads definitions from another module. The starter's main guard prevents its CLI from running merely because you import its function. <code>try</code> names an operation that may fail; <code>except</code> handles specified failures; <code>else</code> runs when it did not fail. Some errors, including low-level CSV parser errors, are intentionally handled by the CLI boundary instead; catching everything would hide programming defects.</p>
+<p>Change the path to a missing file and inspect the error branch. Run an import of <code>deliberately_missing_guide_dependency</code> in a separate scratch file; its <code>ModuleNotFoundError</code> is a dependency/import problem, not a survey-count bug. Read the traceback location and final exception before asking the agent to repair anything.</p>
+<p>For a worked traceback, save this as <code>trace_example.py</code>:</p>
+<pre><code class="language-python">def mean(scores):
+    return sum(scores) / len(scores)
+
+print(mean([]))
+</code></pre>
+<p>Expected failure, not an execution observation from your machine:</p>
+<pre><code class="language-text">Traceback (most recent call last):
+  File "trace_example.py", line 4, in &lt;module&gt;
+    print(mean([]))
+  File "trace_example.py", line 2, in mean
+    return sum(scores) / len(scores)
+ZeroDivisionError: division by zero
+</code></pre>
+<p>The last line names the error. Line 2 is the failing operation; line 4 explains who called it. For <code>[]</code>, the numerator and denominator are both zero. This is neither a missing Python installation nor a missing package. Decide the empty-input contract first: the survey app uses <code>None</code>, serialized as JSON <code>null</code>. Repair with <code>return sum(scores) / len(scores) if scores else None</code>; check both <code>mean([]) is None</code> and <code>mean([2, 4]) == 3</code>. Catching every exception and returning zero would hide other defects and falsely report an empty survey's mean as a real score.</p>
+<p><strong>Unaided variant:</strong> explain the difference between <code>print(summary)</code> and <code>return summary</code>. Write one direct assertion for a valid fixture and one <code>unittest</code> assertion that expects a conflicting duplicate to fail. Read the existing tests for syntax only after trying.</p>
+<h2 id="environments-and-dependencies">Environments and dependencies</h2>
+<p>A virtual environment separates a project's installed Python packages from other projects. It does not sandbox filesystem or network access. In a new practice directory, use:</p>
+<pre><code class="language-bash">python -m venv .venv
+source .venv/bin/activate
+python -m pip --version
+python -c "import sys; print(sys.executable)"
+</code></pre>
+<p>The executable path should point into this environment. If venv is unavailable, follow your Python distribution's instructions instead of installing into the system interpreter blindly. This Bash activation path differs from native Windows PowerShell.</p>
+<p>The main guide and worked labs need no third-party packages. For the optional array drill, use this new environment to install NumPy using its <a href="https://numpy.org/install/">official installation guide</a>, then inspect the installed version and write a dependency snapshot to a <strong>new</strong> file:</p>
+<pre><code class="language-bash">python -m pip install numpy
+python -c "import numpy; print(numpy.__version__)"
+python -m pip freeze &gt; requirements-practice.txt
+</code></pre>
+<p>That final redirect creates or replaces the named file: use it only in this new exercise directory. In another new virtual environment, <code>python -m pip install -r requirements-practice.txt</code> attempts to reproduce those package versions. Also record Python/OS versions; package versions alone do not freeze every environmental detail. Use the project's actual lockfile/tool when joining an existing repository. Exit the environment with <code>deactivate</code>.</p>
+<p><strong>Unaided variant:</strong> explain why installing a dependency in one environment may leave a different interpreter unable to import it. Compare the executable paths rather than repeatedly installing packages.</p>
+<h2 id="json-http-and-processes">JSON, HTTP and processes</h2>
+<p>JSON is a text representation of objects, arrays, strings, numbers, booleans and null. A Python dictionary is an in-memory value; <code>json.dumps</code> serializes it and <code>json.loads</code> parses JSON text. JSON null becomes Python None. Valid syntax does not establish that an amount or cited claim is correct.</p>
+<p>HTTP is a request/response protocol. A client names a method and target; the server responds with a status, headers and a body. An API is an interface through which programs request operations. A browser and a command-line program can both be clients. A running server process differs from its source file; stopping the process does not delete the file.</p>
+<p>Run <code>python worked.py http</code> from <a href="/textbooks/library-editions/ai-from-zero/resources/labs.html">the labs directory</a>. It starts a short-lived local server on a free loopback port, requests <code>/summary</code>, parses JSON and shuts down. The printed result contains responses 3 and status 200. Read <code>http_demo</code> in worked.py: the handler writes response bytes; the client parses those bytes back into values. This is a local teaching fixture, not a production server.</p>
+<p><strong>Unaided variant:</strong> before editing, predict what happens if the handler changes its response to plain text while the client still expects JSON. Make that change in a copy, observe the parser error, then restore it. Explain why a successful HTTP status cannot establish a valid application response.</p>
+<h2 id="bridge-gate">Bridge gate</h2>
+<p>Without AI, explain a function, loop, conditional, collection, import, exception, assertion and the distinction between process and file. Then use the agent for one new small function and inspect its result yourself. If any explanation is still vague, return to a smaller example before adding storage or model APIs. See <a href="/textbooks/library-editions/ai-from-zero/resources/answers.html">ANSWERS.md</a> only after recording your attempt.</p>
+<h2 id="read-the-actual-starter-idioms">Read the actual starter idioms</h2>
+<p>Return to app.py after these small traces. <code>with Path(...).open(...) as handle</code> closes a file even on error. <code>enumerate(reader, start=2)</code> yields pairs <code>(line_number, row)</code>; <code>for line, row in ...</code> unpacks each pair. <code>any(value is None for value in row.values())</code> consumes a generator: each candidate is checked until one is true. It does not first build a list of booleans. <code>topic, score = response</code> unpacks a two-item tuple.</p>
+<p><code>Counter(topic for topic, _ in responses.values())</code> counts topics from the unique response values; <code>_</code> is an ordinary variable name conventionally used for an ignored value. <code>argparse.ArgumentParser</code> defines the CLI; <code>parse_args()</code> converts the shell arguments into named attributes, before summarize reads the file. <code>if __name__ == "__main__"</code> runs the command entry point when the file is executed, while permitting imports in tests. Trace these operations on two unique IDs before tracing the whole file. They are syntax and library calls, not hidden model behavior.</p>
+<p><strong>Unaided check:</strong> write a four-line program using enumerate and tuple unpacking to print row numbers for two <code>(topic, score)</code> tuples. Explain why starting at 2 matches a CSV with a header. Then change the generator to count only score-5 topics and predict the Counter before running.</p>
+
+        </article>
+
+        <section class="finish" id="finish" aria-labelledby="finish-title" hidden="">
+          <div>
+            <h2 id="finish-title">Finished reading?</h2>
+            <p>Mark it to see your place among the 25 tracked pages on the course page. The mark stays in this browser and records reading, not mastery.</p>
+          </div>
+          <button class="button-quiet read-toggle" id="read-toggle" type="button" aria-pressed="false"><span class="check" aria-hidden="true"></span><span class="toggle-label">Mark as read</span></button>
+          <p class="status" id="read-status" role="status"></p>
+        </section>
+
+<nav class="lesson-pagination" aria-label="Lesson navigation"><a class="prev" href="/textbooks/library-editions/ai-from-zero/learn/01-foundations.html"><span>Previous lesson</span><strong>Your first working change</strong></a><a class="next" href="/textbooks/library-editions/ai-from-zero/learn/02-workspace.html"><span>Next lesson</span><strong>Context, folders and skills</strong></a></nav>
+      </div>
+
+      <div class="rail toc-rail" id="lesson-contents">
+<nav class="on-this-page" aria-label="On this page"><h2>On this page</h2><ol><li class="toc-level-2"><a href="#values-and-control-flow">Values and control flow</a></li><li class="toc-level-2"><a href="#names-mutation-and-numerical-approximation">Names, mutation and numerical approximation</a></li><li class="toc-level-2"><a href="#modules-errors-and-test-boundaries">Modules, errors and test boundaries</a></li><li class="toc-level-2"><a href="#environments-and-dependencies">Environments and dependencies</a></li><li class="toc-level-2"><a href="#json-http-and-processes">JSON, HTTP and processes</a></li><li class="toc-level-2"><a href="#bridge-gate">Bridge gate</a></li><li class="toc-level-2"><a href="#read-the-actual-starter-idioms">Read the actual starter idioms</a></li></ol></nav>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <div>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="/textbooks/ai-from-zero#curriculum">Course</a></li>
+          <li><a href="/textbooks/ai-from-zero#papers">Papers</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/templates.html">Templates</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/sources.html">Sources</a></li>
+          <li><a>Verification</a></li>
+        </ul>
+      </nav>
+      <p>A practical field guide by Rahil Bhavan. Research and mechanism edition, November 8, 2026. Expected outputs describe fictional practice data; compare them with your own run.</p>
+      <p>This site stores read marks and your last opened page in your browser only. Nothing is sent anywhere.</p>
+    </div>
+  </div>
+</footer>
+
+<dialog class="contents-dialog" id="contents-dialog" aria-labelledby="contents-title">
+  <div class="dialog-head"><h2 id="contents-title">Contents</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <div class="contents-body"></div>
+</dialog>
+
+<dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title" data-index="/search-index.json">
+  <div class="dialog-head"><h2 id="search-title">Search the guide</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <form class="search-form" id="search-form" role="search">
+    <label for="search-input">Chapters, papers, commands and error messages</label>
+    <input class="search-input" id="search-input" type="search" name="q" autocomplete="off" spellcheck="false" aria-describedby="search-status">
+  </form>
+  <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+  <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+</dialog>
+
+
+</body></html>

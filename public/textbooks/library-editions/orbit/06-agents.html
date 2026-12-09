@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>06-agents · Orbit, from evidence to action</title>
+    <style>html{color-scheme:light;background:#f4f5ef;color:#142e28;font:17px/1.65 system-ui,sans-serif}body{margin:auto;max-width:72ch;padding:1.4rem}a{color:#245743;text-underline-offset:.18em}main{overflow-wrap:anywhere}pre{overflow:auto;background:#e0eadb;padding:1em}table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:.5em;border:1px solid #a5b7a9}img,svg{max-width:100%;height:auto}</style><link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+    <body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><nav aria-label="Library"><a>← Textbook library</a></nav><main><h1 id="06-work-agents-and-proof">06. Work, agents, and proof</h1>
+<p><strong>Capability.</strong> Recover a stalled attempt using durable identity, and say exactly what a passing check allows you to conclude. Before starting, explain what happens when a caller loses a successful response.</p>
+<h2 id="name-the-work-before-launching-it">Name the work before launching it</h2>
+<p>A versioned task contract freezes the expected deliverable, scope, execution owner, acceptance criteria, and selected context. Outcome-enabled work additionally freezes the desired change, measurement, and observation standard. A later edit creates a new revision. The old packet remains the record of what the agent was asked to do. This solves a common historical argument: “the agent completed the task” can describe the old brief while the user is looking at a new one. <a>Outcome specification</a> · <a>Workspace contract code</a></p>
+<p>Follow the workflow in order. A task exists. A dispatch intent reserves an attempt. A worker claims it. The owner binds the actual external run identity when available. The owner observes the run and returns its artifact. An exact-artifact check attaches to the current run. For a task requiring an observed outcome, acceptance also requires a current achieved observation tied to the latest passing check. The observation is attributed to an observer and method. A successful HTTP call recording it proves that Orbit stored it under the contract, leaving the quality of the observer’s method open to review. <a>Workspace implementation</a> · <a>Outcome checks</a></p>
+<h2 id="why-intent-and-receipt-live-on-both-sides-of-execution">Why intent and receipt live on both sides of execution</h2>
+<p>Consider this sequence:</p>
+<ol>
+<li>Orbit reserves attempt A, with a stable identity.</li>
+<li>T3 receives the launch request, but the caller times out before recording the remote ID.</li>
+<li>The attempt is claimed or unresolved. Starting a fresh intent risks running the same work twice and consuming another allowance.</li>
+<li>The original owner reconciles the existing execution through its stable request/task identity.</li>
+<li>A terminal result can be recorded once observed. If it remains unknown, the record keeps that uncertainty and its actual next owner.</li>
+</ol>
+<p>A wake is a notification to inspect durable work. An attempt’s reservation and policy limits survive restart. The proactive coordinator baseline prevents the existing pile of captures from suddenly becoming new jobs. Eligible newer evidence can lead to a bounded preparation task. The runbook defines a producer, a checker, and at most one repair in the standard workflow, subject to versioned policy and budget. These controls limit local admission. They do not enforce a wall-clock kill across providers or constrain arbitrary processes on the host. <a>Coordinator contract</a> · <a>Coordinator operation and recovery</a></p>
+<p>Two operator actions serve different purposes. A policy pause blocks new admissions or acceptance under stale policy while tracking running executions. Stopping an individual job records durable intent, withdraws queued work where possible, and directs the owner to reconcile and cancel a real run. Cancellation acknowledgement means the owner received the request. A terminal observation establishes the run state. <a>Stop protocol</a> · <a>Recovery tests</a></p>
+<h2 id="worked-example">Worked example</h2>
+<p>An agent prepares the Lab 4 study packet for source V1 under task revision 2. A separate check P1 passes for artifact A1, and you complete a fresh exercise. The outcome observation links to P1. Later, source V2 changes the grading requirements and a new attempt produces A2.</p>
+<ul>
+<li>P1 still describes A1 and your initial outcome remains historical evidence.</li>
+<li>A2 needs a current check. If P2 fails, an earlier passing receipt cannot supply current proof.</li>
+<li>Source and contract changes can also invalidate reuse of older evidence under the workspace rules.</li>
+<li>A new independent exercise can establish performance against the revised goal. A report of how the agent performed a lab cannot substitute for observing your own work.</li>
+</ul>
+<p>These constraints make the repository tests especially useful. One run completes and passes its artifact check but cannot be accepted without the outcome observation. Others change the attempt, receipt, and source independently. Each isolates a different way of falsely inheriting a pass. <a>Outcome regressions</a> · <a>Outcome operating rules</a></p>
+<h2 id="practice">Practice</h2>
+<p><strong>Guided.</strong> Follow Lab C. In the latest-check test, predict the acceptance response before and after writing the outcome observation. Find the exact check identity that the observation must name.</p>
+<p><strong>Independent 06.</strong> A producer’s request timed out. The policy is paused. The original owner later finds a running T3 attempt, then receives a stop acknowledgement. Draw the states that Orbit can assert at each stage. Include what evidence would allow the job to appear reconciled and what would be needed for a later output to be accepted under a current contract.</p>
+<p><strong>Recall.</strong> Explain a dispatch intent, run observation, check receipt, and achieved outcome to someone who has seen only a green status badge.</p></main></body></html>

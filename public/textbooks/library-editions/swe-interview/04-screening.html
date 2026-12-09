@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>04-screening · SWE Interview Course</title>
+    <style>html{color-scheme:light;background:#f4f5ef;color:#142e28;font:17px/1.65 system-ui,sans-serif}body{margin:auto;max-width:72ch;padding:1.4rem}a{color:#245743;text-underline-offset:.18em}main{overflow-wrap:anywhere}pre{overflow:auto;background:#e0eadb;padding:1em}table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:.5em;border:1px solid #a5b7a9}img,svg{max-width:100%;height:auto}</style><link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+    <body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><nav aria-label="Library"><a>← Textbook library</a></nav><main><h1 id="screens-project-discussions-and-behavioral-rounds">Screens, project discussions and behavioral rounds</h1>
+<p><a href="/textbooks/swe-interview">Course</a> · <a href="/textbooks/library-editions/swe-interview/projects.html">Project worksheet</a> · <a href="/textbooks/library-editions/swe-interview/05-mocks.html">Mocks</a></p>
+<p><strong>Goal:</strong> explain relevant evidence clearly, answer follow-ups and adapt to the actual assessment format.</p>
+<h2 id="separate-the-mechanisms">Separate the mechanisms</h2>
+<p>An AI-led conversation asks questions and may follow up. AI-assisted coding gives you a tool. Automatic coding grading executes tests. Proctoring checks assessment integrity. Résumé parsing extracts application information. A company may combine these, but one does not imply another. <a href="/textbooks/library-editions/swe-interview/sources.html">The checked sources</a> establish examples, not a universal interview process.</p>
+<p>For a conversational screen, answer the question directly, then give one concrete example. State your personal action, observation and result. If evidence is missing, say what remains unknown. Short, precise answers give an interviewer a useful place to probe; filling time with tool names does not establish competence.</p>
+<h2 id="prepare-the-actual-invitation">Prepare the actual invitation</h2>
+<p>Copy this template into your attempt notes when an interview arrives. Do not fill unknown fields with an assumption.</p>
+<pre><code class="language-text">Employer / exact role / level / location:
+Invitation received / assessment deadline / timezone:
+Official invitation or recruiter instructions:
+Stages, durations and task types:
+Supported language and execution environment:
+AI permission: none / limited built-in / unrestricted built-in / unknown:
+Documentation, browsing, IDE and collaboration rules:
+Accessibility or setup requirements:
+Job requirements with evidence from my own work:
+Confirmed internship availability / actual graduation date (if supplied):
+Relevant location or employer-requested eligibility facts (private; unknown if not supplied):
+Two questions grounded in the role/team description:
+Two matching mock tasks and one project example:
+Unresolved question for recruiter, if necessary:
+Last policy check date:
+</code></pre>
+<p>If permission is unclear, practice unaided while resolving it. A platform’s advertised feature does not override the invitation. No screen or application is submitted by this course.</p>
+<h2 id="your-opening-answer">Your opening answer</h2>
+<p>Use a truthful structure instead of a memorized essay:</p>
+<blockquote>
+<p>I am studying [actual program/year]. I have been working on [specific problem/project]. My contribution was [confirmed action]. I became interested in this role because [specific work in the job description], where that experience would be useful. One example is [short concrete observation].</p>
+</blockquote>
+<p>Keep it roughly a minute in practice, then let the conversation develop. Avoid listing every technology. Be ready to trace the project you mentioned through real code and evidence.</p>
+<h2 id="six-story-cards">Six story cards</h2>
+<p>Prepare one real example for each: ownership, a difficult bug, a setback, disagreement, collaboration and learning something unfamiliar. Reuse a story when genuinely relevant, but answer the question asked.</p>
+<p>Each card needs:</p>
+<ol>
+<li>Situation and constraint in one or two sentences.</li>
+<li>Your responsibility, separated from collaborators and AI.</li>
+<li>The action you took and why you chose it over an alternative.</li>
+<li>The observation showing the result, with a real source if making a numeric claim.</li>
+<li>A limitation or what you would change next time.</li>
+</ol>
+<p>If no matching experience exists, use a smaller coursework or personal-project example. Do not invent a conflict, user count, speedup or professional responsibility to make it sound larger. No personalized story has been fabricated in this course. Follow up with “What feedback changed your approach?”, “What did the other person need?”, “What was your part in the setback?” and “What if agreement remained impossible?” Use consistent facts and acknowledge another person’s constraints; no dramatic conflict is required.</p>
+<h2 id="project-follow-ups">Project follow-ups</h2>
+<p>Practice these without looking at the repository:</p>
+<ul>
+<li>Trace one input through parsing, business logic, storage and output.</li>
+<li>Why that data structure or database? What was the realistic alternative?</li>
+<li>What was the smallest failing input for a bug you encountered?</li>
+<li>What exactly did your tests observe? Which cases remain untested?</li>
+<li>If a request repeats after a timeout, what happens?</li>
+<li>Which part did you implement, which did an agent produce, and how did you review it?</li>
+<li>If volume grew tenfold, what would you measure before redesigning?</li>
+<li>What claim about the project would be too strong for the evidence you have?</li>
+</ul>
+<p>Use <a href="/textbooks/library-editions/swe-interview/projects.html">the two prepared project candidates</a>, but select them only if you can truthfully defend your involvement. Repository evidence is not proof of your authorship.</p>
+<h2 id="résumé-and-application-screening">Résumé and application screening</h2>
+<p>For each role, map its genuine requirements to verifiable coursework, contributions and projects. Use conventional headings and readable text, and inspect the parsed application fields when the employer provides them. Keep role titles, dates and degree information consistent. Use exact technical terms when they accurately describe your work. These are clarity recommendations, not a promise to defeat or optimize a proprietary ATS score.</p>
+<p>Before mentioning an agent-built project, distinguish the problem you chose, decisions you made, implementation you inspected and behavior you personally exercised. “Built with AI assistance” can be followed by technical depth; claiming unobserved personal engineering work cannot.</p>
+<p>Concrete private exercise: choose one actual internship description and save requirement/source → contribution evidence → proposed résumé wording → unresolved attribution for each relevant requirement. Use placeholders when facts are missing. Export your own résumé and inspect its plain-text extraction for headings, dates, links and reading order. This checks readability, not a proprietary ATS score. Retain the evidence map and extraction; do not invent metrics. No personal résumé or job description has been supplied for this exercise yet.</p>
+<h2 id="practice-a-screen">Practice a screen</h2>
+<p>Have a partner or AI ask one question at a time, then probe the least-supported statement. Use the script in <a href="/textbooks/library-editions/swe-interview/05-mocks.html">mocks</a>. Save your original responses and feedback. Redo one answer with better evidence, then handle a different follow-up so improvement is not just memorized wording.</p>
+<p>Add four small drills: clarify an ambiguous question; correct a mistaken contribution summary; respond to a request for an unmeasured metric; and recover from an audio interruption by asking for repetition/checking platform instructions. Preserve the original response and correction. Do not assume the platform pauses its timer or that an unsupported number must be supplied.</p>
+<p>Fresh check: explain the same project to a recruiter in 60 seconds and to an engineer in three minutes. The first should make relevance clear; the second should expose a mechanism, trade-off and verification. Both must preserve the same facts.</p></main></body></html>

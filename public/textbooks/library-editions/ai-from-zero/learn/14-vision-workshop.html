@@ -1,0 +1,153 @@
+<!DOCTYPE html><!-- design-owner: Ignition 1.1.0 because Rahil explicitly approved the guide-only navy/blue/orange identity (docs/guides/ai-from-zero/design-system). --><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The vision workshop · AI from zero</title>
+<meta name="description" content="Convolution, CLIP losses and diffusion noise.">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="The vision workshop">
+<meta property="og:description" content="Convolution, CLIP losses and diffusion noise.">
+<meta property="og:url" content="https://ai-from-zero-rahil.rbhavanzim.chatgpt.site/learn/14-vision-workshop.html">
+<meta name="theme-color" content="#070B24">
+<link rel="icon" href="/textbooks/library-editions/ai-from-zero/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/textbooks/library-editions/ai-from-zero/assets/Archivo-VF.ttf" as="font" type="font/ttf" crossorigin="">
+<link rel="stylesheet" href="/textbooks/library-editions/ai-from-zero/assets/site.css">
+
+
+<link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+<body class="page-lesson" data-page-id="14-vision-workshop"><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav>
+<a class="skip" href="#article">Skip to the lesson</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a class="nav-optional" href="/textbooks/ai-from-zero#curriculum">Course</a>
+      <a class="nav-optional" href="/textbooks/library-editions/ai-from-zero/resources/operator-card.html">Operator card</a>
+      <a class="contents-link" href="#lesson-contents">Contents</a>
+      <button class="tool-button contents-button" type="button" data-open-contents="" hidden="" aria-haspopup="dialog">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
+        <span>Contents</span>
+      </button>
+      <button class="tool-button" type="button" data-open-search="" hidden="" aria-haspopup="dialog" aria-keyshortcuts="/">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg>
+        <span class="tool-label">Search</span><kbd aria-hidden="true">/</kbd>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <header class="lesson-head">
+    <div class="lesson-head-art" aria-hidden="true"><img src="/textbooks/library-editions/ai-from-zero/assets/blue-fold.webp" width="1536" height="1024" alt="" decoding="async"></div>
+    <div class="wrap">
+      <p class="kicker">05 / Investigate the mechanism</p>
+      <h1 id="lesson-title">The vision workshop</h1>
+      <p class="lesson-dek">Convolution, CLIP losses and diffusion noise.</p>
+      <p class="lesson-state" id="lesson-state"></p>
+    </div>
+  </header>
+
+  <div class="lesson-body">
+    <div class="wrap lesson-layout">
+      <div class="rail course-rail">
+<nav class="course-nav" aria-label="Course lessons"><div class="nav-group"><h3>01 / Make your first change</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/01-foundations.html" data-lesson-id="01-foundations">Your first working change</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/00-programming-bridge.html" data-lesson-id="00-programming-bridge">The programming bridge</a></li></ul></div><div class="nav-group"><h3>02 / Give agents useful context</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/02-workspace.html" data-lesson-id="02-workspace">Context, folders and skills</a></li></ul></div><div class="nav-group"><h3>03 / Build software you can trust</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/03-engineering.html" data-lesson-id="03-engineering">Reliable software and agent teams</a></li></ul></div><div class="nav-group"><h3>04 / Understand and build AI systems</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html" data-lesson-id="07-learning-foundations">How a model learns</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/12-optimizer-and-probability.html" data-lesson-id="12-optimizer-and-probability">Optimizers and probability</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/13-generalization-workshop.html" data-lesson-id="13-generalization-workshop">The generalization workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/10-language-models-and-adaptation.html" data-lesson-id="10-language-models-and-adaptation">Language models and adaptation</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/04-ai-systems.html" data-lesson-id="04-ai-systems">Build an AI system you can evaluate</a></li></ul></div><div class="nav-group"><h3>05 / Investigate the mechanism</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/papers/attention.html" data-lesson-id="attention">Attention</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/lora.html" data-lesson-id="lora">LoRA</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/dpo.html" data-lesson-id="dpo">Direct Preference Optimization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/rag.html" data-lesson-id="rag">Original RAG</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html" data-lesson-id="08-research-practice">From paper to experiment</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/research-case.html" data-lesson-id="research-case">A completed mechanism study</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/05-performance.html" data-lesson-id="05-performance">Model and performance specialization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/14-vision-workshop.html" data-lesson-id="14-vision-workshop" aria-current="page">The vision workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/09-specialization-and-assessment.html" data-lesson-id="09-specialization-and-assessment">Choose a depth</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/11-audio-rl-and-interpretability.html" data-lesson-id="11-audio-rl-and-interpretability">Audio, decisions and interventions</a></li></ul></div><div class="nav-group"><h3>06 / Put your chosen branch into practice</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/17-tested-agent-boundaries.html" data-lesson-id="17-tested-agent-boundaries">Test coding-agent boundaries</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/18-datasets-labels-and-graders.html" data-lesson-id="18-datasets-labels-and-graders">Construct datasets and labels</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/16-real-model-evaluation.html" data-lesson-id="16-real-model-evaluation">Evaluate a real model</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/15-tensors-autodiff-and-decoder.html" data-lesson-id="15-tensors-autodiff-and-decoder">Train a tiny decoder</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/19-operate-and-recover.html" data-lesson-id="19-operate-and-recover">Operate and recover a local service</a></li></ul></div><div class="nav-group"><h3>07 / Prove independence</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/06-mastery.html" data-lesson-id="06-mastery">Independent work and the capstone</a></li></ul></div></nav>
+      </div>
+
+      <div class="lesson-main">
+        <article class="prose" id="article" tabindex="-1" aria-labelledby="lesson-title">
+<p>These are original arithmetic exercises, not reproductions of paper experiments. Only the standard library is needed. Completion means predicting changed-input results unaided, explaining the mechanisms, then reproducing the calculations.</p>
+<h2 id="1-convolution-write-the-windows-before-writing-code">1. Convolution: write the windows before writing code</h2>
+<p>Prerequisites: multiply and sum vectors; distinguish height, width and channel axes; track an index. A grayscale image can be a height-by-width array. A color image adds channels. Here we use one input channel, one output channel, no bias and integer values so every operation is visible.</p>
+<p>A convolution layer reuses a small learned kernel at multiple positions. Most neural-network libraries implement cross-correlation: they slide the kernel without flipping it. That is our convention. A mathematical convolution flips the kernel; silently changing conventions changes answers. These exercises explain the operation, not how its weights are learned.</p>
+<p>For the one-dimensional input <code>[1,2,3,4]</code> and kernel <code>[1,-1]</code>, stride 1 and no padding, the three windows give:</p>
+<ul>
+<li><code>[1,2]</code>: <code>1×1 + 2×(−1) = −1</code>.</li>
+<li><code>[2,3]</code>: <code>2−3 = −1</code>.</li>
+<li><code>[3,4]</code>: <code>3−4 = −1</code>.</li>
+</ul>
+<p>Input length is 4, kernel length 2, output length 3. Stride is the distance between successive window starts. Padding inserts values around the input before sliding. With one zero on each side the input becomes <code>[0,1,2,3,4,0]</code>. Stride 2 takes <code>[0,1]</code>, <code>[2,3]</code>, <code>[4,0]</code>, producing <code>[-1,-1,4]</code>. The last response comes from an artificial boundary; it is not evidence of a real edge in the observed signal.</p>
+<p>For dilation 1, output length is <code>floor((L+2P−K)/S)+1</code>. This assumes the padded input fits the kernel and stride is a positive integer. Substitute <code>L=4,P=1,K=2,S=2</code>: length 3. Stride is not averaging; it selects fewer window positions.</p>
+<p>Now use the 3×3 image <code>[[1,2,3],[4,5,6],[7,8,9]]</code> and 2×2 kernel <code>[[1,0],[0,-1]]</code>. At the upper left, multiply corresponding cells: <code>1×1+2×0+4×0+5×(−1)=−4</code>. The other starts give <code>2−6</code>, <code>4−8</code>, <code>5−9</code>. Thus the 2×2 output is <code>[[-4,-4],[-4,-4]]</code>. Apply the length formula independently to height and width. With padding 1 and stride 2, each output dimension is 2, but the result becomes <code>[[-1,-3],[-7,-4]]</code>: drawing the padded 5×5 grid explains every boundary value.</p>
+<p>Transfer question: what changes for three input channels and eight kernels? Record an answer first; then use the <a href="/textbooks/library-editions/ai-from-zero/resources/practice-solutions.html#vision-transfer-1">separate solution</a>.</p>
+<p>The original <a href="https://arxiv.org/html/1512.03385v1">ResNet paper, §§3.1–3.2</a> introduces residual learning through a branch added to a shortcut. For a same-shape block, write <code>y=x+F(x)</code>; when dimensions differ, its shortcut can use a projection. This is an architectural mechanism, not a proof that training always succeeds.</p>
+<p>Original residual check: with <code>x=[2,-1]</code> and <code>F(x)=[-0.5,0.25]</code>, output is <code>[1.5,-0.75]</code>. A zero residual gives the identity. A shape-changing convolution cannot be added directly to the old input: align dimensions through the declared shortcut before adding. A constant zero branch and a branch that merely evaluates to zero at this input need not have identical derivatives.</p>
+<h2 id="2-contrastive-learning-classify-in-both-directions">2. Contrastive learning: classify in both directions</h2>
+<p>Prerequisites: dot products, vector length, exponential, logarithm and softmax. Normalizing a nonzero embedding divides it by its Euclidean length. <code>[3,4]</code> becomes <code>[0.6,0.8]</code>; its squared coordinates sum to one. Unit-vector dot products measure directional similarity. They are not probabilities. A zero embedding cannot be normalized this way.</p>
+<p>The original <a href="https://arxiv.org/html/2103.00020v1">CLIP paper, §2.3 and Figure 3</a> learns paired image/text representations using normalized features and a symmetric contrastive objective. A learned temperature rescales similarities before classification. This mechanism uses batch pairing as supervision; its evaluation does not make every unpaired example semantically unrelated.</p>
+<p>Our original two-pair batch uses image embeddings <code>i₁=[1,0], i₂=[0,1]</code>, text embeddings <code>t₁=[1,0], t₂=[0.6,0.8]</code>, and temperature 1. All are already normalized. Rows are images, columns texts. The similarity matrix is <code>[[1,0.6],[0,0.8]]</code>. It is deliberately asymmetric: image and text encoders need not produce the same representation for a paired example.</p>
+<p>Image 1 must select text 1 from its row. Its correct-pair probability is <code>exp(1)/(exp(1)+exp(.6))≈.598688</code>; loss is <code>.513015</code>. Image 2 selects text 2: probability <code>exp(.8)/(exp(0)+exp(.8))≈.689974</code>; loss <code>.371101</code>. Mean image→text loss is <code>.442058</code>.</p>
+<p>Text 1 must select image 1 from column 1, whose logits are <code>[1,0]</code>: probability <code>.731059</code>, loss <code>.313262</code>. Text 2 selects image 2 from column 2, logits <code>[.6,.8]</code>: probability <code>.549834</code>, loss <code>.598139</code>. Mean text→image loss is <code>.455700</code>. Average both directional means: <code>.448879</code>. Computing row softmax twice would miss this difference. The executable subtracts the maximum before exponentiation for numerical stability.</p>
+<p>Transfer question: can two captions both be correct? Record an answer first; then use the <a href="/textbooks/library-editions/ai-from-zero/resources/practice-solutions.html#vision-transfer-2">separate solution</a>.</p>
+<h2 id="3-diffusion-know-what-is-available-at-training-time">3. Diffusion: know what is available at training time</h2>
+<p>Prerequisites: square roots, expectation and variance, conditional prediction. Standard Gaussian noise is a random number with mean zero and variance one; in a simple image model, one samples independent such values across coordinates. Individual draws can be positive or negative. <code>ε=−1</code> below is a chosen example draw, not a claim that noise always equals −1.</p>
+<p>The original <a href="https://arxiv.org/html/2006.11239v2">DDPM paper, §§2–3 and Algorithm 1</a> gives a Gaussian forward process and trains a reverse model. Its simplified objective predicts sampled noise from a noisy input and timestep. The cumulative schedule quantity <code>āₜ</code> is a product of per-step retention factors. Sampling uses learned reverse transitions; it does not replay known training noise backward.</p>
+<p>Original scalar exercise: choose clean value <code>x₀=2</code>, noise <code>ε=−1</code>, and intermediate <code>āₜ=.64</code>. Then <code>xₜ=√.64×2+√.36×(−1)=.8×2−.6=1.0</code>. Both signal and noise contribute. In training we constructed this sample, so the noise target is −1. A network prediction <code>.25</code> has squared error <code>(.25−(−1))²=1.5625</code>. The input includes the timestep because different noise levels require different conditional predictions.</p>
+<p>Transfer question: why not solve the equation for the clean image during generation? Record an answer first; then use the <a href="/textbooks/library-editions/ai-from-zero/resources/practice-solutions.html#vision-transfer-3">separate solution</a>.</p>
+<h2 id="unaided-changed-case-gate">Unaided changed-case gate</h2>
+<p>Before running the code, slide <code>[1,-1]</code> over <code>[1,3,2]</code> with no padding. Then set <code>ā=.25</code> while keeping <code>x₀=2</code> and <code>ε=−1</code>. Finally, swap the two text embeddings in the contrastive batch without changing diagonal targets: have you changed just presentation order, or the designated matches? Write predictions and explanations first.</p>
+<p>Record your calculated convolution and noisy scalar before opening the <a href="/textbooks/library-editions/ai-from-zero/resources/practice-solutions.html#vision-gate">separate gate solution</a>. Then invent a new stride/padding case and noise level, calculate them unaided and use the lab only to check your recorded predictions.</p>
+<h2 id="run-and-check">Run and check</h2>
+<p>From the repository root:</p>
+<pre><code class="language-bash">python3 docs/guides/ai-from-zero/labs/vision.py
+python3 -m unittest discover -s docs/guides/ai-from-zero/labs -p 'test_vision.py' -v
+</code></pre>
+<p>If you copied the guide folder elsewhere, enter its <code>labs</code> directory and run <code>python3 vision.py</code> and <code>python3 -m unittest discover -p 'test_vision.py' -v</code>. Predict before running; compare the printed values with your calculations, explain discrepancies, and repeat with fresh inputs. Passing the tests checks these fixtures, while an unaided changed-case explanation checks your transfer.</p>
+
+        </article>
+
+        <section class="finish" id="finish" aria-labelledby="finish-title" hidden="">
+          <div>
+            <h2 id="finish-title">Finished reading?</h2>
+            <p>Mark it to see your place among the 25 tracked pages on the course page. The mark stays in this browser and records reading, not mastery.</p>
+          </div>
+          <button class="button-quiet read-toggle" id="read-toggle" type="button" aria-pressed="false"><span class="check" aria-hidden="true"></span><span class="toggle-label">Mark as read</span></button>
+          <p class="status" id="read-status" role="status"></p>
+        </section>
+
+<nav class="lesson-pagination" aria-label="Lesson navigation"><a class="prev" href="/textbooks/library-editions/ai-from-zero/learn/05-performance.html"><span>Previous lesson</span><strong>Model and performance specialization</strong></a><a class="next" href="/textbooks/library-editions/ai-from-zero/learn/09-specialization-and-assessment.html"><span>Next lesson</span><strong>Choose a depth</strong></a></nav>
+      </div>
+
+      <div class="rail toc-rail" id="lesson-contents">
+<nav class="on-this-page" aria-label="On this page"><h2>On this page</h2><ol><li class="toc-level-2"><a href="#1-convolution-write-the-windows-before-writing-code">1. Convolution: write the windows before writing code</a></li><li class="toc-level-2"><a href="#2-contrastive-learning-classify-in-both-directions">2. Contrastive learning: classify in both directions</a></li><li class="toc-level-2"><a href="#3-diffusion-know-what-is-available-at-training-time">3. Diffusion: know what is available at training time</a></li><li class="toc-level-2"><a href="#unaided-changed-case-gate">Unaided changed-case gate</a></li><li class="toc-level-2"><a href="#run-and-check">Run and check</a></li></ol></nav>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <div>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="/textbooks/ai-from-zero#curriculum">Course</a></li>
+          <li><a href="/textbooks/ai-from-zero#papers">Papers</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/templates.html">Templates</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/sources.html">Sources</a></li>
+          <li><a>Verification</a></li>
+        </ul>
+      </nav>
+      <p>A practical field guide by Rahil Bhavan. Research and mechanism edition, November 8, 2026. Expected outputs describe fictional practice data; compare them with your own run.</p>
+      <p>This site stores read marks and your last opened page in your browser only. Nothing is sent anywhere.</p>
+    </div>
+  </div>
+</footer>
+
+<dialog class="contents-dialog" id="contents-dialog" aria-labelledby="contents-title">
+  <div class="dialog-head"><h2 id="contents-title">Contents</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <div class="contents-body"></div>
+</dialog>
+
+<dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title" data-index="/search-index.json">
+  <div class="dialog-head"><h2 id="search-title">Search the guide</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <form class="search-form" id="search-form" role="search">
+    <label for="search-input">Chapters, papers, commands and error messages</label>
+    <input class="search-input" id="search-input" type="search" name="q" autocomplete="off" spellcheck="false" aria-describedby="search-status">
+  </form>
+  <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+  <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+</dialog>
+
+
+</body></html>

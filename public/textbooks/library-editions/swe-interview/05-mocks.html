@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>05-mocks · SWE Interview Course</title>
+    <style>html{color-scheme:light;background:#f4f5ef;color:#142e28;font:17px/1.65 system-ui,sans-serif}body{margin:auto;max-width:72ch;padding:1.4rem}a{color:#245743;text-underline-offset:.18em}main{overflow-wrap:anywhere}pre{overflow:auto;background:#e0eadb;padding:1em}table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:.5em;border:1px solid #a5b7a9}img,svg{max-width:100%;height:auto}</style><link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+    <body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><nav aria-label="Library"><a>← Textbook library</a></nav><main><h1 id="mock-interviews-and-readiness">Mock interviews and readiness</h1>
+<p><a href="/textbooks/swe-interview">Course</a> · <a>Progress</a></p>
+<p>These are proposed local practice targets, not hiring probabilities or employer cutoffs. A checker cannot supply all rubric rows. Current human readiness is unknown.</p>
+<h2 id="coding-rubric">Coding rubric</h2>
+<p>Score each item 0–2 using the actual attempt: 0 missing/incorrect, 1 partly demonstrated or required a substantive hint, 2 independently demonstrated.</p>
+<ol>
+<li><strong>Contract:</strong> clarify output, input constraints and edge behavior.</li>
+<li><strong>Approach:</strong> derive a plausible algorithm and explain its invariant.</li>
+<li><strong>Correctness:</strong> implement the contract and pass meaningful adversarial cases.</li>
+<li><strong>Cost:</strong> justify time/space and recognize the relevant input sizes.</li>
+<li><strong>Communication and adaptation:</strong> explain choices and handle a new requirement without a supplied solution.</li>
+</ol>
+<p>Suggested strong-attempt target: at least 8/10, with correctness at 2 and no zero. Assisted work is useful practice but does not meet the independent target. For steady evidence, seek three previously unseen tasks spanning three different families across at least two sessions, including one timed mock. Prior study of a family is expected. A task is eligible only if you have not already viewed a task-specific solution or hint before preserving the attempt; a renamed familiar problem is recall, not unseen-task evidence. A human/AI assessment of reasoning needs cited observations, not a generated score alone.</p>
+<h2 id="engineering-rubric">Engineering rubric</h2>
+<p>Score five rows 0–2: repository understanding; scoped pre-code plan; implemented behavior; verification that attacks the contract; independent explanation of changes and trade-offs. A partial result scores 1; absent/incorrect evidence scores 0; clear observed evidence scores 2.</p>
+<p>Suggested target: at least 8/10, with behavior and verification both at 2 and no zero, in two different labs. Retain evidence of at least one restart/replay check and one concurrent-call check across the stateful labs. Record guidance-only and permitted-generation practice separately. Before marking AI-engineering ready, observe one justified rejection and one justified acceptance in the suggestion challenge. Predict an unseen input, explain its actual state transition and make a small regression-tested change without AI. Reference repairs passing the checker are not candidate results.</p>
+<p>For full system design, preserve <a>the existing book’s rubric</a>: 11/14 with its no-zero conditions and its separate five-mock completion criterion. This new internship course does not lower or replace it.</p>
+<p>For screening/project discussions, require truthful contribution attribution, an end-to-end trace, a defensible trade-off, observed verification and two follow-ups. Do not mark a project ready while its role or result claims lack evidence. Record directness/relevance, truthful contribution, mechanism/trade-off, observed result and adaptation as observed / partial / unknown, with an actual quotation or timestamp. Use this qualitative record rather than another invented total score.</p>
+<h2 id="three-mock-formats">Three mock formats</h2>
+<p>Also use <a href="/textbooks/library-editions/swe-interview/assessment-practice.html">full multi-task OA and progressive implementation rehearsals</a> when relevant. Shorter formats remain useful; the invitation determines which stages need rehearsal.</p>
+<p><strong>Coding screen, 40 minutes:</strong> an unattempted task selected without its technique label; clarification and implementation; adversarial testing; one changed requirement; then score and log. Rotate between coding families instead of practicing only the strongest.</p>
+<p><strong>Practical engineering, 60 minutes:</strong> fresh lab copy; read and plan before AI; implement/debug/review; demonstrate original-case and regression behavior; close AI and explain a changed requirement. Save the baseline and final diff. If a lab solution was already read, label it rehearsal and use a new requirement for transfer.</p>
+<p><strong>Conversational screen, 20 minutes:</strong> brief introduction, project trace, difficult bug, collaboration question, then adaptive technical follow-ups. Record with consent if another person is involved, or write responses locally. Do not upload private project data solely for practice.</p>
+<h2 id="interviewer-prompts">Interviewer prompts</h2>
+<p>Coding:</p>
+<blockquote>
+<p>Act as an interviewer for a SWE internship practice round. Select an unattempted problem from this bank using my progress log; show its full contract and examples, but not its chapter, technique or solution. Ask one question at a time and wait for my response. Do not provide code. If I request a hint, label it and preserve the original attempt. After implementation, ask one boundary case and one changed requirement. Score only observed behavior against this course’s five coding rows, citing my actual reasoning and tests. Leave unsupported rows unknown. Never infer mastery from a reference solution.</p>
+</blockquote>
+<p>Engineering:</p>
+<blockquote>
+<p>Use this lab’s original contract. Ask for my trace and plan before allowing edits. AI assistance is permitted for implementation in this practice mode. Challenge one unchecked assumption. At the end, ask me to explain a changed requirement without further assistance. Grade observed evidence against the engineering rubric and distinguish my actions from agent-produced code.</p>
+</blockquote>
+<p>Conversational:</p>
+<blockquote>
+<p>Conduct a SWE internship screen. Ask one question at a time. Start with my background, then one project and a difficult bug. Probe vague words such as “scaled,” “we built” and “tested” with requests for mechanisms, personal contribution and observed evidence. Do not invent missing facts or rewrite my answer during the round. Ask two interpersonal follow-ups about feedback, another person’s constraints or my role in a setback. After six questions, record the qualitative screening rows with quotations/timestamps, one strong explanation and the largest evidence gap. Then give me a different follow-up to check improvement.</p>
+</blockquote>
+<h2 id="adapt-when-an-invitation-arrives">Adapt when an invitation arrives</h2>
+<p>Map known stages to relevant categories: recruiter logistics, résumé claim drill, project follow-ups, coding OA, unaided implementation, practical/debugging work and requested specialty. These are possible categories, not a universal pipeline. Rotate a claim/project slice between conversational mocks. Use <a href="/textbooks/library-editions/swe-interview/routes.html">the route selector</a> for optional depth.</p>
+<p>Use <a href="/textbooks/library-editions/swe-interview/04-screening.html#prepare-the-actual-invitation">the employer brief</a>. Practice in the supported language and permitted tool mode, matching the task type and timing. A platform demo is useful for environment familiarity; it is not proof that every employer uses that format.</p>
+<p>If a role calls for frontend, mobile, embedded, data or ML specialization, add one task from its actual job requirements. This course covers general SWE foundations and does not claim to replace every specialty interview. Keep applying/preparing based on actual opportunities; do not wait for an imaginary state of universal readiness.</p></main></body></html>

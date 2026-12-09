@@ -1,0 +1,95 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>sources · Orbit, from evidence to action</title>
+    <style>html{color-scheme:light;background:#f4f5ef;color:#142e28;font:17px/1.65 system-ui,sans-serif}body{margin:auto;max-width:72ch;padding:1.4rem}a{color:#245743;text-underline-offset:.18em}main{overflow-wrap:anywhere}pre{overflow:auto;background:#e0eadb;padding:1em}table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:.5em;border:1px solid #a5b7a9}img,svg{max-width:100%;height:auto}</style><link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+    <body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><nav aria-label="Library"><a>← Textbook library</a></nav><main><h1 id="sources-and-verification">Sources and verification</h1>
+<p>The evidence pass used the Orbit working tree on December 8, 2026. Local HEAD was <code>43b14ee3</code>; the existing remote-tracking snapshot <code>origin/master</code> was <code>ad9d9f9c</code>. The workspace had pre-existing local changes and newer remote history. Worktree behavior, historical saved results, and deployed operation are distinct kinds of evidence. Chapter fixture values are fictional.</p>
+<h2 id="decision-history">Decision history</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Date</th><th>Recorded change</th><th>Where to read the rationale</th></tr></thead><tbody><tr><td>October 9–10</td><td>Start with one canonical processing host, manual intake and local records; extend to daily attention and observed refresh</td><td><a>Proposal</a> · <a>V1</a> · <a>Automation history</a> · <code>78af5956</code></td></tr><tr><td>October 23–25</td><td>Freeze work context and add checks of the intended outcome; surface bounded attention and prepare eligible work</td><td><a>Outcome decisions</a> · <a>Focus verification</a> · <a>Coordinator contract</a> · <code>75912646</code>, <code>f4a6591a</code></td></tr><tr><td>October 26 onward</td><td>Add a captured-source answer path without promoting text to decision authority; keep separate evidence for project return</td><td><a>Product decisions</a> · <a>Runbook and evaluations</a> · <code>aa19efc6</code></td></tr><tr><td>November</td><td>Track processed tokens with explicit source semantics, evidence coverage, usage accounting, and quota observations</td><td><a>Analytics specification</a> · <a>Analytics runbook</a></td></tr><tr><td>December 1</td><td>Remote-tracking history records retry handling for incomplete Greenhouse responses</td><td>Commit <code>58795877</code>, reachable in the inspected <code>origin/master</code> snapshot. Earlier pending work must be reconciled with the current checkout before calling it deployed.</td></tr></tbody></table>
+<h2 id="implementation-references-by-claim">Implementation references by claim</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Claim</th><th>Source and locator</th></tr></thead><tbody><tr><td>Core mutation and replay write together</td><td><a>Store</a>, <code>SCHEMA</code>, <code>Store.mutate</code>, <code>Store._write</code>; <a>core route</a>, <code>post</code></td></tr><tr><td>The handler listens locally, controls body/access limits, and returns a conflict for reused changed keys</td><td><a>Server</a>, <code>create_server</code>, <code>Handler.allowed</code>, <code>Handler.do_POST</code></td></tr><tr><td>A refresh can preserve local edits, retained successes, and newer prior observations</td><td><a>Refresh implementation</a> and <a>refresh fixtures</a>, especially <code>test_review_replay_personal_fields_partial_failure_rollback_restart</code> and <code>test_unchanged_refresh_no_revision_and_older_observation_cannot_win</code></td></tr><tr><td>Timezone and overlap tests cover touching boundaries, DST, and all-day ends</td><td><a>Planning fixtures</a>, <code>test_conflict_comparison_uses_instants_not_offset_strings_and_touching_is_free</code> and <code>test_dst_week_multiday_and_all_day_exclusive_end</code></td></tr><tr><td>Quoted passages retain exact provenance and no decision authority</td><td><a>Project-source answers</a>, <code>source_statements</code>, <code>add_source_explanation</code>; <a>source-answer tests</a>, current scope and competing evidence cases</td></tr><tr><td>Acceptance ties achieved observations to the latest current check</td><td><a>Outcome code</a>, <code>latest_check</code>, <code>current_observation</code>, <code>require_achieved</code>; <a>outcome tests</a></td></tr><tr><td>Pause, durable stop, and terminal observation have different effects</td><td><a>Stop protocol</a> · <a>Stop regressions</a></td></tr><tr><td>Sending and publishing carry their own identity and unresolved states</td><td><a>Networking verification</a> · <a>Content authority and reservations</a></td></tr><tr><td>Analytics accounts for disparate token semantics and multiple time bases</td><td><a>Analytics schema</a> · <a>Analytics runbook</a> · <a>Usage-source notes</a></td></tr><tr><td>Runtime readiness, scratch tests, recovery and delivery require different evidence</td><td><a>Verify operations hub</a> · <a>Local system</a> · <a>Workload policy</a></td></tr></tbody></table>
+<h2 id="checks-performed-during-authoring">Checks performed during authoring</h2>
+<p>Workspace (7), Outcomes (14), Refresh (12), Project Source Answers (11), Autonomy Stop (7), and Knowledge Ranking (3) passed in focused test runs. Planning returned 11 passes and one frontend failure. The failed fixture and actual entry HTML both omit the layout module referenced by the grid in this checkout. See <a href="/textbooks/library-editions/orbit/09-operations.html">Chapter 09</a> for the reproduction and scope. Lab A was executed against an ephemeral port and confirmed its stated database counts. The book is scoped to documentation, fixtures, and source inspection. Account connectivity, production browser behavior, usefulness, and independent learner capability remain unmeasured by these checks.</p></main></body></html>

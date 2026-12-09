@@ -1,0 +1,152 @@
+<!DOCTYPE html><!-- design-owner: Ignition 1.1.0 because Rahil explicitly approved the guide-only navy/blue/orange identity (docs/guides/ai-from-zero/design-system). --><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Optimizers and probability · AI from zero</title>
+<meta name="description" content="Minibatches, momentum, Adam, weight decay and saved state.">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Optimizers and probability">
+<meta property="og:description" content="Minibatches, momentum, Adam, weight decay and saved state.">
+<meta property="og:url" content="https://ai-from-zero-rahil.rbhavanzim.chatgpt.site/learn/12-optimizer-and-probability.html">
+<meta name="theme-color" content="#070B24">
+<link rel="icon" href="/textbooks/library-editions/ai-from-zero/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/textbooks/library-editions/ai-from-zero/assets/Archivo-VF.ttf" as="font" type="font/ttf" crossorigin="">
+<link rel="stylesheet" href="/textbooks/library-editions/ai-from-zero/assets/site.css">
+
+
+<link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+<body class="page-lesson" data-page-id="12-optimizer-and-probability"><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav>
+<a class="skip" href="#article">Skip to the lesson</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a class="nav-optional" href="/textbooks/ai-from-zero#curriculum">Course</a>
+      <a class="nav-optional" href="/textbooks/library-editions/ai-from-zero/resources/operator-card.html">Operator card</a>
+      <a class="contents-link" href="#lesson-contents">Contents</a>
+      <button class="tool-button contents-button" type="button" data-open-contents="" hidden="" aria-haspopup="dialog">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
+        <span>Contents</span>
+      </button>
+      <button class="tool-button" type="button" data-open-search="" hidden="" aria-haspopup="dialog" aria-keyshortcuts="/">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg>
+        <span class="tool-label">Search</span><kbd aria-hidden="true">/</kbd>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <header class="lesson-head">
+    <div class="lesson-head-art" aria-hidden="true"><img src="/textbooks/library-editions/ai-from-zero/assets/blue-fold.webp" width="1536" height="1024" alt="" decoding="async"></div>
+    <div class="wrap">
+      <p class="kicker">04 / Understand and build AI systems</p>
+      <h1 id="lesson-title">Optimizers and probability</h1>
+      <p class="lesson-dek">Minibatches, momentum, Adam, weight decay and saved state.</p>
+      <p class="lesson-state" id="lesson-state"></p>
+    </div>
+  </header>
+
+  <div class="lesson-body">
+    <div class="wrap lesson-layout">
+      <div class="rail course-rail">
+<nav class="course-nav" aria-label="Course lessons"><div class="nav-group"><h3>01 / Make your first change</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/01-foundations.html" data-lesson-id="01-foundations">Your first working change</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/00-programming-bridge.html" data-lesson-id="00-programming-bridge">The programming bridge</a></li></ul></div><div class="nav-group"><h3>02 / Give agents useful context</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/02-workspace.html" data-lesson-id="02-workspace">Context, folders and skills</a></li></ul></div><div class="nav-group"><h3>03 / Build software you can trust</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/03-engineering.html" data-lesson-id="03-engineering">Reliable software and agent teams</a></li></ul></div><div class="nav-group"><h3>04 / Understand and build AI systems</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html" data-lesson-id="07-learning-foundations">How a model learns</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/12-optimizer-and-probability.html" data-lesson-id="12-optimizer-and-probability" aria-current="page">Optimizers and probability</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/13-generalization-workshop.html" data-lesson-id="13-generalization-workshop">The generalization workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/10-language-models-and-adaptation.html" data-lesson-id="10-language-models-and-adaptation">Language models and adaptation</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/04-ai-systems.html" data-lesson-id="04-ai-systems">Build an AI system you can evaluate</a></li></ul></div><div class="nav-group"><h3>05 / Investigate the mechanism</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/papers/attention.html" data-lesson-id="attention">Attention</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/lora.html" data-lesson-id="lora">LoRA</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/dpo.html" data-lesson-id="dpo">Direct Preference Optimization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/rag.html" data-lesson-id="rag">Original RAG</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html" data-lesson-id="08-research-practice">From paper to experiment</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/research-case.html" data-lesson-id="research-case">A completed mechanism study</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/05-performance.html" data-lesson-id="05-performance">Model and performance specialization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/14-vision-workshop.html" data-lesson-id="14-vision-workshop">The vision workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/09-specialization-and-assessment.html" data-lesson-id="09-specialization-and-assessment">Choose a depth</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/11-audio-rl-and-interpretability.html" data-lesson-id="11-audio-rl-and-interpretability">Audio, decisions and interventions</a></li></ul></div><div class="nav-group"><h3>06 / Put your chosen branch into practice</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/17-tested-agent-boundaries.html" data-lesson-id="17-tested-agent-boundaries">Test coding-agent boundaries</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/18-datasets-labels-and-graders.html" data-lesson-id="18-datasets-labels-and-graders">Construct datasets and labels</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/16-real-model-evaluation.html" data-lesson-id="16-real-model-evaluation">Evaluate a real model</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/15-tensors-autodiff-and-decoder.html" data-lesson-id="15-tensors-autodiff-and-decoder">Train a tiny decoder</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/19-operate-and-recover.html" data-lesson-id="19-operate-and-recover">Operate and recover a local service</a></li></ul></div><div class="nav-group"><h3>07 / Prove independence</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/06-mastery.html" data-lesson-id="06-mastery">Independent work and the capstone</a></li></ul></div></nav>
+      </div>
+
+      <div class="lesson-main">
+        <article class="prose" id="article" tabindex="-1" aria-labelledby="lesson-title">
+<p>The core guide already derives one gradient. Before training larger models, distinguish the loss, the gradient estimate and the stateful rule that turns gradients into parameter changes. This companion's numbers are original examples, not a benchmark. Its scope is finite distributions and basic optimizer mechanics, not convergence theory.</p>
+<h2 id="expectation-variation-and-the-objective">Expectation, variation and the objective</h2>
+<p>For a discrete random variable Z, <code>E[Z]=Σ_z p(z)z</code>. For a fair coin with outcomes zero and one, the expectation is .5; no individual draw need equal .5. Variance is <code>E[(Z−E[Z])²]=.25</code>. For independent draws, averaging n observations reduces variance of that mean to <code>.25/n</code>; correlated observations do not generally get that reduction. This is why repeated rows from one patient cannot be counted as independent evidence.</p>
+<p>An empirical mean training loss averages observed examples. Expected deployment loss averages the intended future distribution, which is usually unknown. Minimizing the first is an optimization problem; estimating the second requires sampling and assumptions about transfer. Distribution shift changes that link. Neither a more advanced optimizer nor a narrower confidence interval repairs an irrelevant dataset.</p>
+<p>Maximum likelihood chooses parameters that maximize the probability of observed outcomes under the model. For conditionally independent training examples the likelihood is a product of their conditional probabilities. Taking logs turns the product into a sum without changing its maximizer, and negating produces a minimization objective. Token cross-entropy is the corresponding negative log probability of observed target tokens under an autoregressive factorization. Its axis and mask define which observations count.</p>
+<p>Entropy is <code>H(p)=−Σ_i p_i log p_i</code>. It measures uncertainty of a specified categorical distribution, not a model's honesty. Relative entropy, or KL divergence, is <code>KL(p||q)=Σ_i p_i log(p_i/q_i)</code>, with q positive wherever p is positive. It compares distributions and is asymmetric. For <code>p=[.8,.2]</code>, <code>q=[.5,.5]</code>, KL is about .192745 nats. Reversing the arguments gives about .223144. A preference-training regularizer or constrained objective must specify the direction and which distributions are compared. A low KL to a mistaken reference does not imply truthfulness.</p>
+<h2 id="full-batches-minibatches-and-schedules">Full batches, minibatches and schedules</h2>
+<p>For two examples with scalar gradients 2 and 6, the full mean gradient is 4. Sampling either example uniformly gives a stochastic estimate with expectation 4. A realized estimate can be 2 or 6. Different sampling probabilities or unequal batch weighting change the expectation unless corrected. An epoch means a defined pass through a dataset, whereas a step means a parameter update; gradient accumulation can process several microbatches per step.</p>
+<p>Record mean versus summed loss. Duplicating a batch leaves its mean gradient unchanged but doubles its sum. When comparing batch sizes, distinguish equal steps, equal examples/tokens, equal time and equal compute. They are different budgets. A learning-rate schedule changes the step size across training; a saved run needs the schedule position and optimizer state as well as weights.</p>
+<p>For an actual update-order calculation, use <code>L_i=½(w−y_i)²</code>, targets <code>[0,2]</code>, w=0 and rate .1. One full-mean update uses gradient −1 and gives w=.1. Two single-example updates in order <code>[0,2]</code> give 0 then .2. Reversing order gives .2 then .18 because the second gradient is evaluated at the changed weight. The full batch and two minibatches use different update counts; this is not an equal-budget quality comparison. Even halving each minibatch rate does not generally make the operations commute: the reversed sequence gives .1 then .095. Record batch order, normalization, accumulation and rate when comparing training runs.</p>
+<h2 id="momentum-remembers-a-direction">Momentum remembers a direction</h2>
+<p>One momentum convention is <code>v_t=μv_(t−1)+g_t</code>, followed by <code>θ_t=θ_(t−1)−ηv_t</code>. Other implementations include a <code>(1−μ)</code> factor or dampening; specify the convention before comparing numbers. Starting θ=1, v=0, with gradients <code>[2,−2]</code>, μ=.9 and η=.1, the first update gives v=2 and θ=.8. The second gives v=−.2 and θ=.82. Plain SGD on the same supplied gradient sequence returns θ to 1. Momentum retains the earlier direction. These prescribed gradients are a mechanism test, not gradients recomputed from an actual changing loss.</p>
+<h2 id="adam-tracks-two-moments">Adam tracks two moments</h2>
+<p>The <a href="https://arxiv.org/pdf/1412.6980">Adam paper, Algorithm 1</a>, defines exponential moving averages of gradients and squared gradients, initialized at zero, then bias-corrects them. Using elementwise operations:</p>
+<pre><code class="language-text">m_t = β1 m_(t−1) + (1−β1) g_t
+v_t = β2 v_(t−1) + (1−β2) g_t²
+m_hat = m_t / (1−β1^t)
+v_hat = v_t / (1−β2^t)
+θ_t = θ_(t−1) − η m_hat / (sqrt(v_hat) + ε)
+</code></pre>
+<p>The second accumulator estimates a raw second moment, not the centered variance. It is nonnegative for valid inputs. With first gradient 2, β1=.9 and β2=.999, m=.2 and v=.004. Bias correction gives m_hat=2 and v_hat=4. Ignoring ε only for this hand calculation, a rate of .1 changes θ=1 to .9. Without bias correction, the step would be approximately .316228 rather than .1. The correction is not cosmetic.</p>
+<p>On a second gradient of −2, m=−.02, v=.007996, m_hat≈−.105263 and v_hat=4. The update increases θ by approximately .005263, giving .905263. Resetting the moments before this second step instead gives a .1 increase. Saving only model weights cannot reproduce this continuation. Adam's normalization also does not remove the need to select a learning rate or validate generalization.</p>
+<h2 id="regularization-is-a-changed-objective-or-update">Regularization is a changed objective or update</h2>
+<p>An L2 penalty <code>λ||θ||²/2</code> adds <code>λθ</code> to the gradient. Under plain SGD, <code>θ′=θ−η(g+λθ)=(1−ηλ)θ−ηg</code>. With θ=2, g=1, η=.1 and λ=.2, θ′=1.86. This explicit convention makes its connection with shrinkage visible.</p>
+<p>With an adaptive optimizer, putting <code>λθ</code> into the gradient also changes the moment estimates and adaptive scaling. <a href="https://arxiv.org/html/1711.05101">Decoupled Weight Decay, §2 and Algorithm 2</a>, separates shrinkage from the loss-gradient update. Under the common learning-rate-scaled convention, an AdamW-style step is <code>θ′=(1−ηλ)θ−η·adam_direction</code>. For θ=2 and g=0 at the first step, pure L2-through-Adam gives approximately 1.9 with η=.1; decoupled decay with λ=.2 gives 1.96. Both are different from a claim that AdamW universally generalizes better. State how decay is scaled, which parameter groups receive it and whether biases or normalization parameters are excluded.</p>
+<p>Other regularization choices change the task differently. Early stopping selects a checkpoint using validation data; dropout randomizes selected training activations under a declared scaling rule; data augmentation changes the training distribution. Tune them on development data and evaluate the frozen choice independently. Stronger regularization can underfit; a lower training score alone is not its failure criterion.</p>
+<h2 id="clip-deliberately-diagnose-before-adding-knobs">Clip deliberately, diagnose before adding knobs</h2>
+<p>Global norm clipping scales a gradient by <code>min(1,c/||g||₂)</code> for positive threshold c. For g=[3,4], norm 5 and c=2, the clipped gradient is [1.2,1.6], retaining direction. Per-coordinate clipping to [−2,2] instead gives [2,2], changing direction. Neither operation fixes NaN gradients or a leaking objective. Track the unclipped norm and frequency of clipping so it cannot hide instability.</p>
+<p>Diagnose a flat curve by checking whether gradients reach the expected parameters, whether target shifts/masks are correct and whether the rate is effectively zero. Diagnose divergence with finite inputs, loss scaling, gradients and a smaller controlled rate. Compare training and validation curves: good fit with worse validation suggests a different question from failure to fit a tiny batch. A smooth curve is a symptom to interpret, not proof that every component is correct.</p>
+<p><strong>Transfer gate:</strong> given fresh gradients and saved moments, calculate two steps under the declared convention, reproduce them in code and reject a reset-state continuation. Explain an L2-versus-decoupled counterexample, a clipping-direction counterexample and a sampling unit for uncertainty. Then compare optimizers on the same small supervised problem with a predeclared validation selection budget. Report unsuccessful runs; this arithmetic companion establishes no winning optimizer for that problem.</p>
+<h2 id="run-and-check">Run and check</h2>
+<p>From the repository root:</p>
+<pre><code class="language-bash">python3 docs/guides/ai-from-zero/labs/optimizers.py
+python3 -m unittest discover -s docs/guides/ai-from-zero/labs -p 'test_optimizers.py' -v
+</code></pre>
+<p>If you copied the guide folder elsewhere, enter its <code>labs</code> directory and run <code>python3 optimizers.py</code> and <code>python3 -m unittest discover -p 'test_optimizers.py' -v</code>. Predict before running; compare the printed values with your calculations, explain discrepancies, and repeat with fresh inputs. Passing the tests checks these fixtures, while an unaided changed-case explanation checks your transfer.</p>
+
+        </article>
+
+        <section class="finish" id="finish" aria-labelledby="finish-title" hidden="">
+          <div>
+            <h2 id="finish-title">Finished reading?</h2>
+            <p>Mark it to see your place among the 25 tracked pages on the course page. The mark stays in this browser and records reading, not mastery.</p>
+          </div>
+          <button class="button-quiet read-toggle" id="read-toggle" type="button" aria-pressed="false"><span class="check" aria-hidden="true"></span><span class="toggle-label">Mark as read</span></button>
+          <p class="status" id="read-status" role="status"></p>
+        </section>
+
+<nav class="lesson-pagination" aria-label="Lesson navigation"><a class="prev" href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html"><span>Previous lesson</span><strong>How a model learns</strong></a><a class="next" href="/textbooks/library-editions/ai-from-zero/learn/13-generalization-workshop.html"><span>Next lesson</span><strong>The generalization workshop</strong></a></nav>
+      </div>
+
+      <div class="rail toc-rail" id="lesson-contents">
+<nav class="on-this-page" aria-label="On this page"><h2>On this page</h2><ol><li class="toc-level-2"><a href="#expectation-variation-and-the-objective">Expectation, variation and the objective</a></li><li class="toc-level-2"><a href="#full-batches-minibatches-and-schedules">Full batches, minibatches and schedules</a></li><li class="toc-level-2"><a href="#momentum-remembers-a-direction">Momentum remembers a direction</a></li><li class="toc-level-2"><a href="#adam-tracks-two-moments">Adam tracks two moments</a></li><li class="toc-level-2"><a href="#regularization-is-a-changed-objective-or-update">Regularization is a changed objective or update</a></li><li class="toc-level-2"><a href="#clip-deliberately-diagnose-before-adding-knobs">Clip deliberately, diagnose before adding knobs</a></li><li class="toc-level-2"><a href="#run-and-check">Run and check</a></li></ol></nav>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <div>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="/textbooks/ai-from-zero#curriculum">Course</a></li>
+          <li><a href="/textbooks/ai-from-zero#papers">Papers</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/templates.html">Templates</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/sources.html">Sources</a></li>
+          <li><a>Verification</a></li>
+        </ul>
+      </nav>
+      <p>A practical field guide by Rahil Bhavan. Research and mechanism edition, November 8, 2026. Expected outputs describe fictional practice data; compare them with your own run.</p>
+      <p>This site stores read marks and your last opened page in your browser only. Nothing is sent anywhere.</p>
+    </div>
+  </div>
+</footer>
+
+<dialog class="contents-dialog" id="contents-dialog" aria-labelledby="contents-title">
+  <div class="dialog-head"><h2 id="contents-title">Contents</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <div class="contents-body"></div>
+</dialog>
+
+<dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title" data-index="/search-index.json">
+  <div class="dialog-head"><h2 id="search-title">Search the guide</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <form class="search-form" id="search-form" role="search">
+    <label for="search-input">Chapters, papers, commands and error messages</label>
+    <input class="search-input" id="search-input" type="search" name="q" autocomplete="off" spellcheck="false" aria-describedby="search-status">
+  </form>
+  <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+  <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+</dialog>
+
+
+</body></html>

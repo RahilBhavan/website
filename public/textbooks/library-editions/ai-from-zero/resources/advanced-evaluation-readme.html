@@ -1,0 +1,172 @@
+<!DOCTYPE html><!-- design-owner: Ignition 1.1.0 because Rahil explicitly approved the guide-only navy/blue/orange identity (docs/guides/ai-from-zero/design-system). --><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bounded evaluation workshop · AI from zero</title>
+<meta name="description" content="Bounded evaluation workshop for AI from zero.">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Bounded evaluation workshop">
+<meta property="og:description" content="Bounded evaluation workshop for AI from zero.">
+<meta property="og:url" content="https://ai-from-zero-rahil.rbhavanzim.chatgpt.site/resources/advanced-evaluation-readme.html">
+<meta name="theme-color" content="#070B24">
+<link rel="icon" href="/textbooks/library-editions/ai-from-zero/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/textbooks/library-editions/ai-from-zero/assets/Archivo-VF.ttf" as="font" type="font/ttf" crossorigin="">
+<link rel="stylesheet" href="/textbooks/library-editions/ai-from-zero/assets/site.css">
+
+
+<link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+<body class="page-lesson" data-page-id="resource-advanced-evaluation-readme"><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav>
+<a class="skip" href="#article">Skip to the lesson</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a class="nav-optional" href="/textbooks/ai-from-zero#curriculum">Course</a>
+      <a class="nav-optional" href="/textbooks/library-editions/ai-from-zero/resources/operator-card.html">Operator card</a>
+      <a class="contents-link" href="#lesson-contents">Contents</a>
+      <button class="tool-button contents-button" type="button" data-open-contents="" hidden="" aria-haspopup="dialog">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
+        <span>Contents</span>
+      </button>
+      <button class="tool-button" type="button" data-open-search="" hidden="" aria-haspopup="dialog" aria-keyshortcuts="/">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg>
+        <span class="tool-label">Search</span><kbd aria-hidden="true">/</kbd>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <header class="lesson-head">
+    <div class="lesson-head-art" aria-hidden="true"><img src="/textbooks/library-editions/ai-from-zero/assets/blue-fold.webp" width="1536" height="1024" alt="" decoding="async"></div>
+    <div class="wrap">
+      <p class="kicker">Reference</p>
+      <h1 id="lesson-title">Bounded evaluation workshop</h1>
+      <p class="lesson-dek">Bounded evaluation workshop for AI from zero.</p>
+      <p class="lesson-state" id="lesson-state"></p>
+    </div>
+  </header>
+
+  <div class="lesson-body">
+    <div class="wrap lesson-layout">
+      <div class="rail course-rail">
+<nav class="course-nav" aria-label="Course lessons"><div class="nav-group"><h3>01 / Make your first change</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/01-foundations.html" data-lesson-id="01-foundations">Your first working change</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/00-programming-bridge.html" data-lesson-id="00-programming-bridge">The programming bridge</a></li></ul></div><div class="nav-group"><h3>02 / Give agents useful context</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/02-workspace.html" data-lesson-id="02-workspace">Context, folders and skills</a></li></ul></div><div class="nav-group"><h3>03 / Build software you can trust</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/03-engineering.html" data-lesson-id="03-engineering">Reliable software and agent teams</a></li></ul></div><div class="nav-group"><h3>04 / Understand and build AI systems</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html" data-lesson-id="07-learning-foundations">How a model learns</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/12-optimizer-and-probability.html" data-lesson-id="12-optimizer-and-probability">Optimizers and probability</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/13-generalization-workshop.html" data-lesson-id="13-generalization-workshop">The generalization workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/10-language-models-and-adaptation.html" data-lesson-id="10-language-models-and-adaptation">Language models and adaptation</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/04-ai-systems.html" data-lesson-id="04-ai-systems">Build an AI system you can evaluate</a></li></ul></div><div class="nav-group"><h3>05 / Investigate the mechanism</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/papers/attention.html" data-lesson-id="attention">Attention</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/lora.html" data-lesson-id="lora">LoRA</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/dpo.html" data-lesson-id="dpo">Direct Preference Optimization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/rag.html" data-lesson-id="rag">Original RAG</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html" data-lesson-id="08-research-practice">From paper to experiment</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/research-case.html" data-lesson-id="research-case">A completed mechanism study</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/05-performance.html" data-lesson-id="05-performance">Model and performance specialization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/14-vision-workshop.html" data-lesson-id="14-vision-workshop">The vision workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/09-specialization-and-assessment.html" data-lesson-id="09-specialization-and-assessment">Choose a depth</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/11-audio-rl-and-interpretability.html" data-lesson-id="11-audio-rl-and-interpretability">Audio, decisions and interventions</a></li></ul></div><div class="nav-group"><h3>06 / Put your chosen branch into practice</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/17-tested-agent-boundaries.html" data-lesson-id="17-tested-agent-boundaries">Test coding-agent boundaries</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/18-datasets-labels-and-graders.html" data-lesson-id="18-datasets-labels-and-graders">Construct datasets and labels</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/16-real-model-evaluation.html" data-lesson-id="16-real-model-evaluation">Evaluate a real model</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/15-tensors-autodiff-and-decoder.html" data-lesson-id="15-tensors-autodiff-and-decoder">Train a tiny decoder</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/19-operate-and-recover.html" data-lesson-id="19-operate-and-recover">Operate and recover a local service</a></li></ul></div><div class="nav-group"><h3>07 / Prove independence</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/06-mastery.html" data-lesson-id="06-mastery">Independent work and the capstone</a></li></ul></div></nav>
+      </div>
+
+      <div class="lesson-main">
+        <article class="prose" id="article" tabindex="-1" aria-labelledby="lesson-title">
+<p>This standard-library package extends <a href="/textbooks/library-editions/ai-from-zero/learn/16-real-model-evaluation.html">chapter 16</a> and <a href="/textbooks/library-editions/ai-from-zero/learn/18-datasets-labels-and-graders.html">chapter 18</a>. Run from the <strong>guide root</strong>, not this directory. Python 3.10+ syntax is used; local verification used Python 3.14. No dependencies, automatic model downloads, hosted API or model execution are needed for offline practice.</p>
+<pre><code class="language-bash">python -m advanced.evaluation --help
+python -m advanced.evaluation init --out "$HOME/scratch/ai-guide/evaluation-workshop"
+python -m advanced.evaluation audit --out "$HOME/scratch/ai-guide/evaluation-workshop"
+python -m advanced.evaluation labels --out "$HOME/scratch/ai-guide/evaluation-workshop" --guide-revision closed-policy-guide-v1
+python -m advanced.evaluation calibrate --out "$HOME/scratch/ai-guide/evaluation-workshop" --observations "$HOME/scratch/ai-guide/evaluation-workshop/judge-observations.json"
+python -m advanced.evaluation retrieval --out "$HOME/scratch/ai-guide/evaluation-workshop"
+python -m advanced.evaluation run --out "$HOME/scratch/ai-guide/evaluation-workshop" --quality-floor 0.8
+python -m unittest advanced.evaluation.test_evaluation -v
+</code></pre>
+<p><code>init</code> needs an empty output folder. It writes only fictional sources, synthetic rows, synthetic independent-label records and synthetic judge observations. Those are software fixtures, never evidence of human independence or real-model behavior. <code>audit</code> writes all detected integrity failures. <code>labels</code> preserves originals plus adjudication. <code>calibrate</code> consumes supplied gold/predictions/pair observations and writes confusion and order sensitivity. <code>run</code> appends trial reports; the adapter's SQLite ledger retains reserved attempts and normalized returned content. The package never grants a real-quality certificate.</p>
+<p>For live local inference, see chapter 16's full command. <code>--live</code>, installed model identity and <strong>all</strong> limits are required: aggregate attempts, serialized input bytes, requested output tokens and wall time, plus per-request deadline and output tokens. No outbound non-loopback endpoints or credentials are supported. Ollama can itself be configured to use remote models: verify your runtime/model is local before use. The application cannot infer that from the loopback address. If a remote provider is involved, use its spending controls; local request caps do not enforce a dollar ceiling. Secrets belong only in environment variables of a future explicitly authenticated adapter and must never be retained; this local adapter does not read or need any.</p>
+<h2 id="worked-hybrid-retrieval-experiment">Worked hybrid retrieval experiment</h2>
+<p>Start with the existing <code>labs/retrieval.py</code> TF-IDF cosine ranker and its frozen relevance labels. The query <code>return money</code> against <code>refund</code> and <code>support</code> has no lexical hit. In the supplied <strong>synthetic</strong> vector collection, query <code>[1,0]</code>, refund <code>[1,0]</code> and support <code>[0,1]</code> give cosine similarities 1 and 0. These were chosen by the author; no encoder generated them. Cosine is a normalized dot product, not a guarantee of meaning.</p>
+<p><code>compare()</code> reports ranked IDs, precision at k, recall at k and reciprocal rank for lexical, dense fixture and rank fusion. With k=2, retrieving one relevant item among two gives precision 1/2 and recall 1. The first relevant rank gives reciprocal rank 1. Missing result slots count against precision. Do not interpret identical metrics on two documents as statistical evidence.</p>
+<p>Reciprocal-rank fusion uses <code>sum(1/(60+rank))</code> per document, with rank starting at 1 and deterministic ID tie breaks. It combines rank positions, not uncalibrated cosine and lexical scores. The primary method is <a href="https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf">Cormack, Clarke and Buettcher's RRF paper</a>. The constant 60 follows this method's common experiment setting, not an optimized value for this corpus. Change it only on development data and freeze it before final evaluation.</p>
+<p>Use the module directly to supply your own retained vectors:</p>
+<pre><code class="language-python">from advanced.evaluation.retrieval import compare
+report = compare('return money', {'r':'refund', 's':'support'},
+                 [1.,0.], {'r':[1.,0.], 's':[0.,1.]}, ['r'], k=1)
+assert report['dense_synthetic_fixture']['reciprocal_rank'] == 1
+</code></pre>
+<p>For a real dense experiment, store encoder name/revision, preprocessing, normalization, collection hash, vector dimension and actual generated vectors. Rename the fixture mode in your extended report only after that run. Relevance labels describe which passages answer the question; output-support labels describe whether an answer actually uses those passages. Keep both. On identical frozen questions compare no retrieval, lexical, dense and fusion contexts with the same generator/prompt/caps, exact citation support and category denominators. The small supplied runner compares no-model/no-retrieval/supplied-evidence conditions; it does <strong>not</strong> automatically execute this four-way real-encoder study.</p>
+<p>Fusion is justified only by the predeclared retrieval and answer outcomes under the resource budget. Retain regressions: fusion may bury an exact clause or retrieve incompatible current sources. Source conflicts require abstention absent an authority rule, rather than selecting the first hit. Evidence use remains separately scored by <code>policy.grade</code>.</p>
+<h2 id="recovery-and-tests">Recovery and tests</h2>
+<p><code>recover()</code> permits 1–3 total schema turns (default 2), retaining prior assistant output and a fixed repair instruction. Each live callback calls the same <code>Budget</code>; repair does not reset it. No unbounded tool loop or arbitrary model-selected operation is available. The read-only <code>tool()</code> checks name, exact argument shape and source identity. Injection is source text, not application authority.</p>
+<p>Tests start a local fake HTTP server and exercise the actual adapter serialization, usage normalization, HTTP errors, actual timeout, live/destination denial, spent attempt persistence after reopen, frozen budget rejection, input/output/elapsed caps, wrong-support citations, stale sources, conflicts, unauthorized operations, schema repair, duplicate/group/label leaks and final protocol mutation. These establish software behavior only. Runtime/model compatibility, server cancellation, actual token-limit compliance and real quality need their own observations.</p>
+<p>Retain a final protocol before looking at final outputs; the runner refuses a second <code>--split final</code> invocation. The source rows and published final fixture are already exposed teaching material. Human audit is required for genuinely new batches, declared independent labeling and external contamination. Do not claim the filesystem prevents a person from copying final data to another folder.</p>
+<p>The <a href="/textbooks/library-editions/ai-from-zero/resources/advanced-evaluation-solutions.html">separate solution notes</a> are for review after the gate, not evidence of unaided transfer.</p>
+<h2 id="opt-in-pinned-runtime-actual-embeddings-and-streamed-observations">Opt-in pinned runtime: actual embeddings and streamed observations</h2>
+<p>The executable extension is <code>python -m advanced.evaluation.runtime --help</code>. It implements <a href="https://docs.ollama.com/api/embed">Ollama's actual embedding endpoint</a> and <a href="https://docs.ollama.com/api/streaming">chat NDJSON stream</a>. It never acquires a model. Before either experiment, it probes <code>/api/version</code> and <code>/api/tags</code> and rejects any mismatch with the <strong>exact runtime version, installed model name and 64-character digest you declare</strong>. Both probes consume calls/bytes/deadline from the same durable ledger. The version route is documented in the <a href="https://github.com/ollama/ollama/blob/main/docs/api.md#version">official API source</a>; model digests are documented in <a href="https://docs.ollama.com/api/tags">list models</a>. Retain host configuration and verify these identities independently before freezing a run. No universal version/model is asserted to be installed on your computer.</p>
+<p>The examples require an already installed embedding-capable model or chat model. Replace the uppercase identity values with your actual retained pins. These commands deliberately make real HTTP requests only with <code>--live</code>; omit it to observe rejection before any request. Keep embedding and streaming protocols in separate experiment folders. A new folder is a new budget, so never use one to bypass the declared whole-study cap.</p>
+<pre><code class="language-bash">python -m advanced.evaluation.runtime embed --live \
+  --out "$HOME/scratch/ai-guide/real-embeddings" \
+  --model YOUR_EXACT_EMBEDDING_TAG --digest YOUR_64_HEX_MODEL_DIGEST \
+  --runtime-version YOUR_EXACT_VERSION \
+  --max-calls 3 --max-input-bytes 12000 --max-response-bytes 600000 \
+  --response-bytes 200000 --max-seconds 120 --request-seconds 35 \
+  --max-requested-tokens 0
+
+python -m advanced.evaluation.runtime stream --live \
+  --out "$HOME/scratch/ai-guide/real-stream" \
+  --model YOUR_EXACT_CHAT_TAG --digest YOUR_64_HEX_MODEL_DIGEST \
+  --runtime-version YOUR_EXACT_VERSION \
+  --max-calls 5 --max-input-bytes 18000 --max-response-bytes 1000000 \
+  --response-bytes 200000 --max-seconds 180 --request-seconds 40 \
+  --max-requested-tokens 192 --output-tokens 64 --repetitions 3
+</code></pre>
+<p>For embeddings, the default frozen teaching collection contains one refund passage, one support passage and the relevance judgment for <code>return money</code>. <code>--collection FILE.json</code> accepts your own frozen <code>{query, documents, relevant, k}</code>. It sends the query plus sorted documents in one <code>/api/embed</code> request with <code>truncate: false</code>, validates model identity/count/dimension and finite nonzero numeric vectors, then feeds the <strong>actual returned vectors</strong> through the existing cosine ranker and RRF. It retains vectors, exact collection/labels, raw response, metadata and lexical/dense/fused metrics. Labels and collection are frozen in <code>runtime-ledger.sqlite3</code> before any HTTP. The <code>dense_http</code> report replaces the earlier synthetic-vector label for this route. Input token counts exposed by the runtime remain usage observations; embedding dimensions and response bytes are not output tokens. This does not measure answer use: evaluate generated answers separately as above.</p>
+<p>For streaming, predict first-content and complete-response timing before running. The client sends <code>/api/chat</code> with <code>stream: true</code>, <code>num_predict</code> and temperature zero. Three repetitions retain <strong>every raw NDJSON event</strong>, complete-line receipt times, first <strong>nonempty content</strong> latency, inter-event/inter-content-event gaps and end-to-end latency. Empty/thinking-only events do not count as first content. Events can contain multiple words or token fragments; these timings are not inter-token latency. The final event's exposed usage is retained separately. Invalid/truncated NDJSON, mismatched model identities, post-final events or a missing terminal <code>done</code> fail the report. A cold first sample and later warm samples need separate interpretation; this harness requests <code>keep_alive: 0</code>, which is a request to unload, not proof of identical thermal/cache state. Preserve all samples and scheduling uncertainty.</p>
+<p>Both routes request <code>options.num_gpu: 0</code> using the <a href="https://github.com/ollama/ollama/blob/main/docs/api.md#generate-request-with-options">official API's runtime options</a>. This requests CPU execution on supporting runtimes; verify actual CPU/GPU placement using your runtime/host observations before making a CPU benchmark claim. A numeric loopback server may still use remotely configured models. Confirm the model/backend is local; neither a loopback URL nor these options prove that it is.</p>
+<p>One unchanged SQLite ledger freezes identities, prompts/labels, request settings and total caps. Before dispatch it reserves one call, serialized body plus method/path bytes, a full per-request <strong>response byte allowance</strong>, and requested generation tokens for chat only. It conservatively retains the entire allowance even if a response is smaller; include both metadata probes in planning. It bounds bytes accepted by the client, not TCP headers or server-side memory. The read process enforces the response bound and is terminated at the total request deadline, including a slow-drip stream. Failed probes, invalid vectors, timeouts and cancellations remain spent; reopening cannot raise caps. A crash leaves an uncertain spent reservation. Host clock changes, ledger edits and new folders invalidate the study cap; remote work may outlive local cancellation. None of these bounds provides a dollar ceiling.</p>
+<p><code>runtime-observations.jsonl</code> appends successful parsed reports; the ledger retains all raw bounded HTTP bodies/events and failures, including outputs that later fail validation. Normal opt-in observations are labelled <code>fresh-model-http</code>; this means a new request was performed, not that quality improved or a model was independently authenticated beyond matching metadata. Tests explicitly label fake-server observations <code>synthetic-test</code>. Only fictional prompts/documents belong in this teaching harness. It accepts no credentials and never retains arbitrary error bodies/headers.</p>
+<pre><code class="language-bash">python -m unittest advanced.evaluation.test_runtime -v
+</code></pre>
+<p>These nine tests use the actual local wire paths and fragmented NDJSON, verifying probes, metadata denial before inference, vector validation, timing/terminal parsing, timeout/reopen denial and byte/token/elapsed caps. They run no model. A genuinely executed embedding comparison and pinned stream measurement remain your optional real-runtime experiment; no such observation was made while authoring this guide.</p>
+
+        </article>
+
+        <section class="finish" id="finish" aria-labelledby="finish-title" hidden="">
+          <div>
+            <h2 id="finish-title">Finished reading?</h2>
+            <p>Mark it to see your place among the 25 tracked pages on the course page. The mark stays in this browser and records reading, not mastery.</p>
+          </div>
+          <button class="button-quiet read-toggle" id="read-toggle" type="button" aria-pressed="false"><span class="check" aria-hidden="true"></span><span class="toggle-label">Mark as read</span></button>
+          <p class="status" id="read-status" role="status"></p>
+        </section>
+
+
+      </div>
+
+      <div class="rail toc-rail" id="lesson-contents">
+<nav class="on-this-page" aria-label="On this page"><h2>On this page</h2><ol><li class="toc-level-2"><a href="#worked-hybrid-retrieval-experiment">Worked hybrid retrieval experiment</a></li><li class="toc-level-2"><a href="#recovery-and-tests">Recovery and tests</a></li><li class="toc-level-2"><a href="#opt-in-pinned-runtime-actual-embeddings-and-streamed-observations">Opt-in pinned runtime: actual embeddings and streamed observations</a></li></ol></nav>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <div>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="/textbooks/ai-from-zero#curriculum">Course</a></li>
+          <li><a href="/textbooks/ai-from-zero#papers">Papers</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/templates.html">Templates</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/sources.html">Sources</a></li>
+          <li><a>Verification</a></li>
+        </ul>
+      </nav>
+      <p>A practical field guide by Rahil Bhavan. Research and mechanism edition, November 8, 2026. Expected outputs describe fictional practice data; compare them with your own run.</p>
+      <p>This site stores read marks and your last opened page in your browser only. Nothing is sent anywhere.</p>
+    </div>
+  </div>
+</footer>
+
+<dialog class="contents-dialog" id="contents-dialog" aria-labelledby="contents-title">
+  <div class="dialog-head"><h2 id="contents-title">Contents</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <div class="contents-body"></div>
+</dialog>
+
+<dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title" data-index="/search-index.json">
+  <div class="dialog-head"><h2 id="search-title">Search the guide</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <form class="search-form" id="search-form" role="search">
+    <label for="search-input">Chapters, papers, commands and error messages</label>
+    <input class="search-input" id="search-input" type="search" name="q" autocomplete="off" spellcheck="false" aria-describedby="search-status">
+  </form>
+  <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+  <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+</dialog>
+
+
+</body></html>

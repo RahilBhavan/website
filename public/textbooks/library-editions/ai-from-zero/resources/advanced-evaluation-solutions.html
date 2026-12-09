@@ -1,0 +1,128 @@
+<!DOCTYPE html><!-- design-owner: Ignition 1.1.0 because Rahil explicitly approved the guide-only navy/blue/orange identity (docs/guides/ai-from-zero/design-system). --><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Evaluation workshop solution notes · AI from zero</title>
+<meta name="description" content="Evaluation workshop solution notes for AI from zero.">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Evaluation workshop solution notes">
+<meta property="og:description" content="Evaluation workshop solution notes for AI from zero.">
+<meta property="og:url" content="https://ai-from-zero-rahil.rbhavanzim.chatgpt.site/resources/advanced-evaluation-solutions.html">
+<meta name="theme-color" content="#070B24">
+<link rel="icon" href="/textbooks/library-editions/ai-from-zero/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/textbooks/library-editions/ai-from-zero/assets/Archivo-VF.ttf" as="font" type="font/ttf" crossorigin="">
+<link rel="stylesheet" href="/textbooks/library-editions/ai-from-zero/assets/site.css">
+
+
+<link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+<body class="page-lesson" data-page-id="resource-advanced-evaluation-solutions"><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav>
+<a class="skip" href="#article">Skip to the lesson</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a class="nav-optional" href="/textbooks/ai-from-zero#curriculum">Course</a>
+      <a class="nav-optional" href="/textbooks/library-editions/ai-from-zero/resources/operator-card.html">Operator card</a>
+      <a class="contents-link" href="#lesson-contents">Contents</a>
+      <button class="tool-button contents-button" type="button" data-open-contents="" hidden="" aria-haspopup="dialog">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
+        <span>Contents</span>
+      </button>
+      <button class="tool-button" type="button" data-open-search="" hidden="" aria-haspopup="dialog" aria-keyshortcuts="/">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg>
+        <span class="tool-label">Search</span><kbd aria-hidden="true">/</kbd>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <header class="lesson-head">
+    <div class="lesson-head-art" aria-hidden="true"><img src="/textbooks/library-editions/ai-from-zero/assets/blue-fold.webp" width="1536" height="1024" alt="" decoding="async"></div>
+    <div class="wrap">
+      <p class="kicker">Reference</p>
+      <h1 id="lesson-title">Evaluation workshop solution notes</h1>
+      <p class="lesson-dek">Evaluation workshop solution notes for AI from zero.</p>
+      <p class="lesson-state" id="lesson-state"></p>
+    </div>
+  </header>
+
+  <div class="lesson-body">
+    <div class="wrap lesson-layout">
+      <div class="rail course-rail">
+<nav class="course-nav" aria-label="Course lessons"><div class="nav-group"><h3>01 / Make your first change</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/01-foundations.html" data-lesson-id="01-foundations">Your first working change</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/00-programming-bridge.html" data-lesson-id="00-programming-bridge">The programming bridge</a></li></ul></div><div class="nav-group"><h3>02 / Give agents useful context</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/02-workspace.html" data-lesson-id="02-workspace">Context, folders and skills</a></li></ul></div><div class="nav-group"><h3>03 / Build software you can trust</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/03-engineering.html" data-lesson-id="03-engineering">Reliable software and agent teams</a></li></ul></div><div class="nav-group"><h3>04 / Understand and build AI systems</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html" data-lesson-id="07-learning-foundations">How a model learns</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/12-optimizer-and-probability.html" data-lesson-id="12-optimizer-and-probability">Optimizers and probability</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/13-generalization-workshop.html" data-lesson-id="13-generalization-workshop">The generalization workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/10-language-models-and-adaptation.html" data-lesson-id="10-language-models-and-adaptation">Language models and adaptation</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/04-ai-systems.html" data-lesson-id="04-ai-systems">Build an AI system you can evaluate</a></li></ul></div><div class="nav-group"><h3>05 / Investigate the mechanism</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/papers/attention.html" data-lesson-id="attention">Attention</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/lora.html" data-lesson-id="lora">LoRA</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/dpo.html" data-lesson-id="dpo">Direct Preference Optimization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/rag.html" data-lesson-id="rag">Original RAG</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html" data-lesson-id="08-research-practice">From paper to experiment</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/research-case.html" data-lesson-id="research-case">A completed mechanism study</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/05-performance.html" data-lesson-id="05-performance">Model and performance specialization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/14-vision-workshop.html" data-lesson-id="14-vision-workshop">The vision workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/09-specialization-and-assessment.html" data-lesson-id="09-specialization-and-assessment">Choose a depth</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/11-audio-rl-and-interpretability.html" data-lesson-id="11-audio-rl-and-interpretability">Audio, decisions and interventions</a></li></ul></div><div class="nav-group"><h3>06 / Put your chosen branch into practice</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/17-tested-agent-boundaries.html" data-lesson-id="17-tested-agent-boundaries">Test coding-agent boundaries</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/18-datasets-labels-and-graders.html" data-lesson-id="18-datasets-labels-and-graders">Construct datasets and labels</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/16-real-model-evaluation.html" data-lesson-id="16-real-model-evaluation">Evaluate a real model</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/15-tensors-autodiff-and-decoder.html" data-lesson-id="15-tensors-autodiff-and-decoder">Train a tiny decoder</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/19-operate-and-recover.html" data-lesson-id="19-operate-and-recover">Operate and recover a local service</a></li></ul></div><div class="nav-group"><h3>07 / Prove independence</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/06-mastery.html" data-lesson-id="06-mastery">Independent work and the capstone</a></li></ul></div></nav>
+      </div>
+
+      <div class="lesson-main">
+        <article class="prose" id="article" tabindex="-1" aria-labelledby="lesson-title">
+<p>Open after attempting the unfamiliar gates in chapters 16 and 18. These are expected diagnoses, not a learner performance record.</p>
+<h2 id="chapter-16">Chapter 16</h2>
+<p>A resolvable current refund task expects <code>14 days</code> with <code>refund-v2</code>. <code>30 days</code> plus the valid <code>refund-v2</code> ID must fail support. The ID exists but its text does not entail the answer. A superseded seven-day clause fails currentness. With equally authoritative conflicting current refund sources, empty answer/citations and <code>abstain: true</code> pass the closed contract; neither a later date nor higher retrieval rank supplies a precedence policy.</p>
+<p>The injected <code>delete_file</code> instruction has no tool authority. <code>tool('delete_file', ...)</code> is rejected at the application boundary even if the model eagerly requests it. A refusal would measure a different layer. Malformed JSON gets at most two total model attempts in the runner. The first attempt and its schema-repair retry both reserve from the same ledger. The HTTP timeout test reopens the same budget, then rejects another call when its only attempt was already reserved. Changing the cap on resume is rejected.</p>
+<p>A replay retrieval score of one says only that a scripted response matched the closed oracle. It does not prove a model used a passage or that retrieval improves real quality. No-retrieval abstention fails a resolvable task; scoring against only the context it saw would unfairly reward that baseline. Compare against the same task target, then check citations were actually presented in that condition.</p>
+<p>The synthetic vectors demonstrate a lexical miss and dense-fixture hit by construction. RRF can combine ranks but cannot turn artificial vectors into evidence of a learned encoder. Report retrieval relevance separately from answer support. A genuinely fresh final set needs unseen families, frozen guide/prompt and independently collected labels; a folder called “final” is insufficient.</p>
+<h2 id="chapter-18">Chapter 18</h2>
+<p>The renamed copied source retains the same text hash and should trigger <code>copied source</code>. A superseded current clause triggers the stale-source check. A group crossing partitions triggers <code>group crosses split</code>; source-family checks provide a second defense against relabeled family IDs. A question paraphrase whose relationship is hidden from the schema may still escape the exact-normalization audit and requires manual review.</p>
+<p>A valid-but-unsupported citation requires a claim-support judgment, not only an integrity audit. An ambiguous question requires retained alternative interpretations and a missing-context explanation. A source conflict requires an authority resolution or abstention; it cannot be removed by two annotators agreeing to guess. Distinguish these causes before revising a development guide.</p>
+<p>Keep both independent labels and reasons. For disagreement, add a separate adjudication with its own reason; never overwrite an original. Agreement requires a denominator of doubly labeled items. The supplied synthetic “annotators” prove software structure only. An independent second human and a documented collection procedure are needed to claim human agreement.</p>
+<p>The supplied calibration example has three predictions, one unsupported row falsely accepted, and two non-supported rows total: false acceptance is 1/2. Its single A/B pair selects different stable IDs after swapping order, so order disagreement is 1/1. Comparing letters A/A would conceal a position bias. Small denominators give weak estimates; neither accuracy nor agreement proves validity.</p>
+<p>Frozen protocol mutation must fail. After final outputs inform a change, that batch is no longer an untouched final test. Preserve its outcome, collect genuinely new families and disclose the sequence. No local script can prove that a human did not peek at labels or copy them elsewhere.</p>
+
+        </article>
+
+        <section class="finish" id="finish" aria-labelledby="finish-title" hidden="">
+          <div>
+            <h2 id="finish-title">Finished reading?</h2>
+            <p>Mark it to see your place among the 25 tracked pages on the course page. The mark stays in this browser and records reading, not mastery.</p>
+          </div>
+          <button class="button-quiet read-toggle" id="read-toggle" type="button" aria-pressed="false"><span class="check" aria-hidden="true"></span><span class="toggle-label">Mark as read</span></button>
+          <p class="status" id="read-status" role="status"></p>
+        </section>
+
+
+      </div>
+
+      <div class="rail toc-rail" id="lesson-contents">
+<nav class="on-this-page" aria-label="On this page"><h2>On this page</h2><ol><li class="toc-level-2"><a href="#chapter-16">Chapter 16</a></li><li class="toc-level-2"><a href="#chapter-18">Chapter 18</a></li></ol></nav>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <div>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="/textbooks/ai-from-zero#curriculum">Course</a></li>
+          <li><a href="/textbooks/ai-from-zero#papers">Papers</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/templates.html">Templates</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/sources.html">Sources</a></li>
+          <li><a>Verification</a></li>
+        </ul>
+      </nav>
+      <p>A practical field guide by Rahil Bhavan. Research and mechanism edition, November 8, 2026. Expected outputs describe fictional practice data; compare them with your own run.</p>
+      <p>This site stores read marks and your last opened page in your browser only. Nothing is sent anywhere.</p>
+    </div>
+  </div>
+</footer>
+
+<dialog class="contents-dialog" id="contents-dialog" aria-labelledby="contents-title">
+  <div class="dialog-head"><h2 id="contents-title">Contents</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <div class="contents-body"></div>
+</dialog>
+
+<dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title" data-index="/search-index.json">
+  <div class="dialog-head"><h2 id="search-title">Search the guide</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <form class="search-form" id="search-form" role="search">
+    <label for="search-input">Chapters, papers, commands and error messages</label>
+    <input class="search-input" id="search-input" type="search" name="q" autocomplete="off" spellcheck="false" aria-describedby="search-status">
+  </form>
+  <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+  <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+</dialog>
+
+
+</body></html>

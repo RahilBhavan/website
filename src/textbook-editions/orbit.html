@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>README · Orbit, from evidence to action</title>
+    <style>html{color-scheme:light;background:#f4f5ef;color:#142e28;font:17px/1.65 system-ui,sans-serif}body{margin:auto;max-width:72ch;padding:1.4rem}a{color:#245743;text-underline-offset:.18em}main{overflow-wrap:anywhere}pre{overflow:auto;background:#e0eadb;padding:1em}table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:.5em;border:1px solid #a5b7a9}img,svg{max-width:100%;height:auto}</style><link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+    <body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><nav aria-label="Library"><a>← Textbook library</a></nav><main><h1 id="orbit-from-evidence-to-action">Orbit, from evidence to action</h1>
+<p><em>A textbook for operating, explaining, and extending your personal operations hub.</em></p>
+<p>You open Orbit because an assignment changed, a project has been idle for a week, or an agent says its work is finished. Those situations have the same engineering problem. You have an observation, and you need to decide what it means and what to do next. Orbit makes the steps between those two things explicit. It keeps evidence in versions, records commitments separately, gives runs durable identities, and asks for proof before treating a result as complete.</p>
+<p>The book follows a fictional coursework change through that entire system. It then applies the same reasoning to project history, agent work, applications, outreach, content, and usage analytics. Each chapter gives you a mechanism to trace, a worked example, a failure to explain, and an exercise to do from memory.</p>
+<h2 id="read-in-this-order">Read in this order</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Chapter</th><th>After reading, you should be able to</th><th>Prerequisites</th></tr></thead><tbody><tr><td><a href="/textbooks/library-editions/orbit/01-why-orbit.html">01. Why Orbit exists</a></td><td>Explain the original problem and classify a real record by what it establishes</td><td>None</td></tr><tr><td><a href="/textbooks/library-editions/orbit/02-requests.html">02. Inside a request</a></td><td>Trace a write through HTTP and SQLite, then recover a lost response</td><td>01</td></tr><tr><td><a href="/textbooks/library-editions/orbit/03-evidence.html">03. Evidence that can change</a></td><td>Explain versions, freshness, partial refreshes, and capture boundaries</td><td>01–02</td></tr><tr><td><a href="/textbooks/library-editions/orbit/04-planning.html">04. Deadlines, attention, and plans</a></td><td>Turn captured evidence into a defensible local plan</td><td>03</td></tr><tr><td><a href="/textbooks/library-editions/orbit/05-retrieval.html">05. Finding an answer with receipts</a></td><td>Distinguish relevant text, effective decisions, and independently graded usefulness</td><td>03</td></tr><tr><td><a href="/textbooks/library-editions/orbit/06-agents.html">06. Work, agents, and proof</a></td><td>Explain what ran, what passed, what changed, and why acceptance can go stale</td><td>02–03</td></tr><tr><td><a href="/textbooks/library-editions/orbit/07-workflows.html">07. Where actions leave Orbit</a></td><td>Trace career, networking, and content pipelines and identify the gate before action</td><td>03, 06</td></tr><tr><td><a href="/textbooks/library-editions/orbit/08-analytics.html">08. Measuring the system</a></td><td>Normalize counters, detect double counting, and design a useful comparison</td><td>02, 06</td></tr><tr><td><a href="/textbooks/library-editions/orbit/09-operations.html">09. Running and changing Orbit</a></td><td>Choose the right proof for a change and debug a failed refresh or write in isolation</td><td>02–08</td></tr><tr><td><a href="/textbooks/library-editions/orbit/10-roadmap.html">10. What to do next</a></td><td>Run a real usefulness pilot and turn the observed failure into a scoped build</td><td>03–09</td></tr></tbody></table>
+<p>Use the <a href="/textbooks/library-editions/orbit/labs.html">labs</a> for actual HTTP and repository exercises. The <a href="/textbooks/library-editions/orbit/answers.html">answer key</a> is a separate read. The <a href="/textbooks/library-editions/orbit/sources.html">source ledger</a> distinguishes the project timeline, implementation evidence, retained verification, and open questions.</p>
+<p>If you have 45 minutes, read chapters 01–02 and do Lab A. If you are returning to the project after a break, read 03, 05, and 06, then choose a live decision to trace using Chapter 10. For the full route, work through the chapters in order and keep your first answer before consulting the key. The capstone is to explain one real workflow from raw source to checked outcome and propose a repair whose failure case you can demonstrate.</p>
+<h2 id="scope-and-evidence-date">Scope and evidence date</h2>
+<p>This book covers the Orbit operations hub in the current workspace, including the workflows for which it stores evidence, tracks handoffs, or makes local proposals. The other repositories in the workspace are separate projects. The technical walkthrough uses the current working tree over local commit <code>43b14ee3</code>, with the named <code>origin/master</code> snapshot at <code>ad9d9f9c</code> used for historical context. The checkout contains local changes. Deployment and connected-account availability require current operating evidence. Examples in the book use invented data, and the exercises assume no prior assessment of your understanding.</p>
+<h2 id="first-diagnostic">First diagnostic</h2>
+<p>Close this page after reading this paragraph. An agent finished a report using a captured Tuesday deadline. A Wednesday import says the deadline moved. Which record should remain immutable? Which claim might be stale? Who can decide whether the report is useful? Give a concrete answer before reading Chapter 01. Keep it for comparison with your capstone.</p></main></body></html>

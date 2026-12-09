@@ -1,0 +1,206 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>lesson · FPGA Engineering Textbook</title>
+    <style>html{color-scheme:light;background:#f4f5ef;color:#142e28;font:17px/1.65 system-ui,sans-serif}body{margin:auto;max-width:72ch;padding:1.4rem}a{color:#245743;text-underline-offset:.18em}main{overflow-wrap:anywhere}pre{overflow:auto;background:#e0eadb;padding:1em}table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:.5em;border:1px solid #a5b7a9}img,svg{max-width:100%;height:auto}</style><link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+    <body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><nav aria-label="Library"><a>← Textbook library</a></nav><main><h1 id="fp22--from-clock-edges-to-a-complete-raster">FP22 — From clock edges to a complete raster</h1>
+<p>This chapter builds a digital pixel generator. It does not drive a connector. A
+correct sequence of pixels does not establish HDMI encoding, monitor compatibility,
+pin voltage, cable integrity, timing closure or a physical refresh measurement.
+No board is assumed. No learner attempt or proficiency has been recorded.</p>
+<p>By the end, you should be able to derive active, porch and sync intervals; relate
+pixel frequency to line and frame rates; preserve coordinates and sync through a
+registered memory path; clip a sprite with negative coordinates; calculate stride,
+capacity and bandwidth; and explain why buffering does not by itself solve CDC.
+The executable scope is one-clock byte framebuffer scanout with an overlay sprite.
+The unfamiliar transfer in practice changes the storage layout and update contract.</p>
+<h2 id="before-you-begin">Before you begin</h2>
+<p>Prerequisite FP21 follows FP13 pipeline metadata, FP14 CDC, FP15 startup, FP16 RAM
+latency and FP19 independent checking. Without looking at code: what does a
+nonblocking assignment read when two registers update on the same edge? Why must
+a valid bit follow its pixel through a pipeline? What distinguishes a byte address
+from a pixel index? Why is sampling a multi-bit bus with independent synchronizers
+unsafe? Save your own answers and uncertainty. The separate answer file is for
+feedback after an attempt, not a baseline assessment. If these are unfamiliar,
+revisit those chapters and follow the assisted lab route before changing RTL.</p>
+<h2 id="1-a-raster-is-a-schedule-including-the-time-when-nothing-is-visible">1. A raster is a schedule, including the time when nothing is visible</h2>
+<p>Imagine a cursor advancing one position on every pixel-clock rising edge. A
+horizontal counter visits 0 through HT−1, then returns to zero and advances the
+vertical counter. The latter visits 0 through VT−1. This describes parallel
+clocked hardware; the next line is not a software loop that can take extra time.
+Raster outputs cannot pause when a memory request is late. A bus source may wait
+for ready; this scanout has no ready input. Insufficient service causes a missed
+pixel unless a buffer has already stored it.</p>
+<p>We choose an active-first coordinate origin. W by H active pixels occupy
+<code>0 ≤ x &lt; W</code>, <code>0 ≤ y &lt; H</code>. On every line, the W active-column positions are followed
+by HF front-interval clocks, HS sync clocks and HB back-interval clocks. There are
+VT lines: H active-row lines, VF front lines, VS sync lines and VB back lines.
+HT = W+HF+HS+HB; VT = H+VF+VS+VB. Even the vertical blank lines have HT clocks.
+Horizontal sync continues during them. Vertical sync lasts VS whole lines.
+<code>de</code> (data enable) means both coordinates are inside the active rectangle; it is
+not a frame-valid signal. <code>valid</code> in this lab means the pipeline has a real raster
+position after reset, including blank positions where de=0.</p>
+<p>Intervals are half-open. Horizontal sync is asserted for
+<code>W+HF ≤ x &lt; W+HF+HS</code>; vertical sync for <code>H+VF ≤ y &lt; H+VF+VS</code>.
+A negative sync polarity means asserted is logic zero, inactive logic one.
+An implementation that drives 1 inside the sync interval is correct only for a
+positive-polarity mode. In our contract blank pixels are black (numeric zero),
+but their coordinates and sync metadata still travel through the pipeline.</p>
+<p>Tiny worked mode: W=8, HF=2, HS=2, HB=1 makes HT=13. H=5, VF=1, VS=1,
+VB=2 makes VT=9. On y=0, x=0..7 has de=1; 8..9 is front interval,
+10..11 is asserted horizontal sync; 12 is back interval. At x=12 the next
+position is x=0,y=1. On y=5 de is zero for the entire line; y=6 asserts vertical
+sync; y=7..8 is back interval. At x=12,y=8 the next position is x=0,y=0.
+There are 117 clocks per frame and 40 visible pixels, not 40 clocks per frame.
+This tiny schedule is an invented test mode, not a monitor timing.</p>
+<p>Two tempting bugs are stopping at x=HT rather than HT−1, and deriving vertical
+sync from x. The first adds one clock per line and changes frame rate; the second
+turns a multi-line vertical pulse into short pulses. A checksum of visible colors
+could miss both. Observe every coordinate and sync level, including frame wrap.</p>
+<h2 id="2-pixel-frequency-is-not-frame-frequency">2. Pixel frequency is not frame frequency</h2>
+<p>The counter advances every pixel clock, so line rate is f_pixel/HT and frame
+rate is f_pixel/(HT×VT). Blank intervals consume clocks even though no active
+image data is shown. Increasing W without increasing f_pixel or reducing other
+intervals decreases refresh. A faster internal system clock does not automatically
+become the pixel clock; a clocking primitive or clock-enable architecture needs a
+separate implementation and constraint plan.</p>
+<p>Selected real timing: 640×480 progressive, combined horizontal intervals 16/96/48,
+vertical 10/2/33, both syncs negative. HT=800, VT=525. At 25.175 MHz there
+are 420,000 clocks/frame, 31,468.75 lines/s and approximately 59.940476 frames/s.
+At 25.000 MHz the same counters give 59.523810 frames/s. Do not round that into
+a measured 60 Hz result. The VESA reference table and AMD release table are dated
+and mapped in SOURCES.md. The VESA document separately lists borders; here we
+fold black borders into the nonactive intervals. The legacy 640×480 entry itself
+is explicitly a reference industry timing, not a VESA-approved standard mode.</p>
+<p>Our testbench uses a synthetic 10 ns period for simulation efficiency and exact
+integer timestamps. It verifies counts and ordering, not a 25.175 MHz oscillator
+or a monitor. The real-mode parameter case verifies the full 800×525 schedule.
+Generating an actual constrained pixel clock and electrical interface remains
+separate work. No connector protocol certification follows from a digital trace.</p>
+<h2 id="3-pixels-and-metadata-are-one-transaction">3. Pixels and metadata are one transaction</h2>
+<p>A framebuffer is indexed by the coordinate of a requested pixel. A synchronous
+RAM returns the sampled word after an edge, so treating its value as if it were
+combinational shifts the image relative to coordinates. A one-pixel mistake can
+look like a border error while every byte read is individually correct.</p>
+<p>Define the edge contract before counting stages. At rising edge E, the old raw
+counter coordinate C is sampled into stage 0 together with its de, sync levels,
+address, valid and the synchronous memory-read data for that address. The raw
+counter advances after E. For LAT=1, the output register captures stage 0 at
+E+1, using the values stored after E. Thus C appears after E+1; latency from
+sampling C to its appearance is one full period. LAT=2 adds one register to each
+path, so C appears after E+2. All metadata has the same delay as the memory byte.
+LAT counts this declared edge difference, not the number of signal names in RTL.
+A consumer sampling on edges must also account for the output register’s
+clock-to-Q and setup timing; this simulation observes one time unit after edges.</p>
+<p>For LAT=1 after a reset edge R: R+1 captures coordinate (0,0), output is still
+an invalid bubble; R+2 outputs valid (0,0) while stage 0 captures (1,0).
+R+3 outputs (1,0). At a raw line wrap, output is still showing earlier positions;
+there is no reason to reset output x early. The delayed coordinate is the meaning
+of the output pixel. Add a palette lookup register and you must delay de, sync,
+address and coordinates through that extra edge too.</p>
+<p>Reset is synchronous active-high and clears all pipeline-valid bits, coordinates,
+addresses and pixel registers; syncs become inactive and de=0. The first output
+is delayed until the pipeline fills. A reset in the middle of a frame flushes
+in-flight pixels and starts raw counters at (0,0). This intentionally truncates
+that frame; it is not a glitch-free live mode switch. Memory contents are not
+reset: the loader must initialize them before valid scanout. We do not attach
+reset to every RAM bit because that can defeat dedicated-memory inference.
+Clock startup and external reset release need FP15’s domain-specific treatment.</p>
+<h2 id="4-a-sprite-is-a-coordinate-test-not-another-scanout-clock">4. A sprite is a coordinate test, not another scanout clock</h2>
+<p>Graphics can be procedural: compare x to a rectangle boundary or compute a color
+from bits of x/y. A sprite adds a small local image placed at a screen origin
+(SX,SY). Its local coordinates are dx=x−SX and dy=y−SY. It covers a pixel if
+<code>0 ≤ dx &lt; SW</code> and <code>0 ≤ dy &lt; SH</code>. Do those operations with signed values wide
+enough for negative differences. Merely declaring the destination signed does
+not fix an unsigned operand that has already changed the expression’s meaning.</p>
+<p>Our 5×3 sprite at SX=−2,SY=1 is clipped on the left. Screen (0,1) corresponds
+to local (2,0), not local (0,0). Pixels with local dx=0 or 1 are offscreen;
+we must not wrap them around to the right edge. Coverage is also gated by de:
+a sprite placed in the porch does not emit visible light. Intersecting the screen
+rectangle with the sprite rectangle is clipping. It is different from saturating
+the sprite origin to zero, which shifts the sprite’s internal pattern.</p>
+<p>We define transparent positions where <code>(dx+2×dy) mod 3 = 0</code>. Transparency means
+keep the underlying framebuffer pixel, not paint black. Opaque positions use byte
+<code>0xe0 OR (dx AND 15)</code>. This is an original procedural sprite pattern with no
+sprite ROM. For (0,1), dx=2,dy=0: opaque byte 226. For (1,1), dx=3,dy=0:
+transparent; keep the framebuffer byte. Sprite geometry uses the delayed output
+coordinate, so it composes with the byte from the same transaction. Computing
+coverage using current raw x and combining it with delayed memory is another
+latency fault. With a real synchronous sprite ROM, delay its coverage and other
+metadata along with its returned index, then apply the transparency rule.</p>
+<h2 id="5-a-framebuffer-is-a-storage-contract">5. A framebuffer is a storage contract</h2>
+<p>In this lab each active pixel is one opaque eight-bit code. Byte offset is
+<code>y×STRIDE+x</code>, with STRIDE measured in bytes and STRIDE≥W. Padding after each row
+is storage, not extra visible pixels. For W=8,H=5,STRIDE=11, row starts are
+0,11,22,33,44; the final visible byte is 51; allocation is 55 bytes. At screen
+(2,1), address=13. The loader’s image function gives
+<code>((13×37) XOR (1×19) XOR 0x5a) AND 255 = 168</code>. At sprite-transparent (1,1),
+address=12 and the underlying byte is 245. These are known asymmetric values;
+a flat image would hide an address mistake.</p>
+<p>The eight-bit code has no built-in color-space claim. One possible external
+mapping is RGB332: bits 7:5 red, 4:2 green, 1:0 blue. An indexed format instead
+uses the byte as an address into a palette; palette storage and lookup latency
+then become part of the design. RGB565 needs two bytes/pixel, commonly bits
+15:11 red, 10:5 green, 4:0 blue; which byte is at the lower address must be stated.
+RGB888 needs three bytes/pixel, XRGB8888 four with a specified unused/alpha byte.
+Packed one-bit pixels require byte address <code>base+y×stride+floor(x/8)</code> AND a
+specified within-byte bit order. Replacing x with a byte index loses seven pixels
+out of eight. Width, address units, endian order, stride and format are all
+interface terms. No format conversion is implemented by our byte scanout.</p>
+<p>An explicit dual-port RAM or inferred memory may map well to FPGA block RAM, but
+source appearance is not proof. The lab uses a clocked read, a same-clock loader
+write and extra optional data registers. LAT=2/3 adds registers after the RAM;
+it is not a claim that a particular vendor macro has that exact read mode.
+Read/write collisions during scanout are unsupported. The testbench loads memory
+while reset is held, then disables writes. The supported parameter domain is
+positive W,H,all intervals,STRIDE≥W, LAT=1..3, signed coordinates/differences
+inside 32-bit integer range and an address allocation fitting that range.
+This bounded teaching RTL uses 32-bit integer counters for clarity; size and
+resource efficiency need later synthesis work. Never infer device BRAM, Fmax or
+safe arbitrary parameters from this simulation.</p>
+<h2 id="6-memory-capacity-average-bandwidth-and-instantaneous-service">6. Memory capacity, average bandwidth and instantaneous service</h2>
+<p>640×480 at one byte/pixel is 307,200 image bytes; STRIDE=648 reserves 311,040
+bytes. Double buffering reserves 622,080 bytes for that layout. At 59.940476 Hz,
+visible image consumption is about 18.414 MB/s (decimal megabytes/s), excluding
+padding fetches and any memory-protocol overhead. If we request one visible byte
+per active clock, memory must sustain 25.175 MB/s during active runs, not merely
+the lower average. A 16-bit pixel doubles those byte rates and allocation.</p>
+<p>Our simple RTL reads mem[0] on blank clocks too, then masks pixel to black, so the
+RTL read path issues one read per clock. It does not exploit
+blanking for write arbitration or external bus savings. A production fetcher can
+skip blank reads, burst a line ahead and buffer words. Its bus bandwidth calculation
+must include burst overhead, refresh, arbitration and maximum service gaps. If
+service stops for 64 active pixel periods and the display consumes one byte each,
+a line FIFO needs at least 64 already available bytes to survive that gap, plus
+any implementation reserve. Average bandwidth alone cannot establish that bound.
+A 100 MHz ×32-bit bus has a 400 MB/s ideal peak, not guaranteed useful throughput.</p>
+<p>One framebuffer being written while scanned can tear: upper rows may come from
+an old image and lower rows from a new one. Dual-port memory solves access-port
+contention but does not make a whole-frame update atomic. Two buffers give the
+producer and display separate ownership. Finish writes, transfer a completed
+buffer identity coherently, then switch the scanout base at a chosen frame
+boundary. Do not reuse the displayed buffer until ownership has returned. Triple
+buffering can absorb different producer/display rates, at additional latency and
+memory cost; it does not create unbounded throughput.</p>
+<h2 id="7-cdc-is-still-a-protocol-problem">7. CDC is still a protocol problem</h2>
+<p>A CPU or renderer often runs on another clock. Never cross a binary framebuffer
+address, pixel bus and valid by independently synchronizing bits. An asynchronous
+FIFO can transfer a stream if sized for rate/burst bounds; a stable-data handshake
+can transfer a completed buffer descriptor. A frame-boundary swap needs both
+coherent descriptor delivery and an ownership acknowledgment. Gray counters are
+appropriate for FIFO pointers under their constraints, not a universal encoding
+for arbitrary multi-bit pixels. Resets in both domains must reestablish ownership
+and validity without exposing an uninitialized buffer. Return to FP14 for the
+metastability and implementation assumptions: digital simulation does not model
+analog metastability probabilities or prove synchronizer placement.</p>
+<p>The present lab has exactly one clock domain, constant sprite placement and no
+live framebuffer writes. CDC, arbitration, frame swap, DDR fetch and underflow
+recovery are design exercises, not secretly implemented features. A digital
+full-frame simulation cannot prove HDMI/TMDS, DisplayPort, DAC levels, signal
+integrity, physical clock accuracy or monitor lock. A rendered image would be an
+illustration, not hardware evidence; no visual companion has been accepted here.</p>
+<h2 id="recall-before-the-lab">Recall before the lab</h2>
+<p>Derive a complete tiny frame by hand. Predict the first valid output after reset,
+the address and transparency decision at a clipped edge, and the rates after
+changing only the pixel clock. In the lab, retain the first mismatch rather than
+changing expected values to fit an implementation. The independent oracle checks
+all rows, not just active colors or a final checksum. Use practice.md next;
+solutions and rubrics stay in answers.md and solutions/, outside reader imports.</p></main></body></html>

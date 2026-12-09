@@ -44,12 +44,6 @@
       "output_sha256": "ead807eea5a12b58d2f820e7017b255a076c5c176affd8965a636f3e0908f14d"
     },
     {
-      "slug": "ssrd",
-      "sections": 13,
-      "source_sha256": "da98710c254c34fcabb4d6306e1bd0120d3e0df3c49ecd2d9c4b324420c729c8",
-      "output_sha256": "e7f8aca3d8da90ba712bd4456858734b4e7e01a7ee63948471c3f42089dcf0d6"
-    },
-    {
       "slug": "stablecoins",
       "sections": 14,
       "source_sha256": "cb7c1bcfda1e0339012d82009854889565c07a18657ef5a3b82dd371d313f0a4",

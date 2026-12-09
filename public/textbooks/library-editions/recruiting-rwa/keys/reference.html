@@ -1,0 +1,122 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quarry reference Python (solution) · RWA-1</title><link rel="stylesheet" href="/textbooks/library-editions/recruiting-rwa/assets/edition.css"><link rel="stylesheet" href="/textbooks/public-edition.css"></head><body data-root="../"><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><a class="skip" href="#main">Skip to reading</a><header class="mast"><a class="brand" href="/textbooks/recruiting-rwa">RAHIL BHAVAN RESEARCH</a><span class="edition">RWA / TOKENIZATION<br>PRIVATE LEARNING EDITION · RWA-1</span><nav class="toplinks" aria-label="Global"><a href="/textbooks/recruiting-rwa">Start</a><a href="/textbooks/library-editions/recruiting-rwa/glossary.html">Glossary</a><a href="/textbooks/library-editions/recruiting-rwa/exams/blueprint.html">Practice</a><a href="/textbooks/library-editions/recruiting-rwa/research/source-ledger.html">Sources</a></nav></header><div class="layout"><aside class="rail"><details><summary>Contents</summary><nav aria-label="Book contents"><a href="/textbooks/recruiting-rwa">Start &amp; routes</a><a href="/textbooks/library-editions/recruiting-rwa/diagnostic.html">Diagnostic · 35 min</a><a href="/textbooks/library-editions/recruiting-rwa/book/01-claims.html">01  Claims</a><a href="/textbooks/library-editions/recruiting-rwa/book/02-perimeter.html">02  Legal perimeter</a><a href="/textbooks/library-editions/recruiting-rwa/book/03-lifecycle.html">03  Lifecycle</a><a href="/textbooks/library-editions/recruiting-rwa/book/04-nav.html">04  NAV and fees</a><a href="/textbooks/library-editions/recruiting-rwa/book/05-yield-risk.html">05  Yield and risk</a><a href="/textbooks/library-editions/recruiting-rwa/book/06-credit.html">06  Credit servicing</a><a href="/textbooks/library-editions/recruiting-rwa/book/07-interfaces.html">07  Token interfaces</a><a href="/textbooks/library-editions/recruiting-rwa/book/08-vaults.html">08  Vaults and queues</a><a href="/textbooks/library-editions/recruiting-rwa/book/09-settlement.html">09  Settlement</a><a href="/textbooks/library-editions/recruiting-rwa/book/10-operations.html">10  Reconciliation</a><a href="/textbooks/library-editions/recruiting-rwa/book/11-product.html">11  Product and economics</a><a href="/textbooks/library-editions/recruiting-rwa/book/12-defense.html">12  Diligence and defense</a><a href="/textbooks/library-editions/recruiting-rwa/exams/exam-a.html">Exam A · 110 min</a><a href="/textbooks/library-editions/recruiting-rwa/exams/exam-b.html">Exam B · 110 min</a><a href="/textbooks/library-editions/recruiting-rwa/cases/work-sample.html">Quarry work sample</a><a>Provenance &amp; checks</a><a href="/textbooks/library-editions/recruiting-rwa/solutions.html">Solutions · spoilers</a></nav><small>Read → attempt → feedback → changed case.<br>Learner readiness: unknown.</small></details></aside><main class="main" id="main" tabindex="-1"><div class="breadcrumbs"><a href="/textbooks/recruiting-rwa">RWA-1</a> / Solutions</div><div class="warning"><b>Solution content — exposure begins here.</b> Keep the original attempt and actual help. This page is excluded from heading search.</div><article data-source="keys/reference.py" data-source-sha256="429770a9abee18949d31df4bc9430a0b4e9b6317a98a3b7c4a6c687f1f3eb694"><h1>Quarry reference Python (solution)</h1><pre tabindex="0" aria-label="Complete source code"><code>"""QF1 offline reference. Models stated fixtures, not a production chain indexer.
+
+Public boundary: python3 keys/reference.py cases/quarry.json
+Pure reconciliation logic after JSON/shape validation; Decimal for money.
+"""
+import json
+import sys
+from collections import Counter
+from decimal import Decimal, ROUND_HALF_EVEN
+
+
+def dollars(value):
+    return str(value.quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN))
+
+
+def active_events(data):
+    active, removed = {}, set()
+    scope = data["scope"]
+    for event in data["events"]:
+        if event["chain"] != scope["chain"] or event["contract"] != scope["contract"]:
+            continue
+        identity = tuple(event[k] for k in ("chain", "contract", "block", "tx", "log"))
+        if event["removed"]:
+            removed.add(identity)
+            active.pop(identity, None)
+        elif event["success"] and identity not in removed:
+            active[identity] = event
+    return list(active.values())
+
+
+def reconcile(data):
+    opening, perf, close = data["opening"], data["performance"], data["closing"]
+    pre = (Decimal(opening["net_assets"]) + Decimal(perf["interest"])
+           + Decimal(perf["mark_change"]) - Decimal(perf["fee_expense"]))
+    dealing_nav = pre / opening["supply"]
+    accepted = sum((Decimal(s["cash"]) for s in data["subscriptions"]
+                    if s["status"] == "accepted"), Decimal(0))
+    issued = accepted / dealing_nav
+    if issued != issued.to_integral_value():
+        raise ValueError("case contract requires whole-share accepted issuance")
+    canceled = sum(r["shares"] for r in data["redemptions"]
+                   if r["status"] in ("canceled_unpaid", "paid"))
+    expected_supply = opening["supply"] + int(issued) - canceled
+    bridge_net = pre + accepted - canceled * dealing_nav
+    bank_cash = Decimal(close["bank_cash"])
+    net_assets = (Decimal(close["portfolio_clean"]) + Decimal(close["interest_receivable"])
+                  + bank_cash - Decimal(close["fee_payable"])
+                  - Decimal(close["refundable_subscription"])
+                  - Decimal(close["redemption_payable"]))
+    bank_from_journal = Decimal(opening["cash"]) + sum(
+        (Decimal(j["cash"]) for j in data["bank_journal"]), Decimal(0))
+    balances = dict(opening["balances"])
+    supply = opening["supply"]
+    mint_requests = Counter()
+    for event in active_events(data):
+        amount = event["shares"]
+        if event["kind"] == "MINT":
+            supply += amount
+            balances[event["to"]] = balances.get(event["to"], 0) + amount
+            mint_requests[event["ref"]] += 1
+        elif event["kind"] == "BURN":
+            supply -= amount
+            balances[event["from"]] = balances.get(event["from"], 0) - amount
+        else:
+            balances[event["from"]] = balances.get(event["from"], 0) - amount
+            balances[event["to"]] = balances.get(event["to"], 0) + amount
+    available = max(Decimal(0), bank_cash - Decimal(close["refundable_subscription"])
+                    - Decimal(close["buffer"]))
+    due = sum((r["shares"] * dealing_nav for r in data["redemptions"]
+               if r["status"] == "canceled_unpaid" and r["due_today"]), Decimal(0))
+    return {
+        "net_assets": dollars(net_assets),
+        "nav_per_share": str((net_assets / expected_supply).quantize(
+            Decimal("0.000001"), rounding=ROUND_HALF_EVEN)),
+        "expected_supply": expected_supply,
+        "chain_supply": supply,
+        "supply_break": supply - expected_supply,
+        "chain_balances": balances,
+        "duplicate_business_requests": sorted(k for k, count in mint_requests.items() if count &gt; 1),
+        "bank_cash": dollars(bank_cash),
+        "bank_ledger_difference": dollars(bank_cash - bank_from_journal),
+        "finance_bridge_difference": dollars(net_assets - bridge_net),
+        "available_cash": dollars(available),
+        "redemption_due": dollars(due),
+        "cash_gap": dollars(max(Decimal(0), due - available)),
+    }
+
+
+def load_fixture(path):
+    """Validate the small trusted-fixture boundary, not arbitrary user programs."""
+    with open(path, encoding="utf-8") as source:
+        data = json.load(source)
+    for field in ("opening", "performance", "subscriptions", "redemptions", "closing",
+                  "bank_journal", "events", "scope", "register_balances"):
+        if field not in data:
+            raise ValueError(f"missing fixture field: {field}")
+    if data["opening"]["supply"] &lt;= 0:
+        raise ValueError("positive opening supply required")
+    for event in data["events"]:
+        if event["kind"] not in {"MINT", "BURN", "TRANSFER"}:
+            raise ValueError("unsupported event kind")
+        if type(event["shares"]) is not int or event["shares"] &lt; 0:
+            raise ValueError("event shares must be a nonnegative integer")
+    return data
+
+
+def main():
+    if len(sys.argv) != 2:
+        print("usage: python3 reference.py FIXTURE.json", file=sys.stderr)
+        return 2
+    try:
+        print(json.dumps(reconcile(load_fixture(sys.argv[1])), sort_keys=True))
+    except (ValueError, KeyError, TypeError, ArithmeticError, OSError) as error:
+        print(f"fixture error: {error}", file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+</code></pre></article><p class="source-note">Canonical source: keys/reference.py<br>SHA-256 429770a9abee18949d31df4bc9430a0b4e9b6317a98a3b7c4a6c687f1f3eb694<br><a download="">Download original source</a> · <a>Provenance and review limits</a></p><footer class="footer">RWA-1 · Offline study. Learner readiness unknown. Personal design approval pending.</footer></main></div>
+</body></html>

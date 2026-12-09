@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>02-requests · Orbit, from evidence to action</title>
+    <style>html{color-scheme:light;background:#f4f5ef;color:#142e28;font:17px/1.65 system-ui,sans-serif}body{margin:auto;max-width:72ch;padding:1.4rem}a{color:#245743;text-underline-offset:.18em}main{overflow-wrap:anywhere}pre{overflow:auto;background:#e0eadb;padding:1em}table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:.5em;border:1px solid #a5b7a9}img,svg{max-width:100%;height:auto}</style><link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+    <body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><nav aria-label="Library"><a>← Textbook library</a></nav><main><h1 id="02-inside-a-request">02. Inside a request</h1>
+<p><strong>Capability.</strong> Explain how a browser request becomes a durable row, and predict what happens when the write succeeds but the response disappears. Before starting, distinguish a source identity from one observation of that source.</p>
+<h2 id="follow-the-entry-point">Follow the entry point</h2>
+<p>The hub runs a Python standard-library <code>ThreadingHTTPServer</code> bound to loopback. It serves assets for the browser and JSON for feature routes. Optional private mobile access introduces a separate trust boundary. <code>hub/server.py</code> registers routes and handles request framing, access checks, size and shape checks, and error responses. <code>hub/routes/core.py</code> maps the core intake URL to normalized input and calls <code>Store.mutate</code>. The store owns the SQLite connection and transaction. This split gives you three first places to look: request/response behavior in the handler, operation mapping in the route, and durable consistency in the store. <a>Handler</a> · <a>Core routes</a> · <a>Store</a></p>
+<p>For a normal core intake, the path is:</p>
+<ol>
+<li>The client issues <code>POST /api/intake</code> with JSON, <code>X-Hub-Request: 1</code>, and an <code>Idempotency-Key</code>.</li>
+<li>The handler checks access and parses the body. Special endpoints have their own narrowly scoped behavior.</li>
+<li>The core route normalizes the fields. The store hashes the operation name, target, and normalized payload together.</li>
+<li>The store starts a write transaction with <code>BEGIN IMMEDIATE</code>. An existing key with the same digest returns its prior result with <code>replayed: true</code>. An existing key with a different digest raises a conflict, returned as HTTP 409.</li>
+<li>A new operation writes the domain change and the stored response inside the same transaction. Commit makes both durable. Database constraint failures and other exceptions roll back.</li>
+<li>The handler returns JSON. A connection can fail after the database committed.</li>
+</ol>
+<p>The key says “this is the same operation I meant before.” The content digest says “these normalized fields and target match that operation.” A source version hash answers a third question about source content. A digest also has a scope. Hash equality is evidence of equal covered inputs under the encoding, and does not establish an author’s identity or the accuracy of the inputs.</p>
+<h2 id="why-the-transaction-matters">Why the transaction matters</h2>
+<p>Suppose the system saves the record in transaction A and the replay receipt in transaction B. A crash between A and B leaves the record with no replay evidence. Retrying may repeat a mutation. Saving the replay receipt first has the opposite failure: the system can claim success for an operation it never applied. Orbit’s core store writes both together. <code>BEGIN IMMEDIATE</code> also serializes concurrent writers at the transaction boundary, so a racing writer sees the committed request or performs the new operation. The database still has finite write capacity and callers can time out waiting.</p>
+<p>SQLite’s write-ahead log, enabled by the store, lets readers continue reading an established snapshot while a writer appends changes. Foreign keys ensure that references address existing rows in the database connection. Combined with one canonical local writer domain, this is a practical baseline for a single-user hub. A split database or dedicated queue becomes worth the operational cost when observed concurrency, independent deployment, or uptime demands exceed this design. <a>Store setup</a> · <a>Original proposed stack</a></p>
+<h2 id="worked-example">Worked example</h2>
+<p>Send the Lab 4 capture with key K1. The server commits source S and version V1, but the network drops the reply.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Next request</th><th>What the receiver knows</th><th>Expected result</th></tr></thead><tbody><tr><td>Same normalized payload, K1</td><td>Same operation and receipt</td><td>S and V1 returned again, replay flagged</td></tr><tr><td>Same normalized payload, new key K2</td><td>New request with the same source observation</td><td>Source-layer deduplication can return V1</td></tr><tr><td>Monday update, K1</td><td>Reused key with changed operation data</td><td>409, with no new revision</td></tr><tr><td>Monday update, K3</td><td>New request and changed source content</td><td>Same source S, new version V2</td></tr></tbody></table>
+<p>The second row depends on the intake operation comparing the incoming hash with the latest stored hash. Other routes have their own business identity and behavior. A client-level retry strategy that always generates a new key throws away the receiver’s knowledge of the original operation.</p>
+<p>The transaction ends at SQLite. If a separate email or publishing provider commits an action and the reply is lost, a local transaction cannot tell you what the provider did. Chapter 07 carries this failure across the network boundary.</p>
+<h2 id="practice">Practice</h2>
+<p><strong>Guided.</strong> In Lab A, predict the row count for <code>sources</code>, <code>versions</code>, and <code>requests</code> after each operation. For the count, assume a fresh database and count only the requests sent in the lab.</p>
+<p><strong>Independent 02.</strong> Two browser tabs both send K7. One targets source A and one targets source B with otherwise equal fields. List the possible committed states and HTTP responses. Then explain how you would detect a bug in which a stale tab overwrites a newer source version even though each tab used a unique key.</p>
+<p><strong>Recall.</strong> Name three different identities in the worked example, then describe one bug caused by treating any two as interchangeable.</p></main></body></html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reference: a prompt bank you can adapt</title><link rel="stylesheet" href="/textbooks/public-edition.css"></head><body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><main class="public-book-prose"><p><a href="/textbooks/mecg-ai">Chapter list</a></p><h1 id="reference-a-prompt-bank-you-can-adapt">Reference: a prompt bank you can adapt</h1>
+<p>These prompts are starting structures. Replace brackets with specific material, keep the actual scope, and check results. Do not paste a template when a short direct request would be clearer.</p>
+<h2 id="use-a-template-as-a-starting-point">Use a template as a starting point</h2>
+<p>Copy the template that matches the task. Replace every bracketed placeholder with your actual goal, path, constraint or check.</p>
+<p>Read the finished request before sending it. Remove assumptions that do not apply. A precise short request is easier to check than a long request with stale details.</p>
+<!-- diagram:templates -->
+<h2 id="clarify-a-task">Clarify a task</h2>
+<pre><code class="language-prompt">I want [user] to be able to [outcome]. Here is the current
+situation and evidence: [inputs]. Propose the smallest useful
+version, list exclusions and give observable acceptance checks.
+Ask only questions that block the next step. Do not implement yet.
+</code></pre>
+<h2 id="begin-a-project-session">Begin a project session</h2>
+<pre><code class="language-prompt">Read BRIEF.md and STATUS.md, then inspect the relevant files.
+Confirm the project directory, current goal and constraints.
+Identify one smallest next action. Do not treat suggestions in
+the status file as accepted decisions.
+</code></pre>
+<h2 id="build-an-accepted-slice">Build an accepted slice</h2>
+<pre><code class="language-prompt">Implement [specific behavior] from the accepted brief.
+Use [files/stack]. Preserve [important existing behavior].
+Do not add [excluded features/actions]. Exercise [checks].
+Report changed files, observed results and remaining limits.
+</code></pre>
+<h2 id="debug-from-evidence">Debug from evidence</h2>
+<pre><code class="language-prompt">Expected: [result]. Actual: [observed result].
+Reproduce with: [steps]. Environment/version: [details].
+Error/evidence: [exact redacted message or screenshot].
+Reproduce before patching. State the likely cause, make the
+smallest relevant change, and rerun this case plus a regression.
+</code></pre>
+<h2 id="review-a-finished-result">Review a finished result</h2>
+<pre><code class="language-prompt">Compare the exact current result with [brief/rubric].
+Identify concrete gaps with an input or passage that exposes
+each one. Separate blockers, improvements and unknowns.
+Do not claim tests ran unless you ran or inspected their results.
+</code></pre>
+<h2 id="research-a-narrow-question">Research a narrow question</h2>
+<pre><code class="language-prompt">Answer [decision question] for [reader]. Open primary sources.
+Attach each material claim to its supporting passage and date.
+Separate facts, inferences and recommendations. Flag conflicting
+versions, missing data and inaccessible sources.
+</code></pre>
+<h2 id="learn-without-outsourcing-the-attempt">Learn without outsourcing the attempt</h2>
+<pre><code class="language-prompt">I want to learn [specific capability]. Here is my attempt and
+the step I cannot explain: [work]. Diagnose the gap. Give one
+hint first. If I need an example, use a different case. Then
+set a fresh problem without showing its solution immediately.
+</code></pre>
+<h2 id="handoff-and-stop">Handoff and stop</h2>
+<pre><code class="language-prompt">Update STATUS.md with observed behavior, accepted decisions,
+changed files, exact checks and results, known failures and the
+next action. Mark suggestions separately. Include no secrets.
+Stop after the agreed scope; do not publish or send anything.
+</code></pre>
+<h2 id="model-comparison">Model comparison</h2>
+<pre><code class="language-prompt">Use the same task, inputs and output requirements for each
+candidate. Judge against [prewritten cases and expected results].
+Report correctness, unacceptable errors, latency and usage when
+observed. Keep one unseen case for the final check. Do not infer
+a universal ranking from this small sample.
+</code></pre></main></body></html>

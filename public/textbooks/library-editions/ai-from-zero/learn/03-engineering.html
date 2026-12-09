@@ -1,0 +1,238 @@
+<!DOCTYPE html><!-- design-owner: Ignition 1.1.0 because Rahil explicitly approved the guide-only navy/blue/orange identity (docs/guides/ai-from-zero/design-system). --><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reliable software and agent teams · AI from zero</title>
+<meta name="description" content="Specifications, debugging, tests, transactions and review.">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Reliable software and agent teams">
+<meta property="og:description" content="Specifications, debugging, tests, transactions and review.">
+<meta property="og:url" content="https://ai-from-zero-rahil.rbhavanzim.chatgpt.site/learn/03-engineering.html">
+<meta name="theme-color" content="#070B24">
+<link rel="icon" href="/textbooks/library-editions/ai-from-zero/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/textbooks/library-editions/ai-from-zero/assets/Archivo-VF.ttf" as="font" type="font/ttf" crossorigin="">
+<link rel="stylesheet" href="/textbooks/library-editions/ai-from-zero/assets/site.css">
+
+
+<link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+<body class="page-lesson" data-page-id="03-engineering"><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav>
+<a class="skip" href="#article">Skip to the lesson</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a class="nav-optional" href="/textbooks/ai-from-zero#curriculum">Course</a>
+      <a class="nav-optional" href="/textbooks/library-editions/ai-from-zero/resources/operator-card.html">Operator card</a>
+      <a class="contents-link" href="#lesson-contents">Contents</a>
+      <button class="tool-button contents-button" type="button" data-open-contents="" hidden="" aria-haspopup="dialog">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
+        <span>Contents</span>
+      </button>
+      <button class="tool-button" type="button" data-open-search="" hidden="" aria-haspopup="dialog" aria-keyshortcuts="/">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg>
+        <span class="tool-label">Search</span><kbd aria-hidden="true">/</kbd>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <header class="lesson-head">
+    <div class="lesson-head-art" aria-hidden="true"><img src="/textbooks/library-editions/ai-from-zero/assets/blue-fold.webp" width="1536" height="1024" alt="" decoding="async"></div>
+    <div class="wrap">
+      <p class="kicker">03 / Build software you can trust</p>
+      <h1 id="lesson-title">Reliable software and agent teams</h1>
+      <p class="lesson-dek">Specifications, debugging, tests, transactions and review.</p>
+      <p class="lesson-state" id="lesson-state"></p>
+    </div>
+  </header>
+
+  <div class="lesson-body">
+    <div class="wrap lesson-layout">
+      <div class="rail course-rail">
+<nav class="course-nav" aria-label="Course lessons"><div class="nav-group"><h3>01 / Make your first change</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/01-foundations.html" data-lesson-id="01-foundations">Your first working change</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/00-programming-bridge.html" data-lesson-id="00-programming-bridge">The programming bridge</a></li></ul></div><div class="nav-group"><h3>02 / Give agents useful context</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/02-workspace.html" data-lesson-id="02-workspace">Context, folders and skills</a></li></ul></div><div class="nav-group"><h3>03 / Build software you can trust</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/03-engineering.html" data-lesson-id="03-engineering" aria-current="page">Reliable software and agent teams</a></li></ul></div><div class="nav-group"><h3>04 / Understand and build AI systems</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html" data-lesson-id="07-learning-foundations">How a model learns</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/12-optimizer-and-probability.html" data-lesson-id="12-optimizer-and-probability">Optimizers and probability</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/13-generalization-workshop.html" data-lesson-id="13-generalization-workshop">The generalization workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/10-language-models-and-adaptation.html" data-lesson-id="10-language-models-and-adaptation">Language models and adaptation</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/04-ai-systems.html" data-lesson-id="04-ai-systems">Build an AI system you can evaluate</a></li></ul></div><div class="nav-group"><h3>05 / Investigate the mechanism</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/papers/attention.html" data-lesson-id="attention">Attention</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/lora.html" data-lesson-id="lora">LoRA</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/dpo.html" data-lesson-id="dpo">Direct Preference Optimization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/rag.html" data-lesson-id="rag">Original RAG</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html" data-lesson-id="08-research-practice">From paper to experiment</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/research-case.html" data-lesson-id="research-case">A completed mechanism study</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/05-performance.html" data-lesson-id="05-performance">Model and performance specialization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/14-vision-workshop.html" data-lesson-id="14-vision-workshop">The vision workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/09-specialization-and-assessment.html" data-lesson-id="09-specialization-and-assessment">Choose a depth</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/11-audio-rl-and-interpretability.html" data-lesson-id="11-audio-rl-and-interpretability">Audio, decisions and interventions</a></li></ul></div><div class="nav-group"><h3>06 / Put your chosen branch into practice</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/17-tested-agent-boundaries.html" data-lesson-id="17-tested-agent-boundaries">Test coding-agent boundaries</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/18-datasets-labels-and-graders.html" data-lesson-id="18-datasets-labels-and-graders">Construct datasets and labels</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/16-real-model-evaluation.html" data-lesson-id="16-real-model-evaluation">Evaluate a real model</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/15-tensors-autodiff-and-decoder.html" data-lesson-id="15-tensors-autodiff-and-decoder">Train a tiny decoder</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/19-operate-and-recover.html" data-lesson-id="19-operate-and-recover">Operate and recover a local service</a></li></ul></div><div class="nav-group"><h3>07 / Prove independence</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/06-mastery.html" data-lesson-id="06-mastery">Independent work and the capstone</a></li></ul></div></nav>
+      </div>
+
+      <div class="lesson-main">
+        <article class="prose" id="article" tabindex="-1" aria-labelledby="lesson-title">
+<p>Prerequisite: chapter 2's filter exercise, an inspected diff and a working checkpoint. Your next task is to own the behavior of a growing program, including what happens when a confident agent is wrong.</p>
+<h2 id="specify-a-small-vertical-slice">Specify a small vertical slice</h2>
+<p>A vertical slice delivers one behavior through the layers it needs. “Add a database” describes an implementation. “Import the same file twice without counting responses twice, then preserve the result after restart” describes observable behavior.</p>
+<p>For persistent survey import, settle these decisions before choosing a library:</p>
+<ul>
+<li>Identity: the supplied response ID identifies one response across imports.</li>
+<li>Same ID and same normalized content: do not create another response.</li>
+<li>Same ID and different content: reject the import with an explained conflict.</li>
+<li>Invalid file: reject the whole import, preserving prior stored data.</li>
+<li>Restart: a new process reads the previously committed responses.</li>
+</ul>
+<p>SQLite is a suitable learning option because it gives you transactions in a local file. Study the <a href="https://docs.python.org/3/library/sqlite3.html#transaction-control">official transaction guidance</a> for your Python version rather than assuming default behavior. A unique constraint helps enforce identity, but you still need the intended conflict policy and transaction boundary.</p>
+<p>First run the <a href="/textbooks/library-editions/ai-from-zero/resources/labs.html#atomic-storage">worked transaction lesson</a> and explain its SQL and rollback result. Then ask the agent to propose the storage interface and acceptance examples before implementation. Keep normalization in one place. An importer should not secretly reinterpret invalid values to make a report look complete. Then implement the smallest slice, run it, inspect stored state and restart the process.</p>
+<p><strong>Lab:</strong> import the original fixture, import it again, restart, and inspect the stored count. It should remain three. Next import a file containing one valid new ID followed by a conflicting A2. Under the whole-file rejection policy, neither row is committed. Write the expected result before running. This feature is an exercise to build; the starter has no persistent database.</p>
+<h3 id="follow-one-import-across-the-transaction-boundary">Follow one import across the transaction boundary</h3>
+<p>Use this as an expected integration trace for the feature you build, not a claim that these commands already exist in the starter. Choose and document your importer interface before running it. The <a href="/textbooks/library-editions/ai-from-zero/resources/labs.html#atomic-storage">storage lab</a> exercises the database mechanism separately.</p>
+<ol>
+<li>CSV boundary parses and normalizes all rows. Invalid score or missing column fails before any stored response changes.</li>
+<li>Storage begins one transaction for the import. With A1/5, A2/3 and A3/4 already committed, it encounters new A4/2 and inserts it <em>within the uncommitted transaction</em>.</li>
+<li>The next row is A2/1. Storage reads existing A2/3 and raises a conflict. The transaction rolls back, including A4. The CLI reports failure; it must not print a success summary.</li>
+<li>Close the connection and start a new process reading the same resolved database path. Expected IDs remain A1, A2, A3. Checking only the old in-memory dictionary would miss a partial commit.</li>
+<li>Correct the new file to A4/2 and identical A2/3. Retry: commit A4 once. Retry that same corrected file again: still four IDs. Restart: still four.</li>
+</ol>
+<p>A rejecting integration check snapshots the stored <code>(ID, topic, score)</code> rows before step 2 and compares the entire snapshot after the failure and restart. It also checks the CLI's nonzero status and absence of success output. A count-only check could miss replacing A2 while deleting another row. Deliberately commit each row in a disposable implementation: the check must now fail because A4 survives. Restore the single-transaction boundary and rerun it. This ties the check to the required failure, rather than merely asserting that SQL ran.</p>
+<p>A timeout after commit is a different failure: the caller may not know whether the import happened. Reopen and query stable IDs before retrying; identical-content retry should be harmless under this contract. Never assume “no response” means “no write.”</p>
+<p>For lock contention, open two connections to one <em>scratch</em> database with a short explicit timeout. Let connection A hold <code>BEGIN IMMEDIATE</code>; have B attempt a write while A holds it. Expected B behavior is a lock/busy failure after its timeout, with no partial B import. Roll back A, close both connections and retry B once against inspected state. Record actual exception wording and final rows. Separate worktrees would not prevent this shared-file contention. Do not add an unbounded retry loop or treat lock failure as a conflicting response ID.</p>
+<h2 id="debug-by-eliminating-explanations">Debug by eliminating explanations</h2>
+<p>When something breaks, record expected behavior, observed behavior, exact input and environment. Reduce the case until a small reproduction still fails. Then propose competing explanations and an experiment that distinguishes them.</p>
+<p>Suppose a report says four responses rather than three. Possible causes include counting raw rows, failing to normalize IDs, querying the wrong database or reading a different fixture. A test using one ID repeated twice distinguishes raw-row counting from distinct-ID behavior. Printing a resolved path distinguishes the wrong-file hypothesis. Randomly editing counting code before checking the input can produce a patch for a bug you did not have.</p>
+<p>Use this debugging brief:</p>
+<pre><code class="language-text">Expected: repeated identical IDs count once. Observed: two rows count twice.
+Reproduction: include exact command and the two-row file.
+Inspect without editing first. Identify the narrowest likely cause and an
+experiment that could refute it. Add a regression check that fails on the
+current behavior, make the smallest repair, and preserve existing checks.
+</code></pre>
+<p>Read the traceback from the failure location to the callers. Distinguish an environment problem from an application error. A missing package does not justify rewriting the algorithm. A timeout does not establish whether a write happened. Inspect durable state before retrying.</p>
+<p><strong>Agent off:</strong> explain why a proposed experiment can distinguish two hypotheses. If you cannot, make the example smaller.</p>
+<h2 id="verify-the-checker">Verify the checker</h2>
+<p>A useful test connects an independently chosen input to expected behavior. A test that calculates its expected answer by calling the function under test cannot independently verify that answer. A mocked database test cannot establish real restart persistence.</p>
+<p>Use several layers where each earns its cost:</p>
+<ul>
+<li>Function checks cover normalization and arithmetic on tiny examples.</li>
+<li>Integration checks exercise a real temporary database and transaction.</li>
+<li>CLI checks execute the program and inspect JSON, errors and exit status.</li>
+<li>A later browser check uses the app as a person would, including keyboard operation and visible failure states.</li>
+</ul>
+<p>Do not duplicate every internal line in a test. Prioritize observable requirements and likely failures. Preserve original acceptance criteria while fixing the code. If a test is wrong, revise it openly with evidence from the requirement; never silently change the expected answer to fit the implementation.</p>
+<p><strong>Failure exercise:</strong> in a disposable branch, change <code>responses</code> to count rows. The original fixture should fail. If the suite passes, identify its missing assertion. Then introduce a false-positive test that checks only that a number is nonnegative. Explain why it is insufficient. Restore a meaningful assertion and demonstrate failure before repair.</p>
+<p>For nondeterministic AI behavior later, one pass proves much less. Repeat trials and inspect failure categories. For this deterministic CLI, a changed-input case guards against hardcoding. Different systems need different evidence.</p>
+<h2 id="design-interfaces-you-can-explain">Design interfaces you can explain</h2>
+<p>Separate importing, storing, querying and displaying when they change for different reasons. Keep input parsing at boundaries. Let a core function receive validated values and return a result; do not make it discover global state, read accounts and print UI text as hidden side effects.</p>
+<p>Before extracting a module, ask what decision it hides. A storage interface can hide SQL and transactions. A wrapper that merely renames another function may add navigation cost without hiding complexity. Compare designs using the actual next change: would adding a topic filter require touching unrelated parsing or UI code?</p>
+<p>Study data structures, errors, resource lifetimes and dependencies as engineering choices. For each new dependency, ask what problem it solves, what its maintained documentation requires, what it adds to installation and whether a smaller solution meets the scope. Agent-generated abstractions deserve the same scrutiny as human-written ones.</p>
+<p>For a browser extension to the project, define the API request and response first. Specify loading, empty, invalid-input and failure states. Use semantic labels and keyboard-accessible controls. Validate on the server even when the browser also validates. The guide's CLI fixture is not proof of a future browser interface.</p>
+<h2 id="review-a-change-against-the-task">Review a change against the task</h2>
+<p>Review the diff and the relevant callers. Ask: does this satisfy the original behavior, what can break, is a boundary missing, and can the next person understand it? Prioritize concrete failures over stylistic preferences.</p>
+<p>A useful finding names a trigger, observed or predicted failure, supporting location and a way to reproduce it. “Could be more robust” is not enough. Independently test consequential findings. A reviewer can miss a bug or propose an incorrect fix.</p>
+<p>Keep a short ledger: finding, evidence, disposition and check. Resolve a small finding directly. For a broader concern, pause implementation long enough to inspect the behavior rather than accumulating speculative refactors. Keep acceptance criteria stable and report unresolved risk.</p>
+<h2 id="coordinate-agents-when-the-work-separates">Coordinate agents when the work separates</h2>
+<p>One worker owns the task and integrates results. Begin by delegating read-only exploration or review. Give a child the question, relevant evidence, allowed scope, output format and stop condition. Do not assume it sees the parent's history.</p>
+<p>Good split: one worker investigates storage semantics while another reviews the CLI contract. Poor split: two workers independently rewrite the importer and its tests in the same directory. Git worktrees provide separate working directories and branches, but do not isolate shared databases, ports, external accounts or other machine resources. <a href="https://git-scm.com/docs/git-worktree">Git worktrees</a>.</p>
+<p>For a standalone Git practice drill in your disposable repository, create a second branch/working directory:</p>
+<pre><code class="language-bash">git worktree add ../practice-worker-b -b lesson/worker-b
+git worktree list
+git -C ../practice-worker-b status --short
+</code></pre>
+<p>Inspect the path and branch. A branch normally cannot be checked out in two worktrees simultaneously. After retaining/committing intended work and confirming the extra worktree is clean, <code>git worktree remove ../practice-worker-b</code> removes that working directory. Do not force removal or delete a shared parent directory. For T3-owned delegated work, use its worktree control instead of creating a child checkout in the shell; verify its binding on the actual build.</p>
+<p>Before concurrent edits, assign file or interface ownership, agree on the shared schema and establish integration order. On a conflict, understand both intended behaviors, resolve the source, then rerun checks on the integrated result. Separate green branches do not establish a green integration.</p>
+<h3 id="resolve-a-real-semantic-merge-conflict">Resolve a real semantic merge conflict</h3>
+<p>In two disposable branches from the same filter baseline, worker A changes:</p>
+<pre><code class="language-python">selected = [r for r in normalized if r.topic == topic]
+</code></pre>
+<p>Worker B changes the same line for the absent-filter contract:</p>
+<pre><code class="language-python">selected = normalized if topic is None else []
+</code></pre>
+<p>These fragments illustrate the intended data shape; adapt them to your implementation. Both edits can have a passing narrow test: A tests <code>study</code>; B tests no filter. A merge may present conflict markers around the line. Read both intents and the spec before resolving them to:</p>
+<pre><code class="language-python">selected = normalized if topic is None else [r for r in normalized if r.topic == topic]
+</code></pre>
+<p>Keep full-file validation before this selection. Delete conflict markers only after choosing the combined behavior. Run checks on the merged version: no filter returns three unique responses; <code>study</code> returns two with mean 4.5; absent topic returns zero and null mean; invalid unselected rows still fail. These are independently calculated expectations from the original fixture, not outputs copied from either branch. Accepting only A's line is rejected by the no-filter case; accepting only B's line is rejected by the study case. A textual conflict resolution is complete only when the integrated behavior passes.</p>
+<p>For the Git drill, inspect <code>git status</code> during a conflicted merge, edit the named file, inspect its diff, run the checks, stage that resolved file and finish with <code>git merge --continue</code>. <code>git merge --abort</code> returns an in-progress merge toward its pre-merge state; begin with clean committed work so recovery is understandable. Preserve useful worker commits and record which behavior each contributed. Even an automatic merge without markers needs these combined checks: Git merges text, not requirements.</p>
+<p>Use native Claude subagents according to the supported host. Claude documents subagents as specialized workers with configurable instructions, tools and context. T3 delegation is a separate workbench mechanism whose provider and isolation availability must be checked in that build. <a href="https://code.claude.com/docs/en/sub-agents">Claude subagents</a>.</p>
+<p><strong>Lab:</strong> compare one worker delivering a filter feature with two bounded workers delivering independent documentation and implementation work. Freeze the brief and checks. Record elapsed time, model usage when available, errors and your reconciliation effort. If the team performs worse, keep the result. Agent count is not a proficiency score.</p>
+<h2 id="use-a-council-to-expose-disagreement">Use a council to expose disagreement</h2>
+<p>A council is a review pattern, not a built-in guarantee of quality. Give independent reviewers the same artifact version, requirements, raw evidence and unknowns. Do not show one reviewer's conclusion to another during the first pass. Ask for evidence, objections and missing proof.</p>
+<p>Adjudicate each finding against behavior or source evidence. Retain substantiated dissent. If reviewers disagree about whether a conflicting import partially commits, run that exact case. Three opinions do not replace the transaction experiment. Use a council when the stakes or competing proposals justify the time and cost. A single well-scoped reviewer is often enough for a small change.</p>
+<h2 id="release-and-recover">Release and recover</h2>
+<p>Run the intended checks against the exact version you will hand off. Test setup from a clean copy, not an environment containing forgotten dependencies. Keep the README's command and actual command aligned. Tag a known local release, document a rollback and exercise it before using live data.</p>
+<h3 id="work-a-disposable-release-and-rollback-drill">Work a disposable release and rollback drill</h3>
+<p>Use only fictional data in the disposable starter Git repository created in chapter 1. Its root contains app.py, data/ and tests/. Commit intended code first; the following runs its checks from the cloned repository root. An annotated tag names the exact checked code; cloning it tests that forgotten local files are unnecessary.</p>
+<pre><code class="language-bash">git status --short
+git tag -a lesson-v1 -m "Checked fictional import release"
+git clone --branch lesson-v1 --single-branch . ../lesson-release-check
+cd ../lesson-release-check
+python -m unittest discover -s tests -v
+</code></pre>
+<p>Begin with a clean status and inspect the test result. A tag clone is detached; create a branch before developing. This checks the supplied starter, not your persistent extension; replace/add your documented persistence checks when that extension exists.</p>
+<p>Old code does <strong>not</strong> restore a SQLite database. In the disposable clone, run this separate data drill. It uses SQLite's backup API so committed WAL contents are included; copying only a live <code>.sqlite3</code> file can miss them. The filenames below are fictional scratch files, never production paths.</p>
+<pre><code class="language-python">import sqlite3
+from contextlib import closing
+
+with closing(sqlite3.connect("fictional-drill.sqlite3")) as db:
+    db.execute("PRAGMA journal_mode=WAL")
+    db.execute("CREATE TABLE responses (id TEXT PRIMARY KEY, score INTEGER)")
+    db.execute("INSERT INTO responses VALUES ('A1', 5)")
+    db.commit()
+    with closing(sqlite3.connect("fictional-before.sqlite3")) as snapshot:
+        db.backup(snapshot)
+    db.execute("INSERT INTO responses VALUES ('A2', 3)")
+    db.commit()
+    assert db.execute("SELECT COUNT(*) FROM responses").fetchone()[0] == 2
+
+# Stop writers and close readers before restoration; never overwrite live files.
+with closing(sqlite3.connect("fictional-before.sqlite3")) as snapshot:
+    with closing(sqlite3.connect("fictional-drill.sqlite3")) as restored:
+        snapshot.backup(restored)
+with closing(sqlite3.connect("fictional-drill.sqlite3")) as reopened:
+    assert reopened.execute("SELECT * FROM responses ORDER BY id").fetchall() == [("A1", 5)]
+</code></pre>
+<p>Keep the pre-change snapshot and later data separately. A real release needs schema compatibility checks and a decision about writes made since backup: restoring loses those writes. Record both code tag and data snapshot identity. Repeat the extension's restart/retry checks after recovery; checking out the tag alone cannot prove recovery.</p>
+<p>CI runs checks in another environment; it does not turn irrelevant checks into useful ones. If hosted infrastructure is unavailable, run equivalent authorized checks locally, record differences and retain required gates. Local evidence is not a hosted check result. Separate build validation from permission to publish or deploy.</p>
+<p><strong>Chapter gate:</strong> deliver persistent import with repeat/duplicate/conflict/restart evidence; reproduce a hidden defect; show a rejecting regression check; integrate a second branch; and let a peer run the project from its README. If working alone, use the <a href="/textbooks/library-editions/ai-from-zero/resources/answers.html#solo-assessment">solo handoff protocol</a> and label the recipient as synthetic; retain the real-peer check as an open observation. Explain one function and one design tradeoff without the agent.</p>
+
+        </article>
+
+        <section class="finish" id="finish" aria-labelledby="finish-title" hidden="">
+          <div>
+            <h2 id="finish-title">Finished reading?</h2>
+            <p>Mark it to see your place among the 25 tracked pages on the course page. The mark stays in this browser and records reading, not mastery.</p>
+          </div>
+          <button class="button-quiet read-toggle" id="read-toggle" type="button" aria-pressed="false"><span class="check" aria-hidden="true"></span><span class="toggle-label">Mark as read</span></button>
+          <p class="status" id="read-status" role="status"></p>
+        </section>
+
+<nav class="lesson-pagination" aria-label="Lesson navigation"><a class="prev" href="/textbooks/library-editions/ai-from-zero/learn/02-workspace.html"><span>Previous lesson</span><strong>Context, folders and skills</strong></a><a class="next" href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html"><span>Next lesson</span><strong>How a model learns</strong></a></nav>
+      </div>
+
+      <div class="rail toc-rail" id="lesson-contents">
+<nav class="on-this-page" aria-label="On this page"><h2>On this page</h2><ol><li class="toc-level-2"><a href="#specify-a-small-vertical-slice">Specify a small vertical slice</a></li><li class="toc-level-3"><a href="#follow-one-import-across-the-transaction-boundary">Follow one import across the transaction boundary</a></li><li class="toc-level-2"><a href="#debug-by-eliminating-explanations">Debug by eliminating explanations</a></li><li class="toc-level-2"><a href="#verify-the-checker">Verify the checker</a></li><li class="toc-level-2"><a href="#design-interfaces-you-can-explain">Design interfaces you can explain</a></li><li class="toc-level-2"><a href="#review-a-change-against-the-task">Review a change against the task</a></li><li class="toc-level-2"><a href="#coordinate-agents-when-the-work-separates">Coordinate agents when the work separates</a></li><li class="toc-level-3"><a href="#resolve-a-real-semantic-merge-conflict">Resolve a real semantic merge conflict</a></li><li class="toc-level-2"><a href="#use-a-council-to-expose-disagreement">Use a council to expose disagreement</a></li><li class="toc-level-2"><a href="#release-and-recover">Release and recover</a></li><li class="toc-level-3"><a href="#work-a-disposable-release-and-rollback-drill">Work a disposable release and rollback drill</a></li></ol></nav>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <div>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="/textbooks/ai-from-zero#curriculum">Course</a></li>
+          <li><a href="/textbooks/ai-from-zero#papers">Papers</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/templates.html">Templates</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/sources.html">Sources</a></li>
+          <li><a>Verification</a></li>
+        </ul>
+      </nav>
+      <p>A practical field guide by Rahil Bhavan. Research and mechanism edition, November 8, 2026. Expected outputs describe fictional practice data; compare them with your own run.</p>
+      <p>This site stores read marks and your last opened page in your browser only. Nothing is sent anywhere.</p>
+    </div>
+  </div>
+</footer>
+
+<dialog class="contents-dialog" id="contents-dialog" aria-labelledby="contents-title">
+  <div class="dialog-head"><h2 id="contents-title">Contents</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <div class="contents-body"></div>
+</dialog>
+
+<dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title" data-index="/search-index.json">
+  <div class="dialog-head"><h2 id="search-title">Search the guide</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <form class="search-form" id="search-form" role="search">
+    <label for="search-input">Chapters, papers, commands and error messages</label>
+    <input class="search-input" id="search-input" type="search" name="q" autocomplete="off" spellcheck="false" aria-describedby="search-status">
+  </form>
+  <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+  <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+</dialog>
+
+
+</body></html>

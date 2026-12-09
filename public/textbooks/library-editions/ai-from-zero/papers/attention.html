@@ -1,0 +1,145 @@
+<!DOCTYPE html><!-- design-owner: Ignition 1.1.0 because Rahil explicitly approved the guide-only navy/blue/orange identity (docs/guides/ai-from-zero/design-system). --><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Attention · AI from zero</title>
+<meta name="description" content="Queries, keys, values, masks and decoder shapes.">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Attention">
+<meta property="og:description" content="Queries, keys, values, masks and decoder shapes.">
+<meta property="og:url" content="https://ai-from-zero-rahil.rbhavanzim.chatgpt.site/papers/attention.html">
+<meta name="theme-color" content="#070B24">
+<link rel="icon" href="/textbooks/library-editions/ai-from-zero/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/textbooks/library-editions/ai-from-zero/assets/Archivo-VF.ttf" as="font" type="font/ttf" crossorigin="">
+<link rel="stylesheet" href="/textbooks/library-editions/ai-from-zero/assets/site.css">
+
+
+<link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+<body class="page-lesson" data-page-id="attention"><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav>
+<a class="skip" href="#article">Skip to the lesson</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a class="nav-optional" href="/textbooks/ai-from-zero#curriculum">Course</a>
+      <a class="nav-optional" href="/textbooks/library-editions/ai-from-zero/resources/operator-card.html">Operator card</a>
+      <a class="contents-link" href="#lesson-contents">Contents</a>
+      <button class="tool-button contents-button" type="button" data-open-contents="" hidden="" aria-haspopup="dialog">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
+        <span>Contents</span>
+      </button>
+      <button class="tool-button" type="button" data-open-search="" hidden="" aria-haspopup="dialog" aria-keyshortcuts="/">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg>
+        <span class="tool-label">Search</span><kbd aria-hidden="true">/</kbd>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <header class="lesson-head">
+    <div class="lesson-head-art" aria-hidden="true"><img src="/textbooks/library-editions/ai-from-zero/assets/blue-fold.webp" width="1536" height="1024" alt="" decoding="async"></div>
+    <div class="wrap">
+      <p class="kicker">05 / Investigate the mechanism</p>
+      <h1 id="lesson-title">Attention</h1>
+      <p class="lesson-dek">Queries, keys, values, masks and decoder shapes.</p>
+      <p class="lesson-state" id="lesson-state"></p>
+    </div>
+  </header>
+
+  <div class="lesson-body">
+    <div class="wrap lesson-layout">
+      <div class="rail course-rail">
+<nav class="course-nav" aria-label="Course lessons"><div class="nav-group"><h3>01 / Make your first change</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/01-foundations.html" data-lesson-id="01-foundations">Your first working change</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/00-programming-bridge.html" data-lesson-id="00-programming-bridge">The programming bridge</a></li></ul></div><div class="nav-group"><h3>02 / Give agents useful context</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/02-workspace.html" data-lesson-id="02-workspace">Context, folders and skills</a></li></ul></div><div class="nav-group"><h3>03 / Build software you can trust</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/03-engineering.html" data-lesson-id="03-engineering">Reliable software and agent teams</a></li></ul></div><div class="nav-group"><h3>04 / Understand and build AI systems</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html" data-lesson-id="07-learning-foundations">How a model learns</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/12-optimizer-and-probability.html" data-lesson-id="12-optimizer-and-probability">Optimizers and probability</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/13-generalization-workshop.html" data-lesson-id="13-generalization-workshop">The generalization workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/10-language-models-and-adaptation.html" data-lesson-id="10-language-models-and-adaptation">Language models and adaptation</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/04-ai-systems.html" data-lesson-id="04-ai-systems">Build an AI system you can evaluate</a></li></ul></div><div class="nav-group"><h3>05 / Investigate the mechanism</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/papers/attention.html" data-lesson-id="attention" aria-current="page">Attention</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/lora.html" data-lesson-id="lora">LoRA</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/dpo.html" data-lesson-id="dpo">Direct Preference Optimization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/rag.html" data-lesson-id="rag">Original RAG</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html" data-lesson-id="08-research-practice">From paper to experiment</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/research-case.html" data-lesson-id="research-case">A completed mechanism study</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/05-performance.html" data-lesson-id="05-performance">Model and performance specialization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/14-vision-workshop.html" data-lesson-id="14-vision-workshop">The vision workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/09-specialization-and-assessment.html" data-lesson-id="09-specialization-and-assessment">Choose a depth</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/11-audio-rl-and-interpretability.html" data-lesson-id="11-audio-rl-and-interpretability">Audio, decisions and interventions</a></li></ul></div><div class="nav-group"><h3>06 / Put your chosen branch into practice</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/17-tested-agent-boundaries.html" data-lesson-id="17-tested-agent-boundaries">Test coding-agent boundaries</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/18-datasets-labels-and-graders.html" data-lesson-id="18-datasets-labels-and-graders">Construct datasets and labels</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/16-real-model-evaluation.html" data-lesson-id="16-real-model-evaluation">Evaluate a real model</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/15-tensors-autodiff-and-decoder.html" data-lesson-id="15-tensors-autodiff-and-decoder">Train a tiny decoder</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/19-operate-and-recover.html" data-lesson-id="19-operate-and-recover">Operate and recover a local service</a></li></ul></div><div class="nav-group"><h3>07 / Prove independence</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/06-mastery.html" data-lesson-id="06-mastery">Independent work and the capstone</a></li></ul></div></nav>
+      </div>
+
+      <div class="lesson-main">
+        <article class="prose" id="article" tabindex="-1" aria-labelledby="lesson-title">
+<p>Read <a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html">learning foundations</a> first if matrix products or softmax are unfamiliar. The goal is to trace every tensor through a decoder block, then test one claim about attention. This is an original teaching exercise, not a translation benchmark reproduction.</p>
+<h2 id="primary-paper-capsule">Primary-paper capsule</h2>
+<p><a href="https://arxiv.org/html/1706.03762">Attention Is All You Need, Vaswani et al., §§3–6</a> addresses sequence transduction with an encoder–decoder Transformer. Its attention operation is <code>softmax(QKᵀ/√d_k)V</code>; heads use learned projections, concatenate and project again. The original decoder has masked self-attention, encoder cross-attention and a position-wise feed-forward network. Each sublayer uses residual addition followed by layer normalization, with dropout during training. Embeddings receive positional encodings. The output projection and softmax predict tokens. Translation experiments and architectural variations support the tested system, not universal claims about attention or decoder-only language models. The paper motivates scaling through dot-product variance under independent, zero-mean, unit-variance components.</p>
+<h2 id="prerequisites-and-notation">Prerequisites and notation</h2>
+<p>Know matrix multiplication, transpose, weighted averages and the chain rule. Softmax maps logits <code>s_j</code> to <code>exp(s_j)/Σ_l exp(s_l)</code>; compute it after subtracting the largest finite logit for stability. Let target length be T, source length S, model width D, number of heads H, key width k and value width v. Batch axes are omitted. A row represents a token position. Layer normalization acts across features within a row; it does not average across time.</p>
+<p>Here is a shape audit you can use to debug an implementation. Start with shifted target embeddings plus positions, <code>X: T×D</code>. In one head, multiply X by <code>W_Q: D×k</code>, <code>W_K: D×k</code>, <code>W_V: D×v</code>. Thus Q and K are <code>T×k</code>, V is <code>T×v</code>; <code>QKᵀ</code> is <code>T×T</code>. Add a mask M with zero at permitted keys and negative infinity at forbidden keys. Row-softmax of <code>QKᵀ/√k + M</code> gives T distributions over keys. Multiplication by V returns <code>T×v</code>.</p>
+<p>Concatenate H head outputs to <code>T×Hv</code>, then multiply by <code>W_O: Hv×D</code>. This restores D so residual addition is legal. Write <code>U=LN(X+Dropout(MHA(X)))</code>. For the original decoder's next sublayer, queries come from U while keys and values come from encoder memory <code>E: S×D</code>. Its score array is <code>T×S</code>; its projected output is again <code>T×D</code>. Residual addition and normalization yield C. A feed-forward sublayer maps <code>D→F→D</code> independently at each position: <code>FF(C)=ReLU(CW₁+b₁)W₂+b₂</code>. Finish with <code>Y=LN(C+Dropout(FF(C)))</code>.</p>
+<p>For a decoder-only teaching implementation, omit cross-attention and its residual sublayer. That omission changes the architecture; it is not the original translation decoder. Likewise, a pre-normalized block computes a different ordering from the post-normalized equations above. An output matrix <code>D×Vocab</code> turns the final hidden rows into vocabulary logits. Attention itself never produces vocabulary probabilities.</p>
+<h2 id="why-divide-by-the-square-root">Why divide by the square root?</h2>
+<p>Under the paper's simplifying assumptions, all q_i and k_i are independent, zero-mean and unit-variance. Then E[q_i k_i]=0 and Var(q_i k_i)=E[q_i²]E[k_i²]=1. Products at different coordinates have zero covariance, so Var(Σ_i q_i k_i)=Σ_i 1=d_k. Dividing by √d_k makes the variance d_k/d_k=1. This controls a typical logit scale as width grows; it does not force every query's scores to have variance one or prove learned components are independent. If q=k, or coordinates are correlated or nonzero-mean, those assumptions fail and this calculation need not apply.</p>
+<h2 id="work-the-numbers">Work the numbers</h2>
+<p>Use <code>Q=[[1,0]]</code>, <code>K=[[1,0],[0,1]]</code>, <code>V=[[2,0],[0,4]]</code>. The scaled logits are <code>[1/√2,0]</code>, weights approximately <code>[0.669762,0.330238]</code>, and output <code>[1.339523,1.320954]</code>. Mask key two and the output becomes <code>[2,0]</code>. Change only its value to <code>[0,400]</code>: weights stay fixed, but the second output coordinate becomes approximately <code>132.0954</code>. Routing and payload are separate quantities.</p>
+<p>Run this from the repository root:</p>
+<pre><code class="language-bash">python - &lt;&lt;'PY'
+import math
+s=1/math.sqrt(2)
+p=math.exp(s)/(math.exp(s)+1)
+assert abs(p+(1-p)-1)&lt;1e-12
+print('weights',p,1-p,'output',2*p,4*(1-p))
+print('masked output',[2,0],'changed payload',400*(1-p))
+PY
+</code></pre>
+<h2 id="controlled-ablation-and-interpretation">Controlled ablation and interpretation</h2>
+<p>Hold Q, K and V fixed and remove only scaling. Predict a sharper distribution: <code>[0.731059,0.268941]</code>, with output <code>[1.462117,1.075766]</code>. The entropy falls from roughly 0.634 to 0.582 nats. These are arithmetic results, not measured learning improvements. For a saturation stress test use a query of d ones, a matching key and a zero key. At d=64, scaled logits differ by 8; unscaled logits differ by 64. Both can be sharp. Ones violate the zero-mean assumptions, so this example illustrates saturation without proving the variance argument.</p>
+<h2 id="counterexample-and-transfer">Counterexample and transfer</h2>
+<p>An attention weight is not a causal explanation. The changed-value example preserves all weights while radically changing the output. Residual paths and later layers create further routes to predictions. Positions also matter: without position information or another order-sensitive mechanism, unmasked attention treats permutations equivariantly; a causal mask supplies an ordering constraint but does not replace a deliberate positional design.</p>
+<p>For a concrete row-swap check, take one-dimensional Q=K=[[0],[1]] and V=[[2],[4]], with no mask or position features. The first query has weights [½,½], output 3; the second has weights [1/(1+e),e/(1+e)], output 3.462117. Swap both token rows in Q, K and V: the outputs become [3.462117,3]. In symbols, A(PX)=PA(X) for this unmasked shared-projection attention. Swapping only V, or retaining a fixed causal mask while permuting tokens arbitrarily, does not meet those conditions. Equivariance means outputs move with tokens; it does not mean the output array stays unchanged.</p>
+<p>The original paper's §3.5 adds PE(pos,2i)=sin(pos/10000^(2i/d_model)) and PE(pos,2i+1)=cos(pos/10000^(2i/d_model)). At width 4, position 0 is [0,1,0,1]; position 1 is [sin(1),cos(1),sin(.01),cos(.01)]≈[.841471,.540302,.010000,.999950]. Thus the same token embedding at positions 0 and 1 receives different input vectors. Moving tokens while leaving position vectors attached to their slots is no longer a row permutation of the complete input. This is one positional design, not a guarantee that a trained model uses positions well.</p>
+<p>Fresh question: at target position three, may a causal decoder attend to its own row? Attempt the derivation before opening the <a href="/textbooks/library-editions/ai-from-zero/resources/practice-solutions.html#attention-transfer">separate solution</a>.</p>
+
+        </article>
+
+        <section class="finish" id="finish" aria-labelledby="finish-title" hidden="">
+          <div>
+            <h2 id="finish-title">Finished reading?</h2>
+            <p>Mark it to see your place among the 25 tracked pages on the course page. The mark stays in this browser and records reading, not mastery.</p>
+          </div>
+          <button class="button-quiet read-toggle" id="read-toggle" type="button" aria-pressed="false"><span class="check" aria-hidden="true"></span><span class="toggle-label">Mark as read</span></button>
+          <p class="status" id="read-status" role="status"></p>
+        </section>
+
+<nav class="lesson-pagination" aria-label="Lesson navigation"><a class="prev" href="/textbooks/library-editions/ai-from-zero/learn/04-ai-systems.html"><span>Previous lesson</span><strong>Build an AI system you can evaluate</strong></a><a class="next" href="/textbooks/library-editions/ai-from-zero/papers/lora.html"><span>Next lesson</span><strong>LoRA</strong></a></nav>
+      </div>
+
+      <div class="rail toc-rail" id="lesson-contents">
+<nav class="on-this-page" aria-label="On this page"><h2>On this page</h2><ol><li class="toc-level-2"><a href="#primary-paper-capsule">Primary-paper capsule</a></li><li class="toc-level-2"><a href="#prerequisites-and-notation">Prerequisites and notation</a></li><li class="toc-level-2"><a href="#why-divide-by-the-square-root">Why divide by the square root?</a></li><li class="toc-level-2"><a href="#work-the-numbers">Work the numbers</a></li><li class="toc-level-2"><a href="#controlled-ablation-and-interpretation">Controlled ablation and interpretation</a></li><li class="toc-level-2"><a href="#counterexample-and-transfer">Counterexample and transfer</a></li></ol></nav>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <div>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="/textbooks/ai-from-zero#curriculum">Course</a></li>
+          <li><a href="/textbooks/ai-from-zero#papers">Papers</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/templates.html">Templates</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/sources.html">Sources</a></li>
+          <li><a>Verification</a></li>
+        </ul>
+      </nav>
+      <p>A practical field guide by Rahil Bhavan. Research and mechanism edition, November 8, 2026. Expected outputs describe fictional practice data; compare them with your own run.</p>
+      <p>This site stores read marks and your last opened page in your browser only. Nothing is sent anywhere.</p>
+    </div>
+  </div>
+</footer>
+
+<dialog class="contents-dialog" id="contents-dialog" aria-labelledby="contents-title">
+  <div class="dialog-head"><h2 id="contents-title">Contents</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <div class="contents-body"></div>
+</dialog>
+
+<dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title" data-index="/search-index.json">
+  <div class="dialog-head"><h2 id="search-title">Search the guide</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <form class="search-form" id="search-form" role="search">
+    <label for="search-input">Chapters, papers, commands and error messages</label>
+    <input class="search-input" id="search-input" type="search" name="q" autocomplete="off" spellcheck="false" aria-describedby="search-status">
+  </form>
+  <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+  <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+</dialog>
+
+
+</body></html>

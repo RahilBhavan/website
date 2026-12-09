@@ -1,0 +1,148 @@
+<!DOCTYPE html><!-- design-owner: Ignition 1.1.0 because Rahil explicitly approved the guide-only navy/blue/orange identity (docs/guides/ai-from-zero/design-system). --><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Operate and recover a local service · AI from zero</title>
+<meta name="description" content="Admission, deadlines, durable request states, restart and rollback.">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Operate and recover a local service">
+<meta property="og:description" content="Admission, deadlines, durable request states, restart and rollback.">
+<meta property="og:url" content="https://ai-from-zero-rahil.rbhavanzim.chatgpt.site/learn/19-operate-and-recover.html">
+<meta name="theme-color" content="#070B24">
+<link rel="icon" href="/textbooks/library-editions/ai-from-zero/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/textbooks/library-editions/ai-from-zero/assets/Archivo-VF.ttf" as="font" type="font/ttf" crossorigin="">
+<link rel="stylesheet" href="/textbooks/library-editions/ai-from-zero/assets/site.css">
+
+
+<link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+<body class="page-lesson" data-page-id="19-operate-and-recover"><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav>
+<a class="skip" href="#article">Skip to the lesson</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a class="nav-optional" href="/textbooks/ai-from-zero#curriculum">Course</a>
+      <a class="nav-optional" href="/textbooks/library-editions/ai-from-zero/resources/operator-card.html">Operator card</a>
+      <a class="contents-link" href="#lesson-contents">Contents</a>
+      <button class="tool-button contents-button" type="button" data-open-contents="" hidden="" aria-haspopup="dialog">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
+        <span>Contents</span>
+      </button>
+      <button class="tool-button" type="button" data-open-search="" hidden="" aria-haspopup="dialog" aria-keyshortcuts="/">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg>
+        <span class="tool-label">Search</span><kbd aria-hidden="true">/</kbd>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <header class="lesson-head">
+    <div class="lesson-head-art" aria-hidden="true"><img src="/textbooks/library-editions/ai-from-zero/assets/blue-fold.webp" width="1536" height="1024" alt="" decoding="async"></div>
+    <div class="wrap">
+      <p class="kicker">06 / Put your chosen branch into practice</p>
+      <h1 id="lesson-title">Operate and recover a local service</h1>
+      <p class="lesson-dek">Admission, deadlines, durable request states, restart and rollback.</p>
+      <p class="lesson-state" id="lesson-state"></p>
+    </div>
+  </header>
+
+  <div class="lesson-body">
+    <div class="wrap lesson-layout">
+      <div class="rail course-rail">
+<nav class="course-nav" aria-label="Course lessons"><div class="nav-group"><h3>01 / Make your first change</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/01-foundations.html" data-lesson-id="01-foundations">Your first working change</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/00-programming-bridge.html" data-lesson-id="00-programming-bridge">The programming bridge</a></li></ul></div><div class="nav-group"><h3>02 / Give agents useful context</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/02-workspace.html" data-lesson-id="02-workspace">Context, folders and skills</a></li></ul></div><div class="nav-group"><h3>03 / Build software you can trust</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/03-engineering.html" data-lesson-id="03-engineering">Reliable software and agent teams</a></li></ul></div><div class="nav-group"><h3>04 / Understand and build AI systems</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html" data-lesson-id="07-learning-foundations">How a model learns</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/12-optimizer-and-probability.html" data-lesson-id="12-optimizer-and-probability">Optimizers and probability</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/13-generalization-workshop.html" data-lesson-id="13-generalization-workshop">The generalization workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/10-language-models-and-adaptation.html" data-lesson-id="10-language-models-and-adaptation">Language models and adaptation</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/04-ai-systems.html" data-lesson-id="04-ai-systems">Build an AI system you can evaluate</a></li></ul></div><div class="nav-group"><h3>05 / Investigate the mechanism</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/papers/attention.html" data-lesson-id="attention">Attention</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/lora.html" data-lesson-id="lora">LoRA</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/dpo.html" data-lesson-id="dpo">Direct Preference Optimization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/rag.html" data-lesson-id="rag">Original RAG</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html" data-lesson-id="08-research-practice">From paper to experiment</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/research-case.html" data-lesson-id="research-case">A completed mechanism study</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/05-performance.html" data-lesson-id="05-performance">Model and performance specialization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/14-vision-workshop.html" data-lesson-id="14-vision-workshop">The vision workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/09-specialization-and-assessment.html" data-lesson-id="09-specialization-and-assessment">Choose a depth</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/11-audio-rl-and-interpretability.html" data-lesson-id="11-audio-rl-and-interpretability">Audio, decisions and interventions</a></li></ul></div><div class="nav-group"><h3>06 / Put your chosen branch into practice</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/17-tested-agent-boundaries.html" data-lesson-id="17-tested-agent-boundaries">Test coding-agent boundaries</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/18-datasets-labels-and-graders.html" data-lesson-id="18-datasets-labels-and-graders">Construct datasets and labels</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/16-real-model-evaluation.html" data-lesson-id="16-real-model-evaluation">Evaluate a real model</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/15-tensors-autodiff-and-decoder.html" data-lesson-id="15-tensors-autodiff-and-decoder">Train a tiny decoder</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/19-operate-and-recover.html" data-lesson-id="19-operate-and-recover" aria-current="page">Operate and recover a local service</a></li></ul></div><div class="nav-group"><h3>07 / Prove independence</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/06-mastery.html" data-lesson-id="06-mastery">Independent work and the capstone</a></li></ul></div></nav>
+      </div>
+
+      <div class="lesson-main">
+        <article class="prose" id="article" tabindex="-1" aria-labelledby="lesson-title">
+<p>After chapters 3–4's persistence, HTTP and adapter work and chapter 5's latency definitions. This lab uses a deterministic fictional policy dependency, so it can precede real-model evaluation. Allow 10–20 learner hours for implementation study and transfer, not merely running the supplied answer. No paid inference or public deployment is involved.</p>
+<p>The outcome is an observed request lifecycle across overload, timeout, process death and source rollback. A returned 200 is not sufficient: inspect the durable state and its error category. Model answer quality remains unmeasured.</p>
+<h2 id="1-specify-the-lifecycle-and-identity">1 Specify the lifecycle and identity</h2>
+<p>From the <strong>guide root</strong>, run:</p>
+<pre><code class="language-bash">python advanced/operations/scenario.py --out "$HOME/scratch/ai-guide/my-operations-01"
+</code></pre>
+<p>Use a fresh directory. The CLI owns its SQLite database and report, starts child processes and loopback servers on OS-selected port zero, and closes them in <code>finally</code>. It never accepts a fixed port, never binds publicly and never uses the hub's port 8791. It rejects existing evidence instead of silently appending to a prior experiment.</p>
+<p>Read <code>service.py</code> beside the scenario. A request has a caller-selected ID, canonical payload fingerprint, source revision, durable state, classified error, answer and timing. Valid work is written as <code>running</code> before contacting the dependency. A committed completed answer is <code>completed</code>; overload, timeout, quality rejection and restart uncertainty end as <code>failed</code>. This implementation has no durable queue and no public cancellation endpoint. “Admitted” is a lifecycle concept, not a separate queue in this synchronous lab.</p>
+<p>Worked case: sending ID <code>ok</code> twice with exactly the same payload returns the stored row without another dependency call. Sending that ID with a different delay gets 409. Even a failed ID is consumed; an intentional new attempt uses a new ID. Idempotency is a defined operation contract, not a general claim of exactly-once remote execution.</p>
+<h2 id="2-bound-admission-and-explain-overload">2 Bound admission and explain overload</h2>
+<p>Only two application requests may be active. The service checks and increments its active count under a lock, after checking duplicate identity. A third request is durably recorded as failed/overload and gets 429. The scenario waits until <code>/health</code> reports two active requests before issuing that third request; it does not rely on starting threads “at roughly the same time.” It retains the peak and asserts two.</p>
+<p>The bound covers admitted application work. Python's teaching HTTP server can still create connection-handling threads, and already-timed-out dependency work can continue. This is not an Internet-facing denial-of-service defense or an unbounded-throughput claim. The workload is fixed and small; client body size is capped at 2,048 bytes, questions are allowlisted, delay is bounded to 0–2 seconds and arbitrary operations are forbidden.</p>
+<p>Try to predict the distinction between active application work and running dependency work before continuing. If the first layer frees a slot after timeout, does the dependency necessarily free one? Observe the next section before answering. <a href="https://sre.google/sre-book/monitoring-distributed-systems/">Google SRE's monitoring chapter</a> supplies the broader reason to inspect latency, errors and saturation together.</p>
+<h2 id="3-exercise-an-actual-slow-dependency-and-a-late-response">3 Exercise an actual slow dependency and a late response</h2>
+<p>The dependency is a separate local HTTP server. It really sleeps before writing a result. The application socket timeout is 0.15 seconds; a request with delay 0.5 seconds fails through the real HTTP path. This is not a fake exception injected instead of I/O. The scenario then waits for the dependency's completion event and rereads the request through HTTP: it must still be failed, with no late answer published.</p>
+<p>The service treats timeout/unavailability as one operational category; a production adapter may distinguish connection failure, first-byte deadline and interrupted response. Socket timeout is not a hard end-to-end deadline under arbitrary load: scheduling and other phases add time. This fixture does not stream dependency response bodies, retry automatically or guarantee a remote job was cancelled. Raw observed client and service durations are retained instead of asserting the elapsed time equals 0.15 exactly.</p>
+<p>The local dependency's late completion proves the distinction directly: abandoning a waiter did not stop the other server's work. With a paid hosted model, neither stopping the UI nor cancelling a Python task proves billing stopped. Consult your actual runtime's cancellation contract. <a href="https://docs.python.org/3/library/asyncio-task.html">Python timeout and cancellation documentation</a> describes a different async mechanism; this lab deliberately uses standard-library threaded HTTP and socket timeouts.</p>
+<h2 id="4-restart-in-flight-and-reconcile-durable-state">4 Restart in flight and reconcile durable state</h2>
+<p>The scenario starts the application in a separate OS process, waits until the request is active, kills that process and launches a fresh one against the same database. The startup reconciliation marks previously <code>running</code> or <code>admitted</code> rows failed/restart_uncertain. Repeating the same request ID returns this durable uncertain failure rather than silently issuing new work. The startup does not infer success from the passage of time.</p>
+<p>Worked case: <code>interrupted</code> may already have reached the dependency. SQLite records the application's intent, but there is no transaction spanning this database and that other server. After restart we know that the local answer was not durably completed; we do not know that the external effect never happened. For this read-only fictional lookup, a separately identified retry is cheap. For a payment, application or message, reconciliation must inspect the remote operation's stable identity before another write.</p>
+<p>This single-owner lab must not run two app processes against one database. Startup recovery would otherwise classify another process's legitimate work as uncertain. Multi-worker leases and fencing are deliberately outside scope. Read <a href="https://docs.python.org/3/library/sqlite3.html#transaction-control">SQLite transaction control</a> before changing commit behavior. The code uses parameterized queries and commits each durable transition; the database schema is local lab data, not a hub migration.</p>
+<h2 id="5-reject-a-bad-source-and-roll-back">5 Reject a bad source and roll back</h2>
+<p><code>v1</code> is the retained fictional source configuration: deadline 14. <code>bad-v2</code> deliberately supplies 99. The <code>/release</code> route activates that revision in this local teaching service; it is not an authentication or production release API. The exact expected answer is a retained regression oracle. A request on bad-v2 ends <code>failed/quality_rejected</code> without publishing an answer. Returning <code>/release</code> to v1 restores 14 on a new request.</p>
+<p>The bad release is exposed, rejected at the answer-quality boundary, then rolled back. A production preflight should run the same regression before promoting the revision. This lab intentionally lets you observe what happens when that deployment gate is missed. Every request retains the revision it actually used; rollback does not rewrite old rows or convert rejected answers into successes.</p>
+<p>Now inspect <code>report.json</code>: requests are sorted by ID; outcomes come from SQLite; raw durations come from monotonic measurements. The output structure and assertions are deterministic, but actual timing and arrival order are not. A successful replay proves these fictional regressions passed, not that a revised prompt/index is good for every user. Source authority and quality need independent cases too.</p>
+<h2 id="6-measure-the-stream-and-defend-the-result">6 Measure the stream and defend the result</h2>
+<p>The same scenario makes five real local HTTP streaming requests to <code>/stream</code>. Each emits three text events with intentional 40 ms pauses. The client timestamps complete received event lines using a monotonic clock. It retains first-event time (labelled TTFT for this protocol), adjacent event gaps and full response latency, including response closure. Arrival times include transport and scheduling. Events are not model tokens.</p>
+<p>This is explicitly a <strong>synthetic local event stream</strong>, not a CPU model benchmark. It exercises instrumentation that chapter 5's arithmetic cannot supply. Read <a href="/textbooks/library-editions/ai-from-zero/resources/advanced-operations-readme.html#optional-real-runtime-transfer">the stream workshop</a> for a separately gated real-runtime extension. Do not replace the report label with “inference benchmark” merely because the endpoint streams text.</p>
+<p>For the unaided gate, close the <a href="/textbooks/library-editions/ai-from-zero/resources/advanced-operations-answers.html">answers</a> and implementation. Predeclare your observation wait allowance and workload. On a disposable copy, change one of the concurrency bound, dependency delay, source answer or restart update. Predict and then reproduce which HTTP assertion detects the change. Supply all final request states, raw timings, a duplicate/conflict example, a late dependency result and an observed rollback. Explain why a correct citation or a 200 would not override a quality rejection.</p>
+<p>Method practice passes when you reproduce and explain the failure controls with retained evidence. Real-model quality, production readiness, sustained load performance and your independent learning remain separate outcomes. Authoring proof: Python 3.14.7, SQLite 3.53.4, Linux 7.2.5; rerun on your own version and retain its actual report rather than assuming identical scheduling.</p>
+<h2 id="runnable-real-runtime-measurement-extension">Runnable real-runtime measurement extension</h2>
+<p>The <a href="/textbooks/library-editions/ai-from-zero/resources/advanced-evaluation-readme.html">evaluation runtime harness</a> supplies a bounded, explicit-live Ollama NDJSON client with exact runtime/model-digest checks, persistent caps and raw event receipt timing. Use that supplied command instead of having to write the optional client yourself. It also implements real embedding retrieval behind the same opt-in boundary. No real model was invoked to author these records; the local stream above remains labelled synthetic. Event gaps do not become token gaps without token-level timestamps.</p>
+
+        </article>
+
+        <section class="finish" id="finish" aria-labelledby="finish-title" hidden="">
+          <div>
+            <h2 id="finish-title">Finished reading?</h2>
+            <p>Mark it to see your place among the 25 tracked pages on the course page. The mark stays in this browser and records reading, not mastery.</p>
+          </div>
+          <button class="button-quiet read-toggle" id="read-toggle" type="button" aria-pressed="false"><span class="check" aria-hidden="true"></span><span class="toggle-label">Mark as read</span></button>
+          <p class="status" id="read-status" role="status"></p>
+        </section>
+
+<nav class="lesson-pagination" aria-label="Lesson navigation"><a class="prev" href="/textbooks/library-editions/ai-from-zero/learn/15-tensors-autodiff-and-decoder.html"><span>Previous lesson</span><strong>Train a tiny decoder</strong></a><a class="next" href="/textbooks/library-editions/ai-from-zero/learn/06-mastery.html"><span>Next lesson</span><strong>Independent work and the capstone</strong></a></nav>
+      </div>
+
+      <div class="rail toc-rail" id="lesson-contents">
+<nav class="on-this-page" aria-label="On this page"><h2>On this page</h2><ol><li class="toc-level-2"><a href="#1-specify-the-lifecycle-and-identity">1 Specify the lifecycle and identity</a></li><li class="toc-level-2"><a href="#2-bound-admission-and-explain-overload">2 Bound admission and explain overload</a></li><li class="toc-level-2"><a href="#3-exercise-an-actual-slow-dependency-and-a-late-response">3 Exercise an actual slow dependency and a late response</a></li><li class="toc-level-2"><a href="#4-restart-in-flight-and-reconcile-durable-state">4 Restart in flight and reconcile durable state</a></li><li class="toc-level-2"><a href="#5-reject-a-bad-source-and-roll-back">5 Reject a bad source and roll back</a></li><li class="toc-level-2"><a href="#6-measure-the-stream-and-defend-the-result">6 Measure the stream and defend the result</a></li><li class="toc-level-2"><a href="#runnable-real-runtime-measurement-extension">Runnable real-runtime measurement extension</a></li></ol></nav>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <div>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="/textbooks/ai-from-zero#curriculum">Course</a></li>
+          <li><a href="/textbooks/ai-from-zero#papers">Papers</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/templates.html">Templates</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/sources.html">Sources</a></li>
+          <li><a>Verification</a></li>
+        </ul>
+      </nav>
+      <p>A practical field guide by Rahil Bhavan. Research and mechanism edition, November 8, 2026. Expected outputs describe fictional practice data; compare them with your own run.</p>
+      <p>This site stores read marks and your last opened page in your browser only. Nothing is sent anywhere.</p>
+    </div>
+  </div>
+</footer>
+
+<dialog class="contents-dialog" id="contents-dialog" aria-labelledby="contents-title">
+  <div class="dialog-head"><h2 id="contents-title">Contents</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <div class="contents-body"></div>
+</dialog>
+
+<dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title" data-index="/search-index.json">
+  <div class="dialog-head"><h2 id="search-title">Search the guide</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <form class="search-form" id="search-form" role="search">
+    <label for="search-input">Chapters, papers, commands and error messages</label>
+    <input class="search-input" id="search-input" type="search" name="q" autocomplete="off" spellcheck="false" aria-describedby="search-status">
+  </form>
+  <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+  <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+</dialog>
+
+
+</body></html>

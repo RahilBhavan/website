@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>00-diagnostic · SWE Interview Course</title>
+    <style>html{color-scheme:light;background:#f4f5ef;color:#142e28;font:17px/1.65 system-ui,sans-serif}body{margin:auto;max-width:72ch;padding:1.4rem}a{color:#245743;text-underline-offset:.18em}main{overflow-wrap:anywhere}pre{overflow:auto;background:#e0eadb;padding:1em}table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:.5em;border:1px solid #a5b7a9}img,svg{max-width:100%;height:auto}</style><link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+    <body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><nav aria-label="Library"><a>← Textbook library</a></nav><main><h1 id="first-diagnostic">First diagnostic</h1>
+<p><a href="/textbooks/swe-interview">Course</a></p>
+<p>This is a baseline, not an admission test. Choose your strongest language. Record actual start/end times, interruptions and assistance. If you have solved a task recently, say so and use its changed requirement; familiarity is not an unfamiliar-problem result.</p>
+<h2 id="a-coding-a-stretch-of-distinct-events">A. Coding: a stretch of distinct events</h2>
+<p>Suggested limit: 30 minutes, including explanation and tests. No AI or solutions for this first attempt. Ordinary editor and local execution are fine.</p>
+<p>Implement <code>longest_distinct(items)</code> for a list of case-sensitive strings. Return the length of the longest <strong>contiguous</strong> stretch with no repeated value. Input is valid, length up to 100,000; do not mutate it. Empty input returns 0.</p>
+<p>Examples: <code>['a','b','a','c']</code> returns <code>3</code>; <code>['x','x']</code> returns <code>1</code>; <code>[]</code> returns <code>0</code>.</p>
+<p>Before coding, state a simple correct approach. Explain what information your faster approach retains and why it can discard the rest. Test a repeat immediately behind the left boundary and a repeat well outside it. Then run the <code>diagnostic</code> checker from <a href="/textbooks/swe-interview#start-here">Start here</a>.</p>
+<p>Save the original code before getting help. Follow-up after saving: return the earliest <code>(start, end_exclusive)</code> pair among maximum-length stretches. Empty input returns <code>(0,0)</code>. This follow-up is manually assessed; the checker still expects the original length-returning interface.</p>
+<p>Use <a>the preservation recipe</a> to keep an exact before-help copy; saving over the same editor file is not a preserved original. If a basic operation blocks the attempt, use one <a href="/textbooks/library-editions/swe-interview/prerequisites.html">prerequisite rescue</a>, then a changed tiny case before returning.</p>
+<h2 id="b-debugging-event-totals">B. Debugging: event totals</h2>
+<p>Suggested limit: 45 minutes. First spend 10 minutes reading and reproducing the problem without AI. For the remainder you may use AI; retain its messages and identify which changes it supplied.</p>
+<pre><code class="language-bash">python3 docs/learning/swe-internships/practice.py start events --dest ~/scratch/swe-interviews/diagnostic-events
+python3 docs/learning/swe-internships/practice.py check-lab events ~/scratch/swe-interviews/diagnostic-events
+</code></pre>
+<p>Read <a>the event lab’s contract</a>. The starter contains defects, so failing checks are expected. Explain one observed failure before editing. Correct the behavior, add a regression check in your attempt folder, and demonstrate the same result after closing and reopening its database. Keep all databases under your attempt folder; use no hub data.</p>
+<h2 id="c-project-explanation">C. Project explanation</h2>
+<p>Record or write a two-minute account of one project:</p>
+<blockquote>
+<p>Who needed it? Trace one real input through the system. What did you personally decide or implement? What did AI or collaborators supply? What broke? What observation proved the correction?</p>
+</blockquote>
+<p>Then answer: “If retries happen after a timeout, what prevents duplicated effects?” If that question does not apply, explain why and choose an applicable failure. Use <a href="/textbooks/library-editions/swe-interview/projects.html">the project evidence worksheet</a>. Unknown authorship stays unknown.</p>
+<h2 id="interpret-the-attempt">Interpret the attempt</h2>
+<p>Use the <a href="/textbooks/library-editions/swe-interview/05-mocks.html">coding and engineering rubrics</a>, without inventing a score for unfinished or assisted work. One attempt is a starting observation, not a stable diagnosis.</p>
+<ul>
+<li>Syntax/standard-library friction: start with <a href="/textbooks/library-editions/swe-interview/01-method.html#language-fluency">language fluency</a>.</li>
+<li>Correct brute force but no efficient approach: use <a href="/textbooks/library-editions/swe-interview/coding/02-windows.html">windows</a>, then a different window task.</li>
+<li>Fast code but wrong boundaries or duplicates: write an invariant and tiny counterexample before optimizing.</li>
+<li>Could not navigate the lab: use the repository-reading sequence in <a href="/textbooks/library-editions/swe-interview/03-ai-engineering.html">AI engineering</a>.</li>
+<li>Tests pass but cannot explain the implementation: rehearse a changed requirement without AI before recording readiness.</li>
+<li>Project account describes only “we” or agent actions: fill contribution evidence in <a href="/textbooks/library-editions/swe-interview/projects.html">projects</a> before polishing the wording.</li>
+</ul>
+<p>Record the attempt in <a>progress</a>. No diagnostic has been taken on Rahil’s behalf.</p></main></body></html>

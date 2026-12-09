@@ -1,0 +1,197 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>practice · FPGA Engineering Textbook</title>
+    <style>html{color-scheme:light;background:#f4f5ef;color:#142e28;font:17px/1.65 system-ui,sans-serif}body{margin:auto;max-width:72ch;padding:1.4rem}a{color:#245743;text-underline-offset:.18em}main{overflow-wrap:anywhere}pre{overflow:auto;background:#e0eadb;padding:1em}table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:.5em;border:1px solid #a5b7a9}img,svg{max-width:100%;height:auto}</style><link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+    <body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><nav aria-label="Library"><a>← Textbook library</a></nav><main><h1 id="fp21-practice--predict-compare-repair-transfer">FP21 practice — predict, compare, repair, transfer</h1>
+<p>Work on paper or in a notes file. Write each prediction <em>before</em> you run anything. The answers, reasoning and grading rubric are in answers.md. Open it only after you have committed to an answer. Learner results are not recorded anywhere by this chapter; your notes are your evidence.</p>
+<h2 id="p0--warm-up-no-tools">P0 — Warm-up (no tools)</h2>
+<ol>
+<li>Encode −5.1875 in Q(8,4) as a decimal code and as eight bits.</li>
+<li>What value does the Q(8,4) bit pattern <code>1000_0001</code> mean?</li>
+<li>Q(8,4) × Q(5,3) gives which Q format? Q(8,4) + Q(8,4)?</li>
+<li>Give the result of floor, round-half-up, ties-away-from-zero and ties-to-even for −1.5, −0.5, +0.5 and +1.5.</li>
+</ol>
+<h2 id="p1--predict-the-worked-stall-timeline">P1 — Predict the worked stall timeline</h2>
+<p>The worked FIR (<code>fir.sv</code>, coefficients 7/8, −3/8, 7/8, Q(8,4) in and out) receives this stimulus (<code>worked-stimuli.txt</code>). One reset edge happens before row 0. For each row, predict what the DUT shows <em>before</em> that row’s rising edge: <code>ir</code>, <code>ov</code>, <code>y</code> and <code>oid</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>cycle</th><th>rst</th><th>iv</th><th>x</th><th>iid</th><th>ordy</th><th>ir</th><th>ov</th><th>y</th><th>oid</th></tr></thead><tbody><tr><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td></td><td></td><td></td><td></td></tr><tr><td>1</td><td>0</td><td>1</td><td>16</td><td>0</td><td>1</td><td></td><td></td><td></td><td></td></tr><tr><td>2</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td></td><td></td><td></td><td></td></tr><tr><td>3</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td></td><td></td><td></td><td></td></tr><tr><td>4</td><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td></td><td></td><td></td><td></td></tr><tr><td>5</td><td>0</td><td>1</td><td>0</td><td>2</td><td>1</td><td></td><td></td><td></td><td></td></tr><tr><td>6</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td></td><td></td><td></td><td></td></tr><tr><td>7</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td></td><td></td><td></td><td></td></tr></tbody></table>
+<p>Also answer: on which edges does an input transfer happen, and on which an output transfer? Why must rows 2–4 repeat <code>iid=1, x=0</code>? Then run lab Step 2 and compare row by row. For any row you got wrong, write which rule you misapplied.</p>
+<h2 id="p2--compare-each-intermediate-value">P2 — Compare each intermediate value</h2>
+<p>For each input sequence below, which starts from reset with zero history, write <code>acc</code>, <code>shifted = acc &gt;&gt;&gt; 3</code>, <code>remn = acc[2:0]</code>, the rounded value, and the final <code>y</code>. Do this for the reference design and for the fault named in the right column.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Inputs (in order)</th><th>Output to trace</th><th>Fault to compare</th></tr></thead><tbody><tr><td>4</td><td>first</td><td>BUG3 truncation</td></tr><tr><td>−4</td><td>first</td><td>BUG4 ties away from zero</td></tr><tr><td>−12</td><td>first</td><td><code>(acc + 4) &gt;&gt;&gt; 3</code></td></tr><tr><td>127, −128, 127</td><td>all three</td><td>BUG5 wrap</td></tr><tr><td>127, −128, 127</td><td>third</td><td>BUG1 12-bit accumulator</td></tr></tbody></table>
+<p>Check your reference column against <code>directed</code> in <code>run1/results.json</code>. Then answer lab Step 4’s four questions from the actual evidence files. Quote the field you read.</p>
+<h2 id="p3--repair-a-teammates-design">P3 — Repair a teammate’s design</h2>
+<p><code>practice-faulty.sv</code> compiles and passes the impulse test. Run lab Step 5 against it.</p>
+<ol>
+<li>Before reading the RTL, record the complete <code>FAIL:</code> line. From the cycle number and the <code>got</code>/<code>expected</code> values alone, say which input caused it and which rounding rule the design seems to use.</li>
+<li>Find the line responsible. Explain in two sentences why it is wrong only on some inputs.</li>
+<li>Repair it in <code>my-fir.sv</code>. Do not edit the checker or the bench. Show the passing <code>check_design.py</code> output for two seeds.</li>
+<li>Which of the eight campaign faults is closest to this one, and how does it differ?</li>
+</ol>
+<h2 id="p4--debug-from-a-trace-only">P4 — Debug from a trace only</h2>
+<p>Open the BUG7 trace for one of your campaign streams, e.g. <code>run1/fir-52107/trace-bug7.txt</code>, and its <code>results.json</code> record. Without reading <code>fir.sv</code>, use only the trace rows before the first mismatch to answer:</p>
+<ol>
+<li>What was happening on the input handshake in the cycles just before the bad output?</li>
+<li>What sample value did the faulty history contain, compared with what it should have contained?</li>
+<li>State the fault as a sentence about <em>when</em> the history should advance. Then check your sentence against the <code>BUG==7</code> line in <code>fir.sv</code>.</li>
+</ol>
+<h2 id="t1--fresh-transfer-a-decimating-difference-filter-at-a-new-scale">T1 — Fresh transfer: a decimating difference filter at a new scale</h2>
+<p>A sensor front end delivers samples in <strong>Q(10,6)</strong>, with the same <code>iv/ir/iid</code> handshake and synchronous reset as the worked FIR. For each consecutive pair of accepted samples after reset, (p, x), produce one output equal to half the difference, (x − p)/2. The output is <strong>Q(8,5)</strong>, rounded to nearest with ties to even, saturated. The pairs are (1st, 2nd), (3rd, 4th) and so on since reset. Output handshake, <code>oid</code> (the <code>iid</code> of the second sample of the pair), and the rule that reset cycles are never transfers are all as in <code>contract.json</code>.</p>
+<p>Answer these, with derivations:</p>
+<ol>
+<li>The ranges of input and output, in codes and in real values, and their LSBs.</li>
+<li>The width of x − p, with a reason. Then express the output code exactly as a function of x − p, and say how many bits are discarded.</li>
+<li>The rounding condition in terms of the discarded bits. Give the outputs for x − p = 2, 6, −2, −6, −1 and −3.</li>
+<li><strong>Error bound.</strong> Prove that |y − ideal| ≤ 2^−6 in real units whenever the result does not need saturation. Find the exact set of x − p values for which the bound still holds, including the boundary cases near both rails. What is the largest error anywhere?</li>
+<li>Throughput and latency, in accepted inputs per output and in clock cycles.</li>
+<li>Is clearing <code>prev</code> at reset necessary? Is clearing the pair phase necessary? Justify both by describing an observable trace.</li>
+<li>Write <code>my-decimator.sv</code> and check it with lab Step 6. Report the PASS line and the coverage counts for ties and saturation.</li>
+</ol>
+<h2 id="delayed-check-attempt-one-week-later-without-notes">Delayed check (attempt one week later, without notes)</h2>
+<p>For coefficients (5, −2, 5)/8 on Q(8,4) input, give: the exact accumulator range and minimum width; the DC, fs/4 and Nyquist gains; and whether the filter has a zero, and where (as cos ω). Then explain to someone else why truncation can be acceptable in noise power but harmful in a control loop.</p></main></body></html>

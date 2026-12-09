@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>03-search · SWE Interview Course</title>
+    <style>html{color-scheme:light;background:#f4f5ef;color:#142e28;font:17px/1.65 system-ui,sans-serif}body{margin:auto;max-width:72ch;padding:1.4rem}a{color:#245743;text-underline-offset:.18em}main{overflow-wrap:anywhere}pre{overflow:auto;background:#e0eadb;padding:1em}table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:.5em;border:1px solid #a5b7a9}img,svg{max-width:100%;height:auto}</style><link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+    <body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><nav aria-label="Library"><a>← Textbook library</a></nav><main><h1 id="binary-search-and-intervals">Binary search and intervals</h1>
+<p><a href="/textbooks/swe-interview">Course</a> · <a href="/textbooks/library-editions/swe-interview/problems.html#search">Contracts</a></p>
+<p><strong>Goal:</strong> search a monotone condition without boundary mistakes and reason explicitly about interval endpoints.</p>
+<h2 id="cold-attempt">Cold attempt</h2>
+<p>Find the first value at least 4 in <code>[1,4,4,9]</code>. What should the answer be for target 10? State whether your candidate interval includes its right endpoint before writing a loop.</p>
+<h2 id="binary-search-as-a-boundary">Binary search as a boundary</h2>
+<p>Use <code>[lo,hi)</code> for possible positions. Keep values before lo known false for the desired condition and values at or after hi known true. Initially lo=0 and hi=n, where n is a valid insertion answer even though it is not an array index. If the midpoint is false, discard through it with <code>lo=mid+1</code>; otherwise retain it with <code>hi=mid</code>. The range strictly shrinks. At convergence lo is the first true position.</p>
+<p>This avoids the trap of returning whichever matching duplicate was found first. A value-search task and a first-boundary task have different outputs. Empty input is naturally handled by lo=hi=0.</p>
+<h2 id="worked-example-minimum-processing-capacity">Worked example: minimum processing capacity</h2>
+<p>Jobs must be handled in order using at most <code>days</code> consecutive batches. Each job has positive size. Find the smallest batch capacity that suffices. For sizes <code>[2,3,4]</code> and two days, capacity 5 permits <code>[2,3]</code> then <code>[4]</code>; capacity 4 requires three days.</p>
+<p>The predicate “capacity c permits completion within the day limit” is monotone: increasing c cannot make a valid packing invalid. Search between the largest job and the sum. For each midpoint, greedily append to the current day until the next job would exceed capacity, then start a new day. This produces the fewest days for a fixed capacity because moving a job to an earlier already-full day is impossible. Search takes <code>O(n log S)</code> time for sum bound S. This example teaches searching an answer space, not merely locating a value in an array.</p>
+<p>For a rotated distinct array, compare the midpoint with the rightmost candidate. One side is known to contain the minimum. Explain which half is discarded on each comparison; do not mix this invariant with lower-bound’s predicate without proof.</p>
+<h2 id="interval-reasoning">Interval reasoning</h2>
+<p>Sort by start before merging. Maintain the union of processed intervals. If the next start is beyond the last merged end, it begins a new component; otherwise extend the end to the maximum. This works because later starts cannot reach backward across a true gap.</p>
+<p>Maximum simultaneous meetings asks a different question. With half-open intervals, a meeting ending at t releases its room before a meeting beginning at t uses it. A sweep must process ends before starts at a tie, or a heap must free ends <code>&lt;= start</code>. Merging touching union intervals is compatible with this; it is simply a different output.</p>
+<details><summary>Check your preserved cold prediction</summary>
+<p>The first qualifying position is 1. For target 10 the insertion position is 4, beyond the final element. With a half-open candidate interval [lo, hi), hi itself is not an array position to read. Returning an arbitrary matching midpoint can miss the first duplicate.</p>
+</details>
+<h2 id="practice">Practice</h2>
+<p>Implement <code>lower_bound</code>, <code>merge_slots</code> and <code>meeting_rooms</code>; save <code>rotated_min</code> for a fresh session. Use <code>check &lt;solution.py&gt; --task lower_bound --task merge_slots --task meeting_rooms</code>. Test all-equal lower-bound input, already sorted rotation, one-element rotation, nested intervals, touching intervals and several starts at one instant. Preserve inputs by sorting a copy.</p>
+<h2 id="recall">Recall</h2>
+<ol>
+<li>Why can n be the correct lower-bound answer?</li>
+<li>What makes binary search on capacity legitimate?</li>
+<li>In half-open meeting intervals, what happens first at equal endpoints?</li>
+</ol>
+<details><summary>Check after answering</summary>
+<ol>
+<li>Every existing value can be smaller than the target. 2. Feasibility is monotone in capacity and can be tested. 3. Departures, so the released room can be reused.</li>
+</ol>
+</details>
+<p>Fresh variant: return the first and last positions of a target in a sorted list, or <code>(-1,-1)</code>. Predict <code>[2,2,2]</code>, target 2 → <code>(0,2)</code>, and target 3 → <code>(-1,-1)</code>. Preserve your proposed approach before opening the hint. This variant is manually checked.</p>
+<details><summary>Hint — opening makes the attempt assisted</summary>
+<p>Use two boundary searches rather than scanning through duplicates. After studying this, use a different withheld task to check unaided transfer.</p>
+</details></main></body></html>

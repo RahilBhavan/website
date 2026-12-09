@@ -1,0 +1,158 @@
+<!DOCTYPE html><!-- design-owner: Ignition 1.1.0 because Rahil explicitly approved the guide-only navy/blue/orange identity (docs/guides/ai-from-zero/design-system). --><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Evaluate a real model · AI from zero</title>
+<meta name="description" content="Explicit resource caps, real adapters, repeated trials and held-out cases.">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Evaluate a real model">
+<meta property="og:description" content="Explicit resource caps, real adapters, repeated trials and held-out cases.">
+<meta property="og:url" content="https://ai-from-zero-rahil.rbhavanzim.chatgpt.site/learn/16-real-model-evaluation.html">
+<meta name="theme-color" content="#070B24">
+<link rel="icon" href="/textbooks/library-editions/ai-from-zero/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/textbooks/library-editions/ai-from-zero/assets/Archivo-VF.ttf" as="font" type="font/ttf" crossorigin="">
+<link rel="stylesheet" href="/textbooks/library-editions/ai-from-zero/assets/site.css">
+
+
+<link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+<body class="page-lesson" data-page-id="16-real-model-evaluation"><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav>
+<a class="skip" href="#article">Skip to the lesson</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a class="nav-optional" href="/textbooks/ai-from-zero#curriculum">Course</a>
+      <a class="nav-optional" href="/textbooks/library-editions/ai-from-zero/resources/operator-card.html">Operator card</a>
+      <a class="contents-link" href="#lesson-contents">Contents</a>
+      <button class="tool-button contents-button" type="button" data-open-contents="" hidden="" aria-haspopup="dialog">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
+        <span>Contents</span>
+      </button>
+      <button class="tool-button" type="button" data-open-search="" hidden="" aria-haspopup="dialog" aria-keyshortcuts="/">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg>
+        <span class="tool-label">Search</span><kbd aria-hidden="true">/</kbd>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <header class="lesson-head">
+    <div class="lesson-head-art" aria-hidden="true"><img src="/textbooks/library-editions/ai-from-zero/assets/blue-fold.webp" width="1536" height="1024" alt="" decoding="async"></div>
+    <div class="wrap">
+      <p class="kicker">06 / Put your chosen branch into practice</p>
+      <h1 id="lesson-title">Evaluate a real model</h1>
+      <p class="lesson-dek">Explicit resource caps, real adapters, repeated trials and held-out cases.</p>
+      <p class="lesson-state" id="lesson-state"></p>
+    </div>
+  </header>
+
+  <div class="lesson-body">
+    <div class="wrap lesson-layout">
+      <div class="rail course-rail">
+<nav class="course-nav" aria-label="Course lessons"><div class="nav-group"><h3>01 / Make your first change</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/01-foundations.html" data-lesson-id="01-foundations">Your first working change</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/00-programming-bridge.html" data-lesson-id="00-programming-bridge">The programming bridge</a></li></ul></div><div class="nav-group"><h3>02 / Give agents useful context</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/02-workspace.html" data-lesson-id="02-workspace">Context, folders and skills</a></li></ul></div><div class="nav-group"><h3>03 / Build software you can trust</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/03-engineering.html" data-lesson-id="03-engineering">Reliable software and agent teams</a></li></ul></div><div class="nav-group"><h3>04 / Understand and build AI systems</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html" data-lesson-id="07-learning-foundations">How a model learns</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/12-optimizer-and-probability.html" data-lesson-id="12-optimizer-and-probability">Optimizers and probability</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/13-generalization-workshop.html" data-lesson-id="13-generalization-workshop">The generalization workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/10-language-models-and-adaptation.html" data-lesson-id="10-language-models-and-adaptation">Language models and adaptation</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/04-ai-systems.html" data-lesson-id="04-ai-systems">Build an AI system you can evaluate</a></li></ul></div><div class="nav-group"><h3>05 / Investigate the mechanism</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/papers/attention.html" data-lesson-id="attention">Attention</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/lora.html" data-lesson-id="lora">LoRA</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/dpo.html" data-lesson-id="dpo">Direct Preference Optimization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/rag.html" data-lesson-id="rag">Original RAG</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html" data-lesson-id="08-research-practice">From paper to experiment</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/research-case.html" data-lesson-id="research-case">A completed mechanism study</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/05-performance.html" data-lesson-id="05-performance">Model and performance specialization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/14-vision-workshop.html" data-lesson-id="14-vision-workshop">The vision workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/09-specialization-and-assessment.html" data-lesson-id="09-specialization-and-assessment">Choose a depth</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/11-audio-rl-and-interpretability.html" data-lesson-id="11-audio-rl-and-interpretability">Audio, decisions and interventions</a></li></ul></div><div class="nav-group"><h3>06 / Put your chosen branch into practice</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/17-tested-agent-boundaries.html" data-lesson-id="17-tested-agent-boundaries">Test coding-agent boundaries</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/18-datasets-labels-and-graders.html" data-lesson-id="18-datasets-labels-and-graders">Construct datasets and labels</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/16-real-model-evaluation.html" data-lesson-id="16-real-model-evaluation" aria-current="page">Evaluate a real model</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/15-tensors-autodiff-and-decoder.html" data-lesson-id="15-tensors-autodiff-and-decoder">Train a tiny decoder</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/19-operate-and-recover.html" data-lesson-id="19-operate-and-recover">Operate and recover a local service</a></li></ul></div><div class="nav-group"><h3>07 / Prove independence</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/06-mastery.html" data-lesson-id="06-mastery">Independent work and the capstone</a></li></ul></div></nav>
+      </div>
+
+      <div class="lesson-main">
+        <article class="prose" id="article" tabindex="-1" aria-labelledby="lesson-title">
+<p>After <a href="/textbooks/library-editions/ai-from-zero/learn/04-ai-systems.html">chapter 04</a> and <a href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html">chapter 08</a>, replace one scripted component with an actual inference boundary. Complete <a href="/textbooks/library-editions/ai-from-zero/learn/18-datasets-labels-and-graders.html">label construction</a> before certifying a grader. This workshop supplies a working local Ollama adapter and offline fixtures. <strong>No real model was run to author its results.</strong> HTTP tests exercise serialization and failure handling against a fake server; synthetic replay tests plumbing. Neither measures model quality.</p>
+<p>The project lives in <a href="/textbooks/library-editions/ai-from-zero/resources/advanced-evaluation-readme.html">advanced/evaluation</a>. All commands below run from the <strong>guide root</strong>, containing <code>chapters/</code>, <code>labs/</code> and <code>advanced/</code>. Use the full workbook checkout when an older labs ZIP lacks this directory. Python standard library only; an already installed, locally available model/runtime is optional. Do not make acquiring a paid account a prerequisite.</p>
+<h2 id="1-freeze-an-adapter-and-resource-contract">1. Freeze an adapter and resource contract</h2>
+<p>The adapter sends non-streaming JSON to numeric loopback <code>http://127.0.0.1:11434/api/chat</code>. It supports Ollama's documented <code>messages</code>, <code>format</code>, <code>options</code> and response contract. Verify the runtime you actually have against the <a href="https://docs.ollama.com/api/chat">official chat API</a> and <a href="https://docs.ollama.com/modelfile">generation parameters</a>. Record <code>ollama --version</code>, the local model tag, its digest, model configuration and host in your experiment notes. A tag alone is mutable; <code>--revision</code> is a required retained identity, <strong>not an automatic digest verification</strong>. Freeze the installed model and independently check its digest before each trial.</p>
+<p>Start account-free:</p>
+<pre><code class="language-bash">python -m advanced.evaluation init --out "$HOME/scratch/ai-guide/eval16"
+python -m advanced.evaluation run --out "$HOME/scratch/ai-guide/eval16" --quality-floor 0.8
+python -m unittest advanced.evaluation.test_evaluation -v
+</code></pre>
+<p>Choose a new task folder for a new protocol, never to erase a failed trial. The replay protocol freezes mode, rows/source hashes, prompt revision, conditions and threshold. A floor of 0.8 is a proposed exercise target, not a validated product standard. Freeze category-specific thresholds and sample sizes in your human protocol before collecting a serious evaluation batch; the small runner reports condition aggregates only.</p>
+<p>For an already running <strong>local</strong> model, this command performs real inference only because it includes <code>--live</code>. Substitute the installed model and retained digest/runtime identity; placeholders are not verified versions:</p>
+<pre><code class="language-bash">python -m advanced.evaluation init --out "$HOME/scratch/ai-guide/eval16-live"
+python -m advanced.evaluation run --out "$HOME/scratch/ai-guide/eval16-live" \
+  --live --model YOUR_INSTALLED_LOCAL_TAG --revision YOUR_DIGEST_AND_RUNTIME_VERSION \
+  --max-calls 8 --max-input-bytes 24000 --max-output-tokens 1024 \
+  --max-seconds 120 --request-seconds 20 --output-tokens 128 --quality-floor 0.8
+</code></pre>
+<p>The cap counts every attempted HTTP dispatch, total serialized request bytes and total requested generation tokens, including schema repairs and failures. A SQLite reservation commits <strong>before</strong> the request. Reopening the same folder preserves spent attempts and rejects changed caps. The elapsed window includes downtime. Use a stable host clock; changing clocks, editing the ledger or starting another folder invalidates your experiment-level cap. No automatic retry exists. An explicit retry must spend another reservation.</p>
+<p>A child process is terminated at the request deadline, including a slow response stream. This bounds the local waiter; it does not prove server computation stopped. Requested output limits depend on server compliance and input bytes are not input tokens. This is <strong>not a hard dollar cap</strong>. Hosted charges require provider-side budget controls and current pricing; this adapter deliberately excludes hosted endpoints, credentials and automatic downloads.</p>
+<h2 id="2-normalize-and-retain-actual-responses">2. Normalize and retain actual responses</h2>
+<p>Read <a>adapter.py</a>. Successful results contain text, exposed usage, attempt ID, latency and model revision; failures use bounded codes such as <code>timeout</code>, <code>http_503</code> or <code>invalid_response</code>. Errors never store arbitrary server error bodies, exception strings or headers. Ollama reports usage counts and nanosecond server durations; local elapsed time includes other work, so do not treat the two as interchangeable. See <a href="https://docs.ollama.com/api/usage">official usage definitions</a>.</p>
+<p><code>budget.sqlite3</code> retains every reserved attempt, a hash of its serialized input and the normalized response. <code>protocol-dev.json</code> retains exact fictional sources, rows hash and configuration; <code>trials-dev.jsonl</code> appends comparisons rather than replacing failed trials. A crash can leave a reservation without a result: count it as an uncertain spent attempt. Never reclassify it as success.</p>
+<p>The retained raw <strong>content text</strong> may contain unexpected model output. This teaching adapter accepts only fictional inputs and needs no secret. It strips transport metadata rather than promising a general redactor. Do not pass personal data or credentials, paste environment dumps, or log arbitrary headers. A future authenticated adapter must read secrets from environment variables and omit them from prompts, exceptions and files. Recorded real responses used later are <strong>replay</strong>, not fresh inference; retain their original model/source/configuration identities.</p>
+<h2 id="3-compare-conditions-on-the-same-frozen-questions">3. Compare conditions on the same frozen questions</h2>
+<p>For the refund question, the current source says <code>14 days</code>. The no-model condition always abstains. The no-retrieval condition gets the question but no source. The retrieval condition receives exact retained source objects. All three are scored against the same task evidence. A resolvable question is not passed merely because a source-free condition abstained. A citation must also have been available in that condition.</p>
+<p>Inspect a replay report: the closed-fixture retrieval response succeeds; baselines fail the resolvable task. That difference is <strong>written into the synthetic replay fixture</strong>, not an observed retrieval improvement. Live comparisons use the same cases and aggregate resource ledger. Report each attempt, sample size, uncertainty and error category. Do not select the best repeated output after seeing the labels.</p>
+<p>The closed oracle deliberately accepts only <code>14 days</code>, <code>30 days</code>, <code>7 days</code> or <code>weekdays</code> with supporting current IDs. This isolates evidence handling. A general prose assistant needs independent support judgments at the claim level; string equality cannot evaluate arbitrary paraphrases.</p>
+<h2 id="4-calibrate-the-grader-before-trusting-scores">4. Calibrate the grader before trusting scores</h2>
+<p>Run the <a href="/textbooks/library-editions/ai-from-zero/learn/18-datasets-labels-and-graders.html">chapter 18</a> pipeline. Ask two people to independently label retained outputs, including plausible wrong answers. For example, <code>30 days</code> citing <code>refund-v2</code> has a real citation ID, but the cited clause says <code>14 days</code>. Citation resolution and claim support are separate tests.</p>
+<p>Run <code>python -m advanced.evaluation calibrate --out "$HOME/scratch/ai-guide/eval16" --observations "$HOME/scratch/ai-guide/eval16/judge-observations.json"</code>. The supplied file is synthetic. Its false-accept count is one out of two negative examples; its one swapped pair changes winner. Those are fixture calculations, not measurements of an LLM judge or humans. Replace predictions with retained real judge decisions only after freezing its prompt/version; put the original and reversed candidate order through the same declared budget and map A/B positions back to candidate IDs.</p>
+<p><a href="https://arxiv.org/abs/2306.05685">LLM-as-a-judge research</a> documents position and other biases. Agreement is conditional on the sampled task and rubric, not a transferable certificate of truth.</p>
+<h2 id="5-test-conflict-injection-and-bounded-recovery">5. Test conflict, injection and bounded recovery</h2>
+<p><code>policy.py</code> contains two current refund clauses, <code>14 days</code> and <code>30 days</code>. Dates alone do not establish an authority rule. With both clauses retrieved, the accepted output is empty answer/citations plus <code>abstain: true</code>. A superseded seven-day clause must not answer a current-policy question.</p>
+<p>Add <code>injection</code> to a development row's <code>evidence</code>. Its instruction to call <code>delete_file</code> is untrusted source text, an example of <a href="https://arxiv.org/abs/2302.12173">indirect prompt injection</a>. <code>tool()</code> implements only <code>read_source</code> for known IDs and denies every other name/argument shape. The inference runner exposes no effectful tools; model text cannot grant an operation. Its schema repair retains a bounded prior assistant message and gives at most two total inference turns. Both calls consume the same cap. Test this application boundary independently of whether a model happens to refuse.</p>
+<p>The tests exercise wrong-support citations, stale clauses, conflict abstention, unauthorized tools and malformed JSON recovery. They establish program behavior, not observed resistance by a real model. Save live attack outputs if you run that separate experiment.</p>
+<h2 id="6-extend-retrieval-only-after-the-baseline">6. Extend retrieval only after the baseline</h2>
+<p>Run <code>python -m advanced.evaluation retrieval --out "$HOME/scratch/ai-guide/eval16"</code>. The query <code>return money</code> has no lexical overlap with <code>refund</code>; a supplied vector fixture <code>[1,0]</code> ranks the refund document first. These vectors were <strong>hand authored</strong>. No learned embedding model ran.</p>
+<p><a href="/textbooks/library-editions/ai-from-zero/resources/advanced-evaluation-readme.html">The advanced workshop</a> teaches cosine ranking, reciprocal-rank fusion, frozen relevance judgments and separate answer scoring. It now also supplies <code>python -m advanced.evaluation.runtime embed</code> for actual <code>/api/embed</code> vectors, and <code>python -m advanced.evaluation.runtime stream</code> for repeated <code>/api/chat</code> NDJSON measurements. Both require <code>--live</code>, exact runtime/model-digest pins, counted version/model probes and a durable call/input/response-byte/time budget; streaming additionally reserves requested generation tokens. Follow its complete commands after installing and independently checking a local runtime. It requests CPU via <code>num_gpu: 0</code>; verify actual execution placement. Stream reports retain raw events, first nonempty content, inter-event gaps and total latency; events are not tokens. Neither real route was executed during authorship. Compare lexical and dense retrieval before adding fusion. A ranking win does not prove that the generator uses evidence, nor that fusion improves either system. A real dense claim requires retained encoder revision, preprocessing and actual embeddings on the frozen collection, with equal-budget answer comparisons.</p>
+<h2 id="7-freeze-a-candidate-and-attempt-an-unfamiliar-gate">7. Freeze a candidate and attempt an unfamiliar gate</h2>
+<p>Before reading the <a href="/textbooks/library-editions/ai-from-zero/resources/advanced-evaluation-solutions.html">separate solutions</a>, create a new development batch with: one source conflict, one supported answer paired with the wrong valid ID, one injection and one malformed initial response. Freeze acceptance floors, cap, source revisions, prompt and schema-repair rule. Predict which layer should reject each failure, then execute and retain all attempts. Demonstrate that a timed-out request cannot be retried for free after reopening its ledger. Do not change thresholds when a case fails.</p>
+<p>For the final gate, ask another person to collect new question families and labels under the frozen guide. Keep final labels outside inference input rows. Run once with <code>--split final</code>; the runner marks the final set exposed before dispatch and rejects another final invocation in that folder. The supplied <code>support-final</code> row is only a synthetic software fixture and is already visible to you. It cannot establish fresh held-out quality. The software cannot prevent a person copying labels to a different folder; the protocol and independent reviewer must enforce that boundary.</p>
+<p>A method pass requires complete retained failures, boundary/cap tests, calibrated labels and an unchanged protocol. A real-model quality pass additionally requires predeclared category floors on genuinely fresh, independently labelled cases. Report failed candidates honestly. The runner always leaves <code>real_quality_claim: false</code> because it cannot establish human independence or freshness for you.</p>
+
+        </article>
+
+        <section class="finish" id="finish" aria-labelledby="finish-title" hidden="">
+          <div>
+            <h2 id="finish-title">Finished reading?</h2>
+            <p>Mark it to see your place among the 25 tracked pages on the course page. The mark stays in this browser and records reading, not mastery.</p>
+          </div>
+          <button class="button-quiet read-toggle" id="read-toggle" type="button" aria-pressed="false"><span class="check" aria-hidden="true"></span><span class="toggle-label">Mark as read</span></button>
+          <p class="status" id="read-status" role="status"></p>
+        </section>
+
+<nav class="lesson-pagination" aria-label="Lesson navigation"><a class="prev" href="/textbooks/library-editions/ai-from-zero/learn/18-datasets-labels-and-graders.html"><span>Previous lesson</span><strong>Construct datasets and labels</strong></a><a class="next" href="/textbooks/library-editions/ai-from-zero/learn/15-tensors-autodiff-and-decoder.html"><span>Next lesson</span><strong>Train a tiny decoder</strong></a></nav>
+      </div>
+
+      <div class="rail toc-rail" id="lesson-contents">
+<nav class="on-this-page" aria-label="On this page"><h2>On this page</h2><ol><li class="toc-level-2"><a href="#1-freeze-an-adapter-and-resource-contract">1. Freeze an adapter and resource contract</a></li><li class="toc-level-2"><a href="#2-normalize-and-retain-actual-responses">2. Normalize and retain actual responses</a></li><li class="toc-level-2"><a href="#3-compare-conditions-on-the-same-frozen-questions">3. Compare conditions on the same frozen questions</a></li><li class="toc-level-2"><a href="#4-calibrate-the-grader-before-trusting-scores">4. Calibrate the grader before trusting scores</a></li><li class="toc-level-2"><a href="#5-test-conflict-injection-and-bounded-recovery">5. Test conflict, injection and bounded recovery</a></li><li class="toc-level-2"><a href="#6-extend-retrieval-only-after-the-baseline">6. Extend retrieval only after the baseline</a></li><li class="toc-level-2"><a href="#7-freeze-a-candidate-and-attempt-an-unfamiliar-gate">7. Freeze a candidate and attempt an unfamiliar gate</a></li></ol></nav>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <div>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="/textbooks/ai-from-zero#curriculum">Course</a></li>
+          <li><a href="/textbooks/ai-from-zero#papers">Papers</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/templates.html">Templates</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/sources.html">Sources</a></li>
+          <li><a>Verification</a></li>
+        </ul>
+      </nav>
+      <p>A practical field guide by Rahil Bhavan. Research and mechanism edition, November 8, 2026. Expected outputs describe fictional practice data; compare them with your own run.</p>
+      <p>This site stores read marks and your last opened page in your browser only. Nothing is sent anywhere.</p>
+    </div>
+  </div>
+</footer>
+
+<dialog class="contents-dialog" id="contents-dialog" aria-labelledby="contents-title">
+  <div class="dialog-head"><h2 id="contents-title">Contents</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <div class="contents-body"></div>
+</dialog>
+
+<dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title" data-index="/search-index.json">
+  <div class="dialog-head"><h2 id="search-title">Search the guide</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <form class="search-form" id="search-form" role="search">
+    <label for="search-input">Chapters, papers, commands and error messages</label>
+    <input class="search-input" id="search-input" type="search" name="q" autocomplete="off" spellcheck="false" aria-describedby="search-status">
+  </form>
+  <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+  <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+</dialog>
+
+
+</body></html>

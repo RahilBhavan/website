@@ -153,12 +153,13 @@ async function archiveBook(book, used) {
   };
 }
 
-const used = new Set(publicBooks.map(book => book.slug));
+const used = new Set();
 const localBooks = [];
 for (const book of onlyEntries) localBooks.push(await archiveBook(book, used));
+const websiteOnly = publicBooks.filter(book => !used.has(book.slug));
 const books = [
   ...localBooks.filter(book => book.slug === 'boat'),
-  ...publicBooks.map(book => ({ ...book, href: live + book.href })),
+  ...websiteOnly.map(book => ({ ...book, href: live + book.href })),
   ...localBooks.filter(book => book.slug !== 'boat'),
 ];
 const page = parse(readFileSync(join(dist, 'textbooks/index.html'), 'utf8'));
@@ -212,6 +213,6 @@ walk(page, node => {
 if (replaced !== replacements.size) throw new Error('Local edition template no longer matches the website catalogue.');
 const receipt = localBooks.map(({ slug, source, entry, sourceHash, href, fileCount }) =>
   ({ slug, source, entry, source_sha256: sourceHash, href, files: fileCount }));
-write(join(collection, 'receipt.json'), JSON.stringify({ website: publicBooks.length, local: localBooks.length, editions: receipt }, null, 2) + '\n');
+write(join(collection, 'receipt.json'), JSON.stringify({ website: websiteOnly.length, local: localBooks.length, editions: receipt }, null, 2) + '\n');
 write(join(output, 'index.html'), serialize(page));
 console.log(`${books.length} books (${localBooks.length} local) · ${join(output, 'index.html')}`);

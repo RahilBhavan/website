@@ -1,0 +1,155 @@
+{
+  "format": "Public reading editions",
+  "books": [
+    {
+      "slug": "boat",
+      "reader_pages": 1,
+      "source_sha256": "8d0eefdd0462a15f89d3c6c515ce8b6af23da141ce48ab239196086110aa48ab"
+    },
+    {
+      "slug": "system-design",
+      "reader_pages": 1,
+      "source_sha256": "41be48aa648acc0196f41b8518892db2b936016f6f4081abfcca0f01da510684"
+    },
+    {
+      "slug": "orbit",
+      "reader_pages": 14,
+      "source_sha256": "32d89e7468869cdd02b7f22f3bfced48a1422e89f4f83fd5ea50ffb7917f4c0a"
+    },
+    {
+      "slug": "ai-from-zero",
+      "reader_pages": 46,
+      "source_sha256": "78fa3d09015d2040d661af439619c1d48bb9e1029f254d9a3cd58a6ecececbbc"
+    },
+    {
+      "slug": "fpga-engineering",
+      "reader_pages": 67,
+      "source_sha256": "5501f822c7605b1d4eaab31fa2c13efa03d06899ec41d00a689a13a8a05ff187"
+    },
+    {
+      "slug": "eecs280-p5",
+      "reader_pages": 1,
+      "source_sha256": "515548aa795a16daa9373bcf3859ef97e6d5b9569a54d5e21135415c473068cd"
+    },
+    {
+      "slug": "strategy-preferred",
+      "reader_pages": 3,
+      "source_sha256": "05e14a698ccd298c414a9e9256175bea98544c77b984e0eabe01caf83e1d2da6"
+    },
+    {
+      "slug": "mecg-ai",
+      "reader_pages": 23,
+      "source_sha256": "95e745889ebc3a22e8c852bda6203cb0546e6a6468654700ccc43b2fb5904cb0"
+    },
+    {
+      "slug": "swe-interview",
+      "reader_pages": 21,
+      "source_sha256": "f53fa5aea26a0dc3d10bdca3fc594fc987b3ee4b799ce2dbf18d7a9cc1cf75f6"
+    },
+    {
+      "slug": "box-ram",
+      "reader_pages": 1,
+      "source_sha256": "839b921d49bc5eb9beb910f8d5f5fdec35d80d30917aa91961dea063ca250ff3"
+    },
+    {
+      "slug": "token-efficiency",
+      "reader_pages": 5,
+      "source_sha256": "34eed532b3ee67bbcf1b4714fb8973d712121dbe84ef4eed2505cb583028737f"
+    },
+    {
+      "slug": "recruiting-ai-engineering",
+      "reader_pages": 62,
+      "source_sha256": "c2be9505abea80ad76e1e6090f20e004f9c6a37d7d940f6c6d29d688adbf1fc1"
+    },
+    {
+      "slug": "recruiting-apm",
+      "reader_pages": 40,
+      "source_sha256": "e264c8419b73bc874b55cb41b0d29a03a1ae99c910bce9e1a5cb4d1e601e14ed"
+    },
+    {
+      "slug": "recruiting-consulting",
+      "reader_pages": 79,
+      "source_sha256": "df8ee4d2722973af12c80a98ed0840d95c985775c4fc4f97219870d76313acf9"
+    },
+    {
+      "slug": "recruiting-crypto-finance",
+      "reader_pages": 52,
+      "source_sha256": "b78aa7cd0a878a91b264c9fb012832176c3c7c6b834af72b8527b684bbd32333"
+    },
+    {
+      "slug": "recruiting-crypto-pm",
+      "reader_pages": 39,
+      "source_sha256": "7db7cb7554fdc0c77d10b393c6764bbbc56d3413fe7d97c5e4725188d0a26760"
+    },
+    {
+      "slug": "recruiting-crypto-swe",
+      "reader_pages": 50,
+      "source_sha256": "3ab64c65eb6f2a9abc7d6551b5310da145e5dc87b939acd484a40a15098cfbcd"
+    },
+    {
+      "slug": "recruiting-cybersecurity",
+      "reader_pages": 45,
+      "source_sha256": "162ee355cbd40691818ad20e6a0393a1c2a369dd60717a6893ea82af8e10bb2e"
+    },
+    {
+      "slug": "recruiting-defense-autonomy",
+      "reader_pages": 54,
+      "source_sha256": "5b4c41fe8509256ffafd14fff1b33c312dcf1d4c339874d281c65ea46263c894"
+    },
+    {
+      "slug": "recruiting-enterprise-cloud",
+      "reader_pages": 72,
+      "source_sha256": "953d4f27c077cabcdae8cccc1403f01ba50cf3a5b5b1754795ffd7681c47ed8d"
+    },
+    {
+      "slug": "recruiting-fde",
+      "reader_pages": 37,
+      "source_sha256": "cec20c12c649e59693394d8bcc5898529ccfd587edbb2ac62ddd04e50c23aac8"
+    },
+    {
+      "slug": "recruiting-fintech-payments",
+      "reader_pages": 74,
+      "source_sha256": "8de4dda393c0b101f44b7a0a400c29447963d7b7cbfb91aa7fbef1c553892581"
+    },
+    {
+      "slug": "recruiting-fpga",
+      "reader_pages": 52,
+      "source_sha256": "ab83022d2b3430923ba3355c0e97f95f13c41dfcd2f387c8a8fa807145a8ef96"
+    },
+    {
+      "slug": "recruiting-ib",
+      "reader_pages": 78,
+      "source_sha256": "f976e7f9d036ae13ac873f51c1ff120f4c5214c11594ffe596f27d376dc1844a"
+    },
+    {
+      "slug": "recruiting-pe",
+      "reader_pages": 53,
+      "source_sha256": "df73d31446c9743578884ea16f2b4e2742788cce3f20e62086c0e1d07d0e8dd6"
+    },
+    {
+      "slug": "recruiting-pm",
+      "reader_pages": 47,
+      "source_sha256": "242a6d36f00aa1dd4c834c7d024875d0758bf29ab3a9d05e74a6af7a476ffeb7"
+    },
+    {
+      "slug": "recruiting-quant-trading",
+      "reader_pages": 68,
+      "source_sha256": "4b1af26c388100a5d3e332714a416285daad19cacda119f1d7db7b28e698d077"
+    },
+    {
+      "slug": "recruiting-rwa",
+      "reader_pages": 63,
+      "source_sha256": "b32e87a06085d8aa38bf9bed67c3ec94bc3c0d787f025e61d945ccfa97d344fa"
+    },
+    {
+      "slug": "recruiting-semiconductors",
+      "reader_pages": 51,
+      "source_sha256": "257d4f9b54c1a5551c4f8b9f4657782a0e4c369f1fd7fd84c245755993130c42"
+    },
+    {
+      "slug": "recruiting-vc",
+      "reader_pages": 69,
+      "source_sha256": "16d330b197ddea088d66d9211960866408ce055aa2d3f900abad95c9568e0a16"
+    }
+  ]
+}

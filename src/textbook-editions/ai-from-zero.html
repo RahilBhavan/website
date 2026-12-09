@@ -1,0 +1,217 @@
+<!DOCTYPE html><!-- design-owner: Ignition 1.1.0 because Rahil explicitly approved the guide-only navy/blue/orange identity (docs/guides/ai-from-zero/design-system). --><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI from zero — a practical field guide</title>
+<meta name="description" content="Learn coding agents, build reliable AI systems and investigate original research through worked mechanisms and unfamiliar tasks.">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="AI from zero — a practical field guide">
+<meta property="og:description" content="Learn coding agents, build reliable AI systems and investigate original research through worked mechanisms and unfamiliar tasks.">
+<meta property="og:url" content="https://ai-from-zero-rahil.rbhavanzim.chatgpt.site/">
+<meta name="theme-color" content="#070B24">
+<link rel="icon" href="/textbooks/library-editions/ai-from-zero/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/textbooks/library-editions/ai-from-zero/assets/Archivo-VF.ttf" as="font" type="font/ttf" crossorigin="">
+<link rel="preload" href="/textbooks/library-editions/ai-from-zero/assets/blue-fold.webp" as="image" type="image/webp" fetchpriority="high">
+<link rel="stylesheet" href="/textbooks/library-editions/ai-from-zero/assets/site.css">
+
+
+<link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+<body class="page-home"><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="#curriculum">Course</a>
+      <a class="nav-optional" href="#papers">Papers</a>
+      <a class="nav-optional" href="#resources">Resources</a>
+      <button class="tool-button" type="button" data-open-search="" hidden="" aria-keyshortcuts="/">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg>
+        <span class="tool-label">Search</span><kbd aria-hidden="true">/</kbd>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="cover" aria-labelledby="cover-title">
+    <div class="cover-art" aria-hidden="true"><img src="/textbooks/library-editions/ai-from-zero/assets/blue-fold.webp" width="1536" height="1024" alt="" fetchpriority="high" decoding="async"></div>
+    <div class="wrap cover-inner">
+      <div class="cover-copy">
+        <p class="kicker">A field guide by Rahil Bhavan · Practical branches edition, November 9, 2026</p>
+        <h1 id="cover-title">Learn AI<br><span>by building</span></h1>
+        <p class="cover-intro">Start with no terminal experience. Work toward directing coding agents, building and evaluating an AI system, and testing a paper’s mechanism yourself.</p>
+        <div class="cover-actions">
+          <a class="cta" href="/textbooks/library-editions/ai-from-zero/learn/01-foundations.html">Start with your first working change<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a>
+          <a class="text-link" href="#curriculum">See the whole course</a>
+        </div>
+        <p class="continue" id="continue" hidden="">Continue where you left off: <a href="/textbooks/library-editions/ai-from-zero/learn/01-foundations.html">your last page</a></p>
+      </div>
+      <ul class="ledger" aria-label="What the guide contains">
+        <li><strong>20</strong>chapters, beginner to specialist</li>
+        <li><strong>4</strong>paper dossiers: Attention, LoRA, DPO, RAG</li>
+        <li><strong>1</strong>completed research study</li>
+        <li><strong>8</strong>original mechanism diagrams</li>
+        <li><strong>67</strong>tests in the starter and baseline labs</li>
+        <li class="ledger-note">The 67 baseline tests (13 starter, 54 mechanisms) and the optional project checks are documented in the verification record. They check code and machine behavior, not anyone’s understanding.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="first-change" id="first-change" aria-labelledby="first-change-title">
+    <div class="wrap">
+      <div class="first-change-panel">
+        <div class="first-change-prompt">
+          <p class="label">Before chapter 1 · a prediction</p>
+          <h2 id="first-change-title">Four rows. How many responses?</h2>
+          <p>The starter program counts an identical repeated ID once. Read the sample file, then predict the response count before you run anything.</p>
+        </div>
+        <div class="first-change-source">
+          <div class="file-heading"><code>data/survey.csv</code><span>Fictional practice data from the starter</span></div>
+<pre aria-label="The starter's sample survey file, five lines">response_id,topic,score
+A1,study,5
+A2,tools,3
+<span class="repeat-row">A2,tools,3</span><span class="row-note" aria-hidden="true">   ← same response again</span>
+A3,study,4</pre>
+        </div>
+        <div class="first-change-decision">
+          <div class="prediction" id="prediction-controls" role="group" aria-label="Your prediction" hidden="">
+            <button class="choice" type="button" aria-pressed="false" data-answer="3">3 responses</button>
+            <button class="choice" type="button" aria-pressed="false" data-answer="4">4 responses</button>
+          </div>
+          <p class="prediction-feedback" id="prediction-feedback" role="status"></p>
+          <p class="prediction-feedback" id="prediction-fallback">Write your prediction down, then check it against the program’s real output in chapter 1.</p>
+          <a class="text-link" href="/textbooks/library-editions/ai-from-zero/learn/01-foundations.html">Run it in chapter 1<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"></path></svg></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section curriculum on-paper" id="curriculum" aria-labelledby="curriculum-title">
+    <div class="wrap curriculum-grid">
+      <div class="curriculum-aside">
+        <span class="eyebrow">The course</span>
+        <h2 class="section-title" id="curriculum-title">Start together, then choose a branch</h2>
+        <p class="section-lede">One growing project, a fictional survey summarizer, gives each new idea a reason to exist. The final capstone switches to an unfamiliar problem so you can test what transfers.</p>
+        <p>Chapter numbers are kept from the first draft so old links still work. The first stages establish foundations; the practical branches have their own prerequisites in the guide map. Read marks count available pages, not a mandatory graduation checklist. If you already program, attempt a chapter’s gate first and skip what you can demonstrate.</p>
+        <div class="progress" id="progress" data-total="25" hidden="">
+          <p id="progress-text"></p>
+          <p class="read-scope">A read mark records reading, not mastery. Marks stay in this browser; nothing is sent anywhere.</p>
+          <div class="progress-actions" id="progress-actions" hidden="">
+            <button class="link-button" type="button" id="progress-clear">Clear read marks…</button>
+            <span id="progress-confirm" hidden="">
+              <button class="button-quiet" type="button" id="progress-confirm-yes">Clear all read marks</button>
+              <button class="link-button" type="button" id="progress-confirm-no">Keep them</button>
+            </span>
+          </div>
+          <p class="status" id="progress-status" role="status"></p>
+        </div>
+      </div>
+      <div class="curriculum-list">
+<section class="course-phase"><span class="phase-number">01</span><div class="phase-body"><h3>Make your first change</h3><p>Find the project, run it, change it and recover.</p><ol class="lesson-list"><li><a href="/textbooks/library-editions/ai-from-zero/learn/01-foundations.html" data-lesson-id="01-foundations"><span class="lesson-title">Your first working change</span><span class="lesson-desc">Files, terminal, Claude Code, T3 and Git.</span></a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/00-programming-bridge.html" data-lesson-id="00-programming-bridge"><span class="lesson-title">The programming bridge</span><span class="lesson-desc">Functions, data, errors, environments and HTTP.</span></a></li></ol></div></section><section class="course-phase"><span class="phase-number">02</span><div class="phase-body"><h3>Give agents useful context</h3><p>Make your workspace understandable across tools and sessions.</p><ol class="lesson-list"><li><a href="/textbooks/library-editions/ai-from-zero/learn/02-workspace.html" data-lesson-id="02-workspace"><span class="lesson-title">Context, folders and skills</span><span class="lesson-desc">Instructions, checkpoints, reusable procedures and tools.</span></a></li></ol></div></section><section class="course-phase"><span class="phase-number">03</span><div class="phase-body"><h3>Build software you can trust</h3><p>Define the behavior and prove that your changes work.</p><ol class="lesson-list"><li><a href="/textbooks/library-editions/ai-from-zero/learn/03-engineering.html" data-lesson-id="03-engineering"><span class="lesson-title">Reliable software and agent teams</span><span class="lesson-desc">Specifications, debugging, tests, transactions and review.</span></a></li></ol></div></section><section class="course-phase"><span class="phase-number">04</span><div class="phase-body"><h3>Understand and build AI systems</h3><p>Connect the mathematics to a small model and an evaluated application.</p><ol class="lesson-list"><li><a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html" data-lesson-id="07-learning-foundations"><span class="lesson-title">How a model learns</span><span class="lesson-desc">Shapes, derivatives, backpropagation, probability and evidence.</span></a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/12-optimizer-and-probability.html" data-lesson-id="12-optimizer-and-probability"><span class="lesson-title">Optimizers and probability</span><span class="lesson-desc">Minibatches, momentum, Adam, weight decay and saved state.</span></a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/13-generalization-workshop.html" data-lesson-id="13-generalization-workshop"><span class="lesson-title">The generalization workshop</span><span class="lesson-desc">Fit, regularization, calibration and a shifted-test failure.</span></a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/10-language-models-and-adaptation.html" data-lesson-id="10-language-models-and-adaptation"><span class="lesson-title">Language models and adaptation</span><span class="lesson-desc">Train a bigram; trace a decoder; choose an intervention.</span></a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/04-ai-systems.html" data-lesson-id="04-ai-systems"><span class="lesson-title">Build an AI system you can evaluate</span><span class="lesson-desc">Retrieval, tools, source support, grading and operations.</span></a></li></ol></div></section><section class="course-phase"><span class="phase-number">05</span><div class="phase-body"><h3>Investigate the mechanism</h3><p>Read original papers, reproduce small mechanisms and choose a depth.</p><ol class="lesson-list"><li><a href="/textbooks/library-editions/ai-from-zero/papers/attention.html" data-lesson-id="attention"><span class="lesson-title">Attention</span><span class="lesson-desc">Queries, keys, values, masks and decoder shapes.</span></a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/lora.html" data-lesson-id="lora"><span class="lesson-title">LoRA</span><span class="lesson-desc">Constrain an update, derive its gradients and test its rank.</span></a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/dpo.html" data-lesson-id="dpo"><span class="lesson-title">Direct Preference Optimization</span><span class="lesson-desc">Reference-relative odds, KL and preference supervision.</span></a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/rag.html" data-lesson-id="rag"><span class="lesson-title">Original RAG</span><span class="lesson-desc">Work the sequence and token marginalizations.</span></a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html" data-lesson-id="08-research-practice"><span class="lesson-title">From paper to experiment</span><span class="lesson-desc">Claims, controls, uncertainty and negative results.</span></a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/research-case.html" data-lesson-id="research-case"><span class="lesson-title">A completed mechanism study</span><span class="lesson-desc">Seven retained cases, a broken accumulator and controls.</span></a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/05-performance.html" data-lesson-id="05-performance"><span class="lesson-title">Model and performance specialization</span><span class="lesson-desc">Memory, KV cache, profiling, rooflines and online softmax.</span></a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/14-vision-workshop.html" data-lesson-id="14-vision-workshop"><span class="lesson-title">The vision workshop</span><span class="lesson-desc">Convolution, CLIP losses and diffusion noise.</span></a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/09-specialization-and-assessment.html" data-lesson-id="09-specialization-and-assessment"><span class="lesson-title">Choose a depth</span><span class="lesson-desc">Research routes and scientific assessment.</span></a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/11-audio-rl-and-interpretability.html" data-lesson-id="11-audio-rl-and-interpretability"><span class="lesson-title">Audio, decisions and interventions</span><span class="lesson-desc">CTC, Q-learning, causal controls and distributed gradients.</span></a></li></ol></div></section><section class="course-phase"><span class="phase-number">06</span><div class="phase-body"><h3>Put your chosen branch into practice</h3><p>Choose a route from the guide map; these are branch projects, not five compulsory prerequisites.</p><ol class="lesson-list"><li><a href="/textbooks/library-editions/ai-from-zero/learn/17-tested-agent-boundaries.html" data-lesson-id="17-tested-agent-boundaries"><span class="lesson-title">Test coding-agent boundaries</span><span class="lesson-desc">Permission rules, OS isolation and fictional-secret controls.</span></a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/18-datasets-labels-and-graders.html" data-lesson-id="18-datasets-labels-and-graders"><span class="lesson-title">Construct datasets and labels</span><span class="lesson-desc">Provenance, independent annotation and grader audits.</span></a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/16-real-model-evaluation.html" data-lesson-id="16-real-model-evaluation"><span class="lesson-title">Evaluate a real model</span><span class="lesson-desc">Explicit resource caps, real adapters, repeated trials and held-out cases.</span></a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/15-tensors-autodiff-and-decoder.html" data-lesson-id="15-tensors-autodiff-and-decoder"><span class="lesson-title">Train a tiny decoder</span><span class="lesson-desc">Tensors, autograd, a causal block and checkpoint recovery.</span></a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/19-operate-and-recover.html" data-lesson-id="19-operate-and-recover"><span class="lesson-title">Operate and recover a local service</span><span class="lesson-desc">Admission, deadlines, durable request states, restart and rollback.</span></a></li></ol></div></section><section class="course-phase"><span class="phase-number">07</span><div class="phase-body"><h3>Prove independence</h3><p>Transfer the method to unfamiliar work and defend your decisions.</p><ol class="lesson-list"><li><a href="/textbooks/library-editions/ai-from-zero/learn/06-mastery.html" data-lesson-id="06-mastery"><span class="lesson-title">Independent work and the capstone</span><span class="lesson-desc">A fresh project, rejecting checks, recovery and handoff.</span></a></li></ol></div></section>
+      </div>
+    </div>
+  </section>
+
+  <section class="section papers on-navy" id="papers" aria-labelledby="papers-title">
+    <div class="wrap papers-grid">
+      <div class="papers-aside">
+        <span class="eyebrow">Paper workshop</span>
+        <h2 class="section-title" id="papers-title">Four papers, rebuilt by hand</h2>
+        <p class="section-lede">Each dossier gives a short capsule of the primary paper, then an original calculation, a runnable CPU check and a transfer question. None reproduces a paper’s training scale or benchmark.</p>
+        <blockquote class="papers-quote">
+          <p>An equation is useful when you can name its inputs, compute its output and identify what would make its interpretation fail.</p>
+          <cite>From the <a href="/textbooks/library-editions/ai-from-zero/resources/papers.html">paper workshop</a> introduction</cite>
+        </blockquote>
+        <div class="papers-art" aria-hidden="true"><img src="/textbooks/library-editions/ai-from-zero/assets/blue-fold.webp" width="1536" height="1024" alt="" loading="lazy" decoding="async"></div>
+      </div>
+      <div class="paper-slot">
+<a href="/textbooks/library-editions/ai-from-zero/papers/attention.html"><span>Attention</span><p>Queries, keys, values, masks and decoder shapes.</p><span aria-hidden="true">↗</span></a><a href="/textbooks/library-editions/ai-from-zero/papers/lora.html"><span>LoRA</span><p>Constrain an update, derive its gradients and test its rank.</p><span aria-hidden="true">↗</span></a><a href="/textbooks/library-editions/ai-from-zero/papers/dpo.html"><span>Direct Preference Optimization</span><p>Reference-relative odds, KL and preference supervision.</p><span aria-hidden="true">↗</span></a><a href="/textbooks/library-editions/ai-from-zero/papers/rag.html"><span>Original RAG</span><p>Work the sequence and token marginalizations.</p><span aria-hidden="true">↗</span></a><a href="/textbooks/library-editions/ai-from-zero/papers/research-case.html"><span>A completed mechanism study</span><p>Seven retained cases, a broken accumulator and controls.</p><span aria-hidden="true">↗</span></a>
+        <p class="papers-more">Read <a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html">how a model learns</a> and <a href="/textbooks/library-editions/ai-from-zero/learn/10-language-models-and-adaptation.html">language models</a> first if matrix products or softmax are unfamiliar.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section mechanisms on-navy" id="mechanisms" aria-labelledby="mechanisms-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Diagram workshop</span>
+          <h2 class="section-title" id="mechanisms-title">Eight mechanisms to predict</h2>
+        </div>
+        <p class="section-lede">Every diagram ends with a question to answer before you read on. Open one to reach the lesson that teaches it.</p>
+      </div>
+      <div class="figure-slot">
+<a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html"><img src="/textbooks/library-editions/ai-from-zero/assets/figures/learning-step.png" alt="" loading="lazy"><span>Take one learning step</span></a><a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html"><img src="/textbooks/library-editions/ai-from-zero/assets/figures/split-boundaries.png" alt="" loading="lazy"><span>Keep the test set untouched</span></a><a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html"><img src="/textbooks/library-editions/ai-from-zero/assets/figures/weights-vs-evidence.png" alt="" loading="lazy"><span>Separate weights and evidence</span></a><a href="/textbooks/library-editions/ai-from-zero/learn/10-language-models-and-adaptation.html"><img src="/textbooks/library-editions/ai-from-zero/assets/figures/decoder-block.png" alt="" loading="lazy"><span>Trace a decoder</span></a><a href="/textbooks/library-editions/ai-from-zero/learn/10-language-models-and-adaptation.html"><img src="/textbooks/library-editions/ai-from-zero/assets/figures/causal-mask.png" alt="" loading="lazy"><span>Read a causal mask</span></a><a href="/textbooks/library-editions/ai-from-zero/papers/lora.html"><img src="/textbooks/library-editions/ai-from-zero/assets/figures/lora-update.png" alt="" loading="lazy"><span>Follow the LoRA branches</span></a><a href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html"><img src="/textbooks/library-editions/ai-from-zero/assets/figures/claim-to-experiment.png" alt="" loading="lazy"><span>Turn a claim into an experiment</span></a><a href="/textbooks/library-editions/ai-from-zero/learn/05-performance.html"><img src="/textbooks/library-editions/ai-from-zero/assets/figures/online-normalization.png" alt="" loading="lazy"><span>Rescale the accumulator</span></a>
+      </div>
+      <p class="mechanisms-note">Original teaching illustrations with illustrative quantities, not benchmark results or measured model behaviour. All eight, with their prediction questions, are on the <a href="/textbooks/library-editions/ai-from-zero/resources/diagrams.html">diagram workshop page</a>.</p>
+    </div>
+  </section>
+
+  <section class="section resources on-paper" id="resources" aria-labelledby="resources-title">
+    <div class="wrap">
+      <div class="resources-grid">
+        <div class="section-head">
+          <span class="eyebrow">Keep beside you</span>
+          <h2 class="section-title" id="resources-title">Reference for while you work</h2>
+          <p class="section-lede">Open these in another tab. Each one answers a specific question and sends you back to the work.</p>
+        </div>
+        <ul class="resource-list">
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/starter.html"><span class="resource-name">Run the survey starter</span><span class="resource-desc">Copy the starter into a disposable folder, run it and its 13 tests. No API key or GPU.</span></a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/labs.html"><span class="resource-name">Run the mechanism labs</span><span class="resource-desc">Standard-library Python checks for softmax, gradients, retrieval, attention and more: 52 tests.</span></a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/operator-card.html"><span class="resource-name">Operator card</span><span class="resource-desc">A step-by-step recipe for a T3 and Claude Code session. Documented, not yet rehearsed on a clean machine.</span></a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/templates.html"><span class="resource-name">Working templates</span><span class="resource-desc">Copyable task briefs, specs and evidence records. Replace every sample with what you actually observed.</span></a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/answers.html"><span class="resource-name">Answer key</span><span class="resource-desc">For solo study. Record your attempt first; a static page cannot hide answers from you.</span></a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/sources.html"><span class="resource-name">Sources and analysis</span><span class="resource-desc">What informed the guide, what was inspected and what remains unverified.</span></a></li>
+          <li><a><span class="resource-name">Verification record</span><span class="resource-desc">Every check that actually ran, with commands, and the list of what is not established.</span></a></li>
+        </ul>
+        <div class="downloads">
+          <a class="download" download="">
+            <span class="download-name">Guide workbook<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"></path></svg></span>
+            <span class="download-file">ai-from-zero-workbook.zip</span>
+            <span class="download-desc">The complete guide as Markdown, with its starter, labs and figures. Extract the whole archive so its links keep working.</span>
+          </a>
+          <a class="download" download="">
+            <span class="download-name">Runnable projects<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"></path></svg></span>
+            <span class="download-file">ai-labs.zip</span>
+            <span class="download-desc">Starter, mechanism labs and advanced projects. Baseline Python needs no packages; optional tensor training needs CPU PyTorch. Live inference requires an explicitly chosen local runtime.</span>
+          </a>
+          <p class="limits"><strong>What this site does not do.</strong> No accounts, grading or certificates. It runs no code for you. Read marks are kept only in this browser. The guide has not yet been piloted with learners; see the <a>verification record</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <div>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="/textbooks/library-editions/ai-from-zero/learn/01-foundations.html">First chapter</a></li>
+          <li><a href="#curriculum">Course</a></li>
+          <li><a href="#papers">Papers</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/sources.html">Sources</a></li>
+          <li><a>Verification</a></li>
+        </ul>
+      </nav>
+      <p>A practical field guide by Rahil Bhavan. Practical branches edition, November 9, 2026. The starter project uses fictional survey data.</p>
+      <p>This site stores read marks and your last opened page in your browser only. Nothing is sent anywhere.</p>
+    </div>
+  </div>
+</footer>
+
+<dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title" data-index="/search-index.json">
+  <div class="dialog-head"><h2 id="search-title">Search the guide</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <form class="search-form" id="search-form" role="search">
+    <label for="search-input">Chapters, papers, commands and error messages</label>
+    <input class="search-input" id="search-input" type="search" name="q" autocomplete="off" spellcheck="false" aria-describedby="search-status">
+  </form>
+  <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+  <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+</dialog>
+
+
+</body></html>

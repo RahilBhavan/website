@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>practice · FPGA Engineering Textbook</title>
+    <style>html{color-scheme:light;background:#f4f5ef;color:#142e28;font:17px/1.65 system-ui,sans-serif}body{margin:auto;max-width:72ch;padding:1.4rem}a{color:#245743;text-underline-offset:.18em}main{overflow-wrap:anywhere}pre{overflow:auto;background:#e0eadb;padding:1em}table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:.5em;border:1px solid #a5b7a9}img,svg{max-width:100%;height:auto}</style><link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+    <body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><nav aria-label="Library"><a>← Textbook library</a></nav><main><h1 id="fp23-practice--keep-solutions-closed-until-an-attempt">FP23 practice — keep solutions closed until an attempt</h1>
+<p>No attempt, confidence or mastery is recorded by this packet. Mark any use of the
+worked examples or reference code as assistance. A delayed unaided check belongs
+to study-loop, not the production verifier.</p>
+<h2 id="entry-diagnostic">Entry diagnostic</h2>
+<p>D1. Interpret 0xffffff80 as signed and unsigned. What does zero extension of its
+low byte produce? D2. Explain why an always block can take four clocks to implement
+one instruction. D3. State the accepted-event rule when a memory request waits.
+D4. Explain why a final x3 value alone cannot establish correct branch behavior.
+If these are unfamiliar, revisit FP02, FP06, FP08 and FP18, then use lab.md’s
+assisted setup. No diagnostic score is assumed.</p>
+<h2 id="guided-practice">Guided practice</h2>
+<p>G1. Before running the hand-anchor case, list every retired PC, final x1..x6,
+PC/cause, and bytes 512..515. Use the lesson’s word derivations, then compare the
+retained expected JSON and actual trace. Why does the skipped ADDI never retire?</p>
+<p>G2. At byte address 514, SH stores the low half of 0x89abcdef. Derive aligned bus
+address, strobe, driven data, changed bytes, and signed/unsigned halfword loads.
+Explain why a correct strobe with unshifted store data is still wrong.</p>
+<p>G3. For JALR at PC=12 with rs1=21, derive link and target. Repeat with rs1=3.
+Would simply masking two low bits satisfy this machine’s contract?</p>
+<p>G4. In your own copy, change the load sign-extension expression to zero extension.
+Keep compiler success, complete execution and the first differing retirement.
+Explain which byte made the bug observable. Do not count a syntax error as success.</p>
+<h2 id="fresh-transfer-t1--custom-packed-signed-byte-minimum">Fresh transfer T1 — custom packed signed-byte minimum</h2>
+<p>Work without the reference in solutions/. This task changes scalar signedness into
+four independent packed signed lanes. It is an original <strong>custom instruction</strong>, not
+an existing RISC-V extension or a compliance requirement.</p>
+<p>Design a combinational extension execution/decode unit <code>pmin</code> with inputs
+<code>insn[31:0], a[31:0], b[31:0]</code> and outputs <code>legal, rd[4:0], value[31:0]</code>.
+Legal encoding: opcode=0x0b (custom-0), funct3=3, funct7=0x2a; rd, rs1 and rs2
+can be any register indices. Lane j is bits 8j+7:8j. Interpret each a/b lane as
+signed two’s-complement eight-bit; choose the lesser value independently and pack
+its original bits into output lane j. There is no cross-lane borrow or saturation.
+On illegal encoding, legal=0, rd=0 and value=0. On legal encoding, rd comes from
+bits 11:7 even when zero; suppressing a write to x0 is the caller’s responsibility.</p>
+<p>Derive at least four mixed-lane cases including −128, −1, 0, 127 and equality.
+Use nonidentical register indices so swapped fields cannot hide. Create adversarial
+words differing only in opcode, funct3 or funct7. Vary register-index fields over
+the entire range while preserving legality. Build an independent lane oracle and
+reject both an unsigned comparison and a neighboring-lane selection bug.</p>
+<p>Then explain how you would integrate this unit into the multicycle CPU <strong>without
+editing the canonical CPU</strong>: where operands come from, when result/next PC are
+latched, how x0 and illegal cases behave, whether Memory is visited, and which
+retirement fields must remain zero. Give one machine-code integration test and its
+predicted retirement. Standalone unit verification is not integration proof.</p>
+<h2 id="fresh-reasoning-t2--reset-cut-points">Fresh reasoning T2 — reset cut points</h2>
+<p>A store waits in Memory. In history A reset is asserted before its first accepted
+edge. In history B reset arrives after acceptance but before Writeback. A monitor
+only records retirements. Specify which memory effects survive and whether the
+monitor alone can reconstruct external memory. Propose a trace protocol change
+that makes reset epochs reconstructible without pretending a store was rolled back.
+Give an invariant and a concrete two-history counterexample to your first design.</p>
+<h2 id="delayed-transfer-without-the-packet">Delayed transfer, without the packet</h2>
+<p>Later, choose new lane values and a new reserved encoding, derive outcomes on paper,
+then implement your own unit/checker. Preserve original reasoning, help and confidence
+before consulting the key. Passing production tests is not a learner outcome.</p></main></body></html>

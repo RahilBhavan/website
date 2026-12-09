@@ -1,0 +1,184 @@
+[
+  {
+    "slug": "boat",
+    "title": "Agent Sandbox Infrastructure",
+    "subject": "Engineering",
+    "description": "Clocks, VM snapshots, disk forks, cloud benchmarks and agent fleet costs.",
+    "basis": "Boat project textbook. Includes the build plan and three interactive labs."
+  },
+  {
+    "slug": "system-design",
+    "title": "System Design Textbook",
+    "subject": "Engineering",
+    "description": "A 15-module course with system diagrams, chapter search and expandable exercises."
+  },
+  {
+    "slug": "orbit",
+    "title": "Orbit, from evidence to action",
+    "subject": "Engineering",
+    "description": "Requests, retrieval, agents, workflows, analytics and what the system actually proves."
+  },
+  {
+    "slug": "ai-from-zero",
+    "title": "AI from Zero",
+    "subject": "Engineering",
+    "description": "From introductory models to training, evaluation and practical AI projects."
+  },
+  {
+    "slug": "fpga-engineering",
+    "title": "FPGA Engineering Textbook",
+    "subject": "Engineering",
+    "description": "From combinational logic to verification, timing and hardware interfaces."
+  },
+  {
+    "slug": "eecs280-p5",
+    "title": "Machine Learning in C++",
+    "subject": "Coursework",
+    "description": "An EECS 280 project textbook on text classification and the C++ code that implements it.",
+    "basis": "Includes the project reader and its original companion files."
+  },
+  {
+    "slug": "strategy-preferred",
+    "title": "Strategy Preferred Coverage",
+    "subject": "Finance",
+    "description": "A study book on the preferred dividend model and what determines its cash runway."
+  },
+  {
+    "slug": "mecg-ai",
+    "title": "MECG AI Textbook",
+    "subject": "Engineering",
+    "description": "A beginner AI workbook covering tools, setup and applied workflows."
+  },
+  {
+    "slug": "swe-interview",
+    "title": "SWE Interview Course",
+    "subject": "Recruiting",
+    "description": "A diagnostic, core data structures and algorithms, engineering practice and mock interviews."
+  },
+  {
+    "slug": "box-ram",
+    "title": "Box RAM Management",
+    "subject": "Engineering",
+    "description": "Memory pressure, swap and cgroups, with experiments for the local workstation."
+  },
+  {
+    "slug": "token-efficiency",
+    "title": "Token Efficiency Guide",
+    "subject": "Engineering",
+    "description": "Context, polling, reviews and the cost of running coding agents."
+  },
+  {
+    "slug": "recruiting-ai-engineering",
+    "title": "AI Engineering",
+    "subject": "Recruiting",
+    "description": "Models, retrieval, evaluation and interviews."
+  },
+  {
+    "slug": "recruiting-apm",
+    "title": "Associate Product Management",
+    "subject": "Recruiting",
+    "description": "Product sense, analytics and recruiting exercises."
+  },
+  {
+    "slug": "recruiting-consulting",
+    "title": "Management & Technology Consulting",
+    "subject": "Recruiting",
+    "description": "Industry structure, casework and practice exams."
+  },
+  {
+    "slug": "recruiting-crypto-finance",
+    "title": "Crypto Finance",
+    "subject": "Recruiting",
+    "description": "On-chain finance, markets and recruiting practice."
+  },
+  {
+    "slug": "recruiting-crypto-pm",
+    "title": "Crypto Product Management",
+    "subject": "Recruiting",
+    "description": "Product decisions in wallets, protocols and stablecoins."
+  },
+  {
+    "slug": "recruiting-crypto-swe",
+    "title": "Crypto Software Engineering",
+    "subject": "Recruiting",
+    "description": "Protocols, contracts and engineering interviews."
+  },
+  {
+    "slug": "recruiting-cybersecurity",
+    "title": "Cybersecurity",
+    "subject": "Recruiting",
+    "description": "Industry roles, defensive workflows and practice cases."
+  },
+  {
+    "slug": "recruiting-defense-autonomy",
+    "title": "Defense, Aerospace & Autonomy",
+    "subject": "Recruiting",
+    "description": "Industry structure, systems and recruiting preparation."
+  },
+  {
+    "slug": "recruiting-enterprise-cloud",
+    "title": "Enterprise Software, Cloud & Developer Tools",
+    "subject": "Recruiting",
+    "description": "Cloud economics, enterprise products and developer infrastructure."
+  },
+  {
+    "slug": "recruiting-fde",
+    "title": "Forward-Deployed Engineering",
+    "subject": "Recruiting",
+    "description": "Discovery, integration, evaluation and interviews."
+  },
+  {
+    "slug": "recruiting-fintech-payments",
+    "title": "Fintech & Payments",
+    "subject": "Recruiting",
+    "description": "Rail economics, product systems and practice cases."
+  },
+  {
+    "slug": "recruiting-fpga",
+    "title": "FPGA & Digital Design Recruiting",
+    "subject": "Recruiting",
+    "description": "RTL, timing, verification and interviewing for FPGA roles."
+  },
+  {
+    "slug": "recruiting-ib",
+    "title": "Investment Banking Recruiting",
+    "subject": "Recruiting",
+    "description": "Accounting, valuation, deal analysis and interview practice."
+  },
+  {
+    "slug": "recruiting-pe",
+    "title": "Private Equity",
+    "subject": "Recruiting",
+    "description": "Deal screening, diligence, returns and practice cases."
+  },
+  {
+    "slug": "recruiting-pm",
+    "title": "Product Management",
+    "subject": "Recruiting",
+    "description": "Product decisions, execution and interview practice."
+  },
+  {
+    "slug": "recruiting-quant-trading",
+    "title": "Quant Trading & Market Making",
+    "subject": "Recruiting",
+    "description": "Market microstructure, probabilities and recruiting practice."
+  },
+  {
+    "slug": "recruiting-rwa",
+    "title": "RWA & Tokenization Recruiting",
+    "subject": "Recruiting",
+    "description": "Asset claims, settlement and operational risks."
+  },
+  {
+    "slug": "recruiting-semiconductors",
+    "title": "Semiconductors & Computing Infrastructure",
+    "subject": "Recruiting",
+    "description": "The chip value chain, computing infrastructure and roles."
+  },
+  {
+    "slug": "recruiting-vc",
+    "title": "Venture Capital",
+    "subject": "Recruiting",
+    "description": "Market theses, diligence, investing math and recruiting practice."
+  }
+]

@@ -1,0 +1,150 @@
+<!DOCTYPE html><!-- design-owner: Ignition 1.1.0 because Rahil explicitly approved the guide-only navy/blue/orange identity (docs/guides/ai-from-zero/design-system). --><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Original RAG · AI from zero</title>
+<meta name="description" content="Work the sequence and token marginalizations.">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Original RAG">
+<meta property="og:description" content="Work the sequence and token marginalizations.">
+<meta property="og:url" content="https://ai-from-zero-rahil.rbhavanzim.chatgpt.site/papers/rag.html">
+<meta name="theme-color" content="#070B24">
+<link rel="icon" href="/textbooks/library-editions/ai-from-zero/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/textbooks/library-editions/ai-from-zero/assets/Archivo-VF.ttf" as="font" type="font/ttf" crossorigin="">
+<link rel="stylesheet" href="/textbooks/library-editions/ai-from-zero/assets/site.css">
+
+
+<link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+<body class="page-lesson" data-page-id="rag"><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav>
+<a class="skip" href="#article">Skip to the lesson</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a class="nav-optional" href="/textbooks/ai-from-zero#curriculum">Course</a>
+      <a class="nav-optional" href="/textbooks/library-editions/ai-from-zero/resources/operator-card.html">Operator card</a>
+      <a class="contents-link" href="#lesson-contents">Contents</a>
+      <button class="tool-button contents-button" type="button" data-open-contents="" hidden="" aria-haspopup="dialog">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
+        <span>Contents</span>
+      </button>
+      <button class="tool-button" type="button" data-open-search="" hidden="" aria-haspopup="dialog" aria-keyshortcuts="/">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg>
+        <span class="tool-label">Search</span><kbd aria-hidden="true">/</kbd>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <header class="lesson-head">
+    <div class="lesson-head-art" aria-hidden="true"><img src="/textbooks/library-editions/ai-from-zero/assets/blue-fold.webp" width="1536" height="1024" alt="" decoding="async"></div>
+    <div class="wrap">
+      <p class="kicker">05 / Investigate the mechanism</p>
+      <h1 id="lesson-title">Original RAG</h1>
+      <p class="lesson-dek">Work the sequence and token marginalizations.</p>
+      <p class="lesson-state" id="lesson-state"></p>
+    </div>
+  </header>
+
+  <div class="lesson-body">
+    <div class="wrap lesson-layout">
+      <div class="rail course-rail">
+<nav class="course-nav" aria-label="Course lessons"><div class="nav-group"><h3>01 / Make your first change</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/01-foundations.html" data-lesson-id="01-foundations">Your first working change</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/00-programming-bridge.html" data-lesson-id="00-programming-bridge">The programming bridge</a></li></ul></div><div class="nav-group"><h3>02 / Give agents useful context</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/02-workspace.html" data-lesson-id="02-workspace">Context, folders and skills</a></li></ul></div><div class="nav-group"><h3>03 / Build software you can trust</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/03-engineering.html" data-lesson-id="03-engineering">Reliable software and agent teams</a></li></ul></div><div class="nav-group"><h3>04 / Understand and build AI systems</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html" data-lesson-id="07-learning-foundations">How a model learns</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/12-optimizer-and-probability.html" data-lesson-id="12-optimizer-and-probability">Optimizers and probability</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/13-generalization-workshop.html" data-lesson-id="13-generalization-workshop">The generalization workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/10-language-models-and-adaptation.html" data-lesson-id="10-language-models-and-adaptation">Language models and adaptation</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/04-ai-systems.html" data-lesson-id="04-ai-systems">Build an AI system you can evaluate</a></li></ul></div><div class="nav-group"><h3>05 / Investigate the mechanism</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/papers/attention.html" data-lesson-id="attention">Attention</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/lora.html" data-lesson-id="lora">LoRA</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/dpo.html" data-lesson-id="dpo">Direct Preference Optimization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/rag.html" data-lesson-id="rag" aria-current="page">Original RAG</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html" data-lesson-id="08-research-practice">From paper to experiment</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/research-case.html" data-lesson-id="research-case">A completed mechanism study</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/05-performance.html" data-lesson-id="05-performance">Model and performance specialization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/14-vision-workshop.html" data-lesson-id="14-vision-workshop">The vision workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/09-specialization-and-assessment.html" data-lesson-id="09-specialization-and-assessment">Choose a depth</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/11-audio-rl-and-interpretability.html" data-lesson-id="11-audio-rl-and-interpretability">Audio, decisions and interventions</a></li></ul></div><div class="nav-group"><h3>06 / Put your chosen branch into practice</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/17-tested-agent-boundaries.html" data-lesson-id="17-tested-agent-boundaries">Test coding-agent boundaries</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/18-datasets-labels-and-graders.html" data-lesson-id="18-datasets-labels-and-graders">Construct datasets and labels</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/16-real-model-evaluation.html" data-lesson-id="16-real-model-evaluation">Evaluate a real model</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/15-tensors-autodiff-and-decoder.html" data-lesson-id="15-tensors-autodiff-and-decoder">Train a tiny decoder</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/19-operate-and-recover.html" data-lesson-id="19-operate-and-recover">Operate and recover a local service</a></li></ul></div><div class="nav-group"><h3>07 / Prove independence</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/06-mastery.html" data-lesson-id="06-mastery">Independent work and the capstone</a></li></ul></div></nav>
+      </div>
+
+      <div class="lesson-main">
+        <article class="prose" id="article" tabindex="-1" aria-labelledby="lesson-title">
+<p>“RAG” often names a broad application pattern. This dossier studies a specific probabilistic model and uses a tiny counterexample to distinguish it from retrieving text and concatenating everything into one chat prompt. Prerequisites are conditional probability, products, sums, latent variables, vector similarity and autoregressive generation. Review <a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html">learning foundations</a> before attempting the equations.</p>
+<h2 id="primary-paper-capsule">Primary-paper capsule</h2>
+<p><a href="https://arxiv.org/html/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks, Lewis et al., §2 and §4.5</a> combines DPR retrieval with BART generation. Retrieved documents are latent variables. RAG-Sequence marginalizes a document-conditioned sequence probability; RAG-Token marginalizes document-conditioned token probabilities at each position. Retrieval uses query/document vector similarities and top-K candidates. Training updates the query encoder and generator while keeping the document encoder and index fixed. Retrieval ablations and index swaps examine dependence on retrieval and external memory. This trained latent-variable architecture differs from merely putting retrieved chunks in a prompt. Its experiments do not establish guaranteed faithful citations or elimination of false generation. Token marginalization does not itself mean issuing a new search after every token.</p>
+<h2 id="follow-the-probability-axes">Follow the probability axes</h2>
+<p>Let x be a question, z a passage, and <code>y=(y₁,…,y_N)</code> a target completion. Write <code>w_z=pη(z|x)</code> for retrieval weights and <code>g_i(z)=pθ(y_i|x,z,y_&lt;i)</code> for the target token's generator probability. With K candidate passages, weights have shape K. Generator vocabulary probabilities can be arranged as <code>N×K×V</code>; gathering each observed target token leaves <code>N×K</code>. Keeping these axes explicit prevents a common implementation error: averaging log-probabilities when the intended operation sums probabilities.</p>
+<p>For the sequence model, compute</p>
+<p><code>Pseq(y|x)≈Σ_z w_z ∏_i g_i(z)</code>.</p>
+<p>For the token model, compute</p>
+<p><code>Ptok(y|x)≈∏_i Σ_z w_z g_i(z)</code>.</p>
+<p>The order of sum and product is the essential distinction. In the first calculation, each complete product stays within one passage before mixing. In the second, each position mixes passage-conditioned probabilities before the position scores multiply. Both condition on the same observed prefix <code>y_&lt;i</code> during target scoring. The token formulation does not require selecting and permanently committing to one passage at each position.</p>
+<p>Use log-space arithmetic for longer sequences: sequence marginalization becomes <code>logsumexp_z(log w_z + Σ_i log g_i(z))</code>. Token marginalization becomes <code>Σ_i logsumexp_z(log w_z + log g_i(z))</code>. These are numerically stable ways to express the same teaching equations, not interchangeable objectives. Training minimizes the negative log marginal probability, so changes in retrieval weights can change the training loss as well as which passages appear.</p>
+<h2 id="original-worked-example">Original worked example</h2>
+<p>Take two passages with normalized weights <code>[0.5,0.5]</code> and target completion AB. Under passage one, the probabilities of the observed tokens are <code>P(A)=0.9</code> and <code>P(B|A)=0.1</code>. Under passage two, they are <code>0.1</code> and <code>0.9</code>. Complete each binary token distribution with its complement; this keeps the specified conditionals valid. Other prefixes would need their own valid conditionals to define a complete generator, but are unnecessary for scoring AB.</p>
+<p>The sequence mixture is <code>0.5×0.9×0.1 + 0.5×0.1×0.9 = 0.09</code>. Each passage makes one of the two observed tokens unlikely. The token mixture is <code>(0.5×0.9+0.5×0.1)(0.5×0.1+0.5×0.9)=0.25</code>. It combines favorable evidence at different positions. Neither calculation specifies what a generator receiving both passages simultaneously would do: that is a different conditional distribution.</p>
+<p>Run from the repository root:</p>
+<pre><code class="language-bash">python - &lt;&lt;'PY'
+import runpy
+f=runpy.run_path('docs/guides/ai-from-zero/labs/learning.py')['rag_marginals']
+a=f([.5,.5],[[.9,.1],[.1,.9]])
+b=f([1.0],[[.9],[.1]])
+c=f([.5,.5],[[.7,.7],[.4,.4]])
+assert abs(a['sequence']-.09)&lt;1e-12
+assert abs(a['token']-.25)&lt;1e-12
+assert abs(b['sequence']-b['token'])&lt;1e-12
+assert abs(c['sequence']-c['token'])&lt;1e-12
+print(a,b,c)
+PY
+</code></pre>
+<h2 id="controlled-ablations-and-limits">Controlled ablations and limits</h2>
+<p>First remove only passage two and renormalize passage one's weight to one. Predict agreement: both models score AB as 0.09. Then retain two passages but make their target conditionals identical, <code>[0.7,0.4]</code> for both. Both score 0.28. These are exact arithmetic checks; no model was trained. The toy assumes normalized weights over the displayed candidate set. Real top-K retrieval can miss relevant documents and truncate support, so do not infer that the toy models every approximation made in a production index.</p>
+<p>A useful counterexample to “more retrieved text guarantees a better answer” is already present: adding a passage changes the model's probability structure but supplies no correctness label. A passage can be irrelevant, stale or malicious. A generator can also ignore useful evidence. Retrieval accuracy, generation accuracy and support for each output claim therefore need separate observations. None follows merely from successfully returning K search results.</p>
+<p>Modern retrieval applications may concatenate chunks, rerank, rewrite queries, use tools or attach citations. Those are implementation choices to inspect, not consequences of these two equations. Likewise, updating an index changes available evidence; it does not mechanically overwrite all facts encoded in generator parameters.</p>
+<h2 id="fresh-transfer-question">Fresh transfer question</h2>
+<p>Is token marginalization always greater than sequence marginalization? Attempt the derivation before opening the <a href="/textbooks/library-editions/ai-from-zero/resources/practice-solutions.html#rag-transfer">separate solution</a>.</p>
+
+        </article>
+
+        <section class="finish" id="finish" aria-labelledby="finish-title" hidden="">
+          <div>
+            <h2 id="finish-title">Finished reading?</h2>
+            <p>Mark it to see your place among the 25 tracked pages on the course page. The mark stays in this browser and records reading, not mastery.</p>
+          </div>
+          <button class="button-quiet read-toggle" id="read-toggle" type="button" aria-pressed="false"><span class="check" aria-hidden="true"></span><span class="toggle-label">Mark as read</span></button>
+          <p class="status" id="read-status" role="status"></p>
+        </section>
+
+<nav class="lesson-pagination" aria-label="Lesson navigation"><a class="prev" href="/textbooks/library-editions/ai-from-zero/papers/dpo.html"><span>Previous lesson</span><strong>Direct Preference Optimization</strong></a><a class="next" href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html"><span>Next lesson</span><strong>From paper to experiment</strong></a></nav>
+      </div>
+
+      <div class="rail toc-rail" id="lesson-contents">
+<nav class="on-this-page" aria-label="On this page"><h2>On this page</h2><ol><li class="toc-level-2"><a href="#primary-paper-capsule">Primary-paper capsule</a></li><li class="toc-level-2"><a href="#follow-the-probability-axes">Follow the probability axes</a></li><li class="toc-level-2"><a href="#original-worked-example">Original worked example</a></li><li class="toc-level-2"><a href="#controlled-ablations-and-limits">Controlled ablations and limits</a></li><li class="toc-level-2"><a href="#fresh-transfer-question">Fresh transfer question</a></li></ol></nav>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <div>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="/textbooks/ai-from-zero#curriculum">Course</a></li>
+          <li><a href="/textbooks/ai-from-zero#papers">Papers</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/templates.html">Templates</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/sources.html">Sources</a></li>
+          <li><a>Verification</a></li>
+        </ul>
+      </nav>
+      <p>A practical field guide by Rahil Bhavan. Research and mechanism edition, November 8, 2026. Expected outputs describe fictional practice data; compare them with your own run.</p>
+      <p>This site stores read marks and your last opened page in your browser only. Nothing is sent anywhere.</p>
+    </div>
+  </div>
+</footer>
+
+<dialog class="contents-dialog" id="contents-dialog" aria-labelledby="contents-title">
+  <div class="dialog-head"><h2 id="contents-title">Contents</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <div class="contents-body"></div>
+</dialog>
+
+<dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title" data-index="/search-index.json">
+  <div class="dialog-head"><h2 id="search-title">Search the guide</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <form class="search-form" id="search-form" role="search">
+    <label for="search-input">Chapters, papers, commands and error messages</label>
+    <input class="search-input" id="search-input" type="search" name="q" autocomplete="off" spellcheck="false" aria-describedby="search-status">
+  </form>
+  <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+  <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+</dialog>
+
+
+</body></html>

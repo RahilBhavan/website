@@ -1,0 +1,27 @@
+:root { color: #142e28; background: #f4f5ef; font: 17px/1.55 "IBM Plex Sans", system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+header, main { max-width: 1120px; margin: auto; padding-inline: clamp(16px, 5vw, 60px); }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 2rem; justify-content: space-between; padding-block: 1rem; }
+nav { display: flex; flex-wrap: wrap; gap: .35rem 1rem; font-size: .88rem; }
+a { color: inherit; text-underline-offset: .22em; }
+a[aria-current] { font-weight: 700; }
+main { padding-block: clamp(25px, 5vw, 65px); }
+main > p { max-width: 65ch; }
+.date { font-size: .88rem; margin: 0; }
+h1, h2, h3 { font-family: Archivo, system-ui, sans-serif; line-height: 1.08; }
+h1 { font-size: clamp(2.5rem, 7vw, 5rem); font-weight: 900; letter-spacing: -.045em; margin: .18em 0; }
+h2 { font-size: 1.25rem; margin: 0 0 1rem; }
+h3 { font-size: 1rem; margin: 0 0 .65rem; }
+.workbench { border-top: 2px solid #142e28; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 2rem; padding-block: 1.4rem; }
+#fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin-top: .65rem; }
+label { display: flex; flex-direction: column; justify-content: space-between; gap: .2rem; font-size: .88rem; font-weight: 600; }
+input, select { width: 100%; min-height: 44px; color: inherit; background: #fff; border: 1px solid #466357; border-radius: 0; font: inherit; padding: .45rem; }
+:focus-visible { outline: 3px solid #142e28; outline-offset: 2px; }
+article { border-bottom: 1px solid #a6b4a9; padding: .85rem 0; }
+dl { margin: 0; font-variant-numeric: tabular-nums; }
+.measure { display: flex; justify-content: space-between; gap: .8rem; }
+dd { margin: 0; font-weight: 700; text-align: right; white-space: nowrap; }
+.flag { display: inline-block; background: #dfff5e; padding: .1rem .35rem; margin: .55rem 0 0; font-size: .85rem; }
+.method { border-top: 1px solid #a6b4a9; padding-top: 1.4rem; max-width: 70ch; }
+@media (max-width: 700px) { .workbench { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; } }

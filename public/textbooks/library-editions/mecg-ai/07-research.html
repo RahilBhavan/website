@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>7. Research with sources you can inspect</title><link rel="stylesheet" href="/textbooks/public-edition.css"></head><body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><main class="public-book-prose"><p><a href="/textbooks/mecg-ai">Chapter list</a></p><h1 id="7-research-with-sources-you-can-inspect">7. Research with sources you can inspect</h1>
+<p><strong>You will learn to:</strong> distinguish evidence from inference, check a citation, and produce a short brief whose uncertainty is visible.</p>
+<h2 id="keep-the-claim-attached-to-its-source">Keep the claim attached to its source</h2>
+<p>AI can help find and summarize material. A summary is useful only if the underlying source supports what it says.</p>
+<p>Open the original page, find the relevant passage, and preserve its date and limits. Write your recommendation separately from the facts you found.</p>
+<!-- diagram:research -->
+<h2 id="start-with-a-question-that-can-be-answered">Start with a question that can be answered</h2>
+<p>“Research AI” is too broad for a useful first brief. “Identify the official installation path for one coding agent on this Mac.” names a reader, a constraint and a decision. Write what the reader will do with the result before opening a collection of tabs.</p>
+<p>Prefer the source responsible for the fact: the vendor’s installation page for a command, an employer page for a role requirement, an original dataset for a number, or the actual research paper for a study. A search snippet is a lead, not the passage you should cite. The more consequential or time-sensitive the claim, the more carefully you should verify its current scope.</p>
+<h2 id="keep-a-claim-ledger">Keep a claim ledger</h2>
+<p>For each material claim, keep the claim, the supporting URL or document, the relevant passage, the date checked and any limitation. If a page is inaccessible, say so. Do not convert “I could not inspect the requirement” into “there is no requirement.”</p>
+<p>Separate three kinds of statement. A <strong>source fact</strong> reports what the inspected source establishes. An <strong>inference</strong> explains what you conclude from it. A <strong>recommendation</strong> states what you propose to do. They can belong in the same brief if their relationship is clear. “The installer supports this architecture” does not alone establish that a full onboarding flow works on your exact machine.</p>
+<h3 id="worked-example-a-fictional-software-shortlist">Worked example: a fictional software shortlist</h3>
+<p>Suppose a student team needs a local task tool. Tool A’s documentation says data stays in one browser. Tool B documents shared accounts. The team has not tested either product. You can report those documented features and recommend starting with A for a private prototype. You cannot say A has better retention, is faster or works flawlessly without evidence for those claims.</p>
+<p>A concise recommendation might be: “Use the local prototype for this exercise because it avoids account setup. Shared editing remains out of scope. The storage behavior still needs to be tested in the intended browser.” The recommendation rests on the task’s scope, not an invented product leaderboard.</p>
+<h2 id="check-citations-rather-than-counting-them">Check citations rather than counting them</h2>
+<p>A link only establishes a destination. The passage must support the claim.</p>
+<p>Open the exact linked page. Find the passage that supports the claim. Check its date, population, version and conditions. Confirm that the passage describes your product and current version, and preserve the source’s limitations. A large bibliography cannot compensate for one critical instruction supported by the wrong page.</p>
+<p>For a quotation, compare the words directly and keep it short. For a paraphrase, preserve the meaning without implying a stronger conclusion. Avoid attributing a rule to a book you have only seen described on a publisher page. State that the description or excerpt was inspected rather than claiming full-book reading.</p>
+<h2 id="a-research-prompt-you-can-reuse">A research prompt you can reuse</h2>
+<pre><code class="language-prompt">Question: [decision the reader needs to make].
+Use primary sources where possible and actually open them.
+For each important claim, provide its source and checked date.
+Separate documented facts, your inferences and recommendations.
+Flag conflicts, old versions and inaccessible evidence.
+Return a one-page brief plus a concise claim ledger.
+Do not invent quotations, measurements or missing requirements.
+</code></pre>
+<h2 id="check-numbers-with-the-same-care-as-words">Check numbers with the same care as words</h2>
+<p>Write the denominator, units and period. “Four of ten” is not the same as “four percentage points.” A historical observation is not automatically a forecast. Recalculate a total from the raw values before letting a model interpret it. Chapter 11 works a fictional supplier example all the way through.</p>
+<h2 id="keep-a-repeatable-evidence-check">Keep a repeatable evidence check</h2>
+<p>Treat the final claim as an output to evaluate. Preserve examples of unsupported claims and missing sources. Reuse those cases after changing the prompt. Agent evaluation guidance supports checking outcomes rather than trusting the agent’s statement. [R-EVALS]</p></main></body></html>

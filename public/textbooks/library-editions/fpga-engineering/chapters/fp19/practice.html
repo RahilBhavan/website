@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>practice · FPGA Engineering Textbook</title>
+    <style>html{color-scheme:light;background:#f4f5ef;color:#142e28;font:17px/1.65 system-ui,sans-serif}body{margin:auto;max-width:72ch;padding:1.4rem}a{color:#245743;text-underline-offset:.18em}main{overflow-wrap:anywhere}pre{overflow:auto;background:#e0eadb;padding:1em}table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:.5em;border:1px solid #a5b7a9}img,svg{max-width:100%;height:auto}</style><link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+    <body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><nav aria-label="Library"><a>← Textbook library</a></nav><main><h1 id="fp19-practice--predict-before-inspecting-evidence">FP19 practice — predict before inspecting evidence</h1>
+<p>Diagnostic: Explain why an offered byte may differ from an accepted byte count.
+What must remain stable while valid is high and ready is low? Does a reset edge
+with valid high count as a transfer in this chapter? If these are unclear, revisit
+FP18 and walk through the worked trace with a paper queue.</p>
+<p>Guided G1: Derive the six-cycle before window’s obligations and compare each
+pre-edge observation to the written contract. Explain why repeating FF/02 during
+the stall does not duplicate acceptance. Use lab.md with assistance as needed.</p>
+<p>Guided G2: Run the before and after campaigns. List the precise counter that
+changes the reset mutant’s observability. Compare a surviving wrong DUT with a
+passing reference; explain why identical pass labels mean different things.</p>
+<p>Fresh transfer T1 (design only; do not reuse the exposed buffer solution): A
+telemetry pairer accepts two independent eight-bit channels A and B into separate
+one-entry slots. When both slots are occupied it produces their unsigned 9-bit
+sum and a four-bit epoch tag. Neither slot may accept replacement until that
+pair’s result is consumed. Reset cancels both slots and any unconsumed result,
+and increments epoch modulo 16. Consumer stall must not block reset. Specify
+whether just-arriving operands can pair on the same edge and justify the choice.
+Write falsifiable requirements, an independent journal oracle, a coverage plan
+including A-first/B-first/simultaneous, reset during each partial phase, reset
+with a stalled sum, and epoch wrap. Show an expected trace crossing epoch wrap.
+Propose one plausible checker weakness and one missing-scenario mutation. Explain
+which survive an ordinary random stream and how you would expose them. Do not
+claim an HDL result without running your own implementation.</p>
+<p>Delayed T2: Without opening the key, explain how a tester can achieve every chosen
+functional bin yet miss duplicated transactions. Propose a complete output schema
+and a malformed report that a zip-only checker incorrectly accepts. State what
+would distinguish formal proof from your finite simulation evidence.</p>
+<p>No learner attempts or scores are recorded by these files.</p></main></body></html>

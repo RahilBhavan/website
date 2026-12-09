@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>answers · Orbit, from evidence to action</title>
+    <style>html{color-scheme:light;background:#f4f5ef;color:#142e28;font:17px/1.65 system-ui,sans-serif}body{margin:auto;max-width:72ch;padding:1.4rem}a{color:#245743;text-underline-offset:.18em}main{overflow-wrap:anywhere}pre{overflow:auto;background:#e0eadb;padding:1em}table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:.5em;border:1px solid #a5b7a9}img,svg{max-width:100%;height:auto}</style><link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+    <body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><nav aria-label="Library"><a>← Textbook library</a></nav><main><h1 id="answer-key">Answer key</h1>
+<p>Read after attempting the independent questions. For judgment questions, compare the substance of your answer and the quality of the evidence you chose.</p>
+<h2 id="01-evidence-and-authority">01. Evidence and authority</h2>
+<p>The note, proposal, and authorized decision are distinct records. Preserve every source version with provenance, and confirm that Friday is the current applicable decision for the same scope. The Tuesday artifact and run remain historical. First define or confirm the Friday requirements, then check an exact returned artifact against them. Where an outcome is required, observe it and tie it to the latest passing check before acceptance. For readiness a week later, explain the choice from memory and handle a new example where the newest capture is an older instruction. Compare the attempt against the timeline and authority rubric.</p>
+<p>Guided checkpoint: use the time of the successful observation, and say the current open/closed status is unknown because the refresh failed. A common error is to infer that a failed read either closed the listing or reconfirmed it.</p>
+<h2 id="02-one-key-under-concurrency">02. One key under concurrency</h2>
+<p>With distinct operation bodies, either A commits and B conflicts, or B commits and A conflicts. Both writers can fail for an independent error, but a committed A and a committed B under the same key is inconsistent with the core transaction. With unique keys idempotency cannot order stale observations. To find the stale-row bug, send a newer observation first, then an older observation through the relevant refresh path and compare both the latest projection and preserved history after restart. A test that merely counts one response per key misses it.</p>
+<p>Lab A’s counts after each step are <code>(1,1,1)</code>, <code>(1,1,1)</code>, <code>(1,1,2)</code>, <code>(1,1,2)</code>, and <code>(1,2,3)</code>. The duplicate-content request adds a receipt even though it adds no version. Reusing its key with Monday conflicts. Capturing Friday again with a fresh key creates revision 3, because core intake compares the incoming coverage hash with the latest version. The original Friday version still records the earlier observation in the timeline.</p>
+<h2 id="03-observation-versus-authority">03. Observation versus authority</h2>
+<p>Retain both captures, original cited passages, course or section scope, capture times, and the date precision each source supplies. Show that the stronger applicability evidence favors April 8 for your section while the newer April 9 capture may apply elsewhere. Check the current section-specific assignment record or obtain an attributed authoritative clarification that explicitly resolves the scope. Choosing April 9 just because that capture arrived later confuses observation with effective authority.</p>
+<h2 id="04-planning">04. Planning</h2>
+<p>The observed gaps are 15:30–16:00 and 16:30–17:00. Neither holds an unsplit 40-minute block. The extra calendar can rule out a tentative free slot, while shortening or splitting the task could make a proposal feasible if the work permits it. At 30 minutes either gap fits exactly against adjacent boundaries and the second ends at the deadline. Add a coverage caveat before recommending either. Automatically reserving 40 minutes across the meeting violates the fixed-event constraint. In the guided case, an earlier deadline makes the 14:00–14:45 proposal late and does not change the capture history or the occupied events.</p>
+<h2 id="05-returning-to-a-project">05. Returning to a project</h2>
+<p>Four valid evaluation cases could be:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Case</th><th>Semantic expectation</th><th>Citation check</th><th>Human judgment</th></tr></thead><tbody><tr><td>Imported note written last month</td><td>Show a new capture of old evidence</td><td>Exact old text in the correct imported version</td><td>Does the phrasing imply a new decision?</td></tr><tr><td>Decision becomes effective after the marker</td><td>Report the new applicable choice and its effective time</td><td>Link to the recorded decision and its source</td><td>Does the answer explain what the user now needs to do?</td></tr><tr><td>Conflict across two applicable records</td><td>Show both and say what must settle the conflict</td><td>Exact evidence on both sides</td><td>Is the missing authority described specifically enough to act on?</td></tr><tr><td>Relevant evidence absent from project scope</td><td>Abstain and ask for the missing record</td><td>No cite from another project or fabricated text</td><td>Is the abstention accurate and useful even without a yes/no answer?</td></tr></tbody></table>
+<p>Freeze labels before seeing the held-out outputs. An exact-quote score alone would miss incomplete explanations or implying authority.</p>
+<h2 id="06-durable-execution">06. Durable execution</h2>
+<p>The timeout leaves launch ownership unresolved. Pause blocks further admission or acceptance under the paused policy and the running execution remains tracked. The bound owner later records the real run identity and running observation. Stop intent applies to that job, with acknowledgement separately recorded. A terminal observation from the execution owner, with pending children accounted for, enables reconciliation. It does not prove remote rollback. An output from a stopped job cannot simply be accepted by reopening a policy switch. Any future work needs its applicable current authorized contract, attempt, artifact check, and outcome standard. Avoid interpreting cancellation acknowledgement as the final run state.</p>
+<h2 id="07-external-recovery">07. External recovery</h2>
+<p>A source change can make the preparation’s evidence stale. The system should retain the prior draft/package and its receipt history and require the current evidence and whatever revision-specific review or authority the workflow calls for. After an independently valid dispatch, keep the attempt identity and unresolved status if the reply vanishes. The authorized owner can reconcile against an exact provider result or other approved evidence; recovery depends on that evidence and the current authorization. A current negative or ambiguous observation is distinct from permission to retry. Rerunning a request with arbitrary new identity loses the relationship that protects against a duplicate.</p>
+<h2 id="08-time-and-tokens">08. Time and tokens</h2>
+<p>The start cohort may show a latest cumulative input total of 3,200 for the session, including 500 cache reads, so the latest snapshot contains 2,700 fresh input under the stated semantics. The observed input delta across the two timestamps is 1,200. A day’s exact usage requires complete same-scope, timestamped and deduplicated events with compatible semantics, or equivalent cumulative boundary observations that actually delimit the day. You cannot allocate the 1,200 exactly using the two timestamps alone. Compare similarly scoped work with and without verification, keep the same result rubric, record total review and repair time, and include correctness and outcome. Vary which route goes first across cases.</p>
+<p>Lab E’s observed total is 1,500. If the 1,200 rollup includes that one child, the parent’s exclusive contribution is 750, the child’s 450, and the independent session’s 300. The missing host prevents a complete observed total across hosts. The expired quota describes a past window. Handling is 11 versus 9 minutes, so the second route is two minutes faster on those cases. Grade decision accuracy or number of material corrections separately.</p>
+<h2 id="09-debugging-from-the-entry-point">09. Debugging from the entry point</h2>
+<p>First inspect the source identity and latest available version through the scratch endpoint, then compare filter state, pagination, and displayed freshness. Separately inspect the provider receipt’s result, pagination, observation time, and scope. A failed or partial read retains prior evidence with uncertainty. A positively observed withdrawal has different proof. A new authoritative decision requires actual decision and scope evidence. A scratch test can stage a partial response that omits a previously seen record, then assert the prior record survives reload with a visible coverage gap. Live evidence would include the selected page, its relevant endpoint and source/coverage receipt, and current service/revision evidence, with private material kept private. One misleading row timestamp is insufficient to diagnose data loss.</p>
+<h2 id="capstone-rubric">Capstone rubric</h2>
+<p>A complete explanation makes the real question and scope understandable without project history. It attributes the current claim or decision to precise source evidence and names the relevant times. It traces the normal operation through its real entry point using stable identities. It demonstrates a concrete failure, explains why the original architecture exists, and names the smallest repair plus a success and stop condition. When a reader changes a condition, the revised explanation stays consistent with the record and authority model.</p></main></body></html>

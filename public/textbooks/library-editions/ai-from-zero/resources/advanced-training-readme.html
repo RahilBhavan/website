@@ -1,0 +1,132 @@
+<!DOCTYPE html><!-- design-owner: Ignition 1.1.0 because Rahil explicitly approved the guide-only navy/blue/orange identity (docs/guides/ai-from-zero/design-system). --><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Optional CPU tensor-training workshop · AI from zero</title>
+<meta name="description" content="Optional CPU tensor-training workshop for AI from zero.">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Optional CPU tensor-training workshop">
+<meta property="og:description" content="Optional CPU tensor-training workshop for AI from zero.">
+<meta property="og:url" content="https://ai-from-zero-rahil.rbhavanzim.chatgpt.site/resources/advanced-training-readme.html">
+<meta name="theme-color" content="#070B24">
+<link rel="icon" href="/textbooks/library-editions/ai-from-zero/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/textbooks/library-editions/ai-from-zero/assets/Archivo-VF.ttf" as="font" type="font/ttf" crossorigin="">
+<link rel="stylesheet" href="/textbooks/library-editions/ai-from-zero/assets/site.css">
+
+
+<link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+<body class="page-lesson" data-page-id="resource-advanced-training-readme"><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav>
+<a class="skip" href="#article">Skip to the lesson</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a class="nav-optional" href="/textbooks/ai-from-zero#curriculum">Course</a>
+      <a class="nav-optional" href="/textbooks/library-editions/ai-from-zero/resources/operator-card.html">Operator card</a>
+      <a class="contents-link" href="#lesson-contents">Contents</a>
+      <button class="tool-button contents-button" type="button" data-open-contents="" hidden="" aria-haspopup="dialog">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
+        <span>Contents</span>
+      </button>
+      <button class="tool-button" type="button" data-open-search="" hidden="" aria-haspopup="dialog" aria-keyshortcuts="/">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg>
+        <span class="tool-label">Search</span><kbd aria-hidden="true">/</kbd>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <header class="lesson-head">
+    <div class="lesson-head-art" aria-hidden="true"><img src="/textbooks/library-editions/ai-from-zero/assets/blue-fold.webp" width="1536" height="1024" alt="" decoding="async"></div>
+    <div class="wrap">
+      <p class="kicker">Reference</p>
+      <h1 id="lesson-title">Optional CPU tensor-training workshop</h1>
+      <p class="lesson-dek">Optional CPU tensor-training workshop for AI from zero.</p>
+      <p class="lesson-state" id="lesson-state"></p>
+    </div>
+  </header>
+
+  <div class="lesson-body">
+    <div class="wrap lesson-layout">
+      <div class="rail course-rail">
+<nav class="course-nav" aria-label="Course lessons"><div class="nav-group"><h3>01 / Make your first change</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/01-foundations.html" data-lesson-id="01-foundations">Your first working change</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/00-programming-bridge.html" data-lesson-id="00-programming-bridge">The programming bridge</a></li></ul></div><div class="nav-group"><h3>02 / Give agents useful context</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/02-workspace.html" data-lesson-id="02-workspace">Context, folders and skills</a></li></ul></div><div class="nav-group"><h3>03 / Build software you can trust</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/03-engineering.html" data-lesson-id="03-engineering">Reliable software and agent teams</a></li></ul></div><div class="nav-group"><h3>04 / Understand and build AI systems</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html" data-lesson-id="07-learning-foundations">How a model learns</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/12-optimizer-and-probability.html" data-lesson-id="12-optimizer-and-probability">Optimizers and probability</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/13-generalization-workshop.html" data-lesson-id="13-generalization-workshop">The generalization workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/10-language-models-and-adaptation.html" data-lesson-id="10-language-models-and-adaptation">Language models and adaptation</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/04-ai-systems.html" data-lesson-id="04-ai-systems">Build an AI system you can evaluate</a></li></ul></div><div class="nav-group"><h3>05 / Investigate the mechanism</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/papers/attention.html" data-lesson-id="attention">Attention</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/lora.html" data-lesson-id="lora">LoRA</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/dpo.html" data-lesson-id="dpo">Direct Preference Optimization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/rag.html" data-lesson-id="rag">Original RAG</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html" data-lesson-id="08-research-practice">From paper to experiment</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/research-case.html" data-lesson-id="research-case">A completed mechanism study</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/05-performance.html" data-lesson-id="05-performance">Model and performance specialization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/14-vision-workshop.html" data-lesson-id="14-vision-workshop">The vision workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/09-specialization-and-assessment.html" data-lesson-id="09-specialization-and-assessment">Choose a depth</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/11-audio-rl-and-interpretability.html" data-lesson-id="11-audio-rl-and-interpretability">Audio, decisions and interventions</a></li></ul></div><div class="nav-group"><h3>06 / Put your chosen branch into practice</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/17-tested-agent-boundaries.html" data-lesson-id="17-tested-agent-boundaries">Test coding-agent boundaries</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/18-datasets-labels-and-graders.html" data-lesson-id="18-datasets-labels-and-graders">Construct datasets and labels</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/16-real-model-evaluation.html" data-lesson-id="16-real-model-evaluation">Evaluate a real model</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/15-tensors-autodiff-and-decoder.html" data-lesson-id="15-tensors-autodiff-and-decoder">Train a tiny decoder</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/19-operate-and-recover.html" data-lesson-id="19-operate-and-recover">Operate and recover a local service</a></li></ul></div><div class="nav-group"><h3>07 / Prove independence</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/06-mastery.html" data-lesson-id="06-mastery">Independent work and the capstone</a></li></ul></div></nav>
+      </div>
+
+      <div class="lesson-main">
+        <article class="prose" id="article" tabindex="-1" aria-labelledby="lesson-title">
+<p>This separate dependency-bearing path accompanies <a href="/textbooks/library-editions/ai-from-zero/learn/15-tensors-autodiff-and-decoder.html">chapter 15</a>. The original standard-library labs require none of these dependencies. No GPU, hosted API, model download or paid account is used. Installing PyTorch downloads a substantial framework; opt in deliberately.</p>
+<p>Every command starts in the <strong>guide root</strong> (<code>chapters/</code>, <code>labs/</code>, <code>advanced/</code> are children). Tested interpreter: Python 3.13.15, Linux CPU; exact framework: PyTorch 2.15.0+cpu. Other versions/platforms are unverified. Keep the complete guide because the gradient bridge imports the original oracle from <code>labs/learning.py</code>.</p>
+<pre><code class="language-bash">python3 -m venv .venv-training
+.venv-training/bin/python -m pip install -r advanced/training/requirements.txt
+.venv-training/bin/python advanced/training/mlp_bridge.py
+.venv-training/bin/python -m unittest discover -s advanced/training -p 'test_training.py' -v
+.venv-training/bin/python advanced/training/train.py --steps 0 --output /tmp/decoder-control.json
+.venv-training/bin/python advanced/training/train.py --steps 200 --checkpoint /tmp/decoder.pt --output /tmp/decoder-candidate.json
+.venv-training/bin/python advanced/training/train.py --resume /tmp/decoder.pt --steps 250 --output /tmp/decoder-continuation.json
+</code></pre>
+<p>The requirements file selects the official CPU wheel index and exact release. The environment is isolated; no changes to system Python are needed. In chapter snippets <code>python</code> means this environment's interpreter (activate it or use its full path). Scripts cap requested total steps at 2000 and run one CPU thread. Runtime is machine-dependent. Scratch outputs use <code>/tmp</code> only for these small files; keep environments on disk. Remove your own checkpoint/JSON files when finished, or retain them with your attempt record. Do not commit binary checkpoints or virtual environments.</p>
+<p><code>core.py</code> holds the model, data, baseline and state operations; <code>train.py</code> exposes a bounded experiment; <code>mlp_bridge.py</code> compares nine gradients. <code>test_training.py</code> checks target shift, axes, loss normalization, batch independence, mask negative control, gradient reach and actual disk checkpoint recovery with dropout. Removing the causal mask makes the invariance check fail. Restore requires matching shape configuration and exact framework version; only this single-process CPU setup is covered.</p>
+<p>The corpus enumerates all 16 initial pairs under <code>s[t]=(s[t-2]+1)%4</code>. Validation IDs <code>[3,6,9,12]</code> are held out as whole rows. The add-one conditional-count bigram is a context-one baseline, the same model family as <code>labs/language.py</code> (which optimizes logits instead of fitting counts). Recurrence and substrings overlap across splits. This is not evidence about natural language or untouched final-test performance. Cross-entropy averages all token positions, including the inherently uncertain second initial symbol.</p>
+<p>Retained <code>observations/*.json</code> are author machine observations, <strong>not learner evidence</strong>. The zero-update attempt is an intentionally untrained failed quality control, not a discovered software bug. The unaided chapter gate separately requires a documented hidden-bug attempt; no such human attempt has been observed. Do not claim it from the supplied tests. Preserve failed runs and declared thresholds alongside successful ones.</p>
+<p>Primary references: <a href="https://docs.pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html">autograd</a>, <a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.cross_entropy.html">cross-entropy</a>, <a href="https://docs.pytorch.org/tutorials/beginner/saving_loading_models.html">checkpointing</a>, <a href="https://arxiv.org/html/1706.03762v7">Transformer §3</a>. The explicit attention code uses a future-position Boolean mask with <code>masked_fill</code>; it does not depend on the differing Boolean-mask conventions of higher-level attention APIs.</p>
+<p>Author machine check on November 9, 2026: all five tests passed. The untrained control's validation loss was 1.465645194 nats/token, worse than the bigram's 1.386294361. After the fixed 200 updates, validation loss was 0.254770547 and training loss 0.100716420. The recorded training/evaluation interval was about 0.247 seconds, excluding interpreter/framework startup and installation. These are observations on this fixture and machine, not runtime promises. PyTorch printed an optional NumPy initialization warning because NumPy was absent; these scripts use no NumPy conversion and completed successfully. No beginner rehearsal or blind learner bug diagnosis was performed.</p>
+
+        </article>
+
+        <section class="finish" id="finish" aria-labelledby="finish-title" hidden="">
+          <div>
+            <h2 id="finish-title">Finished reading?</h2>
+            <p>Mark it to see your place among the 25 tracked pages on the course page. The mark stays in this browser and records reading, not mastery.</p>
+          </div>
+          <button class="button-quiet read-toggle" id="read-toggle" type="button" aria-pressed="false"><span class="check" aria-hidden="true"></span><span class="toggle-label">Mark as read</span></button>
+          <p class="status" id="read-status" role="status"></p>
+        </section>
+
+
+      </div>
+
+      <div class="rail toc-rail" id="lesson-contents">
+<nav class="on-this-page" aria-label="On this page"><h2>On this page</h2><ol></ol></nav>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <div>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="/textbooks/ai-from-zero#curriculum">Course</a></li>
+          <li><a href="/textbooks/ai-from-zero#papers">Papers</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/templates.html">Templates</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/sources.html">Sources</a></li>
+          <li><a>Verification</a></li>
+        </ul>
+      </nav>
+      <p>A practical field guide by Rahil Bhavan. Research and mechanism edition, November 8, 2026. Expected outputs describe fictional practice data; compare them with your own run.</p>
+      <p>This site stores read marks and your last opened page in your browser only. Nothing is sent anywhere.</p>
+    </div>
+  </div>
+</footer>
+
+<dialog class="contents-dialog" id="contents-dialog" aria-labelledby="contents-title">
+  <div class="dialog-head"><h2 id="contents-title">Contents</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <div class="contents-body"></div>
+</dialog>
+
+<dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title" data-index="/search-index.json">
+  <div class="dialog-head"><h2 id="search-title">Search the guide</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <form class="search-form" id="search-form" role="search">
+    <label for="search-input">Chapters, papers, commands and error messages</label>
+    <input class="search-input" id="search-input" type="search" name="q" autocomplete="off" spellcheck="false" aria-describedby="search-status">
+  </form>
+  <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+  <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+</dialog>
+
+
+</body></html>

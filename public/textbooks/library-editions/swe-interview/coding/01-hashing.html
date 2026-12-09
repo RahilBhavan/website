@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>01-hashing · SWE Interview Course</title>
+    <style>html{color-scheme:light;background:#f4f5ef;color:#142e28;font:17px/1.65 system-ui,sans-serif}body{margin:auto;max-width:72ch;padding:1.4rem}a{color:#245743;text-underline-offset:.18em}main{overflow-wrap:anywhere}pre{overflow:auto;background:#e0eadb;padding:1em}table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:.5em;border:1px solid #a5b7a9}img,svg{max-width:100%;height:auto}</style><link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+    <body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><nav aria-label="Library"><a>← Textbook library</a></nav><main><h1 id="arrays-and-hashing">Arrays and hashing</h1>
+<p><a href="/textbooks/swe-interview">Course</a> · <a href="/textbooks/library-editions/swe-interview/problems.html#hashing">Contracts</a></p>
+<p><strong>Goal:</strong> recognize when repeated scanning can be replaced by a summary keyed by value.</p>
+<h2 id="cold-attempt">Cold attempt</h2>
+<p>Given <code>['red','blue','red','green']</code>, find which label appeared first exactly once overall. Would returning the first label with count one while still reading the stream be correct? Preserve your answer before continuing.</p>
+<h2 id="the-mechanism">The mechanism</h2>
+<p>An array preserves position. A set answers membership. A map associates a key with a summary: count, earliest index, last position or a group of entries. Choose what a later step actually needs. A set loses the earlier index needed for a two-sum output. An unordered frequency summary loses first-appearance order; rescanning the original is a simple portable solution. Python’s <code>Counter</code> preserves key insertion order, so after counting all input you can instead scan its entries. You still cannot return early before frequencies are final.</p>
+<p>Summary updates do not always mean assignment. If the requirement asks for the earliest matching index, overwriting with the latest index destroys useful information. If the requirement asks for total occurrences, incrementing is right. Name the invariant rather than choosing a familiar container first.</p>
+<h2 id="worked-example-preserve-first-appearance">Worked example: preserve first appearance</h2>
+<p>Task: return distinct event names in first-seen order.</p>
+<pre><code class="language-python">def distinct_in_order(events):
+    seen = set()
+    output = []
+    for name in events:
+        if name not in seen:
+            seen.add(name)
+            output.append(name)
+    return output
+</code></pre>
+<p>For <code>['login','view','login','save']</code>, output is <code>['login','view','save']</code>. Before each iteration, <code>seen</code> is exactly the set in the processed prefix, and output lists those names in first-appearance order. A new item extends both; an old one changes neither. With average constant-time set operations, time is linear and auxiliary space is the number of distinct names.</p>
+<p>Compare sorting then removing adjacent duplicates: it can find the same set, but reorders it. Correctness includes the output’s order, not only membership.</p>
+<h2 id="canonical-keys">Canonical keys</h2>
+<p>For grouping anagrams, the original string is not a suitable key because <code>'ab'</code> and <code>'ba'</code> differ. A sorted string or fixed alphabet-count tuple gives the same key precisely for the intended equivalence. A set of characters is wrong: <code>'aab'</code> and <code>'abb'</code> share a set but have different counts. A mutable list cannot itself be a Python dictionary key; an immutable tuple can.</p>
+<p>When a key is expensive to construct, include that work in the cost. Lowercase ASCII permits a fixed 26-entry count; arbitrary Unicode requires a more general representation. State the alphabet assumption before claiming constant-sized keys.</p>
+<details><summary>Check your preserved cold prediction</summary>
+<p>The answer is blue: it is the earliest label whose final count is one. Returning red while reading the first item fails because red recurs. Preserve first appearance as well as final frequency.</p>
+</details>
+<h2 id="practice">Practice</h2>
+<p>Implement <code>first_unique</code>, <code>two_sum_indices</code>, then save <code>group_labels</code> for a later unaided attempt. Use <code>check &lt;solution.py&gt; --task first_unique --task two_sum_indices</code>; check the reserved task separately later. Read their tie and ordering rules in the bank. Before execution predict these cases: all characters repeated; two equal values at different positions; several possible pairs with different right endpoints; two empty labels.</p>
+<p>If stuck on two-sum, enumerate pairs first and ask what each iteration is repeatedly searching for. Do not open the reference answer until the failed attempt is saved.</p>
+<h2 id="recall">Recall</h2>
+<ol>
+<li>Why must final frequencies be known before returning the first unique item?</li>
+<li>Why can a set of characters not identify anagrams?</li>
+<li>What information must a two-sum map retain to honor the specified tie rule?</li>
+</ol>
+<details><summary>Check after answering</summary>
+<ol>
+<li>A currently unique item may recur later. After counting, scan the original or an insertion-ordered frequency map. 2. It discards multiplicity. 3. The earliest earlier index for each value, with lookup before insertion.</li>
+</ol>
+</details>
+<p>Fresh variant: return the first label appearing exactly twice, with its first position. Explain whether one pass can safely return early, then build a counterexample to your answer. Check manually on <code>['a','b','a','b','a']</code> before coding. This variant has no bundled automatic grade.</p></main></body></html>

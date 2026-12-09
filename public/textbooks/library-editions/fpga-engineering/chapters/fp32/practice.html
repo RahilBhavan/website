@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>practice · FPGA Engineering Textbook</title>
+    <style>html{color-scheme:light;background:#f4f5ef;color:#142e28;font:17px/1.65 system-ui,sans-serif}body{margin:auto;max-width:72ch;padding:1.4rem}a{color:#245743;text-underline-offset:.18em}main{overflow-wrap:anywhere}pre{overflow:auto;background:#e0eadb;padding:1em}table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:.5em;border:1px solid #a5b7a9}img,svg{max-width:100%;height:auto}</style><link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+    <body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><nav aria-label="Library"><a>← Textbook library</a></nav><main><h1 id="fp32-practice--keep-your-predictions">FP32 practice — keep your predictions</h1>
+<p>No learner attempt is recorded. State confidence1–5 and help used for each task. Use the lab only after writing your prediction; answers.md and solutions contain worked reasoning and must stay outside reader imports.</p>
+<h2 id="entry-checks">Entry checks</h2>
+<p>E1. Decode0x10000113 and explain why it changes x2 but not memory. Show how a SW’s immediate is split across its word.</p>
+<p>E2. A word store is accepted, then synchronous reset clears the CPU. Which state survives? Why is retirement alone insufficient to reconstruct RAM?</p>
+<p>E3. Four signed16 products are accumulated. Decide whether signed33 bits suffice for all inputs, including −32768×−32768.</p>
+<h2 id="guided-practice">Guided practice</h2>
+<p>G1. For baseline pairs (256,512), (−128,256), (64,−256), (128,128), compute the raw sum, the Q8.8 output integer and the represented real number. Then change the last pair to (−1,1). Explain negative flooring.</p>
+<p>G2. Trace an unmapped SW at PC68: accepted request, saved PC, cause, vector, handler branch, error log and XRET. Which instruction does not retire? Compare the saved PC with standard mepc semantics.</p>
+<p>G3. A pending interrupt appears while a LW has waited two of its four offered edges. Determine whether there was a memory effect, which PC is saved and whether the LW must run again. Give a ledger observation that could disprove your answer.</p>
+<p>G4. Explain why a CPU access to a log word is rejected while busy even though the accelerator only reads words0..3. Propose a less restrictive map and list the extra proof obligations.</p>
+<p>G5. Reconstruct seed3’s second accepted start and W1C edge from the retained transaction ledger. Demonstrate that they are four edges apart and that pending remains1 at acknowledgement. Identify the second IRQ entry and return, without inferring it merely from the final result.</p>
+<p>G6. Inspect the physical report: exact top, actual port set, device/package, seed, clock requirement, achieved estimate, used resources, unconstrained I/O and hold limits. Say exactly which timing claim is supported.</p>
+<h2 id="changed-investigation">Changed investigation</h2>
+<p>C1. Run seed99217 at waits0/3/7. Before execution predict only invariants, not the random answer: one result for each accepted uncanceled job, failed stores cannot change RAM, x0 stays zero, every entry eventually returns unless reset cancels it. Afterward derive the numeric result directly from its retained pairs and compare all32 registers and16 words. This is a changed workload, not a secret examination.</p>
+<p>C2. Choose a reset one edge after an accepted input store and another at completion. Preserve separate evidence of the surviving RAM prefix and canceled IRQ. Explain why restarting firmware repairs partial initialization instead of treating reset as transactional rollback.</p>
+<h2 id="independent-transfer-and-delayed-check">Independent transfer and delayed check</h2>
+<p>Open assessment-prompt.md only, then design and diagnose the mailbox architecture without opening solutions. The reference solution exists for reviewers, so this is a prepared unfamiliar transfer, not a certified unseen assessment. A tutor must create a fresh nonexposed variant for any later unaided assessment.</p>
+<p>After a delay, defend a different memory map and an interrupt burst with two completions before software runs. State whether a coalescing bit can represent the workload and redesign it if necessary. No mastery level follows until your original attempt and a fresh independent check are observed.</p></main></body></html>

@@ -1,4 +1,5 @@
 import textbooks from '../data/textbooks.json' with { type: 'json' };
+import editions from '../data/textbook-editions.json' with { type: 'json' };
 
 const subjects = new Map([
   ['Engineering', 'engineering'], ['Finance', 'finance'], ['Crypto', 'crypto'],
@@ -12,12 +13,14 @@ const coverNames = new Map([
 ]);
 
 export const publicBooks = [
+  ...editions.filter(book => book.slug === 'boat'),
   ...textbooks,
   {
     slug: 'strategy-bitcoin', title: 'Understanding Strategy', subject: 'Finance',
     description: 'Bitcoin foundations, treasury financing, measurement and risk, with a reading path and review questions.',
     basis: 'Companion study guide.',
   },
+  ...editions.filter(book => book.slug !== 'boat'),
 ].map(book => ({ ...book, href: '/textbooks/' + book.slug, edition: 'Website' }));
 
 const escape = (value) => String(value).replace(/[&<>"']/g, char => ({

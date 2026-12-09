@@ -1,0 +1,32 @@
+.textbook-site-bar {
+  box-sizing: border-box;
+  margin: 0;
+  padding: .65rem max(1rem, calc((100% - 76rem) / 2));
+  position: relative;
+  z-index: 20;
+  background: #142e28;
+  border-bottom: 3px solid #dfff5e;
+  font: 650 1rem/1.4 "IBM Plex Sans", system-ui, sans-serif;
+}
+.textbook-site-bar a {
+  color: #f4f5ef;
+  text-decoration: underline;
+  text-underline-offset: .23em;
+}
+.textbook-site-bar a:focus-visible {
+  outline: 2px solid #dfff5e;
+  outline-offset: 4px;
+}
+.public-book-prose {
+  max-width: 73ch;
+  margin: 2rem auto;
+  padding-inline: 1.25rem;
+  font: 17px/1.65 "IBM Plex Sans", system-ui, sans-serif;
+  color: #142e28;
+}
+.public-book-prose :is(pre,table) {
+  display: block;
+  overflow-x: auto;
+}
+.public-book-prose a { color: #245743; }
+@media print { .textbook-site-bar { display: none; } }

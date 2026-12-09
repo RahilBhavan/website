@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 import { groupWriting, monthYear, slug, statusLabel, trackLabel, type Track } from '../lib/content';
 import receiptData from '../data/receipts.json';
+import { publicBooks } from '../lib/textbook-library.mjs';
 
 export const prerender = true;
 
@@ -189,7 +190,7 @@ const writing = groupWriting(await getCollection('blog', ({ data }) => !data.dra
     </section>
 
     <section class="wrap-wide block" aria-labelledby="textbooks-title">
-      <div class="block-head"><h2 id="textbooks-title">Go deeper</h2><p class="block-links"><a href="/textbooks">Browse all 11 textbooks</a></p></div>
+      <div class="block-head"><h2 id="textbooks-title">Go deeper</h2><p class="block-links"><a href="/textbooks">Browse all {publicBooks.length} textbooks</a></p></div>
       <p class="textbook-intro">The long version of the projects: RISC-V pipelines, commodity risk, tokenization, GPU kernels and the foundations underneath them. Worked examples, diagrams and questions to test what makes sense.</p>
     </section>
 

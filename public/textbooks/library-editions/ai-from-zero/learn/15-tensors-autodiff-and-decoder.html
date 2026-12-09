@@ -1,0 +1,163 @@
+<!DOCTYPE html><!-- design-owner: Ignition 1.1.0 because Rahil explicitly approved the guide-only navy/blue/orange identity (docs/guides/ai-from-zero/design-system). --><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Train a tiny decoder · AI from zero</title>
+<meta name="description" content="Tensors, autograd, a causal block and checkpoint recovery.">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Train a tiny decoder">
+<meta property="og:description" content="Tensors, autograd, a causal block and checkpoint recovery.">
+<meta property="og:url" content="https://ai-from-zero-rahil.rbhavanzim.chatgpt.site/learn/15-tensors-autodiff-and-decoder.html">
+<meta name="theme-color" content="#070B24">
+<link rel="icon" href="/textbooks/library-editions/ai-from-zero/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/textbooks/library-editions/ai-from-zero/assets/Archivo-VF.ttf" as="font" type="font/ttf" crossorigin="">
+<link rel="stylesheet" href="/textbooks/library-editions/ai-from-zero/assets/site.css">
+
+
+<link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+<body class="page-lesson" data-page-id="15-tensors-autodiff-and-decoder"><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav>
+<a class="skip" href="#article">Skip to the lesson</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a class="nav-optional" href="/textbooks/ai-from-zero#curriculum">Course</a>
+      <a class="nav-optional" href="/textbooks/library-editions/ai-from-zero/resources/operator-card.html">Operator card</a>
+      <a class="contents-link" href="#lesson-contents">Contents</a>
+      <button class="tool-button contents-button" type="button" data-open-contents="" hidden="" aria-haspopup="dialog">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
+        <span>Contents</span>
+      </button>
+      <button class="tool-button" type="button" data-open-search="" hidden="" aria-haspopup="dialog" aria-keyshortcuts="/">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg>
+        <span class="tool-label">Search</span><kbd aria-hidden="true">/</kbd>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <header class="lesson-head">
+    <div class="lesson-head-art" aria-hidden="true"><img src="/textbooks/library-editions/ai-from-zero/assets/blue-fold.webp" width="1536" height="1024" alt="" decoding="async"></div>
+    <div class="wrap">
+      <p class="kicker">06 / Put your chosen branch into practice</p>
+      <h1 id="lesson-title">Train a tiny decoder</h1>
+      <p class="lesson-dek">Tensors, autograd, a causal block and checkpoint recovery.</p>
+      <p class="lesson-state" id="lesson-state"></p>
+    </div>
+  </header>
+
+  <div class="lesson-body">
+    <div class="wrap lesson-layout">
+      <div class="rail course-rail">
+<nav class="course-nav" aria-label="Course lessons"><div class="nav-group"><h3>01 / Make your first change</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/01-foundations.html" data-lesson-id="01-foundations">Your first working change</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/00-programming-bridge.html" data-lesson-id="00-programming-bridge">The programming bridge</a></li></ul></div><div class="nav-group"><h3>02 / Give agents useful context</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/02-workspace.html" data-lesson-id="02-workspace">Context, folders and skills</a></li></ul></div><div class="nav-group"><h3>03 / Build software you can trust</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/03-engineering.html" data-lesson-id="03-engineering">Reliable software and agent teams</a></li></ul></div><div class="nav-group"><h3>04 / Understand and build AI systems</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html" data-lesson-id="07-learning-foundations">How a model learns</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/12-optimizer-and-probability.html" data-lesson-id="12-optimizer-and-probability">Optimizers and probability</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/13-generalization-workshop.html" data-lesson-id="13-generalization-workshop">The generalization workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/10-language-models-and-adaptation.html" data-lesson-id="10-language-models-and-adaptation">Language models and adaptation</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/04-ai-systems.html" data-lesson-id="04-ai-systems">Build an AI system you can evaluate</a></li></ul></div><div class="nav-group"><h3>05 / Investigate the mechanism</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/papers/attention.html" data-lesson-id="attention">Attention</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/lora.html" data-lesson-id="lora">LoRA</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/dpo.html" data-lesson-id="dpo">Direct Preference Optimization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/rag.html" data-lesson-id="rag">Original RAG</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html" data-lesson-id="08-research-practice">From paper to experiment</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/research-case.html" data-lesson-id="research-case">A completed mechanism study</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/05-performance.html" data-lesson-id="05-performance">Model and performance specialization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/14-vision-workshop.html" data-lesson-id="14-vision-workshop">The vision workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/09-specialization-and-assessment.html" data-lesson-id="09-specialization-and-assessment">Choose a depth</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/11-audio-rl-and-interpretability.html" data-lesson-id="11-audio-rl-and-interpretability">Audio, decisions and interventions</a></li></ul></div><div class="nav-group"><h3>06 / Put your chosen branch into practice</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/17-tested-agent-boundaries.html" data-lesson-id="17-tested-agent-boundaries">Test coding-agent boundaries</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/18-datasets-labels-and-graders.html" data-lesson-id="18-datasets-labels-and-graders">Construct datasets and labels</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/16-real-model-evaluation.html" data-lesson-id="16-real-model-evaluation">Evaluate a real model</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/15-tensors-autodiff-and-decoder.html" data-lesson-id="15-tensors-autodiff-and-decoder" aria-current="page">Train a tiny decoder</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/19-operate-and-recover.html" data-lesson-id="19-operate-and-recover">Operate and recover a local service</a></li></ul></div><div class="nav-group"><h3>07 / Prove independence</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/06-mastery.html" data-lesson-id="06-mastery">Independent work and the capstone</a></li></ul></div></nav>
+      </div>
+
+      <div class="lesson-main">
+        <article class="prose" id="article" tabindex="-1" aria-labelledby="lesson-title">
+<p>This optional model-building bridge follows <a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html">learning</a>, <a href="/textbooks/library-editions/ai-from-zero/learn/10-language-models-and-adaptation.html">language</a>, the optimizer companion and the attention dossier. You will port the nine-parameter network, train a CPU decoder and resume the same updates after interruption. Agent-only operators can skip this toolchain. Budget several sessions; no completion time or model-quality result is promised.</p>
+<p>The original <code>labs/</code> remain standard-library exercises. This chapter opts into PyTorch in a separate environment. All commands below start in the <strong>guide root</strong>, the directory containing <code>chapters/</code>, <code>labs/</code> and <code>advanced/</code>. Use the complete workbook or guide tree, not a lone copied script. Setup and the exact tested release are in <a href="/textbooks/library-editions/ai-from-zero/resources/advanced-training-readme.html">the training README</a>.</p>
+<h2 id="1-label-batch-sequence-and-feature-axes">1. Label batch, sequence and feature axes</h2>
+<p>A batch is a group of examples processed together. For token IDs, <code>x</code> has shape <code>(B,T)</code>, integer dtype <code>torch.long</code>, and CPU device. An embedding lookup turns each ID into <code>D</code> learned numbers: <code>(B,T,D)</code>. These numbers are floating point. Token ID 2 is a lookup key, not a magnitude twice as large as ID 1.</p>
+<p>For <code>B=2,T=3,D=4</code>, six token IDs produce 24 activation numbers. A positional table of shape <code>(3,4)</code> adds to <code>(2,3,4)</code> by broadcasting across the batch. A bias of shape <code>(4,)</code> broadcasts across batch and time. Neither addition mixes examples. A mistaken <code>(B,1)</code> bias can accidentally broadcast when two dimensions happen to agree; unequal test dimensions expose more mistakes.</p>
+<p>The supplied sequence starts with two symbols from <code>{0,1,2,3}</code> and applies <code>s[t]=(s[t-2]+1)%4</code>. Start <code>[0,2]</code> gives <code>[0,2,1,3,2,0,…]</code>. A 13-symbol row becomes 12 inputs and 12 targets:</p>
+<pre><code class="language-python">x = row[:-1]  # [0,2,1,3,...]
+y = row[1:]   # [2,1,3,2,...]
+</code></pre>
+<p>At position 0, the independent second initial symbol is not inferable from the first. Later targets depend on earlier history. Never set <code>y=x</code>: that teaches copying the visible symbol. <code>batch()</code> in <a>core.py</a> applies this shift within each row, never across sequence boundaries.</p>
+<h2 id="2-port-all-nine-parameters-then-compare-derivatives">2. Port all nine parameters, then compare derivatives</h2>
+<p>Keep chapter 7's order <code>[w00,w01,w10,w11,b0,b1,v0,v1,c]</code>. The implementation is:</p>
+<pre><code class="language-python">hidden = torch.tanh(p[:4].reshape(2, 2) @ x + p[4:6])
+prediction = p[6:8] @ hidden + p[8]
+loss = (prediction-target).square()/2
+loss.backward()
+</code></pre>
+<p><code>p</code> is a float64 leaf tensor with <code>requires_grad=True</code>. <code>.grad</code> contains derivatives in that same nine-element order. The asymmetric fixture uses <code>x=[.3,-.8]</code>, target <code>.4</code>, and parameters <code>[.2,-.3,.4,.1,-.2,.05,.7,-.6,.15]</code>. Before executing, write the two hidden preactivations and identify every path from <code>w00</code> to loss.</p>
+<pre><code class="language-bash">python advanced/training/mlp_bridge.py
+python -m unittest discover -s advanced/training -p 'test_training.py' -v
+</code></pre>
+<p>Use the selected environment's Python. <a>mlp_bridge.py</a> imports the unchanged <code>labs/learning.py</code> analytic oracle and approximates every derivative by central differences with epsilon <code>1e-5</code>. The predeclared absolute tolerance is <code>1e-8</code> for both comparisons. Float64 reduces rounding error; it does not make finite differences exact. Small epsilon amplifies cancellation, while large epsilon introduces higher-order truncation error. Agreement at this input is a local check, not proof of all possible gradients.</p>
+<h2 id="3-graph-lifetime-detach-and-accumulation">3. Graph lifetime, detach and accumulation</h2>
+<p>Autograd records operations connecting tensors to the loss. For <code>p=2</code>, <code>loss=p*p/2</code>, the derivative is 2. Calling a newly computed <code>loss.backward()</code> twice without clearing <code>.grad</code> yields 4: gradients accumulate. After the first backward, saved intermediates of that graph are normally freed; recompute the forward pass for the next update rather than retaining every graph.</p>
+<p>The normal loop calls <code>optimizer.zero_grad(set_to_none=True)</code> <strong>before</strong> backward. <code>.detach()</code> returns a tensor disconnected from gradient history. <code>loss.item()</code> produces a Python number useful for logging; using that number as the training objective loses the graph. <code>torch.no_grad()</code> deliberately disables recording for evaluation. These distinctions follow the <a href="https://docs.pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html">PyTorch autograd tutorial</a>.</p>
+<p>Worked failure: <code>h=embedding(ids).detach(); loss=head(h).sum()</code> still gives a differentiable loss and a head gradient, but no gradient reaches the embedding. A falling loss does not certify all intended parameters trained. Inspect <code>.grad is None</code> and gradient norms before adding optimizer knobs. An unused parameter and a valid zero derivative are different cases.</p>
+<h2 id="4-make-training-and-evaluation-explicit">4. Make training and evaluation explicit</h2>
+<p>Each update samples eight complete training rows with replacement from a dedicated seeded generator. The loop is <code>train → sample → zero → forward → loss → backward → step</code>. It stores the Python loss value, avoiding retention of computation graphs.</p>
+<p>Logits have shape <code>(B,T,V)</code> and targets <code>(B,T)</code>. We flatten them to <code>(B*T,V)</code> and <code>(B*T)</code> for cross-entropy. Its default mean is over <strong>all B*T token positions</strong>, in natural-log units (nats/token). With two equally long rows whose token-loss means are 1 and 3, the batch loss is 2. Padding would require a different denominator and masking policy; this lab has no padding. <a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.cross_entropy.html">PyTorch cross-entropy documentation</a> specifies target and reduction conventions.</p>
+<p>Evaluation switches to <code>eval()</code> and <code>no_grad()</code>, computes every validation token once, then restores the previous mode. <code>eval()</code> disables dropout; it does not itself turn off gradients. Evaluate before and after training, and compare with the add-one smoothed conditional-count bigram baseline (the same family as the earlier language lab).</p>
+<p>The 16 sequence IDs encode initial pairs. IDs <code>[3,6,9,12]</code> are validation; the other 12 train. Entire rows stay together, with no windows copied across the split. However the recurrence and many short substrings are shared. This is a tiny compositional initial-pair holdout, not independent natural-language evidence, a chronological test, or an untouched final test. Viewing these results makes this validation data; do not rename it test data. Initial symbols contribute irreducible uncertainty under this sampling rule.</p>
+<h2 id="5-one-pre-norm-causal-decoder">5. One pre-norm causal decoder</h2>
+<p>Open <code>Decoder.forward()</code> rather than treating a framework class as an explanation. Learned token and position embeddings are added. LayerNorm normalizes features at each position. One linear map projects normalized activations into <code>Q,K,V</code>, each <code>(B,T,D)</code>. Scores <code>Q @ K.transpose(-2,-1) / sqrt(D)</code> have shape <code>(B,T,T)</code>.</p>
+<p>For four positions, row 1 can use columns 0 and 1; columns 2 and 3 receive negative infinity <strong>before</strong> softmax. Their attention probability becomes zero. Thus changing future tokens cannot alter earlier logits. <code>softmax(scores) @ V</code> returns <code>(B,T,D)</code>. A learned output projection and dropout feed a residual addition. A second pre-norm path applies <code>Linear(D,4D) → GELU → Linear(4D,D)</code>, dropout and another residual. Final normalization and a vocabulary projection produce logits.</p>
+<p>This is one head, one block, width 24, maximum 12 input positions, learned positions and dropout <code>.1</code>. It follows the attention/residual/feed-forward ingredients of <a href="https://arxiv.org/html/1706.03762v7">Transformer §3</a>, but uses pre-norm and learned positions; it is not a reproduction of that paper's full architecture or benchmark.</p>
+<p>The future-invariance test uses unequal suffixes with identical prefixes. Its negative control deliberately sets <code>causal=False</code>; that control <strong>must fail invariance</strong>. Merely observing a low validation loss could reward cheating, because an unmasked model sees the next token in the input suffix.</p>
+<h2 id="6-save-a-continuation-not-just-weights">6. Save a continuation, not just weights</h2>
+<p>AdamW keeps first/second moments and an update count, as the optimizer companion explains. Dropout consumes the global CPU RNG; batch sampling consumes a separate generator. A checkpoint stores model, optimizer, sampler RNG, CPU RNG, completed step, framework version and shape configuration. Restore constructs compatible objects, loads states, then restores RNG <strong>after construction</strong>, which itself consumed randomness. Save only after a complete optimizer step.</p>
+<pre><code class="language-bash">python advanced/training/train.py --steps 80 --checkpoint /tmp/tiny-decoder.pt
+python advanced/training/train.py --resume /tmp/tiny-decoder.pt --steps 200 --output /tmp/resumed.json
+</code></pre>
+<p><code>--steps 200</code> means total completed updates, not 200 additional updates. The restart test compares seven uninterrupted updates with three plus four after disk save/load, including optimizer tensors, sampler state and CPU RNG. Dropout is active, so missing RNG restoration matters. This establishes deterministic continuation on the tested CPU/software configuration only. No CUDA RNG, worker process, distributed sampler or mid-step gradient is supported. Checkpoints require identical configuration and PyTorch version. Consult <a href="https://docs.pytorch.org/tutorials/beginner/saving_loading_models.html">PyTorch saving/loading guidance</a>; load only your own trusted checkpoint. The script uses <code>weights_only=True</code>, not a general object deserializer.</p>
+<h2 id="7-diagnose-an-unfamiliar-failure-without-moving-the-gate">7. Diagnose an unfamiliar failure without moving the gate</h2>
+<p>Before running, record your gradient tolerance, the invariance criterion, continuation criterion and experiment budget. Run a zero-update control first, then the fixed 200-update candidate. Retain both JSON files and explain any failure; do not select only the prettier result. The retained author observations are machine checks, not evidence that a learner completed this gate.</p>
+<p>For an unaided attempt, close the answer file and agent. Change the recurrence to <code>s[t]=(s[t-2]+2)%4</code>, keep IDs and budget frozen, and predict which targets require memory. A colleague should introduce <strong>one</strong> defect: remove zeroing, or detach the normalized attention input before its QKV projection. Keep the defect identity hidden. Record gradients and at least two updates, identify the broken boundary, repair it and rerun the original criteria. Explain why low loss alone is inadequate. Do not alter thresholds after seeing the failure. If working alone, retain that limitation rather than claiming blind diagnosis.</p>
+<p>Also answer: why does duplicating every fixed-length example leave mean loss unchanged? Why is row 0's target intrinsically uncertain? Which saved state would be missing if the batch generator were replaced by Python's <code>random</code>? Give a fresh prefix/suffix pair for the mask check.</p>
+<p>Only after retaining your attempt, read <a href="/textbooks/library-editions/ai-from-zero/resources/advanced-training-solutions.html">solutions and diagnosis notes</a>. A method pass requires all nine derivatives, the rejecting mask control, exact local continuation, a documented failed attempt and honest held-out results. Model-quality improvement is a separate observation. No natural-language capability or frontier-training competence follows from this toy task.</p>
+
+        </article>
+
+        <section class="finish" id="finish" aria-labelledby="finish-title" hidden="">
+          <div>
+            <h2 id="finish-title">Finished reading?</h2>
+            <p>Mark it to see your place among the 25 tracked pages on the course page. The mark stays in this browser and records reading, not mastery.</p>
+          </div>
+          <button class="button-quiet read-toggle" id="read-toggle" type="button" aria-pressed="false"><span class="check" aria-hidden="true"></span><span class="toggle-label">Mark as read</span></button>
+          <p class="status" id="read-status" role="status"></p>
+        </section>
+
+<nav class="lesson-pagination" aria-label="Lesson navigation"><a class="prev" href="/textbooks/library-editions/ai-from-zero/learn/16-real-model-evaluation.html"><span>Previous lesson</span><strong>Evaluate a real model</strong></a><a class="next" href="/textbooks/library-editions/ai-from-zero/learn/19-operate-and-recover.html"><span>Next lesson</span><strong>Operate and recover a local service</strong></a></nav>
+      </div>
+
+      <div class="rail toc-rail" id="lesson-contents">
+<nav class="on-this-page" aria-label="On this page"><h2>On this page</h2><ol><li class="toc-level-2"><a href="#1-label-batch-sequence-and-feature-axes">1. Label batch, sequence and feature axes</a></li><li class="toc-level-2"><a href="#2-port-all-nine-parameters-then-compare-derivatives">2. Port all nine parameters, then compare derivatives</a></li><li class="toc-level-2"><a href="#3-graph-lifetime-detach-and-accumulation">3. Graph lifetime, detach and accumulation</a></li><li class="toc-level-2"><a href="#4-make-training-and-evaluation-explicit">4. Make training and evaluation explicit</a></li><li class="toc-level-2"><a href="#5-one-pre-norm-causal-decoder">5. One pre-norm causal decoder</a></li><li class="toc-level-2"><a href="#6-save-a-continuation-not-just-weights">6. Save a continuation, not just weights</a></li><li class="toc-level-2"><a href="#7-diagnose-an-unfamiliar-failure-without-moving-the-gate">7. Diagnose an unfamiliar failure without moving the gate</a></li></ol></nav>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <div>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="/textbooks/ai-from-zero#curriculum">Course</a></li>
+          <li><a href="/textbooks/ai-from-zero#papers">Papers</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/templates.html">Templates</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/sources.html">Sources</a></li>
+          <li><a>Verification</a></li>
+        </ul>
+      </nav>
+      <p>A practical field guide by Rahil Bhavan. Research and mechanism edition, November 8, 2026. Expected outputs describe fictional practice data; compare them with your own run.</p>
+      <p>This site stores read marks and your last opened page in your browser only. Nothing is sent anywhere.</p>
+    </div>
+  </div>
+</footer>
+
+<dialog class="contents-dialog" id="contents-dialog" aria-labelledby="contents-title">
+  <div class="dialog-head"><h2 id="contents-title">Contents</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <div class="contents-body"></div>
+</dialog>
+
+<dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title" data-index="/search-index.json">
+  <div class="dialog-head"><h2 id="search-title">Search the guide</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <form class="search-form" id="search-form" role="search">
+    <label for="search-input">Chapters, papers, commands and error messages</label>
+    <input class="search-input" id="search-input" type="search" name="q" autocomplete="off" spellcheck="false" aria-describedby="search-status">
+  </form>
+  <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+  <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+</dialog>
+
+
+</body></html>

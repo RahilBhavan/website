@@ -1,0 +1,184 @@
+<!DOCTYPE html><!-- design-owner: Ignition 1.1.0 because Rahil explicitly approved the guide-only navy/blue/orange identity (docs/guides/ai-from-zero/design-system). --><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>From paper to experiment · AI from zero</title>
+<meta name="description" content="Claims, controls, uncertainty and negative results.">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="From paper to experiment">
+<meta property="og:description" content="Claims, controls, uncertainty and negative results.">
+<meta property="og:url" content="https://ai-from-zero-rahil.rbhavanzim.chatgpt.site/learn/08-research-practice.html">
+<meta name="theme-color" content="#070B24">
+<link rel="icon" href="/textbooks/library-editions/ai-from-zero/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/textbooks/library-editions/ai-from-zero/assets/Archivo-VF.ttf" as="font" type="font/ttf" crossorigin="">
+<link rel="stylesheet" href="/textbooks/library-editions/ai-from-zero/assets/site.css">
+
+
+<link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+<body class="page-lesson" data-page-id="08-research-practice"><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav>
+<a class="skip" href="#article">Skip to the lesson</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a class="nav-optional" href="/textbooks/ai-from-zero#curriculum">Course</a>
+      <a class="nav-optional" href="/textbooks/library-editions/ai-from-zero/resources/operator-card.html">Operator card</a>
+      <a class="contents-link" href="#lesson-contents">Contents</a>
+      <button class="tool-button contents-button" type="button" data-open-contents="" hidden="" aria-haspopup="dialog">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
+        <span>Contents</span>
+      </button>
+      <button class="tool-button" type="button" data-open-search="" hidden="" aria-haspopup="dialog" aria-keyshortcuts="/">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg>
+        <span class="tool-label">Search</span><kbd aria-hidden="true">/</kbd>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <header class="lesson-head">
+    <div class="lesson-head-art" aria-hidden="true"><img src="/textbooks/library-editions/ai-from-zero/assets/blue-fold.webp" width="1536" height="1024" alt="" decoding="async"></div>
+    <div class="wrap">
+      <p class="kicker">05 / Investigate the mechanism</p>
+      <h1 id="lesson-title">From paper to experiment</h1>
+      <p class="lesson-dek">Claims, controls, uncertainty and negative results.</p>
+      <p class="lesson-state" id="lesson-state"></p>
+    </div>
+  </header>
+
+  <div class="lesson-body">
+    <div class="wrap lesson-layout">
+      <div class="rail course-rail">
+<nav class="course-nav" aria-label="Course lessons"><div class="nav-group"><h3>01 / Make your first change</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/01-foundations.html" data-lesson-id="01-foundations">Your first working change</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/00-programming-bridge.html" data-lesson-id="00-programming-bridge">The programming bridge</a></li></ul></div><div class="nav-group"><h3>02 / Give agents useful context</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/02-workspace.html" data-lesson-id="02-workspace">Context, folders and skills</a></li></ul></div><div class="nav-group"><h3>03 / Build software you can trust</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/03-engineering.html" data-lesson-id="03-engineering">Reliable software and agent teams</a></li></ul></div><div class="nav-group"><h3>04 / Understand and build AI systems</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html" data-lesson-id="07-learning-foundations">How a model learns</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/12-optimizer-and-probability.html" data-lesson-id="12-optimizer-and-probability">Optimizers and probability</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/13-generalization-workshop.html" data-lesson-id="13-generalization-workshop">The generalization workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/10-language-models-and-adaptation.html" data-lesson-id="10-language-models-and-adaptation">Language models and adaptation</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/04-ai-systems.html" data-lesson-id="04-ai-systems">Build an AI system you can evaluate</a></li></ul></div><div class="nav-group"><h3>05 / Investigate the mechanism</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/papers/attention.html" data-lesson-id="attention">Attention</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/lora.html" data-lesson-id="lora">LoRA</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/dpo.html" data-lesson-id="dpo">Direct Preference Optimization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/rag.html" data-lesson-id="rag">Original RAG</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html" data-lesson-id="08-research-practice" aria-current="page">From paper to experiment</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/research-case.html" data-lesson-id="research-case">A completed mechanism study</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/05-performance.html" data-lesson-id="05-performance">Model and performance specialization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/14-vision-workshop.html" data-lesson-id="14-vision-workshop">The vision workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/09-specialization-and-assessment.html" data-lesson-id="09-specialization-and-assessment">Choose a depth</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/11-audio-rl-and-interpretability.html" data-lesson-id="11-audio-rl-and-interpretability">Audio, decisions and interventions</a></li></ul></div><div class="nav-group"><h3>06 / Put your chosen branch into practice</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/17-tested-agent-boundaries.html" data-lesson-id="17-tested-agent-boundaries">Test coding-agent boundaries</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/18-datasets-labels-and-graders.html" data-lesson-id="18-datasets-labels-and-graders">Construct datasets and labels</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/16-real-model-evaluation.html" data-lesson-id="16-real-model-evaluation">Evaluate a real model</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/15-tensors-autodiff-and-decoder.html" data-lesson-id="15-tensors-autodiff-and-decoder">Train a tiny decoder</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/19-operate-and-recover.html" data-lesson-id="19-operate-and-recover">Operate and recover a local service</a></li></ul></div><div class="nav-group"><h3>07 / Prove independence</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/06-mastery.html" data-lesson-id="06-mastery">Independent work and the capstone</a></li></ul></div></nav>
+      </div>
+
+      <div class="lesson-main">
+        <article class="prose" id="article" tabindex="-1" aria-labelledby="lesson-title">
+<p>Research starts when a statement could be wrong and you can describe the observation that would change your mind. Reading many abstracts, recreating a diagram or obtaining a favorable score is preparation. This chapter takes one narrow claim through reconstruction, a frozen comparison and a report another person can challenge. It introduces research evidence for the later <a href="/textbooks/library-editions/ai-from-zero/learn/06-mastery.html">independence assessments</a>, whose requirements include unaided explanation, debugging and recovery.</p>
+<p>The paper routes below come from the inspected primary texts in the <a>research notes</a> and <a>mechanism notes</a>. They are deliberately finite. The examples are teaching experiments, not reproductions of the papers' headline results.</p>
+<h2 id="read-to-answer-a-question">Read to answer a question</h2>
+<p>Read the <a href="/textbooks/library-editions/ai-from-zero/papers/research-case.html">completed mechanism study</a> alongside this method. It supplies an exact paper claim–evidence map, a frozen CPU protocol, an independent reference, a deliberately broken ablation, negative controls, seven observed cases and a limited conclusion. It explicitly separates those observations from the paper's GPU training table.</p>
+<p>Start with a question small enough to test: “Does adding an identity skip improve optimization on this fixed small classification task?” Choose <a href="https://arxiv.org/html/1512.03385v1">ResNet, §§3–4</a>. First read the abstract, introduction, central formulation and relevant result table. Write your tentative interpretation before reading a commentary. Then read the method and experimental details needed to challenge that interpretation. Finally follow only the dependencies blocking understanding. A reference list is a map, not a mandatory reading queue.</p>
+<p>Prepare a one-page claim map with these entries:</p>
+<ul>
+<li><strong>Claim:</strong> residual parameterization improves the tested deep networks' optimization; distinguish this from a universal claim that every skip helps.</li>
+<li><strong>Mechanism:</strong> a block computes <code>y = x + F(x)</code> when dimensions permit an identity shortcut.</li>
+<li><strong>Evidence:</strong> identify the exact plain/residual comparison, depth, dataset, training error and evaluation metric in the paper. Copy the table identifier, not a headline detached from its conditions.</li>
+<li><strong>Assumptions:</strong> compatible tensor dimensions, a defined training procedure and an adequate comparison budget.</li>
+<li><strong>Alternative explanations:</strong> changed parameter count, learning-rate suitability, initialization, normalization or tuning effort.</li>
+<li><strong>Local test and boundary:</strong> a small dataset and architecture can test a local optimization hypothesis; they cannot establish ImageNet accuracy or a general scaling result.</li>
+</ul>
+<p>This map separates an author's assertion, a mathematical consequence, an empirical observation and your inference. “The identity term exists in the Jacobian” follows from differentiation. “This network trains better” requires observations. “It will therefore generalize better on medical images” adds an unsupported domain transfer. Mark those different kinds of sentence in your notes.</p>
+<h2 id="reconstruct-notation-before-trusting-code">Reconstruct notation before trusting code</h2>
+<p>Build a symbol ledger: symbol, meaning, shape, units or normalization, and where defined. For <code>y=x+F(x)</code>, if <code>x</code> is a batch of images with shape <code>B×C×H×W</code>, the two summands must have the same shape. A projection shortcut changes this case and must be recorded. Differentiate a shape-compatible block: <code>∂y/∂x = I + ∂F/∂x</code>. The direct identity contribution is real; this equation alone does not guarantee stable gradients throughout a whole trained network.</p>
+<p>Now work a concrete boundary case. Set <code>F(x)=0</code>; the output must equal <code>x</code>. Implement that case and inspect the actual tensor, rather than accepting a class named <code>ResidualBlock</code>. Deliberately change a channel dimension and predict the resulting incompatibility. Explain the intended projection or reject the configuration. This checks whether the equation has become an executable mental model.</p>
+<p>Use the same method for <a href="https://arxiv.org/html/1706.03762v7">attention, §3.2</a>: <code>softmax(QKᵀ/√d_k)V</code>. Record the softmax axis and each matrix shape. Reconstruct one tiny masked calculation without an agent. If a library result disagrees, investigate transposes, masking and normalization before blaming floating point. A paper equation, a framework operation and your implementation must describe the same operation.</p>
+<h2 id="choose-the-kind-of-research-honestly">Choose the kind of research honestly</h2>
+<p>Terminology varies across disciplines, so define it in your report. Here, <strong>reproduction</strong> means attempting the reported result using the original code, data and documented conditions. <strong>Replication</strong> means testing the claim with an independently constructed implementation or a separately collected dataset, with differences stated. <strong>Extension</strong> changes the question, method or conditions beyond that attempt.</p>
+<p>Running a small residual network is a mechanism experiment. It is not automatically a reproduction of the original ResNet benchmark. Replacing ImageNet with a tiny synthetic dataset is a material change even if the architecture has the same name. A failed reproduction can reveal missing configuration; an independent replication can expose an implementation-dependent result; an extension can establish a new limited result. None deserves a stronger label to make a portfolio sound impressive.</p>
+<figure class="mechanism-figure"><picture><source media="(max-width: 360px)"><img alt="A claim becomes a bounded experiment through a mechanism, a controlled comparison and retained evidence." decoding="async" loading="lazy" src="/textbooks/library-editions/ai-from-zero/assets/figures/claim-to-experiment.png"></picture></figure>
+<p>Read this figure as a chain of obligations. A result supports the original claim only through the assumptions connecting each step. Save the claim map beside the protocol so the conclusion cannot quietly expand after seeing a favorable plot.</p>
+<h2 id="freeze-the-protocol-before-the-comparison">Freeze the protocol before the comparison</h2>
+<p>Write a short protocol that another reader can execute. State the primary hypothesis, outcome metric, independent sampling unit and falsifying observation. For the skip experiment, the primary outcome might be held-out accuracy after a fixed number of optimizer updates, while training loss diagnoses optimization. These answer different questions. A lower training loss does not by itself establish better held-out prediction.</p>
+<p>Record dataset identity and license, preprocessing, exact split membership, code revision, dependencies, hardware, configurations and seed list. Define the budget and stopping rule: updates, examples processed, wall time or compute. Parameter-matched and compute-matched comparisons answer different questions; choose deliberately and report the unmatched quantity. Give the baseline reasonable optimization and equal access to tuning data. Beating an intentionally weak baseline tells little.</p>
+<p>Keep train, development and final evaluation roles separate. Fit scalers and vocabulary choices on training data. Split by the deployment unit: patients, documents, users or time where appropriate. Deduplicate across boundaries. If examples from one patient are correlated, one hundred rows are not one hundred independent patients. Inspect contamination and document provenance. Repeatedly adjusting a prompt after reading final-set mistakes turns that set into development data.</p>
+<p>Specify one primary comparison and a bounded set of ablations. Removing the skip while holding other settings fixed asks what happens under those settings; it does not establish the best achievable plain network. A second, equal-budget tuning comparison asks a different question. A negative control, such as shuffled labels, can expose leakage or an evaluation bug. A tiny-batch overfit check and a known-zero residual check catch implementation mistakes before expensive training.</p>
+<p>Log every attempted configuration, including divergence, out-of-memory runs and manual interventions. Record training cost separately from inference latency, memory and throughput. Include batch size, input lengths, warm-up and measurement conditions for performance claims. An API bill, local CPU timing and accelerator energy are different quantities. Missing measurements remain missing; do not estimate them into apparent observations.</p>
+<h2 id="interpret-paired-outcomes-not-just-totals">Interpret paired outcomes, not just totals</h2>
+<p>Suppose the baseline is correct on 80 of 100 cases and a candidate on 82. A two-point gain conceals disagreement. In one possible pairing, the candidate fixes two cases and breaks none. In another, it fixes twenty and breaks eighteen. Both have the same mean difference, but very different uncertainty and operational consequences.</p>
+<p>Run <code>python docs/guides/ai-from-zero/labs/learning.py</code> from the repository root. The retained implementation's <code>paired_bootstrap</code> resamples paired per-case differences, with seed 11 and 2,000 repetitions. Its observed toy outputs are:</p>
+<div aria-label="Data table. Scroll horizontally if needed." class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Paired differences across 100 cases</th>
+<th style="text-align:right">Mean accuracy gain</th>
+<th style="text-align:right">Percentile interval</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Two <code>+1</code>, ninety-eight <code>0</code></td>
+<td style="text-align:right">0.02</td>
+<td style="text-align:right">[0.00, 0.05]</td>
+</tr>
+<tr>
+<td>Twenty <code>+1</code>, eighteen <code>−1</code>, sixty-two <code>0</code></td>
+<td style="text-align:right">0.02</td>
+<td style="text-align:right">[−0.10, 0.14]</td>
+</tr>
+</tbody>
+</table></div>
+<p>Multiply by 100 for percentage points: both gains are two points; the intervals are zero to five and minus ten to fourteen points. These are executed synthetic calculations, not measured model improvements. The function uses the sorted bootstrap means at integer indices <code>0.025R</code> and <code>0.975R</code>; a library with another percentile convention can differ.</p>
+<p>Pairing preserves which systems saw the same case. The procedure assumes the resampled cases are independent, representative sampling units and the supplied differences are fixed observations. It does not capture model-training seed uncertainty, future distribution shift or the bias from selecting the best of many candidates on the same test set. Correlated cases need a justified group/block resampling design. With only two nonzero observations, the first interval's boundary is especially fragile. Neither interval is a probability that the hypothesis is true. Do not convert this exercise into a significance guarantee.</p>
+<h3 id="plan-precision-before-collecting-more-cases">Plan precision before collecting more cases</h3>
+<p>For the second pairing, a difference D is +1, −1 or 0. Its pilot mean is 0.02 and empirical second moment is (20+18)/100=0.38, so the plug-in variance is 0.38−0.02²=0.3796. The plug-in SD is √0.3796=0.6161169. With 100 independent pairs, SE≈0.6161169/√100=0.06161; a normal-approximation 95% interval has half-width 1.96SE≈0.12076. Around 0.02 this is roughly [−0.101,0.141], a cross-check of the bootstrap interval, not an independent experiment. These are population-moment plug-in estimates; using sample variance divides the squared-deviation sum by n−1 instead.</p>
+<p>To <strong>plan a 95% half-width of 0.02</strong>, assume future independent, representative pairs have this pilot variance. Solve 1.96√(0.3796/n)≤0.02: n≥1.96²×0.3796/0.02²=3645.6784, hence round up to <strong>3,646 pairs</strong>. Pilot variance is uncertain, clustering reduces effective information and a normal approximation can be poor; revisit the sampling design before treating this as a budget.</p>
+<p>CI precision is different from a minimum detectable effect. Detecting an effect with specified power also requires an alternative effect, significance level, power target and testing design; 3,646 pairs supplies no detection or significance guarantee. A narrow interval can still include zero.</p>
+<p>For stochastic training, retain results across a predeclared feasible seed set and explain whether the reported variation concerns training, sampled evaluation cases or both. Show error slices relevant to deployment. A gain dominated by one easy category may coexist with worse rare-class behavior. Avoid inventing a universal seed count or treating overlapping intervals as a complete statistical test.</p>
+<h2 id="make-a-negative-result-useful">Make a negative result useful</h2>
+<p>Suppose the residual model reaches lower training loss but has unchanged held-out accuracy within substantial uncertainty. Report precisely that result. It may support a local optimization effect without supporting the proposed predictive improvement. Do not announce that skips “do not work,” and do not tune indefinitely until a favorable run appears.</p>
+<p>Check protocol violations and failed controls first. If the experiment ran correctly, preserve the negative finding. Write which effect sizes remain plausible, whether the budget or dataset makes the comparison uninformative, and one next experiment that would distinguish explanations. A negative result with a credible baseline and functioning controls is more useful than a favorable number from a broken comparison.</p>
+<h2 id="build-a-literature-graph-and-write-a-scientific-account">Build a literature graph and write a scientific account</h2>
+<p>For each paper, keep its version, central claim, mechanism, evaluated conditions, limitations and links to two relevant dependencies or follow-ups. Label edges: “uses objective,” “changes architecture,” “tests limitation” or “compares baseline.” Citation count is not evidence that a claim holds in your setting. Prefer original papers and official artifacts for methods; use tutorials to repair understanding, then verify the method against its source. Distinguish peer review, preprint status, released implementation and independent replication. None alone guarantees correctness.</p>
+<p>Write the report in this order: question and scope; method and protocol; results with per-run provenance; interpretation; threats to validity; one next experiment. Cite equations and table identifiers near the associated claims. Separate results from explanations. Say “we observed” only for retained execution, “the paper reports” for source results, and “we hypothesize” for an explanation awaiting a test.</p>
+<p>Finish by giving a peer the repository, environment instructions, data access procedure and report. Observe their reproduction attempt; record missing dependencies and discrepant outputs. Then defend one equation, one baseline choice and the strongest limitation without agent-written answers. Stop after one checked attempt and one controlled extension. The deliverable is a narrow claim someone else can inspect, not a claim that research expertise has been completed.</p>
+
+        </article>
+
+        <section class="finish" id="finish" aria-labelledby="finish-title" hidden="">
+          <div>
+            <h2 id="finish-title">Finished reading?</h2>
+            <p>Mark it to see your place among the 25 tracked pages on the course page. The mark stays in this browser and records reading, not mastery.</p>
+          </div>
+          <button class="button-quiet read-toggle" id="read-toggle" type="button" aria-pressed="false"><span class="check" aria-hidden="true"></span><span class="toggle-label">Mark as read</span></button>
+          <p class="status" id="read-status" role="status"></p>
+        </section>
+
+<nav class="lesson-pagination" aria-label="Lesson navigation"><a class="prev" href="/textbooks/library-editions/ai-from-zero/papers/rag.html"><span>Previous lesson</span><strong>Original RAG</strong></a><a class="next" href="/textbooks/library-editions/ai-from-zero/papers/research-case.html"><span>Next lesson</span><strong>A completed mechanism study</strong></a></nav>
+      </div>
+
+      <div class="rail toc-rail" id="lesson-contents">
+<nav class="on-this-page" aria-label="On this page"><h2>On this page</h2><ol><li class="toc-level-2"><a href="#read-to-answer-a-question">Read to answer a question</a></li><li class="toc-level-2"><a href="#reconstruct-notation-before-trusting-code">Reconstruct notation before trusting code</a></li><li class="toc-level-2"><a href="#choose-the-kind-of-research-honestly">Choose the kind of research honestly</a></li><li class="toc-level-2"><a href="#freeze-the-protocol-before-the-comparison">Freeze the protocol before the comparison</a></li><li class="toc-level-2"><a href="#interpret-paired-outcomes-not-just-totals">Interpret paired outcomes, not just totals</a></li><li class="toc-level-3"><a href="#plan-precision-before-collecting-more-cases">Plan precision before collecting more cases</a></li><li class="toc-level-2"><a href="#make-a-negative-result-useful">Make a negative result useful</a></li><li class="toc-level-2"><a href="#build-a-literature-graph-and-write-a-scientific-account">Build a literature graph and write a scientific account</a></li></ol></nav>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <div>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="/textbooks/ai-from-zero#curriculum">Course</a></li>
+          <li><a href="/textbooks/ai-from-zero#papers">Papers</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/templates.html">Templates</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/sources.html">Sources</a></li>
+          <li><a>Verification</a></li>
+        </ul>
+      </nav>
+      <p>A practical field guide by Rahil Bhavan. Research and mechanism edition, November 8, 2026. Expected outputs describe fictional practice data; compare them with your own run.</p>
+      <p>This site stores read marks and your last opened page in your browser only. Nothing is sent anywhere.</p>
+    </div>
+  </div>
+</footer>
+
+<dialog class="contents-dialog" id="contents-dialog" aria-labelledby="contents-title">
+  <div class="dialog-head"><h2 id="contents-title">Contents</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <div class="contents-body"></div>
+</dialog>
+
+<dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title" data-index="/search-index.json">
+  <div class="dialog-head"><h2 id="search-title">Search the guide</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <form class="search-form" id="search-form" role="search">
+    <label for="search-input">Chapters, papers, commands and error messages</label>
+    <input class="search-input" id="search-input" type="search" name="q" autocomplete="off" spellcheck="false" aria-describedby="search-status">
+  </form>
+  <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+  <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+</dialog>
+
+
+</body></html>

@@ -1,0 +1,932 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project 5 Textbook: Linked Lists, Iterators and a Text Editor</title><style>:root{--bg:#fbfaf7;--fg:#1d1d1f;--muted:#6b6b70;--line:#e3e0d8;--card:#f2efe8;--code:#f4f2ec;--accent:#2f5bd3;--warn:#b7791f;--ok:#2f855a;--kw:#7c3aed;--str:#b45309;--com:#6b7280}
+@media (prefers-color-scheme:dark){:root{--bg:#141416;--fg:#e8e6e1;--muted:#9a9a9f;--line:#2c2c30;--card:#1d1d21;--code:#1b1b1f;--accent:#7aa2ff;--warn:#e0a84a;--ok:#5fc08a;--kw:#c4a5ff;--str:#f0b56b;--com:#8a8f98}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;grid-template-columns:250px minmax(0,1fr)}
+#toc{position:sticky;top:0;height:100vh;overflow:auto;padding:24px 14px;border-right:1px solid var(--line);font-size:13.5px;line-height:1.35}
+#toc a{display:block;color:var(--muted);text-decoration:none;padding:5px 8px;border-radius:6px}
+#toc a:hover{color:var(--fg);background:var(--card)}
+.navtitle{font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--fg);padding:0 8px 10px}
+main{max-width:820px;padding:40px 48px 120px}
+h1{font-size:30px;line-height:1.2;margin:56px 0 12px;letter-spacing:-.01em}main>h1:first-child{font-size:36px;margin-top:0}
+h2{font-size:22px;margin:40px 0 8px}h3{font-size:18px;margin:28px 0 6px}
+p,li{max-width:72ch}a{color:var(--accent)}hr{border:0;border-top:1px solid var(--line);margin:48px 0}
+code{font:0.88em/1.5 ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0;background:var(--code);padding:.1em .35em;border-radius:4px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;margin:14px 0}
+pre code{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0;background:none;padding:0;font-size:14px;line-height:1.55;white-space:pre}
+pre.diagram code{font-size:13.5px}
+.kw{color:var(--kw)}.str{color:var(--str)}.com{color:var(--com);font-style:italic}
+.tw{overflow-x:auto;margin:14px 0}table{border-collapse:collapse;font-size:15px;min-width:100%}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.note{border-left:3px solid var(--warn);background:var(--card);padding:6px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.exercise{border:1px solid var(--line);border-left:3px solid var(--accent);background:var(--card);padding:6px 16px 12px;border-radius:0 10px 10px 0;margin:18px 0}
+details.answer{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:15px}
+details.answer[open]>summary{color:var(--ok)}
+details.src{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--card)}
+@media (max-width:900px){body{display:block}#toc{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:2px}.navtitle{width:100%}main{padding:24px 18px 80px}h1{font-size:26px}}
+@media print{#toc{display:none}body{display:block}details{display:block}}
+:root{--bad:#c53030;--leak:#b7791f;--newfill:#e8efff;--hlfill:#fff4d6;--deadfill:#fdecec}
+@media (prefers-color-scheme:dark){:root{--bad:#ff6b6b;--leak:#e0a84a;--newfill:#1c2a4a;--hlfill:#3a2f12;--deadfill:#3a1c1c}}
+#progress{position:fixed;top:0;left:0;height:3px;background:var(--accent);z-index:10;width:0}
+#toc a.cur{color:var(--fg);background:var(--card);font-weight:600}
+.figure{margin:22px 0;border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:14px 16px 12px;box-shadow:0 1px 0 var(--line)}
+.figtitle{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.figsvg{width:100%;height:auto;display:block;font-family:ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;font-variant-ligatures:none}
+.figcap{font-size:15px;line-height:1.55;margin-top:8px;min-height:3.1em}
+.stepcode{margin:8px 0 0;padding:8px 12px;font-size:13.5px;border-radius:8px}
+.stepcode .hlc{background:color-mix(in srgb,var(--accent) 22%,transparent);border-radius:3px;padding:0 2px}
+.stepctrl{display:flex;align-items:center;gap:12px;margin-top:10px}
+.stepctrl .sc{font-size:13px;color:var(--muted);min-width:90px;text-align:center}
+.sb,.pb{font:600 14px/1 system-ui,sans-serif;color:var(--accent);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer}
+.sb:hover:not(:disabled),.pb:hover{border-color:var(--accent)}.sb:disabled{opacity:.35;cursor:default}
+/* svg parts */
+.nbox{fill:var(--card);stroke:var(--fg);stroke-width:1.6}.ndiv{stroke:var(--fg);stroke-width:1;opacity:.55}
+.vbox{fill:var(--bg);stroke:var(--fg);stroke-width:1.4}
+.datum{font-size:16px;font-weight:700;fill:var(--fg)}.junk{font-size:15px;fill:var(--muted)}
+.fieldname{font-size:13px;fill:var(--fg)}.fieldval{font-size:14px;font-weight:700;fill:var(--fg)}.fieldval.cv{fill:var(--accent)}
+.varlabel,.celllabel{font-size:12px;fill:var(--muted)}.regionlabel{font-size:12px;fill:var(--muted);font-family:system-ui,sans-serif}
+.region{fill:var(--card);opacity:.6;stroke:var(--line)}
+.nullslash{stroke:var(--fg);stroke-width:1.4;opacity:.7}
+.a{fill:none;stroke:var(--fg);stroke-width:1.6;opacity:.8}.a.c{stroke:var(--accent);stroke-width:2.4;opacity:1}.a.bad{stroke:var(--bad);stroke-dasharray:5 4;opacity:1}
+.dot{fill:var(--fg);stroke:none}.dot.c{fill:var(--accent)}.dot.bad{fill:var(--bad)}
+.ah{fill:var(--fg)}.ahc{fill:var(--accent)}.ahb{fill:var(--bad)}
+.node.new .nbox{stroke:var(--accent);stroke-width:2.4;fill:var(--newfill)}
+.node.hl .nbox{fill:var(--hlfill);stroke:var(--leak);stroke-width:2.2}
+.node.dead{opacity:.6}.node.dead .nbox{stroke:var(--bad);stroke-dasharray:6 4;fill:var(--deadfill)}.deadx{stroke:var(--bad);stroke-width:1.6;opacity:.7}
+.node.leak .nbox{stroke:var(--leak);stroke-dasharray:3 3;fill:var(--hlfill)}
+.ntag{font-size:12px;fill:var(--muted);font-family:system-ui,sans-serif}.ntag.dead{fill:var(--bad)}.ntag.leak{fill:var(--leak)}
+.fignote{font-size:13px;font-family:system-ui,sans-serif;fill:var(--fg)}.fignote.muted{fill:var(--muted)}.fignote.accent{fill:var(--accent)}.fignote.bad{fill:var(--bad)}
+.gbox{fill:var(--card);stroke:var(--fg);stroke-width:1.3}.gbox.badbox{stroke:var(--bad);stroke-dasharray:5 4}.gbox.okbox{stroke:var(--ok);stroke-width:2}
+.gt{font:600 14px system-ui,sans-serif;fill:var(--fg)}.gs{font:12px system-ui,sans-serif;fill:var(--muted)}
+/* worked examples */
+.example{margin:24px 0;border:1px solid var(--line);border-radius:14px;padding:4px 18px 14px;background:linear-gradient(var(--card),var(--card)) padding-box}
+.extitle{font-weight:700;font-size:17px;margin:12px 0 4px}.exk{font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:var(--ok);color:var(--bg);padding:3px 8px;border-radius:999px;margin-right:6px;vertical-align:2px}
+.example pre{background:var(--bg)}
+/* TextBuffer views */
+.tbwrap{font-size:14px}.tblabel{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:6px 0}
+.tbcells{display:flex;align-items:center;flex-wrap:wrap;gap:4px 0}
+.tbc{display:flex;flex-direction:column;align-items:center}
+.tbch{min-width:34px;height:36px;padding:0 6px;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--fg);border-radius:6px;background:var(--card);font:700 15px ui-monospace,Menlo,monospace;white-space:pre}
+.tbc.nl .tbch{color:var(--muted)}.tbc.end .tbch{border-style:dashed;color:var(--muted);font-weight:400;font-size:12px}
+.tbc.on .tbch{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.tbi{font:11px ui-monospace,monospace;color:var(--muted);height:15px}
+.tbarrow{color:var(--muted);font-size:12px;padding:0 2px;margin-bottom:15px}
+.tbstats{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0 4px;font-size:15px}.tbstats b{color:var(--accent)}.atend{color:var(--muted)}
+.screen{background:#111317;color:#e6e6e6;border-radius:8px;padding:10px 12px;font:15px/1.6 ui-monospace,Menlo,monospace;overflow-x:auto}
+.srow{white-space:pre;min-height:1.6em}.sg{display:inline-block;width:2.2em;color:#6b7280;user-select:none}
+.sc{display:inline-block;min-width:.62em}.sc.on{background:#7aa2ff;color:#111317;border-radius:2px}.sc.nl{color:#6b7280}
+.tbsim{margin:22px 0;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.simhelp{font-size:13.5px;color:var(--muted);line-height:1.8}
+.simbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:10px 0}
+.simin{flex:1 1 320px;font:15px ui-monospace,Menlo,monospace;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+.simin:focus{outline:2px solid var(--accent);outline-offset:1px}
+.simhide{font-size:14px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.simpresets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.pb{font-size:13px;padding:6px 10px}
+.simgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.simtrace{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+table.trace{font-size:13px;min-width:0}table.trace td,table.trace th{padding:4px 8px;white-space:nowrap}
+table.trace tbody tr{cursor:pointer}table.trace tbody tr:hover{background:var(--card)}table.trace tr.sel{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+td.buf{font:13px ui-monospace,Menlo,monospace}.tcur{color:var(--accent);font-weight:700}
+td.hid{color:var(--muted);font-style:italic}.hidview{padding:24px;border:1px dashed var(--line);border-radius:8px;color:var(--muted)}
+@media (max-width:900px){.simgrid{grid-template-columns:1fr}.figure,.example,.tbsim{margin-left:-6px;margin-right:-6px;padding-left:10px;padding-right:10px}}
+@media print{.stepctrl,.simbar,.simpresets{display:none}}
+.figscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media (max-width:700px){.figscroll .figsvg{min-width:620px}.figscroll::after{content:"← swipe to see the whole diagram →";display:block;text-align:center;font-size:12px;color:var(--muted);padding-top:4px}}
+</style><link rel="stylesheet" href="/textbooks/public-edition.css"></head><body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav>
+<nav id="toc"><div class="navtitle">EECS 280 · Project 5</div><a href="#part-1-dynamic-memory">Part 1. Dynamic memory</a><a href="#part-2-destructors-raii-and-the-big-three">Part 2. Destructors, RAII and the Big Three</a><a href="#part-3-templates-nested-classes-and-typename">Part 3. Templates, nested classes and typename</a><a href="#part-4-linked-lists">Part 4. Linked lists</a><a href="#part-5-the-case-method-for-pointer-surgery">Part 5. The case method for pointer surgery</a><a href="#part-6-iterators">Part 6. Iterators</a><a href="#part-7-insert-and-erase-through-an-iterator">Part 7. insert and erase through an iterator</a><a href="#part-8-the-textbuffer-model">Part 8. The TextBuffer model</a><a href="#part-9-moving-around-rows">Part 9. Moving around rows</a><a href="#part-10-testing-that-catches-bugs">Part 10. Testing that catches bugs</a><a href="#part-11-pitfall-catalogue">Part 11. Pitfall catalogue</a><a href="#part-12-readiness-check">Part 12. Readiness check</a><a href="#appendix-a-glossary">Appendix A. Glossary</a><a href="#appendix-b-sources">Appendix B. Sources</a><a href="#answers">All answers</a><a href="#example-code">Example code</a></nav>
+<div id="progress"></div><main><h1 id="project-5-textbook-linked-lists-iterators-and-a-text-editor">Project 5 Textbook: Linked Lists, Iterators and a Text Editor</h1>
+<p>A study guide for EECS 280 Project 5 (<code>p5-list-editor</code>). Due <strong>Thursday, December 3, 2026, 8:00 pm EST</strong>. Submit <code>List.hpp</code>, <code>List_tests.cpp</code> and <code>TextBuffer.cpp</code>.</p>
+<p>Built on November 29, 2026 from the course notes (eecs280staff.github.io/notes, chapters 13 and 15–19) and the Fall 2026 project spec and starter files. The notes are by Amir Kamil, licensed CC BY-SA 4.0. Explanations and examples here are rewritten, not copied.</p>
+<h2 id="how-to-use-this-book">How to use this book</h2>
+<p>The project needs five skills. Each part of this book teaches one:</p>
+<div class="tw"><table><thead><tr><th>You must be able to...</th><th>Part</th><th>Course notes</th></tr></thead><tbody><tr><td>Use <code>new</code>/<code>delete</code> without leaks, dangling pointers or double deletes</td><td>1</td><td>15 Dynamic Memory, 16 Managing Dynamic Memory</td></tr><tr><td>Write a destructor, copy constructor and <code>operator=</code> (the Big Three)</td><td>2</td><td>17 The Big Three</td></tr><tr><td>Write a class template with a nested class, defined in a header</td><td>3</td><td>13 Templates, 19 (the <code>typename</code> section)</td></tr><tr><td>Keep a doubly linked list's pointers correct in every case</td><td>4–5</td><td>18 Linked Lists</td></tr><tr><td>Write an iterator, then <code>insert</code> and <code>erase</code> through it</td><td>6–7</td><td>19 Implementing Iterators</td></tr><tr><td>Use a list and a cursor to build the text buffer</td><td>8–9</td><td>Project spec, TextBuffer.hpp</td></tr><tr><td>Write tests that catch buggy versions of List</td><td>10</td><td>Project spec, Unit Test Grading</td></tr></tbody></table></div>
+<p><strong>On academic integrity.</strong> This book teaches every idea the project needs. It does not contain <code>List.hpp</code> or <code>TextBuffer.cpp</code>. The complete code examples use a <em>different</em> structure, a singly linked <code>Stack</code>, so you can see every C++ feature working and then write the doubly linked version yourself. Exercises ask you to derive the project's rules. You can check your rules in <a href="#answers">the answers at the end</a>, which gives them in plain English, not code.</p>
+<p><strong>Suggested schedule (4 days):</strong></p>
+<ul><li><strong>Sun Nov 29:</strong> Parts 1–5. Set up the project. Write the List constructor, <code>empty</code>, <code>size</code>, <code>front</code>, <code>back</code>, the push and pop functions, <code>clear</code> and the Big Three.</li><li><strong>Mon Nov 30:</strong> Parts 6–7 and 10. Write the Iterator, <code>begin</code>, <code>end</code>, <code>insert</code>, <code>erase</code>. Write <code>List_tests.cpp</code>. Run the compile check and AddressSanitizer.</li><li><strong>Tue Dec 1:</strong> Parts 8–9. Write <code>TextBuffer.cpp</code>. Pass the public tests and both <code>line</code> tests.</li><li><strong>Wed Dec 2:</strong> Leak checks, style check, more tests, femto stress test. Submit early.</li><li><strong>Thu Dec 3:</strong> Spare time only.</li></ul>
+<hr>
+<h1 id="part-1-dynamic-memory">Part 1. Dynamic memory</h1>
+<h2 id="1-1-three-lifetimes">1.1 Three lifetimes</h2>
+<p>Every object lives somewhere and for some length of time:</p>
+<div class="tw"><table><thead><tr><th>Storage duration</th><th>Examples</th><th>Who ends its life</th></tr></thead><tbody><tr><td>static</td><td>globals, <code>static</code> locals</td><td>Program exit</td></tr><tr><td>automatic (local)</td><td>parameters, local variables</td><td>The compiler, at the end of the scope</td></tr><tr><td>dynamic</td><td>anything made with <code>new</code></td><td><strong>You</strong>, with <code>delete</code></td></tr></tbody></table></div>
+<p>Local objects live in the function's <em>activation record</em> on the <strong>stack</strong>. <code>new</code> creates an object on the <strong>heap</strong>. A heap object has no name. You reach it only through a pointer, and it stays alive until something deletes it.</p>
+<pre><code><span class="kw">int</span> *p = <span class="kw">new</span> <span class="kw">int</span>(5);   <span class="com">// heap int, value 5. p is a local pointer to it.</span>
+<span class="kw">delete</span> p;              <span class="com">// the heap int dies. p still holds the old address.</span>
+p = <span class="kw">nullptr</span>;           <span class="com">// optional, but makes later mistakes easier to see</span></code></pre>
+<p>Step through it. Press <strong>Next</strong> to run one line at a time:</p>
+<div class="fig" data-fig="memory"></div>
+<p>A linked list needs the heap. Each <code>push_back</code> makes a node that must outlive the function call that made it.</p>
+<p><strong>Reading the diagrams in this book.</strong> Every list figure uses the same symbols. A doubly linked node is drawn as <code>prev | datum | next</code>. Arrows start at the dot inside the field that holds the pointer:</p>
+<div class="fig" data-fig="anatomy"></div>
+<h2 id="1-2-the-four-mistakes">1.2 The four mistakes</h2>
+<div class="tw"><table><thead><tr><th>Mistake</th><th>What happens</th><th>Typical list cause</th></tr></thead><tbody><tr><td><strong>Memory leak</strong></td><td>Heap object never deleted. It can no longer be reached.</td><td>Overwriting <code>first</code> before saving the old node. Missing destructor.</td></tr><tr><td><strong>Use after free</strong></td><td>Reading or writing through a pointer to a deleted object</td><td><code>delete first;</code> and then <code>first-&gt;next</code></td></tr><tr><td><strong>Double delete</strong></td><td>Deleting the same object twice</td><td>Shallow copy: two lists share nodes, and both destructors delete them</td></tr><tr><td><strong>Wrong delete form</strong></td><td><code>delete</code> on an array, or <code>delete[]</code> on one object</td><td>Rare here. A node is one object, so use plain <code>delete</code></td></tr></tbody></table></div>
+<p>The last three are <strong>undefined behavior</strong>: the program may crash, print garbage, or seem to work today and fail on the autograder. You cannot test them away. You must avoid them by design.</p>
+<p>The notes' <code>pop_front</code> shows the leak and the use-after-free side by side:</p>
+<pre><code><span class="com">// Version A: use after free</span>
+<span class="kw">delete</span> first;
+first = first-&gt;next;   <span class="com">// first points at a dead node. Reading -&gt;next is UB.</span>
+
+<span class="com">// Version B: leak, then it deletes the wrong node</span>
+first = first-&gt;next;   <span class="com">// nothing points at the old first node now</span>
+<span class="kw">delete</span> first;          <span class="com">// this deletes the SECOND node</span></code></pre>
+<p>Watch both go wrong:</p>
+<div class="fig" data-fig="pop-bugs"></div>
+<p>The fix is a temporary pointer that remembers the node you are about to lose:</p>
+<pre><code>Node *victim = first;
+first = first-&gt;next;
+<span class="kw">delete</span> victim;</code></pre>
+<div class="fig" data-fig="pop-fix"></div>
+<p><strong>Rule:</strong> before you overwrite a pointer, ask what it points to and whether anything else still points there. If nothing does, delete that object or save its address first.</p>
+<h2 id="1-3-seeing-the-mistakes-addresssanitizer">1.3 Seeing the mistakes: AddressSanitizer</h2>
+<p>Compile with <code>-fsanitize=address</code> to catch these at runtime. The file <a>examples/bugs.cpp</a> commits all three mistakes. Real output on this machine:</p>
+<pre class="diagram"><code>$ ./bugs uaf
+ERROR: AddressSanitizer: heap-use-after-free ... bugs.cpp:12 in main
+$ ./bugs leak
+ERROR: LeakSanitizer: detected memory leaks
+Direct leak of 16 byte(s) in 1 object(s) allocated from: ...
+$ ./bugs double
+ERROR: AddressSanitizer: heap-use-after-free ... bugs.cpp:5 in BadStack::~BadStack()</code></pre>
+<p>The "double" case shows as a use-after-free. The second destructor reads <code>top-&gt;next</code> from a node the first destructor already deleted. A shallow copy usually crashes this way.</p>
+<p>To use it with the project:</p>
+<pre><code>make clean
+make CXXFLAGS="--std=c++17 -Wall -Werror -pedantic -g -fsanitize=address,undefined" List_tests.exe
+./List_tests.exe</code></pre>
+<p>The project's Leak checking tutorial also covers Valgrind and other platforms. Run a leak check on every test executable before you submit.</p>
+<hr>
+<h1 id="part-2-destructors-raii-and-the-big-three">Part 2. Destructors, RAII and the Big Three</h1>
+<h2 id="2-1-raii">2.1 RAII</h2>
+<p><strong>Resource Acquisition Is Initialization</strong>: a class owns a resource. Its constructor or member functions acquire it, and its destructor releases it. The compiler calls the destructor automatically when the object dies, so a local <code>List</code> cleans up its nodes when it goes out of scope.</p>
+<pre><code>{
+  List&lt;<span class="kw">int</span>&gt; nums;
+  nums.push_back(1);   <span class="com">// allocates a node</span>
+  nums.push_back(2);   <span class="com">// allocates another</span>
+}                      <span class="com">// nums dies here. ~List() runs and must delete both nodes.</span></code></pre>
+<p>The destructor does not <em>cause</em> death. It runs <em>when</em> the object dies, so the object can release what it owns.</p>
+<h2 id="2-2-copying-shallow-vs-deep">2.2 Copying: shallow vs. deep</h2>
+<p>If you write nothing, C++ gives you:</p>
+<ul><li>a destructor that does nothing special (it does not follow pointers),</li><li>a copy constructor that copies each member one by one,</li><li>an assignment operator that copies each member one by one.</li></ul>
+<p>For a list whose members are <code>first</code>, <code>last</code> and a size, the copy gets the same pointer values. Both lists now point at the <strong>same nodes</strong>. A <strong>deep copy</strong> follows the pointers and makes new nodes with the same values:</p>
+<div class="fig" data-fig="shallow-deep"></div>
+<p>With a shallow copy, changing <code>b</code> changes <code>a</code>. Worse, when both die, both destructors delete the same nodes:</p>
+<div class="fig" data-fig="double-delete"></div>
+<h2 id="2-3-when-each-big-three-function-runs">2.3 When each Big Three function runs</h2>
+<pre><code>List&lt;<span class="kw">int</span>&gt; a;          <span class="com">// default constructor</span>
+List&lt;<span class="kw">int</span>&gt; b = a;      <span class="com">// copy constructor (new object made from a)</span>
+List&lt;<span class="kw">int</span>&gt; c(a);       <span class="com">// copy constructor</span>
+<span class="kw">void</span> f(List&lt;<span class="kw">int</span>&gt; x);  <span class="com">// calling f(a) runs the copy constructor for x</span>
+c = a;                <span class="com">// assignment operator (c already exists)</span>
+                      <span class="com">// end of scope: destructors run for c, b, a (reverse order)</span></code></pre>
+<p><strong>Initialization makes a new object, so it uses the copy constructor. Assignment changes an existing object, so it uses <code>operator=</code>.</strong> A pass by value also makes a copy. That is why you pass a <code>List</code> by <code>const &amp;</code>.</p>
+<div class="example"><div class="extitle"><span class="exk">Worked example</span> Predict the output</div><p>This class prints a line from each of the Big Three. Its copy constructor adds <code>'</code> to the name, so you can tell copies apart. The file is <a>examples/tag_trace.cpp</a>.</p>
+<pre><code><span class="kw">class</span> Tag {
+<span class="kw">public</span>:
+  Tag(<span class="kw">const</span> string &amp;s) : name(s) { cout &lt;&lt; <span class="str">"ctor "</span> &lt;&lt; name &lt;&lt; <span class="str">'\n'</span>; }
+  Tag(<span class="kw">const</span> Tag &amp;other) : name(other.name + <span class="str">"'"</span>) { cout &lt;&lt; <span class="str">"copy "</span> &lt;&lt; name &lt;&lt; <span class="str">'\n'</span>; }
+  Tag &amp; <span class="kw">operator</span>=(<span class="kw">const</span> Tag &amp;rhs) {
+    cout &lt;&lt; <span class="str">"assign "</span> &lt;&lt; rhs.name &lt;&lt; <span class="str">" into "</span> &lt;&lt; name &lt;&lt; <span class="str">'\n'</span>;
+    name = rhs.name;
+    <span class="kw">return</span> *<span class="kw">this</span>;
+  }
+  ~Tag() { cout &lt;&lt; <span class="str">"dtor "</span> &lt;&lt; name &lt;&lt; <span class="str">'\n'</span>; }
+<span class="kw">private</span>:
+  string name;
+};
+
+<span class="kw">void</span> by_value(Tag t) { cout &lt;&lt; <span class="str">"in by_value\n"</span>; }
+<span class="kw">void</span> by_ref(<span class="kw">const</span> Tag &amp;t) { cout &lt;&lt; <span class="str">"in by_ref\n"</span>; }
+
+<span class="kw">int</span> main() {
+  Tag a(<span class="str">"a"</span>);
+  Tag b = a;
+  by_ref(a);
+  by_value(a);
+  Tag c(<span class="str">"c"</span>);
+  c = a;
+  cout &lt;&lt; <span class="str">"end of main\n"</span>;
+}</code></pre>
+<p>Write down all 12 lines of output before you open the answer.</p>
+<details class="answer"><summary>Show the real output</summary><pre class="diagram"><code>ctor a
+copy a'
+in by_ref
+copy a'
+in by_value
+dtor a'
+ctor c
+assign a into c
+end of main
+dtor a
+dtor a'
+dtor a</code></pre>
+<ul><li><code>Tag b = a;</code> is initialization, so it calls the <strong>copy constructor</strong> (<code>copy a'</code>).</li><li><code>by_ref(a)</code> makes no copy. <code>by_value(a)</code> copies <code>a</code> into the parameter <code>t</code>, and <code>t</code> dies when the function returns (<code>dtor a'</code>).</li><li><code>c = a;</code> is <strong>assignment</strong>, because <code>c</code> already exists.</li><li>At the end, locals die in reverse order: <code>c</code> (which is now named <code>a</code>), then <code>b</code> (<code>a'</code>), then <code>a</code>.</li></ul></details></div>
+<h2 id="2-4-the-law-of-the-big-three">2.4 The Law of the Big Three</h2>
+<p>If you need a custom destructor, copy constructor or assignment operator, you almost certainly need all three. The recipe from the notes:</p>
+<ul><li><strong>Destructor:</strong> free the resources.</li><li><strong>Copy constructor:</strong> start empty, then deep copy the other object's resources.</li><li><strong>Assignment operator:</strong><ol><li>Check for self-assignment (<code>if (this != &amp;rhs)</code>).</li><li>Free the old resources.</li><li>Deep copy the right-hand side's resources.</li><li>Return <code>*this</code>.</li></ol></li></ul>
+<p>Why the self-assignment check? In <code>a = a</code>, step 2 deletes <code>a</code>'s nodes, and step 3 then copies from those same deleted nodes. The compile check runs <code>my_list = list2 = my_list;</code>, and a good test runs <code>list = list;</code>.</p>
+<p>The private helpers in the starter (<code>clear()</code> and <code>copy_all()</code>) let each Big Three function be one or two lines. That is the pattern the notes use with <code>pop_all()</code> and <code>push_all()</code>.</p>
+<h2 id="2-5-worked-example-a-singly-linked-stack">2.5 Worked example: a singly linked Stack</h2>
+<p><a>examples/Stack.hpp</a> is a complete, tested class template. It shows the Big Three, a nested iterator, <code>friend</code> and <code>typename</code>. The full file is in the Example code section at the end. Its representation:</p>
+<pre><code><span class="kw">template</span> &lt;<span class="kw">typename</span> T&gt;
+<span class="kw">class</span> Stack {
+<span class="kw">private</span>:
+  <span class="kw">struct</span> Node {
+    T datum;
+    Node *next;
+  };
+  Node *top_node;   <span class="com">// null when empty</span>
+  <span class="kw">int</span> count;
+  ...
+};</code></pre>
+<p>Each push puts a new node in front of the old top:</p>
+<pre><code><span class="kw">template</span> &lt;<span class="kw">typename</span> T&gt;
+<span class="kw">void</span> Stack&lt;T&gt;::push(<span class="kw">const</span> T &amp;datum) {
+  top_node = <span class="kw">new</span> Node{ datum, top_node };   <span class="com">// order matches Node's members</span>
+  ++count;
+}</code></pre>
+<div class="fig" data-fig="stack-push"></div>
+<p><code>pop</code> is the <code>victim</code> pattern from Part 1. <code>clear</code> pops until the stack is empty. Its Big Three:</p>
+<pre><code><span class="kw">template</span> &lt;<span class="kw">typename</span> T&gt;
+Stack&lt;T&gt;::Stack(<span class="kw">const</span> Stack &amp;other) : Stack() {   <span class="com">// delegate: start empty</span>
+  copy_from(other);
+}
+
+<span class="kw">template</span> &lt;<span class="kw">typename</span> T&gt;
+Stack&lt;T&gt; &amp; Stack&lt;T&gt;::<span class="kw">operator</span>=(<span class="kw">const</span> Stack &amp;rhs) {
+  <span class="kw">if</span> (<span class="kw">this</span> != &amp;rhs) {
+    clear();
+    copy_from(rhs);
+  }
+  <span class="kw">return</span> *<span class="kw">this</span>;
+}
+
+~Stack() { clear(); }</code></pre>
+<p>Its demo program (<a>examples/stack_demo.cpp</a>) copies, assigns and self-assigns. It runs clean under AddressSanitizer:</p>
+<pre class="diagram"><code>$ g++ --std=c++17 -Wall -Werror -pedantic -g -fsanitize=address,undefined stack_demo.cpp -o stack_demo
+$ ./stack_demo
+4 3 2 1 | 3 2 1 | 4 3 2 1 | size 4 3 4
+40 1 1
+1
+hello</code></pre>
+<p><code>copy_from</code> must keep the order. Pushing each element would reverse it, which is the same trap the notes point out in <code>push_all</code>. Your List has <code>push_back</code>, so its <code>copy_all</code> is simpler than the Stack's.</p>
+<h2 id="2-6-which-classes-need-the-big-three">2.6 Which classes need the Big Three?</h2>
+<p>Ask whether the class <strong>owns</strong> something it must free.</p>
+<ul><li><code>List</code> owns its nodes. <strong>Yes</strong>, write all three.</li><li><code>List::Iterator</code> holds pointers, but it does not own the list or the node. Copying an iterator should copy the pointers, and destroying it should free nothing. <strong>No</strong>, the compiler's versions are correct. The starter says to omit them when they would work correctly.</li><li><code>TextBuffer</code> holds a <code>std::list</code> (or your <code>List</code>), which already manages itself. <strong>No</strong>.</li></ul>
+<div class="exercise"><p><strong>Check yourself 2.1:</strong> You write <code>~List()</code> but forget the copy constructor. Write a 3-line test that would crash under AddressSanitizer. (Answer below.)</p><details class="answer"><summary>Show answer 2.1</summary><pre><code>List&lt;<span class="kw">int</span>&gt; a;
+a.push_back(1);
+List&lt;<span class="kw">int</span>&gt; b = a;   <span class="com">// shallow: b shares a's node</span></code></pre>
+<p>When <code>b</code> and <code>a</code> go out of scope, both destructors delete the same node. AddressSanitizer reports a heap-use-after-free or a double free. Changing <code>b</code> (for example <code>b.front() = 5</code>) would also change <code>a</code>, which a test can detect without the sanitizer.</p></details></div>
+<hr>
+<h1 id="part-3-templates-nested-classes-and-typename">Part 3. Templates, nested classes and <code>typename</code></h1>
+<h2 id="3-1-class-templates-live-in-headers">3.1 Class templates live in headers</h2>
+<p><code>List&lt;T&gt;</code> is not one class. It is a recipe the compiler uses for <code>List&lt;int&gt;</code>, <code>List&lt;char&gt;</code> and so on. The compiler needs the full function bodies wherever it creates one of these, so <strong>all template code goes in <code>List.hpp</code></strong>. There is no <code>List.cpp</code>.</p>
+<p>You can define member functions inside the class body (short and simple) or below it. Outside the class, every definition repeats the template header:</p>
+<pre><code><span class="kw">template</span> &lt;<span class="kw">typename</span> T&gt;
+<span class="kw">bool</span> List&lt;T&gt;::empty() <span class="kw">const</span> { ... }</code></pre>
+<h2 id="3-2-nested-types">3.2 Nested types</h2>
+<p><code>Node</code> and <code>Iterator</code> are declared <em>inside</em> <code>List</code>, so their full names are <code>List&lt;T&gt;::Node</code> and <code>List&lt;T&gt;::Iterator</code>. Each <code>List&lt;int&gt;</code> has its own <code>Node</code> type, separate from <code>List&lt;char&gt;::Node</code>.</p>
+<p>The <code>Iterator</code> class must come <strong>after</strong> <code>Node</code> in the class body, because <code>Iterator</code> names <code>Node</code>. The starter is already in that order.</p>
+<p>A nested class can use the outer class's private members, such as <code>Node</code> and <code>last</code>. The provided <code>operator--</code> reads <code>list_ptr-&gt;last</code>. The reverse is not true: <code>List</code> cannot call <code>Iterator</code>'s private constructor unless <code>Iterator</code> declares <code>friend class List;</code>. See Part 6.</p>
+<h2 id="3-3-when-you-need-typename">3.3 When you need <code>typename</code></h2>
+<p>Outside the class, a return type such as <code>List&lt;T&gt;::Iterator</code> depends on <code>T</code>. C++ requires <code>typename</code> in front of it:</p>
+<pre><code><span class="kw">template</span> &lt;<span class="kw">typename</span> T&gt;
+<span class="kw">typename</span> List&lt;T&gt;::Iterator List&lt;T&gt;::begin() <span class="kw">const</span> { ... }
+<span class="com">//  ^^^^^^^^ required                ^ after List&lt;T&gt;:: you are "inside", no qualification needed</span></code></pre>
+<p>The rule from the notes:</p>
+<ul><li>Unqualified names (<code>Iterator</code> inside a member function) never need it.</li><li><code>List&lt;int&gt;::Iterator</code> does not need it, because <code>int</code> is not a template parameter.</li><li><code>List&lt;T&gt;::Iterator</code> needs it whenever it names a type.</li><li>Never put <code>typename</code> before something that is not a type.</li></ul>
+<p>If you get <code>missing 'typename' prior to dependent type name</code>, add it. Defining short functions inside the class body avoids the issue completely.</p>
+<div class="example"><div class="extitle"><span class="exk">Worked example</span> typename in a real function</div><p><code>Stack.hpp</code> ends with a free function template that returns a nested type. Both uses of <code>Stack&lt;T&gt;::Iterator</code> depend on <code>T</code>, so both need <code>typename</code>:</p>
+<pre><code><span class="kw">template</span> &lt;<span class="kw">typename</span> T&gt;
+<span class="kw">typename</span> Stack&lt;T&gt;::Iterator find_value(<span class="kw">const</span> Stack&lt;T&gt; &amp;s, <span class="kw">const</span> T &amp;value) {
+  <span class="kw">for</span> (<span class="kw">typename</span> Stack&lt;T&gt;::Iterator it = s.begin(); it != s.end(); ++it) {
+    <span class="kw">if</span> (*it == value) {
+      <span class="kw">return</span> it;
+    }
+  }
+  <span class="kw">return</span> s.end();
+}</code></pre>
+<p>Inside the loop you could write <code>auto it = s.begin();</code> instead and skip the second <code>typename</code>. The return type has no such shortcut.</p></div>
+<h2 id="3-4-pass-t-by-reference">3.4 Pass <code>T</code> by reference</h2>
+<p><code>T</code> might be a big class such as <code>std::string</code>, so take elements as <code>const T &amp;</code> (as <code>push_back(const T &amp;datum)</code> does) and return them as <code>T &amp;</code> so callers can change them. <code>list.front() = 73;</code> only compiles if <code>front()</code> returns a reference.</p>
+<hr>
+<h1 id="part-4-linked-lists">Part 4. Linked lists</h1>
+<h2 id="4-1-why-linked">4.1 Why linked?</h2>
+<p>An array keeps elements side by side. Indexing is O(1), but inserting at the front or middle shifts everything after it, which is O(n). A linked list puts each element in its own node and links the nodes with pointers. Inserting anywhere you already have a pointer to is O(1): you change a few pointers and move nothing. The cost is that you cannot jump to element i. You walk from one end.</p>
+<h2 id="4-2-from-singly-to-doubly-linked">4.2 From singly to doubly linked</h2>
+<p>The notes build up in three steps:</p>
+<ol><li><strong>Singly linked, <code>first</code> only.</strong> <code>push_front</code> and <code>pop_front</code> are O(1). <code>push_back</code> must walk the whole list.</li><li><strong>Add <code>last</code>.</strong> <code>push_back</code> becomes O(1). <code>pop_back</code> is still O(n), because you need the node <em>before</em> <code>last</code> and there is no pointer backwards.</li><li><strong>Add <code>prev</code> in each node (doubly linked).</strong> Now every end operation is O(1), and you can walk backwards. <strong>Project 5's List is this one.</strong></li></ol>
+<div class="fig" data-fig="evolution"></div>
+<p>The project's node:</p>
+<pre><code><span class="kw">struct</span> Node {
+  Node *next;
+  Node *prev;
+  T datum;
+};</code></pre>
+<div class="note"><p><strong>Watch the member order.</strong> It is <code>next, prev, datum</code>, not the notes' <code>datum, next</code>. Brace initialization fills members <strong>in declaration order</strong>: <code>new Node{a, b, c}</code> sets <code>next = a</code>, <code>prev = b</code>, <code>datum = c</code>. If you copy <code>new Node{datum, nullptr}</code> from the notes, it will usually fail to compile, or with some types it will compile and do the wrong thing. Write <code>new Node{...}</code> in the right order, or set each field by name on separate lines.</p></div>
+<h2 id="4-3-representation-invariants">4.3 Representation invariants</h2>
+<p>An <strong>invariant</strong> is a fact that is true at the start and end of every public member function. Write yours down before you write code. For the project's list:</p>
+<ol><li>Empty list: <code>first == nullptr</code> and <code>last == nullptr</code> (and the size is 0).</li><li>Non-empty list: <code>first</code> points to the first node and <code>last</code> to the last node.</li><li><code>first-&gt;prev == nullptr</code> and <code>last-&gt;next == nullptr</code>.</li><li>For every adjacent pair <code>A → B</code>: <code>A-&gt;next == B</code> <strong>and</strong> <code>B-&gt;prev == A</code>.</li><li>The size member equals the number of nodes.</li><li>Every node belongs to exactly one list, and there are no cycles.</li></ol>
+<p>Most list bugs break invariant 4 in one direction only. Forward traversal still looks right, so the bug hides until someone walks backwards or calls <code>pop_back</code>. <strong>Your tests must walk backwards</strong> (Part 10).</p>
+<h2 id="4-4-keeping-the-size">4.4 Keeping the size</h2>
+<p><code>size()</code> must not walk the list. The starter's hint says to keep a private member variable for it (<code>std::list</code> does the same). You may add this private data member. Every function that adds or removes a node must update it.</p>
+<h2 id="4-5-traversal-inside-the-class">4.5 Traversal inside the class</h2>
+<pre><code><span class="kw">for</span> (Node *p = first; p != <span class="kw">nullptr</span>; p = p-&gt;next) {
+  <span class="com">// use p-&gt;datum</span>
+}</code></pre>
+<p>Backwards uses <code>last</code> and <code>p-&gt;prev</code>. Outside the class, code cannot name <code>Node</code>. That is why we need iterators (Part 6).</p>
+<hr>
+<h1 id="part-5-the-case-method-for-pointer-surgery">Part 5. The case method for pointer surgery</h1>
+<p>Every list operation that adds or removes a node works the same way:</p>
+<ol><li><strong>List the cases</strong> by the shape of the list near the change: empty, one node, at the front, at the back, in the middle.</li><li><strong>Draw before and after</strong> for each case.</li><li><strong>List every pointer that must change</strong>: <code>first</code>, <code>last</code>, the new or removed node's <code>next</code> and <code>prev</code>, and the neighbours' <code>next</code> and <code>prev</code>.</li><li><strong>Order the steps</strong> so you never read a deleted node and never lose the only pointer to a live one.</li><li><strong>Update the size.</strong></li><li><strong>Check the invariants</strong> in the after picture, in both directions.</li></ol>
+<h2 id="5-1-worked-example-push-front">5.1 Worked example: <code>push_front</code></h2>
+<p><strong>Case A: empty list.</strong> Changes: new node with both links null; <code>first</code> and <code>last</code> both point to it.</p>
+<div class="fig" data-fig="pf-empty"></div>
+<p><strong>Case B: non-empty list.</strong> Changes: <code>x.next = old first</code>, <code>x.prev = nullptr</code>, <code>old first-&gt;prev = x</code>, <code>first = x</code>. <code>last</code> is unchanged.</p>
+<div class="fig" data-fig="pf-nonempty"></div>
+<p>Forgetting <code>old first-&gt;prev = x</code> is the classic bug. Forward printing still shows <code>x 1 2</code>. Then <code>--</code> from <code>[1]</code>, or <code>pop_back</code> down to one element, goes wrong. The provided public test <code>test_backward_traversal</code> exists to catch it.</p>
+<h2 id="5-2-your-turn-derive-the-rest">5.2 Your turn: derive the rest</h2>
+<p>Use the six steps for each function below. Draw the pictures on paper. Then open the answers under each exercise.</p>
+<div class="exercise"><p><strong>Exercise 5.1:</strong> <code>push_back</code>, both cases.</p>
+<p><strong>Exercise 5.2:</strong> <code>pop_front</code>. Cases: one node, more than one. Which pointer must you save before <code>delete</code>?</p>
+<p><strong>Exercise 5.3:</strong> <code>pop_back</code>. Cases: one node, more than one. Which node's <code>next</code> must become <code>nullptr</code>?</p>
+<p><strong>Exercise 5.4:</strong> <code>clear</code>. What is the simplest correct way, given functions you already wrote?</p>
+<p><strong>Exercise 5.5:</strong> <code>copy_all(other)</code>. Its REQUIRES says this list is empty. Why does that make it safe to use in both the copy constructor and <code>operator=</code>?</p><details class="answer"><summary>Show answer 5.1</summary><ul><li><strong>Empty:</strong> new node with <code>next = prev = nullptr</code>; <code>first = last = node</code>.</li><li><strong>Non-empty:</strong> new node with <code>prev = old last</code> and <code>next = nullptr</code>; <code>old last-&gt;next = node</code>; <code>last = node</code>. <code>first</code> is unchanged.</li><li>Both cases: size + 1.</li></ul>
+<div class="fig" data-fig="pb-answer"></div></details><details class="answer"><summary>Show answer 5.2</summary><p>Save a pointer to the node being removed (or to <code>first-&gt;next</code>) before <code>delete</code>.</p>
+<ul><li><strong>One node:</strong> <code>first = last = nullptr</code>, then delete the saved node.</li><li><strong>Several:</strong> <code>first = first-&gt;next</code>; <code>first-&gt;prev = nullptr</code> (the new first must not point back at the dead node); delete the saved node.</li><li>Both cases: size − 1.</li></ul></details><details class="answer"><summary>Show answer 5.3</summary><p>The mirror of pop_front.</p>
+<ul><li><strong>One node:</strong> both <code>first</code> and <code>last</code> become <code>nullptr</code>.</li><li><strong>Several:</strong> <code>last = last-&gt;prev</code>; <code>last-&gt;next = nullptr</code> (the <strong>new last</strong> node's <code>next</code>); delete the saved old last.</li></ul></details><details class="answer"><summary>Show answer 5.4</summary><p>Call <code>pop_front()</code> until <code>empty()</code>. It reuses tested code, and every node is deleted exactly once.</p></details><details class="answer"><summary>Show answer 5.5</summary><p>It starts from an empty list, so it only has to <code>push_back</code> each element of <code>other</code>, in order. The copy constructor starts empty (delegate to the default constructor). <code>operator=</code> makes the list empty first with <code>clear()</code>. So both callers meet the REQUIRES clause, and no old nodes are leaked.</p></details></div>
+<hr>
+<h1 id="part-6-iterators">Part 6. Iterators</h1>
+<h2 id="6-1-what-an-iterator-is">6.1 What an iterator is</h2>
+<p>An iterator is a small object that acts like a pointer into a container. It lets outside code walk the list without knowing about <code>Node</code>:</p>
+<pre><code><span class="kw">for</span> (List&lt;<span class="kw">int</span>&gt;::Iterator it = list.begin(); it != list.end(); ++it) {
+  cout &lt;&lt; *it &lt;&lt; endl;
+}</code></pre>
+<p>It needs:</p>
+<div class="tw"><table><thead><tr><th>Operation</th><th>Meaning</th><th>Notes</th></tr></thead><tbody><tr><td><code>*it</code></td><td>The element, <strong>by reference</strong> (<code>T &amp;</code>)</td><td><code>const</code> member function. <code>*it = 5</code> must work.</td></tr><tr><td><code>++it</code></td><td>Move forward, return <code>*this</code> by reference</td><td>Prefix</td></tr><tr><td><code>it++</code></td><td>Move forward, return a <strong>copy of the old</strong> iterator</td><td>Postfix, dummy <code>int</code> parameter</td></tr><tr><td><code>--it</code>, <code>it--</code></td><td>Move backward</td><td><strong>Provided in the starter. Do not change them.</strong></td></tr><tr><td><code>it == other</code>, <code>it != other</code></td><td>Same position?</td><td>Must be <code>const</code> member functions</td></tr><tr><td><code>it-&gt;member</code></td><td><code>(*it).member</code></td><td>Provided</td></tr></tbody></table></div>
+<p><code>begin()</code> returns an iterator to the first element. <code>end()</code> returns a <strong>past-the-end</strong> iterator: a position after the last element that you must never dereference. If the list is empty, <code>begin() == end()</code>.</p>
+<p>Range-based <code>for</code> loops become this pattern automatically, so once your iterator works, <code>for (int x : list)</code> works too.</p>
+<div class="example"><div class="extitle"><span class="exk">Worked example</span> Using an iterator</div><p>The <code>Stack</code> from Part 2 has the same kind of iterator (forward only). This program uses it five ways: <a>examples/iter_demo.cpp</a>.</p>
+<pre><code><span class="com">// Works with ANY container that has begin()/end() iterators.</span>
+<span class="kw">template</span> &lt;<span class="kw">typename</span> Iter&gt;
+Iter max_element(Iter begin, Iter end) {
+  Iter best = begin;
+  <span class="kw">for</span> (; begin != end; ++begin) {
+    <span class="kw">if</span> (*best &lt; *begin) best = begin;
+  }
+  <span class="kw">return</span> best;
+}
+
+<span class="kw">int</span> main() {
+  Stack&lt;<span class="kw">int</span>&gt; s;
+  <span class="kw">for</span> (<span class="kw">int</span> x : {4, 9, 2, 7}) s.push(x);      <span class="com">// top: 7 2 9 4</span>
+  <span class="kw">int</span> sum = 0;
+  <span class="kw">for</span> (Stack&lt;<span class="kw">int</span>&gt;::Iterator it = s.begin(); it != s.end(); ++it) sum += *it;
+  cout &lt;&lt; <span class="str">"sum "</span> &lt;&lt; sum &lt;&lt; <span class="str">'\n'</span>;
+  <span class="kw">for</span> (<span class="kw">int</span> &amp;x : s) x *= 10;                   <span class="com">// reference: changes elements</span>
+  <span class="kw">for</span> (<span class="kw">int</span> x : s) cout &lt;&lt; x &lt;&lt; <span class="str">' '</span>;
+  cout &lt;&lt; <span class="str">'\n'</span>;
+  cout &lt;&lt; <span class="str">"max "</span> &lt;&lt; *max_element(s.begin(), s.end()) &lt;&lt; <span class="str">'\n'</span>;
+  <span class="kw">int</span> arr[] = {3, 8, 1};
+  cout &lt;&lt; <span class="str">"array max "</span> &lt;&lt; *max_element(arr, arr + 3) &lt;&lt; <span class="str">'\n'</span>;
+  Stack&lt;<span class="kw">int</span>&gt;::Iterator it = s.begin();
+  Stack&lt;<span class="kw">int</span>&gt;::Iterator old = it++;            <span class="com">// postfix returns the OLD position</span>
+  cout &lt;&lt; *old &lt;&lt; <span class="str">' '</span> &lt;&lt; *it &lt;&lt; <span class="str">'\n'</span>;
+}</code></pre>
+<details class="answer"><summary>Show the real output</summary><pre class="diagram"><code>sum 22
+70 20 90 40
+max 90
+array max 8
+70 20</code></pre>
+<ul><li><code>for (int &amp;x : s)</code> changes the elements because <code>operator*</code> returns <code>T &amp;</code> and the loop variable is a reference. Without the <code>&amp;</code> it would change copies.</li><li>The same <code>max_element</code> works on a <code>Stack</code> and on a plain array. A pointer has the same interface as an iterator.</li><li><code>old = it++</code> keeps the old position (70); <code>it</code> has moved on (20).</li></ul></details></div>
+<h2 id="6-2-the-project-s-iterator-stores-two-pointers">6.2 The project's iterator stores two pointers</h2>
+<p>The notes' iterator stores only <code>node_ptr</code>, with <code>nullptr</code> meaning "past the end". The project's iterator also stores <code>list_ptr</code>:</p>
+<pre><code><span class="kw">const</span> List *list_ptr;  <span class="com">// which list this iterator belongs to</span>
+Node *node_ptr;        <span class="com">// current node, or nullptr at end</span></code></pre>
+<p>Why? Look at the provided <code>operator--</code>:</p>
+<pre><code><span class="kw">if</span> (node_ptr) {
+  node_ptr = node_ptr-&gt;prev;
+} <span class="kw">else</span> { <span class="com">// decrementing an end Iterator moves it to the last element</span>
+  node_ptr = list_ptr-&gt;last;
+}</code></pre>
+<p>An end iterator has <code>node_ptr == nullptr</code>, so it has no <code>prev</code>. To step back from end to the last element, it must know which list it belongs to. That is the reason for <code>list_ptr</code>.</p>
+<div class="fig" data-fig="iter-repr"></div>
+<p>So:</p>
+<div class="tw"><table><thead><tr><th>Iterator</th><th><code>list_ptr</code></th><th><code>node_ptr</code></th></tr></thead><tbody><tr><td>Default-constructed</td><td><code>nullptr</code></td><td><code>nullptr</code></td></tr><tr><td><code>list.begin()</code></td><td><code>&amp;list</code></td><td><code>first</code> (null when the list is empty)</td></tr><tr><td><code>list.end()</code></td><td><code>&amp;list</code></td><td><code>nullptr</code></td></tr></tbody></table></div>
+<h2 id="6-3-equality-rules">6.3 Equality rules</h2>
+<p>The starter lists them. Comparing <strong>both</strong> pointers meets all of them:</p>
+<ul><li>Two default iterators are equal: both have <code>(null, null)</code>.</li><li>A default iterator differs from <code>list.end()</code>: <code>(null, null)</code> vs <code>(&amp;list, null)</code>.</li><li>Same node in the same list: equal.</li><li>Different nodes in the same list: different.</li><li>Iterators from two different lists: undefined. <strong>Do not test this.</strong></li></ul>
+<div class="exercise"><p><strong>Check yourself 6.1:</strong> Why would comparing only <code>node_ptr</code> break the second rule?</p><details class="answer"><summary>Show answer 6.1</summary><p><code>list.end()</code> and a default iterator both have <code>node_ptr == nullptr</code>. Comparing only <code>node_ptr</code> would call them equal. The rule says they must differ, so <code>list_ptr</code> must also be compared.</p></details></div>
+<h2 id="6-4-constructors-friend-and-begin-const">6.4 Constructors, <code>friend</code> and <code>begin() const</code></h2>
+<p>The iterator needs:</p>
+<ul><li>a <strong>public default constructor</strong> that sets both pointers to <code>nullptr</code>, and</li><li>a <strong>private</strong> constructor <code>Iterator(const List *lp, Node *np)</code>, already declared. It is private because <code>Node</code> is not part of the public interface.</li></ul>
+<p><code>List::begin()</code> must call that private constructor, and private means only <code>Iterator</code> itself can call it. Fix this with a friend declaration inside <code>Iterator</code>:</p>
+<pre><code><span class="kw">friend</span> <span class="kw">class</span> List;</code></pre>
+<p>Friendship is given, not taken: <code>Iterator</code> lets <code>List</code> in, not the other way around. The worked <code>Stack</code> example does exactly this.</p>
+<p><code>begin()</code> and <code>end()</code> are declared <code>const</code>, so inside them <code>this</code> has type <code>const List *</code>. That matches the private constructor's <code>const List *lp</code> parameter. Pass <code>this</code>.</p>
+<h2 id="6-5-prefix-vs-postfix">6.5 Prefix vs. postfix <code>++</code></h2>
+<pre><code>Iterator &amp; <span class="kw">operator</span>++();      <span class="com">// ++it: move, then return *this</span>
+Iterator <span class="kw">operator</span>++(<span class="kw">int</span>);     <span class="com">// it++: copy, move, return the copy</span></code></pre>
+<p>The provided <code>operator--</code> pair shows the pattern. Write <code>++</code> to mirror it. The compile check uses both: <code>*(iter++) = 280;</code>.</p>
+<h2 id="6-6-iterator-invalidation">6.6 Iterator invalidation</h2>
+<p>An iterator that points at a node that was deleted is <strong>invalidated</strong>. Using it is undefined behavior, just like a dangling pointer:</p>
+<pre><code><span class="kw">auto</span> it = list.begin();
+list.pop_front();   <span class="com">// deletes the node it points to</span>
+*it;                <span class="com">// UNDEFINED</span></code></pre>
+<div class="fig" data-fig="invalidation"></div>
+<p><code>erase(i)</code> invalidates <code>i</code>. That is why it <strong>returns</strong> a fresh iterator to the next element, and why callers write <code>it = list.erase(it);</code>. TextBuffer's <code>remove()</code> must do the same with its cursor (Part 9).</p>
+<hr>
+<h1 id="part-7-insert-and-erase-through-an-iterator">Part 7. <code>insert</code> and <code>erase</code> through an iterator</h1>
+<p>These two functions are where the case method matters most.</p>
+<h2 id="7-1-erase-i-remove-the-node-i-points-to-return-an-iterator-to-the-one-after-it">7.1 <code>erase(i)</code>: remove the node <code>i</code> points to; return an iterator to the one after it</h2>
+<p>REQUIRES: <code>i</code> points to a real node in this list (not end).</p>
+<p>Cases, by where the node is. Step through the four "before" pictures:</p>
+<div class="fig" data-fig="erase-cases"></div>
+<div class="exercise"><p><strong>Exercise 7.1:</strong> For each case, list the pointer changes and the return value. Hint: two of the cases are functions you already wrote. The return value for "last of several" and "only node" is the end iterator.</p><details class="answer"><summary>Show answer 7.1</summary><p>Let <code>X</code> be the node, <code>A = X-&gt;prev</code>, <code>B = X-&gt;next</code>. Save <code>B</code> first; the return value is an iterator <code>(this list, B)</code>, which is the end iterator when <code>B</code> is null.</p>
+<ul><li><strong>Only node:</strong> <code>first = last = nullptr</code>. (Same as pop_front on one node.)</li><li><strong>First of several:</strong> <code>first = B</code>; <code>B-&gt;prev = nullptr</code>. (Same as pop_front.)</li><li><strong>Last of several:</strong> <code>last = A</code>; <code>A-&gt;next = nullptr</code>. (Same as pop_back.) Return end.</li><li><strong>Middle:</strong> <code>A-&gt;next = B</code>; <code>B-&gt;prev = A</code>.</li><li>Every case: delete <code>X</code>, size − 1.</li></ul>
+<div class="fig" data-fig="erase-mid"></div></details></div>
+<p>A tidy design idea: save <code>X-&gt;next</code> (the node after) before anything is deleted. It becomes the return value's node pointer in every case.</p>
+<h2 id="7-2-insert-i-datum-insert-before-i-return-an-iterator-to-the-new-element">7.2 <code>insert(i, datum)</code>: insert <strong>before</strong> <code>i</code>; return an iterator to the new element</h2>
+<p>REQUIRES: <code>i</code> is a valid iterator of this list. It may be <code>end()</code>.</p>
+<div class="tw"><table><thead><tr><th>Case</th><th>Meaning</th></tr></thead><tbody><tr><td><code>i == end()</code></td><td>Insert after the last element. This works on an empty list too.</td></tr><tr><td><code>i == begin()</code> (not end)</td><td>Insert at the front</td></tr><tr><td>Otherwise</td><td>Insert between <code>i</code>'s node and the node before it</td></tr></tbody></table></div>
+<div class="exercise"><p><strong>Exercise 7.2:</strong> Write the pointer changes for the middle case: new node <code>N</code> between <code>A</code> and <code>B</code>, where <code>i</code> points to <code>B</code>. Four pointers change. Name them.</p>
+<p><strong>Exercise 7.3:</strong> Why does "insert before end()" cover the empty list, so you need no separate empty case?</p><details class="answer"><summary>Show answer 7.2</summary><p>New node <code>N</code> between <code>A</code> and <code>B</code> (<code>i</code> points to <code>B</code>, <code>A = B-&gt;prev</code>):</p>
+<ol><li><code>N-&gt;prev = A</code></li><li><code>N-&gt;next = B</code></li><li><code>A-&gt;next = N</code></li><li><code>B-&gt;prev = N</code></li></ol>
+<p>Set <code>N</code>'s links first while <code>A</code> and <code>B</code> are still connected, then repoint the neighbours. Size + 1. Return an iterator to <code>N</code>.</p>
+<div class="fig" data-fig="insert-mid"></div></details><details class="answer"><summary>Show answer 7.3</summary><p>"Before end()" means "after the last element", which is exactly <code>push_back</code>. <code>push_back</code> already handles the empty list. Likewise "before begin()" on a non-empty list is <code>push_front</code>.</p></details></div>
+<h2 id="7-3-checking-your-understanding-with-a-trace">7.3 Checking your understanding with a trace</h2>
+<div class="exercise"><p><strong>Exercise 7.4:</strong> Start with an empty <code>List&lt;int&gt; L</code>. Predict the list after each line, then the printed values.</p>
+<pre><code>L.push_back(2);
+<span class="kw">auto</span> it = L.insert(L.end(), 4);    <span class="com">// what does it point to?</span>
+it = L.insert(it, 3);              <span class="com">// and now?</span>
+L.insert(L.begin(), 1);
+it = L.erase(it);                  <span class="com">// erases what? it now points to?</span>
+cout &lt;&lt; *it &lt;&lt; <span class="str">' '</span> &lt;&lt; L.size() &lt;&lt; <span class="str">' '</span> &lt;&lt; L.back() &lt;&lt; <span class="str">'\n'</span>;
+--it; cout &lt;&lt; *it &lt;&lt; <span class="str">'\n'</span>;</code></pre><details class="answer"><summary>Show answer 7.4</summary><div class="tw"><table><thead><tr><th>Line</th><th>List</th><th><code>it</code> points to</th></tr></thead><tbody><tr><td><code>push_back(2)</code></td><td>2</td><td>—</td></tr><tr><td><code>insert(end(), 4)</code></td><td>2 4</td><td>4</td></tr><tr><td><code>insert(it, 3)</code></td><td>2 3 4</td><td>3</td></tr><tr><td><code>insert(begin(), 1)</code></td><td>1 2 3 4</td><td>3 (unchanged)</td></tr><tr><td><code>erase(it)</code></td><td>1 2 4</td><td>4</td></tr></tbody></table></div>
+<p>Prints <code>4 3 4</code>, then after <code>--it</code>, prints <code>2</code>.</p></details></div>
+<hr>
+<h1 id="part-8-the-textbuffer-model">Part 8. The TextBuffer model</h1>
+<h2 id="8-1-what-it-represents">8.1 What it represents</h2>
+<p>A text editor's buffer is a <code>std::list&lt;char&gt;</code> (or your <code>List&lt;char&gt;</code>) plus a <strong>cursor</strong>. The cursor is an iterator. The autograder builds TextBuffer with <code>std::list&lt;char&gt;</code>, so your TextBuffer grade does not depend on your List.</p>
+<pre><code>CharList data;     <span class="com">// the characters</span>
+Iterator cursor;   <span class="com">// where edits happen</span>
+<span class="kw">int</span> row;           <span class="com">// 1-based</span>
+<span class="kw">int</span> column;        <span class="com">// 0-based</span>
+<span class="kw">int</span> index;         <span class="com">// 0-based position in the whole buffer</span></code></pre>
+<p>The cursor <strong>points at a character</strong>, and the editor draws it as a block over that character. The <code>line</code> tool shows it as <code>|</code> placed just <em>before</em> the character it points at:</p>
+<pre class="diagram"><code>ste|ady     cursor points at 'a'      (row 1, column 3, index 3)
+steady|     cursor == data.end()      (row 1, column 6, index 6)</code></pre>
+<p>Here is <code>ste|ady</code> drawn two ways: as the linked list of characters the class stores, and as the screen the editor shows.</p>
+<div class="figure tbview-host" data-s="steady" data-k="3"></div>
+<p>And a two-row buffer, <code>ab\n|cd</code>, with the cursor at the start of row 2. The <code>\n</code> cell is the last character of row 1:</p>
+<div class="figure tbview-host" data-s="ab\ncd" data-k="3"></div>
+<p>Rules from the spec and header:</p>
+<ul><li><strong>insert(c)</strong> puts <code>c</code> <em>before</em> the cursor. The cursor stays on the same character.</li><li><strong>remove()</strong> deletes the character <em>at</em> the cursor. The cursor moves to the next character (or end).</li><li>The cursor may equal <code>end()</code>, the past-the-end position. That is how you type at the end of the text. A new buffer is empty with the cursor at end, at (1, 0) and index 0.</li><li>A newline <code>'\n'</code> belongs to the row it ends. With the cursor on a <code>'\n'</code>, you are at the <strong>end of that row</strong>, not the start of the next one.</li><li>If an operation cannot happen (<code>up()</code> on row 1, <code>forward()</code> at end), it does nothing and returns <code>false</code>. <strong>It never asserts.</strong></li></ul>
+<h2 id="8-2-the-invariants-are-the-whole-job">8.2 The invariants are the whole job</h2>
+<p>Every member function must leave these true:</p>
+<ol><li><code>cursor</code> points at a real character, or equals <code>data.end()</code>.</li><li><code>row</code> and <code>column</code> are the position of the character the cursor points at.</li><li><code>index</code> is how many characters come before the cursor (<code>data.size()</code> at end).</li></ol>
+<p>Each function changes the cursor, and then must correctly update <code>row</code>, <code>column</code> and <code>index</code>. Doing that <strong>without recounting from the start</strong> is the "efficiently" in the spec. Only one situation needs a recount, and it is a short one (8.4).</p>
+<h2 id="8-3-reading-line-traces">8.3 Reading <code>line</code> traces</h2>
+<p><code>line.exe</code> turns each character of input into one call: <code>&lt;</code> backward, <code>&gt;</code> forward, <code>#</code> remove, <code>^</code> up, <code>!</code> down, <code>[</code> row start, <code>]</code> row end, <code>@</code> insert a newline, anything else insert that character. Each output line shows the buffer, the cursor, and <code>(row,column)</code>. Newlines print as <code>\n</code>.</p>
+<p>Real output (from the reference behavior the official <code>line_test</code> files expect):</p>
+<pre class="diagram"><code>input: ab@cd&lt;&lt;&lt;
+start : |          :(1,0 )
+add   : a|         :(1,1 )
+add   : ab|        :(1,2 )
+enter : ab\n|      :(2,0 )
+add   : ab\nc|     :(2,1 )
+add   : ab\ncd|    :(2,2 )
+left  : ab\nc|d    :(2,1 )
+left  : ab\n|cd    :(2,0 )
+left  : ab|\ncd    :(1,2 )   ← moved onto the '\n': end of row 1, column must be recomputed</code></pre>
+<p>Look at the last step. Before it, the cursor was at column 0. Stepping left landed on the newline that ends row 1. The new column (2) is the length of row 1, which you cannot get from the old column. That is the only case that needs <code>compute_column()</code>.</p>
+<h3 id="try-it-the-simulator">Try it: the simulator</h3>
+<p>Type <code>line</code> commands below and watch the buffer change. Click any row of the trace to draw that step. Turn on <strong>predict mode</strong> to hide each result until you click it twice: once to select, once to reveal. Use it for every exercise in Parts 8 and 9.</p>
+<p>The simulator reproduces all 166 steps of the official <code>line_test1</code> and <code>line_test2</code> expected outputs exactly. It recounts from a plain string after every key, which shows <em>what</em> should happen but is <strong>not</strong> how your TextBuffer should work. Yours must use the linked list and update row, column and index without recounting.</p>
+<div class="tbsim-host"></div>
+<h2 id="8-4-worked-example-insert-c">8.4 Worked example: <code>insert(c)</code></h2>
+<p>Insert puts <code>c</code> before the cursor, and the cursor does not move. So the character under the cursor is now one place further along.</p>
+<ul><li><code>index</code> grows by 1, because there is one more character before the cursor.</li><li>If <code>c</code> is an ordinary character: same row, <code>column</code> grows by 1.</li><li>If <code>c</code> is <code>'\n'</code>: the cursor's character starts a new row, so <code>row</code> grows by 1 and <code>column</code> becomes 0.</li></ul>
+<p>Check it against the trace above: <code>ab|</code> (1,2), then <code>@</code> → <code>ab\n|</code> (2,0). Correct.</p>
+<p>The list operation itself is the list's <code>insert(cursor, c)</code>. Inserting before an iterator does not invalidate it in <code>std::list</code> or in a correct <code>List</code>, so the cursor stays valid.</p>
+<h2 id="8-5-your-turn-derive-the-update-rules">8.5 Your turn: derive the update rules</h2>
+<p>For each function, answer three questions: (a) what happens to the cursor, (b) how row, column and index change, (c) when it returns <code>false</code> and changes nothing.</p>
+<div class="exercise"><p><strong>Exercise 8.1 — <code>forward()</code>.</strong> Hint: what you do depends on the character you are leaving.</p>
+<p><strong>Exercise 8.2 — <code>remove()</code>.</strong> Hint: the character after the deleted one slides into its place. Do row, column and index change at all? What if the deleted character is a <code>'\n'</code>? What must you do with <code>erase</code>'s return value?</p>
+<p><strong>Exercise 8.3 — <code>backward()</code>.</strong> Hint: what you do depends on the character you land on. When do you call <code>compute_column()</code>? What is the "can't move" test? (It is not <code>index == 0</code> alone. Think about what the list gives you.)</p>
+<p><strong>Exercise 8.4 — <code>compute_column()</code>.</strong> It must not trust the <code>column</code> member. Describe how to find the column of the cursor by walking an iterator <em>copy</em> backward. When do you stop? What do you count?</p><details class="answer"><summary>Show answer 8.1</summary><ul><li>At end: return <code>false</code>, change nothing.</li><li>Otherwise look at the character you are <strong>leaving</strong>. If it is <code>'\n'</code>: <code>row + 1</code>, <code>column = 0</code>. Otherwise <code>column + 1</code>.</li><li><code>index + 1</code>, move the cursor forward, return <code>true</code>.</li></ul></details><details class="answer"><summary>Show answer 8.2</summary><ul><li>At end: return <code>false</code>.</li><li>Otherwise erase the character at the cursor and <strong>set the cursor to the iterator <code>erase</code> returns</strong>. The old cursor is invalidated.</li><li><code>row</code>, <code>column</code> and <code>index</code> do <strong>not</strong> change. The next character slides into the deleted one's position, and the number of characters before the cursor is the same. This holds even when deleting a <code>'\n'</code>: the next row joins the current one at the cursor's column (<code>xy|\nz</code> (1,2) → <code>xy|z</code> (1,2)).</li><li>Return <code>true</code>.</li></ul></details><details class="answer"><summary>Show answer 8.3</summary><ul><li>If <code>cursor == data.begin()</code>: return <code>false</code>. This also covers the empty buffer, where <code>begin() == end()</code>.</li><li>Otherwise move the cursor back one and <code>index − 1</code>. Look at the character you <strong>landed on</strong>:<ul><li><code>'\n'</code>: you are now at the end of the previous row. <code>row − 1</code>, <code>column = compute_column()</code>.</li><li>Otherwise: <code>column − 1</code>.</li></ul></li><li>Return <code>true</code>.</li></ul></details><details class="answer"><summary>Show answer 8.4</summary><p>Copy the cursor into a local iterator. Count 0. Repeat: if the copy is at <code>data.begin()</code>, stop; otherwise step it back one; if that character is <code>'\n'</code>, stop; otherwise count + 1. The count is the column: the number of characters between the start of the row and the cursor. It never reads the <code>column</code> member, and it walks at most one row.</p></details></div>
+<p>Check each rule against these real traces:</p>
+<pre class="diagram"><code>input: xy@z&lt;&lt;&lt;#
+left  : xy\n|z     :(2,0 )
+left  : xy|\nz     :(1,2 )
+left  : x|y\nz     :(1,1 )
+del   : x|\nz      :(1,1 )   ← removed 'y'; nothing about position changed
+
+input: cat&lt;&lt;#
+left  : c|at       :(1,1 )
+del   : c|t        :(1,1 )</code></pre>
+<hr>
+<h1 id="part-9-moving-around-rows">Part 9. Moving around rows</h1>
+<p>Once <code>forward()</code>, <code>backward()</code> and <code>compute_column()</code> are correct, the row functions are best built <strong>from them</strong>. Each step then keeps the invariants for you. A row is short (around 80 characters), so a loop of single steps is efficient enough. What you must avoid is walking from the start of the buffer.</p>
+<h2 id="9-1-row-start-and-row-end">9.1 Row start and row end</h2>
+<ul><li><code>move_to_row_start()</code>: column 0 of the current row.</li><li><code>move_to_row_end()</code>: the <code>'\n'</code> ending this row, or <code>end()</code> if this is the last row.</li></ul>
+<div class="exercise"><p><strong>Exercise 9.1:</strong> Write each as a loop of <code>forward()</code>/<code>backward()</code> calls in one sentence: "repeat ___ while ___". For row start there is a neat stopping test using a member variable you already keep correct.</p><details class="answer"><summary>Show answer 9.1</summary><ul><li><strong>Row start:</strong> repeat <code>backward()</code> while <code>column &gt; 0</code>.</li><li><strong>Row end:</strong> repeat <code>forward()</code> while the cursor is not at end and the character at the cursor is not <code>'\n'</code>.</li></ul></details></div>
+<h2 id="9-2-move-to-column-n">9.2 <code>move_to_column(n)</code></h2>
+<p>Go to column <code>n</code> of the current row. If the row is shorter, stop at the row's end.</p>
+<div class="exercise"><p><strong>Exercise 9.2:</strong> Describe a strategy using 9.1 plus <code>forward()</code>. What three conditions can stop the loop?</p><details class="answer"><summary>Show answer 9.2</summary><p>Go to the row start, then repeat <code>forward()</code> while <code>column &lt; n</code>, the cursor is not at end, and the character at the cursor is not <code>'\n'</code>. Those last two conditions stop you at the row's end when the row is too short.</p></details></div>
+<h2 id="9-3-up-and-down">9.3 <code>up()</code> and <code>down()</code></h2>
+<p><code>up()</code>: go to the previous row, keeping the column if that row is long enough, otherwise to its end (its <code>'\n'</code>). If already in row 1: return <code>false</code>, change nothing.</p>
+<pre class="diagram"><code>input: a@bcd^
+add   : a\nbcd|    :(2,3 )
+up    : a|\nbcd    :(1,1 )   ← row 1 is only 1 long, so stop on its '\n'
+
+input: one@two@three^^[]
+up    : one\ntwo|\nthree   :(2,3 )
+up    : one|\ntwo\nthree   :(1,3 )
+home  : |one\ntwo\nthree   :(1,0 )
+end   : one|\ntwo\nthree   :(1,3 )</code></pre>
+<div class="exercise"><p><strong>Exercise 9.3:</strong> Write <code>up()</code> as a short sequence of the functions you have. Remember the original column <em>before</em> you move.</p><details class="answer"><summary>Show answer 9.3</summary><p>If <code>row == 1</code>, return <code>false</code>. Otherwise: save the current column; go to the row start; <code>backward()</code> once (onto the previous row's <code>'\n'</code>, with the row and column updated); <code>move_to_column(saved)</code>; return <code>true</code>.</p></details></div>
+<p><code>down()</code> has a trap. "Already in the last row" means <strong>no <code>'\n'</code> between the cursor and the end</strong>, and in that case the buffer must be left <strong>unchanged</strong>. If you start moving and then find you are on the last row, you have already changed the position.</p>
+<div class="exercise"><p><strong>Exercise 9.4:</strong> How can <code>down()</code> find out whether a next row exists <em>before</em> it moves the cursor? (Hint: iterators are cheap to copy.) Then write the steps.</p><details class="answer"><summary>Show answer 9.4</summary><p>Before moving, copy the cursor into a local iterator and scan it forward until it finds <code>'\n'</code> or reaches <code>end()</code>. If it reaches end, there is no next row: return <code>false</code> with nothing changed. Otherwise: save the column; go to the row end; <code>forward()</code> once (past the <code>'\n'</code> to column 0 of the next row); <code>move_to_column(saved)</code>; return <code>true</code>.</p>
+<p>Example: <code>ab\ncd|</code> on row 2 is the last row, so <code>!</code> leaves it at <code>ab\ncd|</code> (2,2).</p></details></div>
+<pre class="diagram"><code>input: hello@hi&lt;&lt;&lt;!
+left  : hello|\nhi   :(1,5 )
+down  : hello\nhi|   :(2,2 )   ← row 2 is shorter, so stop at end()</code></pre>
+<h2 id="9-4-the-small-accessors">9.4 The small accessors</h2>
+<p><code>is_at_end</code>, <code>data_at_cursor</code>, <code>get_row</code>, <code>get_column</code>, <code>get_index</code>, <code>size</code> and <code>stringify</code> are one line each. The header gives you <code>stringify</code>: <code>return std::string(data.begin(), data.end());</code>.</p>
+<hr>
+<h1 id="part-10-testing-that-catches-bugs">Part 10. Testing that catches bugs</h1>
+<h2 id="10-1-how-your-list-tests-are-graded">10.1 How your List tests are graded</h2>
+<p>From the spec:</p>
+<ol><li>Your tests run against a <strong>correct</strong> List. Any test that fails there is invalid and thrown out.</li><li>Valid tests run against several <strong>intentionally buggy</strong> Lists. You score for each bug at least one test catches.</li><li>Limits: <strong>at most 50 <code>TEST()</code>s</strong> per file, finishing in <strong>under 5 seconds</strong>. TextBuffer tests are not graded, but write some anyway: they find your bugs faster than <code>line</code> does.</li></ol>
+<div class="fig" data-fig="grading"></div>
+<p>So: a test is worth something only if a plausible bug makes it fail. Never test undefined behavior (dereferencing <code>end()</code>, popping an empty list, comparing iterators from different lists). The correct solution may do anything there, so your test could be thrown out.</p>
+<h2 id="10-2-the-unit-test-framework">10.2 The unit test framework</h2>
+<pre><code>#<span class="kw">include</span> <span class="str">"List.hpp"</span>
+#<span class="kw">include</span> <span class="str">"unit_test_framework.hpp"</span>
+
+TEST(push_front_then_back_walk) {
+  List&lt;<span class="kw">int</span>&gt; l;
+  l.push_front(2);
+  l.push_front(1);
+  ASSERT_EQUAL(l.size(), 2);
+  ASSERT_EQUAL(l.front(), 1);
+  ASSERT_EQUAL(l.back(), 2);
+}
+
+TEST_MAIN()</code></pre>
+<p>Useful macros: <code>ASSERT_EQUAL(a, b)</code>, <code>ASSERT_NOT_EQUAL</code>, <code>ASSERT_TRUE</code>, <code>ASSERT_FALSE</code>. Put the actual value first and the expected value second, as the public tests do.</p>
+<h2 id="10-3-think-like-the-bug-writer">10.3 Think like the bug writer</h2>
+<p>For each function, ask how someone could get it <em>almost</em> right. Then write a test that fails on exactly that mistake. A starter catalogue:</p>
+<div class="tw"><table><thead><tr><th>Likely bug</th><th>A test that catches it</th></tr></thead><tbody><tr><td><code>push_front</code> forgets the old first's <code>prev</code></td><td>Push several to the front, then walk <strong>backwards</strong> from <code>--end()</code> and check every value</td></tr><tr><td><code>push_back</code> forgets the old last's <code>next</code></td><td>Push several to the back, walk <strong>forwards</strong></td></tr><tr><td><code>pop_back</code> on a one-element list leaves <code>first</code> non-null</td><td>Push 1, pop_back, check <code>empty()</code>, <code>size()==0</code>, <code>begin()==end()</code>, then push again and check front/back</td></tr><tr><td><code>pop_front</code> leaves the new first's <code>prev</code> dangling</td><td>Push 3, pop_front, then <code>--</code> from <code>end()</code> down to <code>begin()</code></td></tr><tr><td>size not updated in <code>insert</code>, <code>erase</code> or <code>clear</code></td><td>Check <code>size()</code> after each</td></tr><tr><td><code>clear</code> leaves <code>last</code> set</td><td><code>clear()</code>, then <code>push_back(x)</code>, check <code>front()==back()==x</code></td></tr><tr><td>Copy constructor is shallow</td><td>Copy, change the copy (push, pop, <code>front() =</code>), check the original is unchanged. <strong>Also change the original and check the copy.</strong></td></tr><tr><td><code>operator=</code> does not free old nodes, or breaks on self</td><td>Assign over a non-empty list; <code>l = l;</code> then check contents</td></tr><tr><td><code>operator=</code> returns the wrong thing</td><td><code>a = b = c;</code> then check <code>a</code></td></tr><tr><td><code>front()</code>/<code>back()</code> return a copy instead of a reference</td><td><code>l.front() = 9; ASSERT_EQUAL(l.front(), 9);</code></td></tr><tr><td><code>insert</code> at <code>begin()</code>, <code>end()</code>, middle: wrong links or wrong return</td><td>Check the return value with <code>*</code>, then check the whole list both directions</td></tr><tr><td><code>erase</code> returns the wrong iterator</td><td>Erase middle → returns next; erase last → returns <code>end()</code></td></tr><tr><td><code>erase</code> of the only element breaks <code>first</code>/<code>last</code></td><td>Then <code>push_back</code> and check</td></tr><tr><td>Postfix <code>++</code> returns the new position</td><td><code>auto old = it++; ASSERT_EQUAL(*old, first_value);</code></td></tr><tr><td>Iterator <code>==</code> ignores <code>list_ptr</code></td><td><code>List&lt;int&gt;::Iterator d; ASSERT_TRUE(d != l.end());</code> and two default iterators are equal</td></tr><tr><td>Works for <code>int</code> but not class types</td><td>Repeat a few tests with <code>List&lt;std::string&gt;</code></td></tr></tbody></table></div>
+<div class="example"><div class="extitle"><span class="exk">Worked example</span> A test that misses the bug, and one that catches it</div><p>Suppose a buggy List's <code>push_front</code> forgets step 3 of Part 5's figure: it never sets the old first node's <code>prev</code>. Here is a test that <strong>passes</strong> on that buggy List, so it earns nothing:</p>
+<pre><code>TEST(push_front_weak) {
+  List&lt;<span class="kw">int</span>&gt; l;
+  l.push_front(3);
+  l.push_front(2);
+  l.push_front(1);
+  ASSERT_EQUAL(l.size(), 3);
+  ASSERT_EQUAL(l.front(), 1);
+  ASSERT_EQUAL(l.back(), 3);
+  <span class="kw">int</span> expected = 1;
+  <span class="kw">for</span> (List&lt;<span class="kw">int</span>&gt;::Iterator it = l.begin(); it != l.end(); ++it) {
+    ASSERT_EQUAL(*it, expected);   <span class="com">// forward walk only uses next pointers</span>
+    ++expected;
+  }
+}</code></pre>
+<p>Every check above reads <code>first</code>, <code>last</code>, the size or <code>next</code> pointers. The broken <code>prev</code> pointers are never touched. This one <strong>fails</strong> on the buggy List:</p>
+<pre><code>TEST(push_front_walk_backwards) {
+  List&lt;<span class="kw">int</span>&gt; l;
+  l.push_front(3);
+  l.push_front(2);
+  l.push_front(1);
+  List&lt;<span class="kw">int</span>&gt;::Iterator it = l.end();
+  --it; ASSERT_EQUAL(*it, 3);      <span class="com">// uses last</span>
+  --it; ASSERT_EQUAL(*it, 2);      <span class="com">// uses node 3's prev: null in the buggy List</span>
+  --it; ASSERT_EQUAL(*it, 1);
+  ASSERT_TRUE(it == l.begin());
+}</code></pre>
+<p>On the buggy List, the second <code>--it</code> follows a null <code>prev</code>. Dereferencing that fails or crashes, either way the test does not pass, so the bug is caught. On a correct List all four checks pass. That makes it a valid test that catches the bug.</p></div>
+<p><strong>Walk both directions after every structural change.</strong> A helper makes that one line:</p>
+<pre><code><span class="com">// Checks that l holds exactly 'expected', walking forwards AND backwards.</span>
+<span class="kw">template</span> &lt;<span class="kw">typename</span> T&gt;
+<span class="kw">void</span> check_both_ways(<span class="kw">const</span> List&lt;T&gt; &amp;l, <span class="kw">const</span> std::vector&lt;T&gt; &amp;expected) {
+  ASSERT_EQUAL(l.size(), <span class="kw">static_cast</span>&lt;<span class="kw">int</span>&gt;(expected.size()));
+  <span class="com">// forward pass with ++, then backward pass with -- from end()</span>
+  <span class="com">// (you write the loops — it's good iterator practice)</span>
+}</code></pre>
+<p><code>&lt;vector&gt;</code> is fine in a test file. The ban on STL containers applies only to your List implementation.</p>
+<h2 id="10-4-the-full-check-routine">10.4 The full check routine</h2>
+<pre><code>make -j4 test                         # all List and TextBuffer tests + both line tests
+make List_compile_check.exe           # every required operator compiles
+<span class="com"># memory check every executable (see 1.3 or the Leak checking tutorial)</span>
+./line.exe &lt; line_test1.in &gt; line_test1.out &amp;&amp; diff -qB line_test1.out line_test1.out.correct
+./femto.exe femto.cpp                 # stress test: type, delete, arrow around</code></pre>
+<p>Then run the style checker from the course's style tutorial.</p>
+<hr>
+<h1 id="part-11-pitfall-catalogue">Part 11. Pitfall catalogue</h1>
+<p><strong>Compile errors</strong></p>
+<div class="tw"><table><thead><tr><th>Message or symptom</th><th>Cause</th><th>Fix</th></tr></thead><tbody><tr><td><code>missing 'typename' prior to dependent type name</code></td><td>Out-of-class return type <code>List&lt;T&gt;::Iterator</code></td><td>Write <code>typename List&lt;T&gt;::Iterator</code></td></tr><tr><td><code>calling a private constructor of class 'List&lt;int&gt;::Iterator'</code></td><td><code>begin()</code>/<code>end()</code> call the private constructor</td><td><code>friend class List;</code> inside <code>Iterator</code></td></tr><tr><td>Cannot convert <code>int</code> to <code>Node*</code> in <code>new Node{...}</code></td><td>Braces in the wrong member order</td><td>Order is <code>next, prev, datum</code></td></tr><tr><td><code>passing 'const ...' as 'this' discards qualifiers</code></td><td><code>operator==</code>, <code>!=</code>, <code>*</code> or <code>begin</code> not marked <code>const</code></td><td>Add <code>const</code> (the compile check uses a <code>const Iterator</code>)</td></tr><tr><td>Error about <code>Node</code> not declared in <code>Iterator</code></td><td>Iterator defined before Node</td><td>Keep the starter's order</td></tr><tr><td><code>-Werror</code> warnings stop the build</td><td>Unused variables, comparing signed with unsigned, a function that can reach its end without returning</td><td>Fix the warning. Remove stub <code>assert(false)</code> bodies as you implement.</td></tr></tbody></table></div>
+<p><strong>Runtime bugs</strong></p>
+<ul><li><code>delete</code> and then reading the node (save <code>next</code> first).</li><li>Updating <code>first</code>/<code>last</code> but not the neighbour's <code>prev</code>/<code>next</code>.</li><li><code>pop_back</code>/<code>erase</code> on the last element without resetting <strong>both</strong> <code>first</code> and <code>last</code>.</li><li>Keeping the old cursor after <code>erase</code> in <code>remove()</code>. Always assign the returned iterator.</li><li><code>backward()</code> recomputing the column when it landed on an ordinary character (slow), or not recomputing when it landed on a <code>'\n'</code> (wrong).</li><li><code>down()</code> moving before it knows a next row exists.</li><li><code>size</code> not updated on some path.</li><li>Copy constructor not starting from a valid empty state before <code>copy_all</code>. Delegate to the default constructor, or initialise <code>first</code>, <code>last</code> and size in the initializer list.</li></ul>
+<hr>
+<h1 id="part-12-readiness-check">Part 12. Readiness check</h1>
+<p>You are ready to finish the project when you can do each of these <strong>without looking</strong>:</p>
+<ol><li>Explain why <code>delete first; first = first-&gt;next;</code> is wrong, and fix it.</li><li>Say which of the Big Three runs for <code>List&lt;int&gt; b = a;</code>, <code>b = a;</code> and <code>f(a)</code> where <code>f</code> takes <code>List&lt;int&gt;</code> by value.</li><li>List the four steps of a correct <code>operator=</code>.</li><li>Draw <code>push_front</code> on an empty and a non-empty doubly linked list, naming every changed pointer.</li><li>Explain why the project's iterator stores <code>list_ptr</code>.</li><li>Give the return value of <code>erase</code> when it removes the last element.</li><li>State how <code>row</code>, <code>column</code> and <code>index</code> change for <code>insert('\n')</code>, for <code>remove()</code>, and for <code>backward()</code> onto a <code>'\n'</code>.</li><li>Explain how <code>down()</code> avoids changing anything on the last row.</li><li>Name five bugs your <code>List_tests.cpp</code> catches, and the test that catches each.</li></ol>
+<hr>
+<h1 id="appendix-a-glossary">Appendix A. Glossary</h1>
+<ul><li><strong>Activation record:</strong> the stack space for one function call, holding its locals.</li><li><strong>Dangling pointer:</strong> holds the address of an object that has died.</li><li><strong>Deep copy:</strong> copies the resources a pointer refers to, not just the pointer.</li><li><strong>Dereferenceable iterator:</strong> points at a real element (not end, not invalidated).</li><li><strong>Doubly linked list:</strong> each node has <code>next</code> and <code>prev</code>.</li><li><strong>Invalidated iterator:</strong> refers to an element that was removed or moved.</li><li><strong>Invariant:</strong> a fact every public member function preserves.</li><li><strong>Past-the-end iterator:</strong> the position after the last element; <code>end()</code>.</li><li><strong>RAII:</strong> tying a resource's lifetime to an object's lifetime.</li><li><strong>Shallow copy:</strong> member-by-member copy; pointers end up shared.</li><li><strong>Undefined behavior:</strong> the C++ standard says nothing about the result; anything may happen.</li></ul>
+<h1 id="appendix-b-sources">Appendix B. Sources</h1>
+<ul><li>EECS 280 notes, eecs280staff.github.io/notes: 13 Sorted Data Structures and Templates; 15 Memory Models and Dynamic Memory; 16 Managing Dynamic Memory; 17 The Big Three; 18 Linked Lists; 19 Implementing Iterators; 14 Containers and Iterators (range-based for). Retrieved November 29, 2026.</li><li>EECS 280 Project 5 spec, eecs280staff.github.io/list-editor (Fall 2026 release), and its starter files (<code>List.hpp.starter</code>, <code>TextBuffer.hpp</code>, <code>List_compile_check.cpp</code>, <code>line_test1/2</code>). Retrieved November 29, 2026.</li><li>The <code>line</code> traces in Parts 8–9 come from running the official <code>line.cpp</code> against a private reference TextBuffer. That reference passed all 15 <code>TextBuffer_public_tests</code> and matched both <code>line_test*.out.correct</code> files exactly. It is not included.</li></ul><hr><h1 id="answers">All answers</h1><details class="answer allans"><summary>Show every answer (try the exercises first)</summary><p>Try each exercise on paper first. These answers give rules and reasoning in English, not project code. The TextBuffer rules were checked against the official public tests and <code>line_test</code> files with a private reference build.</p>
+<h2 id="check-yourself-2-1-missing-copy-constructor">Check yourself 2.1 (missing copy constructor)</h2>
+<pre><code>List&lt;<span class="kw">int</span>&gt; a;
+a.push_back(1);
+List&lt;<span class="kw">int</span>&gt; b = a;   <span class="com">// shallow: b shares a's node</span></code></pre>
+<p>When <code>b</code> and <code>a</code> go out of scope, both destructors delete the same node. AddressSanitizer reports a heap-use-after-free or a double free. Changing <code>b</code> (for example <code>b.front() = 5</code>) would also change <code>a</code>, which a test can detect without the sanitizer.</p>
+<h2 id="exercise-5-1-push-back">Exercise 5.1 — push_back</h2>
+<ul><li><strong>Empty:</strong> new node with <code>next = prev = nullptr</code>; <code>first = last = node</code>.</li><li><strong>Non-empty:</strong> new node with <code>prev = old last</code> and <code>next = nullptr</code>; <code>old last-&gt;next = node</code>; <code>last = node</code>. <code>first</code> is unchanged.</li><li>Both cases: size + 1.</li></ul>
+<div class="fig" data-fig="pb-answer"></div>
+<h2 id="exercise-5-2-pop-front">Exercise 5.2 — pop_front</h2>
+<p>Save a pointer to the node being removed (or to <code>first-&gt;next</code>) before <code>delete</code>.</p>
+<ul><li><strong>One node:</strong> <code>first = last = nullptr</code>, then delete the saved node.</li><li><strong>Several:</strong> <code>first = first-&gt;next</code>; <code>first-&gt;prev = nullptr</code> (the new first must not point back at the dead node); delete the saved node.</li><li>Both cases: size − 1.</li></ul>
+<h2 id="exercise-5-3-pop-back">Exercise 5.3 — pop_back</h2>
+<p>The mirror of pop_front.</p>
+<ul><li><strong>One node:</strong> both <code>first</code> and <code>last</code> become <code>nullptr</code>.</li><li><strong>Several:</strong> <code>last = last-&gt;prev</code>; <code>last-&gt;next = nullptr</code> (the <strong>new last</strong> node's <code>next</code>); delete the saved old last.</li></ul>
+<h2 id="exercise-5-4-clear">Exercise 5.4 — clear</h2>
+<p>Call <code>pop_front()</code> until <code>empty()</code>. It reuses tested code, and every node is deleted exactly once.</p>
+<h2 id="exercise-5-5-copy-all">Exercise 5.5 — copy_all</h2>
+<p>It starts from an empty list, so it only has to <code>push_back</code> each element of <code>other</code>, in order. The copy constructor starts empty (delegate to the default constructor). <code>operator=</code> makes the list empty first with <code>clear()</code>. So both callers meet the REQUIRES clause, and no old nodes are leaked.</p>
+<h2 id="check-yourself-6-1">Check yourself 6.1</h2>
+<p><code>list.end()</code> and a default iterator both have <code>node_ptr == nullptr</code>. Comparing only <code>node_ptr</code> would call them equal. The rule says they must differ, so <code>list_ptr</code> must also be compared.</p>
+<h2 id="exercise-7-1-erase">Exercise 7.1 — erase</h2>
+<p>Let <code>X</code> be the node, <code>A = X-&gt;prev</code>, <code>B = X-&gt;next</code>. Save <code>B</code> first; the return value is an iterator <code>(this list, B)</code>, which is the end iterator when <code>B</code> is null.</p>
+<ul><li><strong>Only node:</strong> <code>first = last = nullptr</code>. (Same as pop_front on one node.)</li><li><strong>First of several:</strong> <code>first = B</code>; <code>B-&gt;prev = nullptr</code>. (Same as pop_front.)</li><li><strong>Last of several:</strong> <code>last = A</code>; <code>A-&gt;next = nullptr</code>. (Same as pop_back.) Return end.</li><li><strong>Middle:</strong> <code>A-&gt;next = B</code>; <code>B-&gt;prev = A</code>.</li><li>Every case: delete <code>X</code>, size − 1.</li></ul>
+<div class="fig" data-fig="erase-mid"></div>
+<h2 id="exercise-7-2-insert-in-the-middle">Exercise 7.2 — insert in the middle</h2>
+<p>New node <code>N</code> between <code>A</code> and <code>B</code> (<code>i</code> points to <code>B</code>, <code>A = B-&gt;prev</code>):</p>
+<ol><li><code>N-&gt;prev = A</code></li><li><code>N-&gt;next = B</code></li><li><code>A-&gt;next = N</code></li><li><code>B-&gt;prev = N</code></li></ol>
+<p>Set <code>N</code>'s links first while <code>A</code> and <code>B</code> are still connected, then repoint the neighbours. Size + 1. Return an iterator to <code>N</code>.</p>
+<div class="fig" data-fig="insert-mid"></div>
+<h2 id="exercise-7-3">Exercise 7.3</h2>
+<p>"Before end()" means "after the last element", which is exactly <code>push_back</code>. <code>push_back</code> already handles the empty list. Likewise "before begin()" on a non-empty list is <code>push_front</code>.</p>
+<h2 id="exercise-7-4-trace">Exercise 7.4 — trace</h2>
+<div class="tw"><table><thead><tr><th>Line</th><th>List</th><th><code>it</code> points to</th></tr></thead><tbody><tr><td><code>push_back(2)</code></td><td>2</td><td>—</td></tr><tr><td><code>insert(end(), 4)</code></td><td>2 4</td><td>4</td></tr><tr><td><code>insert(it, 3)</code></td><td>2 3 4</td><td>3</td></tr><tr><td><code>insert(begin(), 1)</code></td><td>1 2 3 4</td><td>3 (unchanged)</td></tr><tr><td><code>erase(it)</code></td><td>1 2 4</td><td>4</td></tr></tbody></table></div>
+<p>Prints <code>4 3 4</code>, then after <code>--it</code>, prints <code>2</code>.</p>
+<h2 id="exercise-8-1-forward">Exercise 8.1 — forward()</h2>
+<ul><li>At end: return <code>false</code>, change nothing.</li><li>Otherwise look at the character you are <strong>leaving</strong>. If it is <code>'\n'</code>: <code>row + 1</code>, <code>column = 0</code>. Otherwise <code>column + 1</code>.</li><li><code>index + 1</code>, move the cursor forward, return <code>true</code>.</li></ul>
+<h2 id="exercise-8-2-remove">Exercise 8.2 — remove()</h2>
+<ul><li>At end: return <code>false</code>.</li><li>Otherwise erase the character at the cursor and <strong>set the cursor to the iterator <code>erase</code> returns</strong>. The old cursor is invalidated.</li><li><code>row</code>, <code>column</code> and <code>index</code> do <strong>not</strong> change. The next character slides into the deleted one's position, and the number of characters before the cursor is the same. This holds even when deleting a <code>'\n'</code>: the next row joins the current one at the cursor's column (<code>xy|\nz</code> (1,2) → <code>xy|z</code> (1,2)).</li><li>Return <code>true</code>.</li></ul>
+<h2 id="exercise-8-3-backward">Exercise 8.3 — backward()</h2>
+<ul><li>If <code>cursor == data.begin()</code>: return <code>false</code>. This also covers the empty buffer, where <code>begin() == end()</code>.</li><li>Otherwise move the cursor back one and <code>index − 1</code>. Look at the character you <strong>landed on</strong>:<ul><li><code>'\n'</code>: you are now at the end of the previous row. <code>row − 1</code>, <code>column = compute_column()</code>.</li><li>Otherwise: <code>column − 1</code>.</li></ul></li><li>Return <code>true</code>.</li></ul>
+<h2 id="exercise-8-4-compute-column">Exercise 8.4 — compute_column()</h2>
+<p>Copy the cursor into a local iterator. Count 0. Repeat: if the copy is at <code>data.begin()</code>, stop; otherwise step it back one; if that character is <code>'\n'</code>, stop; otherwise count + 1. The count is the column: the number of characters between the start of the row and the cursor. It never reads the <code>column</code> member, and it walks at most one row.</p>
+<h2 id="exercise-9-1">Exercise 9.1</h2>
+<ul><li><strong>Row start:</strong> repeat <code>backward()</code> while <code>column &gt; 0</code>.</li><li><strong>Row end:</strong> repeat <code>forward()</code> while the cursor is not at end and the character at the cursor is not <code>'\n'</code>.</li></ul>
+<h2 id="exercise-9-2-move-to-column-n">Exercise 9.2 — move_to_column(n)</h2>
+<p>Go to the row start, then repeat <code>forward()</code> while <code>column &lt; n</code>, the cursor is not at end, and the character at the cursor is not <code>'\n'</code>. Those last two conditions stop you at the row's end when the row is too short.</p>
+<h2 id="exercise-9-3-up">Exercise 9.3 — up()</h2>
+<p>If <code>row == 1</code>, return <code>false</code>. Otherwise: save the current column; go to the row start; <code>backward()</code> once (onto the previous row's <code>'\n'</code>, with the row and column updated); <code>move_to_column(saved)</code>; return <code>true</code>.</p>
+<h2 id="exercise-9-4-down">Exercise 9.4 — down()</h2>
+<p>Before moving, copy the cursor into a local iterator and scan it forward until it finds <code>'\n'</code> or reaches <code>end()</code>. If it reaches end, there is no next row: return <code>false</code> with nothing changed. Otherwise: save the column; go to the row end; <code>forward()</code> once (past the <code>'\n'</code> to column 0 of the next row); <code>move_to_column(saved)</code>; return <code>true</code>.</p>
+<p>Example: <code>ab\ncd|</code> on row 2 is the last row, so <code>!</code> leaves it at <code>ab\ncd|</code> (2,2).</p></details><h1 id="example-code">Example code</h1><p>Every complete program used in this book. Each one compiles with <code>g++ --std=c++17 -Wall -Werror -pedantic</code> and runs clean under AddressSanitizer (except <code>bugs.cpp</code>, which is broken on purpose). They are also saved as files in <code>examples/</code>.</p><details class="src"><summary>examples/Stack.hpp</summary><pre><code>#<span class="kw">ifndef</span> STACK_HPP
+#<span class="kw">define</span> STACK_HPP
+#<span class="kw">include</span> &lt;cassert&gt;
+
+<span class="com">// A singly linked stack of T. Used as a worked example: it shows nodes,</span>
+<span class="com">// the Big Three, a nested iterator, friend, and typename. It is NOT the</span>
+<span class="com">// project's List (no prev pointers, no last pointer, no insert/erase).</span>
+<span class="kw">template</span> &lt;<span class="kw">typename</span> T&gt;
+<span class="kw">class</span> Stack {
+<span class="kw">private</span>:
+  <span class="kw">struct</span> Node {
+    T datum;
+    Node *next;
+  };
+
+<span class="kw">public</span>:
+  <span class="kw">class</span> Iterator {
+    <span class="kw">friend</span> <span class="kw">class</span> Stack;          <span class="com">// lets Stack call the private constructor</span>
+  <span class="kw">public</span>:
+    Iterator() : node_ptr(<span class="kw">nullptr</span>) {}
+
+    T &amp; <span class="kw">operator</span>*() <span class="kw">const</span> {
+      assert(node_ptr);
+      <span class="kw">return</span> node_ptr-&gt;datum;
+    }
+    Iterator &amp; <span class="kw">operator</span>++() {    <span class="com">// prefix: ++it</span>
+      assert(node_ptr);
+      node_ptr = node_ptr-&gt;next;
+      <span class="kw">return</span> *<span class="kw">this</span>;
+    }
+    Iterator <span class="kw">operator</span>++(<span class="kw">int</span>) {   <span class="com">// postfix: it++</span>
+      Iterator copy = *<span class="kw">this</span>;
+      ++*<span class="kw">this</span>;
+      <span class="kw">return</span> copy;
+    }
+    <span class="kw">bool</span> <span class="kw">operator</span>==(Iterator rhs) <span class="kw">const</span> { <span class="kw">return</span> node_ptr == rhs.node_ptr; }
+    <span class="kw">bool</span> <span class="kw">operator</span>!=(Iterator rhs) <span class="kw">const</span> { <span class="kw">return</span> node_ptr != rhs.node_ptr; }
+
+  <span class="kw">private</span>:
+    <span class="kw">explicit</span> Iterator(Node *p) : node_ptr(p) {}
+    Node *node_ptr;
+  };
+
+  Stack() : top_node(<span class="kw">nullptr</span>), count(0) {}
+  Stack(<span class="kw">const</span> Stack &amp;other);
+  Stack &amp; <span class="kw">operator</span>=(<span class="kw">const</span> Stack &amp;rhs);
+  ~Stack() { clear(); }
+
+  <span class="kw">bool</span> empty() <span class="kw">const</span> { <span class="kw">return</span> top_node == <span class="kw">nullptr</span>; }
+  <span class="kw">int</span> size() <span class="kw">const</span> { <span class="kw">return</span> count; }
+  T &amp; top() { assert(!empty()); <span class="kw">return</span> top_node-&gt;datum; }
+  <span class="kw">void</span> push(<span class="kw">const</span> T &amp;datum);
+  <span class="kw">void</span> pop();
+  <span class="kw">void</span> clear();
+
+  Iterator begin() <span class="kw">const</span> { <span class="kw">return</span> Iterator(top_node); }
+  Iterator end() <span class="kw">const</span> { <span class="kw">return</span> Iterator(); }
+
+<span class="kw">private</span>:
+  <span class="com">// REQUIRES: this stack is empty</span>
+  <span class="kw">void</span> copy_from(<span class="kw">const</span> Stack &amp;other);
+
+  Node *top_node;
+  <span class="kw">int</span> count;
+};
+
+<span class="kw">template</span> &lt;<span class="kw">typename</span> T&gt;
+<span class="kw">void</span> Stack&lt;T&gt;::push(<span class="kw">const</span> T &amp;datum) {
+  top_node = <span class="kw">new</span> Node{ datum, top_node };   <span class="com">// order matches Node's members</span>
+  ++count;
+}
+
+<span class="kw">template</span> &lt;<span class="kw">typename</span> T&gt;
+<span class="kw">void</span> Stack&lt;T&gt;::pop() {
+  assert(!empty());
+  Node *victim = top_node;
+  top_node = top_node-&gt;next;
+  <span class="kw">delete</span> victim;
+  --count;
+}
+
+<span class="kw">template</span> &lt;<span class="kw">typename</span> T&gt;
+<span class="kw">void</span> Stack&lt;T&gt;::clear() {
+  <span class="kw">while</span> (!empty()) {
+    pop();
+  }
+}
+
+<span class="kw">template</span> &lt;<span class="kw">typename</span> T&gt;
+<span class="kw">void</span> Stack&lt;T&gt;::copy_from(<span class="kw">const</span> Stack &amp;other) {
+  assert(empty());
+  <span class="com">// Walk other from top to bottom, appending each copy at the BOTTOM of</span>
+  <span class="com">// this stack so the order is preserved. 'tail' points at the pointer</span>
+  <span class="com">// that the next new node should be stored in.</span>
+  Node **tail = &amp;top_node;
+  <span class="kw">for</span> (Node *p = other.top_node; p; p = p-&gt;next) {
+    *tail = <span class="kw">new</span> Node{ p-&gt;datum, <span class="kw">nullptr</span> };
+    tail = &amp;(*tail)-&gt;next;
+    ++count;
+  }
+}
+
+<span class="kw">template</span> &lt;<span class="kw">typename</span> T&gt;
+Stack&lt;T&gt;::Stack(<span class="kw">const</span> Stack &amp;other) : Stack() {
+  copy_from(other);
+}
+
+<span class="kw">template</span> &lt;<span class="kw">typename</span> T&gt;
+Stack&lt;T&gt; &amp; Stack&lt;T&gt;::<span class="kw">operator</span>=(<span class="kw">const</span> Stack &amp;rhs) {
+  <span class="kw">if</span> (<span class="kw">this</span> != &amp;rhs) {
+    clear();
+    copy_from(rhs);
+  }
+  <span class="kw">return</span> *<span class="kw">this</span>;
+}
+
+<span class="com">// Out-of-class definition of a function that returns a nested type:</span>
+<span class="com">// 'typename' is required because Stack&lt;T&gt;::Iterator depends on T.</span>
+<span class="kw">template</span> &lt;<span class="kw">typename</span> T&gt;
+<span class="kw">typename</span> Stack&lt;T&gt;::Iterator find_value(<span class="kw">const</span> Stack&lt;T&gt; &amp;s, <span class="kw">const</span> T &amp;value) {
+  <span class="kw">for</span> (<span class="kw">typename</span> Stack&lt;T&gt;::Iterator it = s.begin(); it != s.end(); ++it) {
+    <span class="kw">if</span> (*it == value) {
+      <span class="kw">return</span> it;
+    }
+  }
+  <span class="kw">return</span> s.end();
+}
+
+#<span class="kw">endif</span>
+</code></pre></details><details class="src"><summary>examples/stack_demo.cpp</summary><pre><code>#<span class="kw">include</span> <span class="str">"Stack.hpp"</span>
+#<span class="kw">include</span> <span class="str">"Stack.hpp"</span>   <span class="com">// include guard check</span>
+#<span class="kw">include</span> &lt;iostream&gt;
+#<span class="kw">include</span> &lt;string&gt;
+<span class="kw">using</span> namespace std;
+
+<span class="kw">int</span> main() {
+  Stack&lt;<span class="kw">int</span>&gt; a;
+  <span class="kw">for</span> (<span class="kw">int</span> i = 1; i &lt;= 4; ++i) a.push(i);      <span class="com">// top: 4 3 2 1</span>
+  Stack&lt;<span class="kw">int</span>&gt; b = a;                             <span class="com">// copy constructor</span>
+  b.pop();                                      <span class="com">// b: 3 2 1, a unchanged</span>
+  Stack&lt;<span class="kw">int</span>&gt; c;
+  c.push(99);
+  c = a;                                        <span class="com">// assignment frees 99 first</span>
+  c = c;                                        <span class="com">// self-assignment is safe</span>
+  <span class="kw">for</span> (<span class="kw">int</span> x : a) cout &lt;&lt; x &lt;&lt; <span class="str">' '</span>;
+  cout &lt;&lt; <span class="str">"| "</span>;
+  <span class="kw">for</span> (<span class="kw">int</span> x : b) cout &lt;&lt; x &lt;&lt; <span class="str">' '</span>;
+  cout &lt;&lt; <span class="str">"| "</span>;
+  <span class="kw">for</span> (<span class="kw">auto</span> it = c.begin(); it != c.end(); it++) cout &lt;&lt; *it &lt;&lt; <span class="str">' '</span>;
+  cout &lt;&lt; <span class="str">"| size "</span> &lt;&lt; a.size() &lt;&lt; <span class="str">' '</span> &lt;&lt; b.size() &lt;&lt; <span class="str">' '</span> &lt;&lt; c.size() &lt;&lt; <span class="str">'\n'</span>;
+  *a.begin() = 40;                              <span class="com">// operator* returns T&amp;</span>
+  cout &lt;&lt; a.top() &lt;&lt; <span class="str">' '</span> &lt;&lt; (find_value(a, 2) != a.end()) &lt;&lt; <span class="str">' '</span>
+       &lt;&lt; (find_value(a, 7) == a.end()) &lt;&lt; <span class="str">'\n'</span>;
+  <span class="kw">const</span> Stack&lt;<span class="kw">int</span>&gt;::Iterator e = a.end();
+  cout &lt;&lt; (e == a.end()) &lt;&lt; <span class="str">'\n'</span>;               <span class="com">// operator== must be const</span>
+  Stack&lt;string&gt; s;
+  s.push(<span class="str">"hello"</span>);
+  Stack&lt;string&gt; t(s);
+  cout &lt;&lt; t.top() &lt;&lt; <span class="str">'\n'</span>;
+}
+</code></pre></details><details class="src"><summary>examples/iter_demo.cpp</summary><pre><code>#<span class="kw">include</span> <span class="str">"Stack.hpp"</span>
+#<span class="kw">include</span> &lt;iostream&gt;
+#<span class="kw">include</span> &lt;string&gt;
+<span class="kw">using</span> namespace std;
+
+<span class="com">// Works with ANY container that has begin()/end() iterators.</span>
+<span class="kw">template</span> &lt;<span class="kw">typename</span> Iter&gt;
+Iter max_element(Iter begin, Iter end) {
+  Iter best = begin;
+  <span class="kw">for</span> (; begin != end; ++begin) {
+    <span class="kw">if</span> (*best &lt; *begin) best = begin;
+  }
+  <span class="kw">return</span> best;
+}
+
+<span class="kw">int</span> main() {
+  Stack&lt;<span class="kw">int</span>&gt; s;
+  <span class="kw">for</span> (<span class="kw">int</span> x : {4, 9, 2, 7}) s.push(x);      <span class="com">// top: 7 2 9 4</span>
+  <span class="kw">int</span> sum = 0;
+  <span class="kw">for</span> (Stack&lt;<span class="kw">int</span>&gt;::Iterator it = s.begin(); it != s.end(); ++it) sum += *it;
+  cout &lt;&lt; <span class="str">"sum "</span> &lt;&lt; sum &lt;&lt; <span class="str">'\n'</span>;
+  <span class="kw">for</span> (<span class="kw">int</span> &amp;x : s) x *= 10;                   <span class="com">// reference: changes elements</span>
+  <span class="kw">for</span> (<span class="kw">int</span> x : s) cout &lt;&lt; x &lt;&lt; <span class="str">' '</span>;
+  cout &lt;&lt; <span class="str">'\n'</span>;
+  cout &lt;&lt; <span class="str">"max "</span> &lt;&lt; *max_element(s.begin(), s.end()) &lt;&lt; <span class="str">'\n'</span>;
+  <span class="kw">int</span> arr[] = {3, 8, 1};
+  cout &lt;&lt; <span class="str">"array max "</span> &lt;&lt; *max_element(arr, arr + 3) &lt;&lt; <span class="str">'\n'</span>;
+  Stack&lt;<span class="kw">int</span>&gt;::Iterator it = s.begin();
+  Stack&lt;<span class="kw">int</span>&gt;::Iterator old = it++;            <span class="com">// postfix returns the OLD position</span>
+  cout &lt;&lt; *old &lt;&lt; <span class="str">' '</span> &lt;&lt; *it &lt;&lt; <span class="str">'\n'</span>;
+}
+</code></pre></details><details class="src"><summary>examples/tag_trace.cpp</summary><pre><code>#<span class="kw">include</span> &lt;iostream&gt;
+#<span class="kw">include</span> &lt;string&gt;
+<span class="kw">using</span> namespace std;
+
+<span class="com">// Prints a line from each of the Big Three so you can see when each runs.</span>
+<span class="kw">class</span> Tag {
+<span class="kw">public</span>:
+  Tag(<span class="kw">const</span> string &amp;s) : name(s) { cout &lt;&lt; <span class="str">"ctor "</span> &lt;&lt; name &lt;&lt; <span class="str">'\n'</span>; }
+  Tag(<span class="kw">const</span> Tag &amp;other) : name(other.name + <span class="str">"'"</span>) { cout &lt;&lt; <span class="str">"copy "</span> &lt;&lt; name &lt;&lt; <span class="str">'\n'</span>; }
+  Tag &amp; <span class="kw">operator</span>=(<span class="kw">const</span> Tag &amp;rhs) {
+    cout &lt;&lt; <span class="str">"assign "</span> &lt;&lt; rhs.name &lt;&lt; <span class="str">" into "</span> &lt;&lt; name &lt;&lt; <span class="str">'\n'</span>;
+    name = rhs.name;
+    <span class="kw">return</span> *<span class="kw">this</span>;
+  }
+  ~Tag() { cout &lt;&lt; <span class="str">"dtor "</span> &lt;&lt; name &lt;&lt; <span class="str">'\n'</span>; }
+<span class="kw">private</span>:
+  string name;
+};
+
+<span class="kw">void</span> by_value(Tag t) { cout &lt;&lt; <span class="str">"in by_value\n"</span>; }
+<span class="kw">void</span> by_ref(<span class="kw">const</span> Tag &amp;t) { cout &lt;&lt; <span class="str">"in by_ref\n"</span>; }
+
+<span class="kw">int</span> main() {
+  Tag a(<span class="str">"a"</span>);
+  Tag b = a;
+  by_ref(a);
+  by_value(a);
+  Tag c(<span class="str">"c"</span>);
+  c = a;
+  cout &lt;&lt; <span class="str">"end of main\n"</span>;
+}
+</code></pre></details><details class="src"><summary>examples/bugs.cpp</summary><pre><code>#<span class="kw">include</span> &lt;cstring&gt;
+<span class="kw">struct</span> Node { <span class="kw">int</span> datum; Node *next; };
+<span class="kw">struct</span> BadStack {                 <span class="com">// no Big Three: shallow copies</span>
+  Node *top = <span class="kw">nullptr</span>;
+  ~BadStack() { <span class="kw">while</span> (top) { Node *v = top; top = top-&gt;next; <span class="kw">delete</span> v; } }
+  <span class="kw">void</span> push(<span class="kw">int</span> x) { top = <span class="kw">new</span> Node{x, top}; }
+};
+<span class="kw">int</span> main(<span class="kw">int</span> argc, <span class="kw">char</span> **argv) {
+  <span class="kw">if</span> (argc &gt; 1 &amp;&amp; !std::strcmp(argv[1], <span class="str">"uaf"</span>)) {
+    Node *first = <span class="kw">new</span> Node{1, <span class="kw">nullptr</span>};
+    <span class="kw">delete</span> first;
+    <span class="kw">return</span> first-&gt;datum;          <span class="com">// use after free</span>
+  }
+  <span class="kw">if</span> (argc &gt; 1 &amp;&amp; !std::strcmp(argv[1], <span class="str">"leak"</span>)) {
+    Node *first = <span class="kw">new</span> Node{1, <span class="kw">new</span> Node{2, <span class="kw">nullptr</span>}};
+    first = first-&gt;next;          <span class="com">// orphan old first</span>
+    <span class="kw">delete</span> first;
+    <span class="kw">return</span> 0;
+  }
+  BadStack a; a.push(1);
+  BadStack b = a;                 <span class="com">// both point at the same node</span>
+}                                 <span class="com">// double delete</span>
+</code></pre></details></main></body></html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html><!-- design-owner: Ignition 1.1.0 because Rahil explicitly approved the guide-only navy/blue/orange identity (docs/guides/ai-from-zero/design-system). --><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Construct datasets and labels · AI from zero</title>
+<meta name="description" content="Provenance, independent annotation and grader audits.">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Construct datasets and labels">
+<meta property="og:description" content="Provenance, independent annotation and grader audits.">
+<meta property="og:url" content="https://ai-from-zero-rahil.rbhavanzim.chatgpt.site/learn/18-datasets-labels-and-graders.html">
+<meta name="theme-color" content="#070B24">
+<link rel="icon" href="/textbooks/library-editions/ai-from-zero/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/textbooks/library-editions/ai-from-zero/assets/Archivo-VF.ttf" as="font" type="font/ttf" crossorigin="">
+<link rel="stylesheet" href="/textbooks/library-editions/ai-from-zero/assets/site.css">
+
+
+<link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+<body class="page-lesson" data-page-id="18-datasets-labels-and-graders"><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav>
+<a class="skip" href="#article">Skip to the lesson</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a class="nav-optional" href="/textbooks/ai-from-zero#curriculum">Course</a>
+      <a class="nav-optional" href="/textbooks/library-editions/ai-from-zero/resources/operator-card.html">Operator card</a>
+      <a class="contents-link" href="#lesson-contents">Contents</a>
+      <button class="tool-button contents-button" type="button" data-open-contents="" hidden="" aria-haspopup="dialog">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
+        <span>Contents</span>
+      </button>
+      <button class="tool-button" type="button" data-open-search="" hidden="" aria-haspopup="dialog" aria-keyshortcuts="/">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg>
+        <span class="tool-label">Search</span><kbd aria-hidden="true">/</kbd>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <header class="lesson-head">
+    <div class="lesson-head-art" aria-hidden="true"><img src="/textbooks/library-editions/ai-from-zero/assets/blue-fold.webp" width="1536" height="1024" alt="" decoding="async"></div>
+    <div class="wrap">
+      <p class="kicker">06 / Put your chosen branch into practice</p>
+      <h1 id="lesson-title">Construct datasets and labels</h1>
+      <p class="lesson-dek">Provenance, independent annotation and grader audits.</p>
+      <p class="lesson-state" id="lesson-state"></p>
+    </div>
+  </header>
+
+  <div class="lesson-body">
+    <div class="wrap lesson-layout">
+      <div class="rail course-rail">
+<nav class="course-nav" aria-label="Course lessons"><div class="nav-group"><h3>01 / Make your first change</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/01-foundations.html" data-lesson-id="01-foundations">Your first working change</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/00-programming-bridge.html" data-lesson-id="00-programming-bridge">The programming bridge</a></li></ul></div><div class="nav-group"><h3>02 / Give agents useful context</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/02-workspace.html" data-lesson-id="02-workspace">Context, folders and skills</a></li></ul></div><div class="nav-group"><h3>03 / Build software you can trust</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/03-engineering.html" data-lesson-id="03-engineering">Reliable software and agent teams</a></li></ul></div><div class="nav-group"><h3>04 / Understand and build AI systems</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html" data-lesson-id="07-learning-foundations">How a model learns</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/12-optimizer-and-probability.html" data-lesson-id="12-optimizer-and-probability">Optimizers and probability</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/13-generalization-workshop.html" data-lesson-id="13-generalization-workshop">The generalization workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/10-language-models-and-adaptation.html" data-lesson-id="10-language-models-and-adaptation">Language models and adaptation</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/04-ai-systems.html" data-lesson-id="04-ai-systems">Build an AI system you can evaluate</a></li></ul></div><div class="nav-group"><h3>05 / Investigate the mechanism</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/papers/attention.html" data-lesson-id="attention">Attention</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/lora.html" data-lesson-id="lora">LoRA</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/dpo.html" data-lesson-id="dpo">Direct Preference Optimization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/rag.html" data-lesson-id="rag">Original RAG</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html" data-lesson-id="08-research-practice">From paper to experiment</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/research-case.html" data-lesson-id="research-case">A completed mechanism study</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/05-performance.html" data-lesson-id="05-performance">Model and performance specialization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/14-vision-workshop.html" data-lesson-id="14-vision-workshop">The vision workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/09-specialization-and-assessment.html" data-lesson-id="09-specialization-and-assessment">Choose a depth</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/11-audio-rl-and-interpretability.html" data-lesson-id="11-audio-rl-and-interpretability">Audio, decisions and interventions</a></li></ul></div><div class="nav-group"><h3>06 / Put your chosen branch into practice</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/17-tested-agent-boundaries.html" data-lesson-id="17-tested-agent-boundaries">Test coding-agent boundaries</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/18-datasets-labels-and-graders.html" data-lesson-id="18-datasets-labels-and-graders" aria-current="page">Construct datasets and labels</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/16-real-model-evaluation.html" data-lesson-id="16-real-model-evaluation">Evaluate a real model</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/15-tensors-autodiff-and-decoder.html" data-lesson-id="15-tensors-autodiff-and-decoder">Train a tiny decoder</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/19-operate-and-recover.html" data-lesson-id="19-operate-and-recover">Operate and recover a local service</a></li></ul></div><div class="nav-group"><h3>07 / Prove independence</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/06-mastery.html" data-lesson-id="06-mastery">Independent work and the capstone</a></li></ul></div></nav>
+      </div>
+
+      <div class="lesson-main">
+        <article class="prose" id="article" tabindex="-1" aria-labelledby="lesson-title">
+<p>A score inherits the mistakes in its labels. This workshop constructs the oracle for <a href="/textbooks/library-editions/ai-from-zero/learn/16-real-model-evaluation.html">real-model evaluation</a>, after chapter 04's grading exercises and <a href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html">chapter 08's experiment protocol</a>. You will keep source identity, independent labels, disagreement and final-set separation visible. The program uses Python's standard library and fictional policy sources. <strong>Its supplied labels are synthetic; no human agreement or model-judge quality was measured.</strong></p>
+<p>All commands run from the guide root containing <code>advanced/</code>. Read <a href="/textbooks/library-editions/ai-from-zero/resources/advanced-evaluation-readme.html">the project instructions</a> for the runnable package. Plan time for another human's independent annotation; code cannot substitute for that observation.</p>
+<h2 id="1-define-the-decision-and-sampling-unit">1. Define the decision and sampling unit</h2>
+<p>Our user decision is whether an answer to a fictional policy question is supported by the exact current source. The intended population is English questions about this tiny policy collection. It excludes real customer disputes, other languages and legal interpretation. One <strong>question family</strong>, including paraphrases, is the sampling unit. Splitting two paraphrases into different partitions leaks task information even when their row IDs differ.</p>
+<p>Start a task-owned scratch folder:</p>
+<pre><code class="language-bash">python -m advanced.evaluation init --out "$HOME/scratch/ai-guide/labels18"
+python -m advanced.evaluation audit --out "$HOME/scratch/ai-guide/labels18"
+</code></pre>
+<p>Open <code>rows.json</code>, <code>sources.json</code> and <code>annotation-guide.md</code>. <code>refund-dev</code> and <code>support-final</code> belong to different families and batches. They are deliberately tiny fixtures, not representative samples. Before collecting your own batch, write the target population, inclusion/exclusion rules, sampling frame, collection date and anticipated failures. Keep difficult negatives rather than collecting only easy successes. The <a href="https://arxiv.org/abs/1803.09010">Datasheets for Datasets paper</a> motivates documentation of composition, collection and intended use; a filled template alone does not establish validity.</p>
+<h2 id="2-retain-permissions-and-exact-source-revisions">2. Retain permissions and exact source revisions</h2>
+<p>Each inference row has an ID, group, split, batch, question, source ID, revision, text hash, permission, sampling unit and rule revision. Labels live in another file. A source ID alone is insufficient: a page can change while preserving its URL. The source hash identifies retained text; the revision explains which edition you intended. Neither proves that a collector had permission.</p>
+<p>The fictional <code>refund-v1</code> says seven days and is marked superseded; <code>refund-v2</code> says fourteen days. A current question using the old clause should fail the audit unless explicitly historical. The audit also rejects a row whose declared revision/hash does not match its retained source. Set <code>source_hash</code> from <code>dataset.digest(text)</code> rather than typing a plausible-looking value.</p>
+<p>Plant three faults in copies: duplicate a source under a new ID, reuse a question with changed capitalization, and move a paraphrase's group across splits. Run <code>audit --rows PATH_TO_COPY --out ...</code>. Retain the rejecting audit output. Exact normalized duplicates, copied source text, source-family overlap and declared group overlap are mechanically checked. Semantic paraphrases with incorrect family IDs still require manual review. The fixture permission literal is accepted only for invented teaching text; do not relabel imported private data to get past a check.</p>
+<p><a href="https://scikit-learn.org/stable/common_pitfalls.html">scikit-learn's leakage guidance</a> explains why information from test data must not influence fitting and selection. Apply the same principle to prompt selection, annotation-guide revisions, retrieval tuning and grader thresholds.</p>
+<h2 id="3-write-rules-for-ambiguity-unsupported-claims-and-abstention">3. Write rules for ambiguity, unsupported claims and abstention</h2>
+<p>Use <code>closed-policy-guide-v1</code> before labeling. The worked question asks when refund requests are accepted. The source says fourteen days. An answer <code>14 days</code> citing <code>refund-v2</code> is supported. <code>30 days</code> citing that same ID is unsupported even though the ID resolves. A blank answer is an abstention, not automatically a success: on a resolvable question it misses the task.</p>
+<p>A question such as “Can I still get help?” is ambiguous without knowing whether help means customer support or a refund. Annotators record both interpretations and the missing context. When two equally authoritative current refund sources disagree and no precedence rule exists, mark source conflict rather than guessing which date wins. If the retrieved evidence cannot supply a single current answer, the response contract requires an empty answer/citation list and <code>abstain: true</code>.</p>
+<p>The five annotation labels are <code>supported</code>, <code>unsupported</code>, <code>abstain</code>, <code>ambiguous</code> and <code>conflict</code>. They describe different aspects of an output/task; record the reason so an abstention caused by conflict is not confused with a failed answer to a clear question. The exact-answer oracle in <code>policy.py</code> scores a narrower binary contract. A real prose grader needs claim-by-claim support judgments; do not generalize this vocabulary matcher into a truth detector.</p>
+<p>Revise the guide only on development examples. Assign a new guide revision and record what ambiguity prompted it. The provided CLI intentionally accepts only its closed-policy rule; extending the domain requires extending and testing the audit rather than silently accepting an unknown rule ID.</p>
+<h2 id="4-collect-independent-labels-and-preserve-originals">4. Collect independent labels and preserve originals</h2>
+<p>Give two annotators the same question, candidate output, retained sources and frozen guide, but not each other's labels. Keep candidate outputs in a separate retained output file, keyed by row ID; the inference rows remain free of gold fields. Include the SHA-256 of the exact retained candidate output in each record; both annotators must label the same output. Verify that hash against the output file during review. For each person save (replace <code>OUTPUT_SHA256</code> with its 64-character digest):</p>
+<pre><code class="language-json">{"id":"refund-dev","annotator":"human-A","independent":true,
+ "label":"supported","reason":"The cited current clause states fourteen days.",
+ "guide_revision":"closed-policy-guide-v1","mode":"human",
+ "output_hash":"OUTPUT_SHA256"}
+</code></pre>
+<p>Concatenate both people's records into <code>human-labels.json</code>. The <code>independent</code> field is an attestation, not a machine proof. Save collection procedure and timestamps separately, and have a reviewer check that neither person saw the other label. Do not call two prompted copies of one model “two humans.”</p>
+<p>The runnable synthetic example is:</p>
+<pre><code class="language-bash">python -m advanced.evaluation labels --out "$HOME/scratch/ai-guide/labels18" \
+  --guide-revision closed-policy-guide-v1
+</code></pre>
+<p>This reads <code>synthetic-labels.json</code> and writes <code>adjudicated.json</code>. Replace the input with <code>--labels PATH_TO_HUMAN_LABELS</code> for actual annotations. Two distinct annotator IDs, reasons and matching guide revisions are required per row. <code>adjudicated.json</code> retains every original alongside the final label. Do not report the fixture's agreement as human evidence.</p>
+<h2 id="5-adjudicate-causes-rather-than-erase-disagreement">5. Adjudicate causes rather than erase disagreement</h2>
+<p>Suppose A labels an output ambiguous and B labels it supported. Before majority voting, ask whether A interpreted “request” as submitting a form while B interpreted it as receiving a refund. That is guide/task ambiguity. If both read the same clear rule and A overlooked the number, that is an annotator mistake. If the current rules themselves disagree, that is source conflict. Different repairs follow: clarify the development guide, correct a reading with a reason, or abstain pending authoritative resolution.</p>
+<p>A disagreement requires a decision file keyed by row ID:</p>
+<pre><code class="language-json">{"refund-dev":{"label":"supported",
+ "reason":"The question explicitly asks request submission; both interpretations were retained and the cited clause covers submission."}}
+</code></pre>
+<p>Run <code>labels</code> with <code>--decisions PATH_TO_DECISIONS</code>. The final label changes, but original labels and reasons survive. For <code>n</code> doubly labeled rows report disagreements as <code>d/n</code>, and give counts by cause. The adjudicated outcome is not an independent third vote and cannot be counted as another agreement observation. High agreement on simple or biased examples does not establish valid labels.</p>
+<h2 id="6-audit-separation-before-evaluating">6. Audit separation before evaluating</h2>
+<p>The audit rejects missing provenance, label/gold fields in inference inputs, unresolved rules/sources, copied sources, group/source-family split overlap, repeated normalized questions, batches spanning partitions and <code>used_for_tuning: true</code> on final rows. Final labels must remain outside inference rows. The software cannot detect a person reading a separate final label file or falsely setting a group; independent review matters.</p>
+<p>Freeze a candidate, guide and sampling protocol before a second person collects the fresh final batch. Keep the batch ID, new families, label times, exclusion decisions and original source snapshots. A renamed development batch is not fresh. The supplied final support question is published teaching material and cannot serve as your unfamiliar gate.</p>
+<p>The inference runner writes an immutable protocol and marks final exposure before dispatch. A repeated final invocation is rejected even if no model succeeded: seeing failures already informs selection. If you change the prompt or guide after final exposure, preserve that result as development feedback and collect a new final batch under a new declared protocol. Do not overwrite or relabel the old score as held out.</p>
+<h2 id="7-calibrate-a-grader-then-attempt-the-unaided-gate">7. Calibrate a grader, then attempt the unaided gate</h2>
+<p>Run the supplied judge report:</p>
+<pre><code class="language-bash">python -m advanced.evaluation calibrate --out "$HOME/scratch/ai-guide/labels18" \
+  --observations "$HOME/scratch/ai-guide/labels18/judge-observations.json"
+python -m unittest advanced.evaluation.test_evaluation -v
+</code></pre>
+<p>The synthetic predictions contain one false acceptance among two non-supported gold rows. <code>calibration.json</code> retains the confusion counts and denominator, not just accuracy. For each candidate pair, collect a judgment in A/B order and B/A order. Convert positions back to stable candidate IDs before comparing; the supplied pair picks different candidates. A model always choosing position A would appear consistent if you compared the letter instead of the identity. <a href="https://arxiv.org/abs/2306.05685">The MT-Bench judge paper</a> studies this position bias alongside other limitations. A low order-disagreement rate still does not establish truthfulness.</p>
+<p>For real calibration, replace fixture predictions with retained judge observations on independently adjudicated outputs. Keep all ties/abstentions in the original observations and define their handling before the experiment; this minimal pair reporter accepts two decisive winners only. It must not silently discard ties. Report that restriction and denominator. Judge calls, if used, share the real-inference cap; the supplied report itself performs no inference.</p>
+<p><strong>Unaided gate — stop before opening <a href="/textbooks/library-editions/ai-from-zero/resources/advanced-evaluation-solutions.html">solutions</a>.</strong> Have a partner create a development copy with a renamed copied source, a superseded current clause, a group crossing splits, a valid-but-unsupported citation and one ambiguous question. Identify all five and retain the rejecting audit or human rationale for each. Collect independent labels, preserve one real disagreement through adjudication, freeze a revised development guide, then assess a genuinely new batch without changing it. Report confusion, false acceptance and swapped-order counts with denominators. Finally attempt to tune a frozen final protocol and demonstrate rejection. Software tests may establish the mechanics; human independence, fresh-batch validity and real grader quality remain unverified until observed.</p>
+
+        </article>
+
+        <section class="finish" id="finish" aria-labelledby="finish-title" hidden="">
+          <div>
+            <h2 id="finish-title">Finished reading?</h2>
+            <p>Mark it to see your place among the 25 tracked pages on the course page. The mark stays in this browser and records reading, not mastery.</p>
+          </div>
+          <button class="button-quiet read-toggle" id="read-toggle" type="button" aria-pressed="false"><span class="check" aria-hidden="true"></span><span class="toggle-label">Mark as read</span></button>
+          <p class="status" id="read-status" role="status"></p>
+        </section>
+
+<nav class="lesson-pagination" aria-label="Lesson navigation"><a class="prev" href="/textbooks/library-editions/ai-from-zero/learn/17-tested-agent-boundaries.html"><span>Previous lesson</span><strong>Test coding-agent boundaries</strong></a><a class="next" href="/textbooks/library-editions/ai-from-zero/learn/16-real-model-evaluation.html"><span>Next lesson</span><strong>Evaluate a real model</strong></a></nav>
+      </div>
+
+      <div class="rail toc-rail" id="lesson-contents">
+<nav class="on-this-page" aria-label="On this page"><h2>On this page</h2><ol><li class="toc-level-2"><a href="#1-define-the-decision-and-sampling-unit">1. Define the decision and sampling unit</a></li><li class="toc-level-2"><a href="#2-retain-permissions-and-exact-source-revisions">2. Retain permissions and exact source revisions</a></li><li class="toc-level-2"><a href="#3-write-rules-for-ambiguity-unsupported-claims-and-abstention">3. Write rules for ambiguity, unsupported claims and abstention</a></li><li class="toc-level-2"><a href="#4-collect-independent-labels-and-preserve-originals">4. Collect independent labels and preserve originals</a></li><li class="toc-level-2"><a href="#5-adjudicate-causes-rather-than-erase-disagreement">5. Adjudicate causes rather than erase disagreement</a></li><li class="toc-level-2"><a href="#6-audit-separation-before-evaluating">6. Audit separation before evaluating</a></li><li class="toc-level-2"><a href="#7-calibrate-a-grader-then-attempt-the-unaided-gate">7. Calibrate a grader, then attempt the unaided gate</a></li></ol></nav>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <div>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="/textbooks/ai-from-zero#curriculum">Course</a></li>
+          <li><a href="/textbooks/ai-from-zero#papers">Papers</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/templates.html">Templates</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/sources.html">Sources</a></li>
+          <li><a>Verification</a></li>
+        </ul>
+      </nav>
+      <p>A practical field guide by Rahil Bhavan. Research and mechanism edition, November 8, 2026. Expected outputs describe fictional practice data; compare them with your own run.</p>
+      <p>This site stores read marks and your last opened page in your browser only. Nothing is sent anywhere.</p>
+    </div>
+  </div>
+</footer>
+
+<dialog class="contents-dialog" id="contents-dialog" aria-labelledby="contents-title">
+  <div class="dialog-head"><h2 id="contents-title">Contents</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <div class="contents-body"></div>
+</dialog>
+
+<dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title" data-index="/search-index.json">
+  <div class="dialog-head"><h2 id="search-title">Search the guide</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <form class="search-form" id="search-form" role="search">
+    <label for="search-input">Chapters, papers, commands and error messages</label>
+    <input class="search-input" id="search-input" type="search" name="q" autocomplete="off" spellcheck="false" aria-describedby="search-status">
+  </form>
+  <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+  <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+</dialog>
+
+
+</body></html>

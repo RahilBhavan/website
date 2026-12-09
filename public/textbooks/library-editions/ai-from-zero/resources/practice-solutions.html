@@ -1,0 +1,151 @@
+<!DOCTYPE html><!-- design-owner: Ignition 1.1.0 because Rahil explicitly approved the guide-only navy/blue/orange identity (docs/guides/ai-from-zero/design-system). --><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Practice solutions — attempt first · AI from zero</title>
+<meta name="description" content="Practice solutions — attempt first for AI from zero.">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Practice solutions — attempt first">
+<meta property="og:description" content="Practice solutions — attempt first for AI from zero.">
+<meta property="og:url" content="https://ai-from-zero-rahil.rbhavanzim.chatgpt.site/resources/practice-solutions.html">
+<meta name="theme-color" content="#070B24">
+<link rel="icon" href="/textbooks/library-editions/ai-from-zero/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/textbooks/library-editions/ai-from-zero/assets/Archivo-VF.ttf" as="font" type="font/ttf" crossorigin="">
+<link rel="stylesheet" href="/textbooks/library-editions/ai-from-zero/assets/site.css">
+
+
+<link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+<body class="page-lesson" data-page-id="resource-practice-solutions"><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav>
+<a class="skip" href="#article">Skip to the lesson</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a class="nav-optional" href="/textbooks/ai-from-zero#curriculum">Course</a>
+      <a class="nav-optional" href="/textbooks/library-editions/ai-from-zero/resources/operator-card.html">Operator card</a>
+      <a class="contents-link" href="#lesson-contents">Contents</a>
+      <button class="tool-button contents-button" type="button" data-open-contents="" hidden="" aria-haspopup="dialog">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
+        <span>Contents</span>
+      </button>
+      <button class="tool-button" type="button" data-open-search="" hidden="" aria-haspopup="dialog" aria-keyshortcuts="/">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg>
+        <span class="tool-label">Search</span><kbd aria-hidden="true">/</kbd>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <header class="lesson-head">
+    <div class="lesson-head-art" aria-hidden="true"><img src="/textbooks/library-editions/ai-from-zero/assets/blue-fold.webp" width="1536" height="1024" alt="" decoding="async"></div>
+    <div class="wrap">
+      <p class="kicker">Reference</p>
+      <h1 id="lesson-title">Practice solutions — attempt first</h1>
+      <p class="lesson-dek">Practice solutions — attempt first for AI from zero.</p>
+      <p class="lesson-state" id="lesson-state"></p>
+    </div>
+  </header>
+
+  <div class="lesson-body">
+    <div class="wrap lesson-layout">
+      <div class="rail course-rail">
+<nav class="course-nav" aria-label="Course lessons"><div class="nav-group"><h3>01 / Make your first change</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/01-foundations.html" data-lesson-id="01-foundations">Your first working change</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/00-programming-bridge.html" data-lesson-id="00-programming-bridge">The programming bridge</a></li></ul></div><div class="nav-group"><h3>02 / Give agents useful context</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/02-workspace.html" data-lesson-id="02-workspace">Context, folders and skills</a></li></ul></div><div class="nav-group"><h3>03 / Build software you can trust</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/03-engineering.html" data-lesson-id="03-engineering">Reliable software and agent teams</a></li></ul></div><div class="nav-group"><h3>04 / Understand and build AI systems</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html" data-lesson-id="07-learning-foundations">How a model learns</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/12-optimizer-and-probability.html" data-lesson-id="12-optimizer-and-probability">Optimizers and probability</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/13-generalization-workshop.html" data-lesson-id="13-generalization-workshop">The generalization workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/10-language-models-and-adaptation.html" data-lesson-id="10-language-models-and-adaptation">Language models and adaptation</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/04-ai-systems.html" data-lesson-id="04-ai-systems">Build an AI system you can evaluate</a></li></ul></div><div class="nav-group"><h3>05 / Investigate the mechanism</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/papers/attention.html" data-lesson-id="attention">Attention</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/lora.html" data-lesson-id="lora">LoRA</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/dpo.html" data-lesson-id="dpo">Direct Preference Optimization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/rag.html" data-lesson-id="rag">Original RAG</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html" data-lesson-id="08-research-practice">From paper to experiment</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/research-case.html" data-lesson-id="research-case">A completed mechanism study</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/05-performance.html" data-lesson-id="05-performance">Model and performance specialization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/14-vision-workshop.html" data-lesson-id="14-vision-workshop">The vision workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/09-specialization-and-assessment.html" data-lesson-id="09-specialization-and-assessment">Choose a depth</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/11-audio-rl-and-interpretability.html" data-lesson-id="11-audio-rl-and-interpretability">Audio, decisions and interventions</a></li></ul></div><div class="nav-group"><h3>06 / Put your chosen branch into practice</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/17-tested-agent-boundaries.html" data-lesson-id="17-tested-agent-boundaries">Test coding-agent boundaries</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/18-datasets-labels-and-graders.html" data-lesson-id="18-datasets-labels-and-graders">Construct datasets and labels</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/16-real-model-evaluation.html" data-lesson-id="16-real-model-evaluation">Evaluate a real model</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/15-tensors-autodiff-and-decoder.html" data-lesson-id="15-tensors-autodiff-and-decoder">Train a tiny decoder</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/19-operate-and-recover.html" data-lesson-id="19-operate-and-recover">Operate and recover a local service</a></li></ul></div><div class="nav-group"><h3>07 / Prove independence</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/06-mastery.html" data-lesson-id="06-mastery">Independent work and the capstone</a></li></ul></div></nav>
+      </div>
+
+      <div class="lesson-main">
+        <article class="prose" id="article" tabindex="-1" aria-labelledby="lesson-title">
+<p>These answers were moved out of the teaching questions. Record your prediction and derivation before opening this file. Correct answers here are references, not evidence that you worked unaided.</p>
+<h2 id="attention-transfer">Attention transfer</h2>
+<p>Fresh question: at target position three, may a causal decoder attend to its own row?</p>
+<p>Yes, when inputs are shifted: that row contains the preceding token, while its label is the next token. Allow keys <code>j≤i</code>; forbid <code>j&gt;i</code>. If the unshifted answer token occupies the same row, allowing the diagonal leaks the target. Always audit the data shift and mask together. Use <a href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html">research practice</a> to turn this into a leakage test before making capability claims.</p>
+<h2 id="lora-transfer">Lora transfer</h2>
+<p>Fresh question: if two independently trained rank-one updates are added, must their sum remain rank one?</p>
+<p>No. <code>diag(1,0)</code> and <code>diag(0,1)</code> each have rank one, but their sum is I₂, rank two. In general the sum's rank is at most the sum of ranks, bounded by matrix dimensions. Therefore combining adapters can increase effective update rank even when each individual adapter was small. Before deployment, test the combined outputs, scaling and task behavior; algebraic mergeability establishes equality of linear operations, not quality. See <a href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html">research practice</a> for separating those claims.</p>
+<h2 id="dpo-transfer">Dpo transfer</h2>
+<p>Suppose a policy assigns preferred/rejected probabilities <code>[0.4,0.1]</code>, with the remaining 0.5 on other answers. The reference assigns <code>[0.2,0.05]</code>, with 0.75 elsewhere. Is the DPO margin positive at β=1?</p>
+<p>No: both preferred and rejected probabilities doubled, so both policy/reference ratios equal two. Their log difference is zero, and pair loss is log two. Absolute preferred probability rose, but preference odds did not improve. This multi-answer example exposes why chosen-answer cross-entropy alone cannot replace the pairwise objective. Use <a href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html">research practice</a> to design an evaluation that distinguishes those outcomes.</p>
+<h2 id="rag-transfer">Rag transfer</h2>
+<p>Is token marginalization always greater than sequence marginalization?</p>
+<p>No. Change the toy so passage one gives target probabilities <code>[0.9,0.9]</code> and passage two gives <code>[0.1,0.1]</code>, retaining equal weights. Sequence probability becomes <code>0.5×0.81+0.5×0.01=0.41</code>; token probability remains <code>0.5×0.5=0.25</code>. Passage-level agreement now favors keeping one latent passage across the sequence. In general neither ordering dominates: dependence across positions matters. This is why reporting only that one variant scores a selected example higher is not a quality evaluation. Use <a href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html">research practice</a> to choose held-out questions, answer checks and evidence-support checks before comparing retrieval variants.</p>
+<h2 id="learning-foundations-transfer">Learning-foundations transfer</h2>
+<p><strong>Answers and reasoning:</strong></p>
+<ol>
+<li>Prediction remains <code>2</code>, so residual becomes <code>+1</code>. The gradient is <code>[2,1]</code>; at rate <code>0.1</code>, updated parameters are <code>[0.8,-0.1]</code>. Reusing the original negative gradient would move in the wrong direction.</li>
+<li>Each output-weight derivative is <code>r*h</code>, and both hidden activations are zero. Nonzero loss does not require every derivative to be nonzero. With zero output weights too, both <code>back</code> values vanish; only output bias receives a gradient on this example. Trace dependencies instead of inferring derivatives from loss magnitude.</li>
+<li>No. Doubling both the summed gradients and the example count preserves their mean. Duplicate observations do not create independent information. A summed-loss implementation would behave differently unless its learning rate were adjusted.</li>
+<li>Churn contains more nonzero positive and negative differences, so resampled means vary more. All-zero observed differences produce a zero-width interval in this implementation, but cannot prove the systems always agree in the population. The sample may simply omit disagreements.</li>
+</ol>
+<h2 id="vision-transfer-1">Vision transfer 1</h2>
+<p>Transfer question: what changes for three input channels and eight kernels?</p>
+<p>Each kernel spans all three channels, sums across them, and produces one output channel. For a 2×2 kernel there are <code>8×3×2×2=96</code> weights, plus eight biases if enabled. The spatial output formula stays the same; the output has eight channels. Keeping channels separate would describe a different operation.</p>
+<h2 id="vision-transfer-2">Vision transfer 2</h2>
+<p>Transfer question: can two captions both be correct?</p>
+<p>Suppose both images show the same cat and both captions read “a cat.” If all four embeddings coincide, all logits equal 1. The diagonal-only target still demands one designated match per row and column. Each loss is <code>log(2)≈.693147</code>; the equally valid off-diagonal caption is treated as a negative, a false negative. A multi-positive objective could accept both matches, but that changes supervision and the loss. Do not claim duplicate removal or that new objective reproduces the original protocol.</p>
+<h2 id="vision-transfer-3">Vision transfer 3</h2>
+<p>Transfer question: why not solve the equation for the clean image during generation?</p>
+<p>In this training exercise we know <code>x₀</code>, so we can recover <code>ε=(1−.8×2)/.6=−1</code>. During generation the clean image is unknown, and one noisy scalar equation contains both unknown clean content and unknown noise. A trained conditional estimator supplies learned information; algebra alone does not identify both. Endpoint checks (<code>ā=1</code> gives clean input, <code>ā=0</code> gives noise) test the formula but do not demonstrate a usable reverse sampler or image quality.</p>
+<h2 id="bigram-transfer">Bigram transfer</h2>
+<p>For the unaided gate, derive cross-entropy gradients for logits <code>[0,0]</code> and target b, then verify them with a central finite difference.</p>
+<p>probabilities <code>[0.5,0.5]</code>, loss <code>log 2</code>, gradient <code>[0.5,−0.5]</code> for a single supervised position. A small step subtracts this gradient. Check the analytic derivative at nonzero logits too; a symmetric zero case alone is weak evidence.</p>
+<h2 id="vision-gate">Vision gate</h2>
+<p>Check: the convolution outputs <code>[-2,1]</code>; the noisy scalar is <code>1−√.75≈.133975</code>. Swapping text columns while keeping diagonal labels changes which pairs count as correct. To preserve the same paired problem, permute the labels accordingly. To transfer, invent another stride/padding case and another noise level, calculate both unaided, then use the lab to check them. Explain why none of these arithmetic successes measures recognition accuracy or generation quality.</p>
+
+        </article>
+
+        <section class="finish" id="finish" aria-labelledby="finish-title" hidden="">
+          <div>
+            <h2 id="finish-title">Finished reading?</h2>
+            <p>Mark it to see your place among the 25 tracked pages on the course page. The mark stays in this browser and records reading, not mastery.</p>
+          </div>
+          <button class="button-quiet read-toggle" id="read-toggle" type="button" aria-pressed="false"><span class="check" aria-hidden="true"></span><span class="toggle-label">Mark as read</span></button>
+          <p class="status" id="read-status" role="status"></p>
+        </section>
+
+
+      </div>
+
+      <div class="rail toc-rail" id="lesson-contents">
+<nav class="on-this-page" aria-label="On this page"><h2>On this page</h2><ol><li class="toc-level-2"><a href="#attention-transfer">Attention transfer</a></li><li class="toc-level-2"><a href="#lora-transfer">Lora transfer</a></li><li class="toc-level-2"><a href="#dpo-transfer">Dpo transfer</a></li><li class="toc-level-2"><a href="#rag-transfer">Rag transfer</a></li><li class="toc-level-2"><a href="#learning-foundations-transfer">Learning-foundations transfer</a></li><li class="toc-level-2"><a href="#vision-transfer-1">Vision transfer 1</a></li><li class="toc-level-2"><a href="#vision-transfer-2">Vision transfer 2</a></li><li class="toc-level-2"><a href="#vision-transfer-3">Vision transfer 3</a></li><li class="toc-level-2"><a href="#bigram-transfer">Bigram transfer</a></li><li class="toc-level-2"><a href="#vision-gate">Vision gate</a></li></ol></nav>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <div>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="/textbooks/ai-from-zero#curriculum">Course</a></li>
+          <li><a href="/textbooks/ai-from-zero#papers">Papers</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/templates.html">Templates</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/sources.html">Sources</a></li>
+          <li><a>Verification</a></li>
+        </ul>
+      </nav>
+      <p>A practical field guide by Rahil Bhavan. Research and mechanism edition, November 8, 2026. Expected outputs describe fictional practice data; compare them with your own run.</p>
+      <p>This site stores read marks and your last opened page in your browser only. Nothing is sent anywhere.</p>
+    </div>
+  </div>
+</footer>
+
+<dialog class="contents-dialog" id="contents-dialog" aria-labelledby="contents-title">
+  <div class="dialog-head"><h2 id="contents-title">Contents</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <div class="contents-body"></div>
+</dialog>
+
+<dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title" data-index="/search-index.json">
+  <div class="dialog-head"><h2 id="search-title">Search the guide</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <form class="search-form" id="search-form" role="search">
+    <label for="search-input">Chapters, papers, commands and error messages</label>
+    <input class="search-input" id="search-input" type="search" name="q" autocomplete="off" spellcheck="false" aria-describedby="search-status">
+  </form>
+  <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+  <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+</dialog>
+
+
+</body></html>

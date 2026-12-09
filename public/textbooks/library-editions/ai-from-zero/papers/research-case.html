@@ -1,0 +1,248 @@
+<!DOCTYPE html><!-- design-owner: Ignition 1.1.0 because Rahil explicitly approved the guide-only navy/blue/orange identity (docs/guides/ai-from-zero/design-system). --><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A completed mechanism study · AI from zero</title>
+<meta name="description" content="Seven retained cases, a broken accumulator and controls.">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="A completed mechanism study">
+<meta property="og:description" content="Seven retained cases, a broken accumulator and controls.">
+<meta property="og:url" content="https://ai-from-zero-rahil.rbhavanzim.chatgpt.site/papers/research-case.html">
+<meta name="theme-color" content="#070B24">
+<link rel="icon" href="/textbooks/library-editions/ai-from-zero/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/textbooks/library-editions/ai-from-zero/assets/Archivo-VF.ttf" as="font" type="font/ttf" crossorigin="">
+<link rel="stylesheet" href="/textbooks/library-editions/ai-from-zero/assets/site.css">
+
+
+<link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+<body class="page-lesson" data-page-id="research-case"><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav>
+<a class="skip" href="#article">Skip to the lesson</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a class="nav-optional" href="/textbooks/ai-from-zero#curriculum">Course</a>
+      <a class="nav-optional" href="/textbooks/library-editions/ai-from-zero/resources/operator-card.html">Operator card</a>
+      <a class="contents-link" href="#lesson-contents">Contents</a>
+      <button class="tool-button contents-button" type="button" data-open-contents="" hidden="" aria-haspopup="dialog">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
+        <span>Contents</span>
+      </button>
+      <button class="tool-button" type="button" data-open-search="" hidden="" aria-haspopup="dialog" aria-keyshortcuts="/">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg>
+        <span class="tool-label">Search</span><kbd aria-hidden="true">/</kbd>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <header class="lesson-head">
+    <div class="lesson-head-art" aria-hidden="true"><img src="/textbooks/library-editions/ai-from-zero/assets/blue-fold.webp" width="1536" height="1024" alt="" decoding="async"></div>
+    <div class="wrap">
+      <p class="kicker">05 / Investigate the mechanism</p>
+      <h1 id="lesson-title">A completed mechanism study</h1>
+      <p class="lesson-dek">Seven retained cases, a broken accumulator and controls.</p>
+      <p class="lesson-state" id="lesson-state"></p>
+    </div>
+  </header>
+
+  <div class="lesson-body">
+    <div class="wrap lesson-layout">
+      <div class="rail course-rail">
+<nav class="course-nav" aria-label="Course lessons"><div class="nav-group"><h3>01 / Make your first change</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/01-foundations.html" data-lesson-id="01-foundations">Your first working change</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/00-programming-bridge.html" data-lesson-id="00-programming-bridge">The programming bridge</a></li></ul></div><div class="nav-group"><h3>02 / Give agents useful context</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/02-workspace.html" data-lesson-id="02-workspace">Context, folders and skills</a></li></ul></div><div class="nav-group"><h3>03 / Build software you can trust</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/03-engineering.html" data-lesson-id="03-engineering">Reliable software and agent teams</a></li></ul></div><div class="nav-group"><h3>04 / Understand and build AI systems</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html" data-lesson-id="07-learning-foundations">How a model learns</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/12-optimizer-and-probability.html" data-lesson-id="12-optimizer-and-probability">Optimizers and probability</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/13-generalization-workshop.html" data-lesson-id="13-generalization-workshop">The generalization workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/10-language-models-and-adaptation.html" data-lesson-id="10-language-models-and-adaptation">Language models and adaptation</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/04-ai-systems.html" data-lesson-id="04-ai-systems">Build an AI system you can evaluate</a></li></ul></div><div class="nav-group"><h3>05 / Investigate the mechanism</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/papers/attention.html" data-lesson-id="attention">Attention</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/lora.html" data-lesson-id="lora">LoRA</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/dpo.html" data-lesson-id="dpo">Direct Preference Optimization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/rag.html" data-lesson-id="rag">Original RAG</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html" data-lesson-id="08-research-practice">From paper to experiment</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/research-case.html" data-lesson-id="research-case" aria-current="page">A completed mechanism study</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/05-performance.html" data-lesson-id="05-performance">Model and performance specialization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/14-vision-workshop.html" data-lesson-id="14-vision-workshop">The vision workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/09-specialization-and-assessment.html" data-lesson-id="09-specialization-and-assessment">Choose a depth</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/11-audio-rl-and-interpretability.html" data-lesson-id="11-audio-rl-and-interpretability">Audio, decisions and interventions</a></li></ul></div><div class="nav-group"><h3>06 / Put your chosen branch into practice</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/17-tested-agent-boundaries.html" data-lesson-id="17-tested-agent-boundaries">Test coding-agent boundaries</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/18-datasets-labels-and-graders.html" data-lesson-id="18-datasets-labels-and-graders">Construct datasets and labels</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/16-real-model-evaluation.html" data-lesson-id="16-real-model-evaluation">Evaluate a real model</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/15-tensors-autodiff-and-decoder.html" data-lesson-id="15-tensors-autodiff-and-decoder">Train a tiny decoder</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/19-operate-and-recover.html" data-lesson-id="19-operate-and-recover">Operate and recover a local service</a></li></ul></div><div class="nav-group"><h3>07 / Prove independence</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/06-mastery.html" data-lesson-id="06-mastery">Independent work and the capstone</a></li></ul></div></nav>
+      </div>
+
+      <div class="lesson-main">
+        <article class="prose" id="article" tabindex="-1" aria-labelledby="lesson-title">
+<p>A learner who can evaluate a weighted average can use this study to distinguish understanding an algorithm from reproducing a performance result. The outcome is a source-grounded claim, a falsifiable local experiment, and an explicit limit on what the result establishes.</p>
+<p>The replay checks retained protocol and implementation hashes, not whether a protocol was independently timestamped before execution. The historical ordering is a recorded claim, not established by hashes stored with the observations.</p>
+<h2 id="retained-protocol--dated-2026-11-08-chronology-not-independently-attested">Retained protocol — dated 2026-11-08; chronology not independently attested</h2>
+<p>Hypothesis H1: the existing <code>docs/guides/ai-from-zero/labs/online_attention.py</code> accumulator agrees with an independently materialized, maximum-shifted softmax weighted mean within absolute error 1e-12 on every fixed case below. H2: omitting the old-state correction causes a discrepancy when a later chunk raises the maximum. No tuning or implementation repair is part of this study.</p>
+<p>Baseline: compute all weights together as <code>exp(score-max(scores))</code>, multiply by scalar values, sum, divide by the weight sum. Treatment: call the existing accumulator and retain every state. Ablation: use the same recurrence but replace the old-state correction with 1 in both numerator and denominator; still shift new weights by the running maximum. This isolates one algebraic operation rather than changing several implementation choices.</p>
+<p>Fixed cases: rising maximum, scores <code>[0, log(3)]</code>, values <code>[2,6]</code>, singleton chunks; reversed order of those score/value pairs; equal maxima, scores <code>[0,0]</code>, values <code>[2,6]</code>; extreme scores <code>[1000,-1000,1001,999]</code>, values <code>[2,9,-4,7]</code>, evaluated as one chunk, singleton chunks, reversed singleton chunks, and two chunks of length two. Predict rising-maximum reference/treatment 5 and ablation 4; predict reversed and equal-maximum ablations agree with their references. The reverse case changes order while preserving the weighted-average problem. The equal-maximum case is a negative control: correction should equal 1.</p>
+<p>Execution: standard-library Python on this host CPU, ordinary Python floating-point arithmetic, no random data, GPU kernel, timing, training, masking, dropout, or backward pass. Run the existing two unit tests separately and record their exit status. Save cases, complete treatment states, ablation outputs, discrepancies, environment, source hash and protocol hash in <code>research-case-observations.json</code>. Reject H1 if any specified case exceeds tolerance; report H2 only for the predicted rising-maximum case. Stop after one execution without changing the source implementation.</p>
+<h2 id="source-check-locate-the-claim-before-testing-it">Source check: locate the claim before testing it</h2>
+<p>Primary source: Dao et al., <em>FlashAttention</em>, arXiv:2205.14135v2, 23 June 2022; full HTML inspected 2026-11-08. Claim-to-evidence map:</p>
+<div aria-label="Data table. Scroll horizontally if needed." class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Exact source location</th>
+<th>Local scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Block contributions need compatible normalization</td>
+<td>§3.1 softmax decomposition; Algorithm 1, lines 10–12</td>
+<td>One row, scalar values</td>
+</tr>
+<tr>
+<td>Normalization permits incremental weighted sums</td>
+<td>Appendix B.1, equations (1)–(2)</td>
+<td>Precomputed scores</td>
+</tr>
+<tr>
+<td>Full forward includes scaling, masks and dropout</td>
+<td>Appendix B.3, Algorithm 2</td>
+<td>Those features excluded</td>
+</tr>
+<tr>
+<td>Training time improved in one reported setup</td>
+<td>§4.1, Table 1; Appendix E.1</td>
+<td>No local training</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="https://arxiv.org/html/2205.14135v2#S3.SS1">Algorithm and appendix</a>. B.1 explicitly omits maximum shifting; §3.1 and B.3 supply it.</p>
+<p>Table 1 reports BERT-large Wikipedia training to 72% masked-language-modeling accuracy, shared MLPerf initialization, ten-run averages on eight A100s. E.1 specifies 80GB GPUs, FP16/Apex O2, LAMB, learning rate 0.00375, batch 448, at most 7100 steps, and 10,000 validation examples.</p>
+<div aria-label="Data table. Scroll horizontally if needed." class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Reported implementation</th>
+<th style="text-align:right">Minutes, source notation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nvidia MLPerf 1.1</td>
+<td style="text-align:right">20.0 ± 1.5</td>
+</tr>
+<tr>
+<td>FlashAttention</td>
+<td style="text-align:right">17.4 ± 1.4</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="https://arxiv.org/html/2205.14135v2#S4.SS1">Table 1 and E.1</a>. The table does not identify the ± statistic here; do not rename it a confidence interval.</p>
+<h2 id="translate-the-claim-into-a-checkable-equation">Translate the claim into a checkable equation</h2>
+<p>The following is our scalar accumulator notation and derivation, not a second benchmark. Let <code>m</code> name the current score maximum, <code>l</code> the sum of shifted weights, and <code>u</code> the sum of shifted weighted values. For a new chunk C:</p>
+<div class="math-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>m</mi><mi>′</mi></msup><mo>=</mo><mo>max</mo><mo stretchy="false">(</mo><mi>m</mi><mo>,</mo><msub><mo>max</mo><mrow><mi>j</mi><mo>∈</mo><mi>C</mi></mrow></msub><msub><mi>s</mi><mi>j</mi></msub><mo stretchy="false">)</mo><mo>,</mo><mspace width="1em"></mspace><mi>c</mi><mo>=</mo><msup><mi>e</mi><mrow><mi>m</mi><mo>−</mo><msup><mi>m</mi><mi>′</mi></msup></mrow></msup><mo>,</mo></mrow></math></div>
+<div class="math-block"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>l</mi><mi>′</mi></msup><mo>=</mo><mi>c</mi><mi>l</mi><mo>+</mo><munder><mo>∑</mo><mrow><mi>j</mi><mo>∈</mo><mi>C</mi></mrow></munder><msup><mi>e</mi><mrow><msub><mi>s</mi><mi>j</mi></msub><mo>−</mo><msup><mi>m</mi><mi>′</mi></msup></mrow></msup><mo>,</mo><mspace width="2em"></mspace><msup><mi>u</mi><mi>′</mi></msup><mo>=</mo><mi>c</mi><mi>u</mi><mo>+</mo><munder><mo>∑</mo><mrow><mi>j</mi><mo>∈</mo><mi>C</mi></mrow></munder><msup><mi>e</mi><mrow><msub><mi>s</mi><mi>j</mi></msub><mo>−</mo><msup><mi>m</mi><mi>′</mi></msup></mrow></msup><msub><mi>v</mi><mi>j</mi></msub><mo>,</mo><mspace width="2em"></mspace><msup><mi>o</mi><mi>′</mi></msup><mo>=</mo><msup><mi>u</mi><mi>′</mi></msup><mo>/</mo><msup><mi>l</mi><mi>′</mi></msup><mo>.</mo></mrow></math></div>
+<p>Why multiply the old state? An old contribution was expressed in units of <code>exp(-m)</code>. After the maximum changes, new contributions use units of <code>exp(-m')</code>. Multiplying by <code>exp(m-m')</code> converts every stored old contribution into the new units. Both sums require that conversion. Correcting just one sum would change their ratio.</p>
+<p>The tiny rising case makes the units visible. After the first chunk the state is <code>m=0, l=1, u=2</code>. The second score is <code>log(3)</code>, so <code>c=1/3</code>, and its shifted weight is 1. Therefore <code>l'=1/3+1=4/3</code>, <code>u'=2/3+6=20/3</code>, and <code>o'=5</code>. The ablation keeps the old sums unconverted: <code>l'=2</code>, <code>u'=8</code>, <code>o'=4</code>. Its answer is plausible enough to escape a superficial range check: both 4 and 5 lie between values 2 and 6. A baseline comparison detects the error.</p>
+<h2 id="observed-results">Observed results</h2>
+<p>The retained record reports one execution using the protocol text stored with its hash. Its arithmetic is replayable; pre-execution chronology is not independently established. Exact machine records, implementation hash, protocol text/hash, Python/platform information and test output are in <a>the observation JSON</a>. Display values below are rounded for reading; assertions used full floats.</p>
+<div aria-label="Data table. Scroll horizontally if needed." class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Fixed case</th>
+<th style="text-align:right">Materialized reference</th>
+<th style="text-align:right">Existing online output</th>
+<th style="text-align:right">Ablation output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rising maximum</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td>Reversed rising pair</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">5</td>
+</tr>
+<tr>
+<td>Equal maxima, negative control</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td>Extreme scores, one chunk</td>
+<td style="text-align:right">-1.541292869</td>
+<td style="text-align:right">-1.541292869</td>
+<td style="text-align:right">-1.541292869</td>
+</tr>
+<tr>
+<td>Extreme scores, singletons</td>
+<td style="text-align:right">-1.541292869</td>
+<td style="text-align:right">-1.541292869</td>
+<td style="text-align:right">-0.492968493</td>
+</tr>
+<tr>
+<td>Extreme scores, reversed singletons</td>
+<td style="text-align:right">-1.541292869</td>
+<td style="text-align:right">-1.541292869</td>
+<td style="text-align:right">1.577681202</td>
+</tr>
+<tr>
+<td>Extreme scores, two chunks</td>
+<td style="text-align:right">-1.541292869</td>
+<td style="text-align:right">-1.541292869</td>
+<td style="text-align:right">-0.492968493</td>
+</tr>
+</tbody>
+</table></div>
+<p>All seven treatment errors were zero in this execution, passing the declared 1e-12 tolerance. That observation supports H1 on this finite set; it does not prove equality for arbitrary floating-point inputs. The existing tests also passed: two tests, process exit code 0. They exercise rescaling and partition/order invariance. These tests partly overlap the new cases, so they are corroborating execution evidence rather than an independent sample of unrelated workloads.</p>
+<p>H2's predicted failure occurred: the rising case's ablation differed by approximately 1.0. Reversing the pair removed that failure because the maximum started at its final value. Equal maxima also agreed, as predicted. These controls explain why an incomplete implementation can look correct: a dataset that never raises the running maximum cannot expose the missing correction. The extreme-score cases additionally show partition-dependent ablation answers. Their different outputs are evidence against treating the omission as harmless rounding.</p>
+<h2 id="what-the-study-establishes">What the study establishes</h2>
+<p>This experiment supports a narrow causal explanation: changing the old-state scale matters for this online weighted-mean calculation. The ablation changes exactly that factor, the rising example fails, and two predicted controls agree. The supplied implementation was left unchanged. Underflow of the extremely small shifted weight in the extreme cases is allowed by the chosen arithmetic; this run does not certify tiny-probability accuracy.</p>
+<p>Our own arithmetic on the source table gives <code>20/17.4 ≈ 1.149</code> for the ratio of reported mean times, while <code>(20-17.4)/20 = 13%</code> is the reduction relative to baseline time. These denominators answer different questions. Neither ratio estimates our accumulator's speed. No timing samples were collected locally, and the reported ± entries cannot be propagated as confidence intervals without knowing their definition and dependence.</p>
+<p>A GPU performance reproduction would need the actual kernel and baseline implementations, training recipe, hardware, data, precision, timing method and repeated measurements. This study instead removes GPU scheduling and memory movement from the question so that a learner can inspect one necessary algebraic step. It does not measure HBM traffic, reproduce Table 1, validate the backward pass, or show a model-quality gain. It also supplies no observation of the learner's mastery. A later unaided explanation or fresh implementation would be needed for that separate learning claim.</p>
+<h2 id="replay-and-transfer">Replay and transfer</h2>
+<p>From the repository root, run <code>python3 docs/guides/ai-from-zero/labs/research_case.py</code>. From a copied guide folder, enter <code>labs</code> and run <code>python3 research_case.py</code>. The standard-library replay independently constructs the seven cases, compares the reference and ablation, checks every recorded state, and verifies the original protocol and implementation hashes. It reads the historical observations without overwriting them.</p>
+<p>Before replaying, predict the reference and ablation for scores <code>[0, log(2)]</code>, values <code>[1,7]</code>, in singleton chunks. The reference is 5 and the ablation is 4; reversing the pair makes both 5. Derive those results without consulting the code, then implement the changed case. Explain why this tests normalization and still supplies no timing or learner-outcome evidence.</p>
+
+        </article>
+
+        <section class="finish" id="finish" aria-labelledby="finish-title" hidden="">
+          <div>
+            <h2 id="finish-title">Finished reading?</h2>
+            <p>Mark it to see your place among the 25 tracked pages on the course page. The mark stays in this browser and records reading, not mastery.</p>
+          </div>
+          <button class="button-quiet read-toggle" id="read-toggle" type="button" aria-pressed="false"><span class="check" aria-hidden="true"></span><span class="toggle-label">Mark as read</span></button>
+          <p class="status" id="read-status" role="status"></p>
+        </section>
+
+<nav class="lesson-pagination" aria-label="Lesson navigation"><a class="prev" href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html"><span>Previous lesson</span><strong>From paper to experiment</strong></a><a class="next" href="/textbooks/library-editions/ai-from-zero/learn/05-performance.html"><span>Next lesson</span><strong>Model and performance specialization</strong></a></nav>
+      </div>
+
+      <div class="rail toc-rail" id="lesson-contents">
+<nav class="on-this-page" aria-label="On this page"><h2>On this page</h2><ol><li class="toc-level-2"><a href="#retained-protocol--dated-2026-11-08-chronology-not-independently-attested">Retained protocol — dated 2026-11-08; chronology not independently attested</a></li><li class="toc-level-2"><a href="#source-check-locate-the-claim-before-testing-it">Source check: locate the claim before testing it</a></li><li class="toc-level-2"><a href="#translate-the-claim-into-a-checkable-equation">Translate the claim into a checkable equation</a></li><li class="toc-level-2"><a href="#observed-results">Observed results</a></li><li class="toc-level-2"><a href="#what-the-study-establishes">What the study establishes</a></li><li class="toc-level-2"><a href="#replay-and-transfer">Replay and transfer</a></li></ol></nav>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <div>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="/textbooks/ai-from-zero#curriculum">Course</a></li>
+          <li><a href="/textbooks/ai-from-zero#papers">Papers</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/templates.html">Templates</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/sources.html">Sources</a></li>
+          <li><a>Verification</a></li>
+        </ul>
+      </nav>
+      <p>A practical field guide by Rahil Bhavan. Research and mechanism edition, November 8, 2026. Expected outputs describe fictional practice data; compare them with your own run.</p>
+      <p>This site stores read marks and your last opened page in your browser only. Nothing is sent anywhere.</p>
+    </div>
+  </div>
+</footer>
+
+<dialog class="contents-dialog" id="contents-dialog" aria-labelledby="contents-title">
+  <div class="dialog-head"><h2 id="contents-title">Contents</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <div class="contents-body"></div>
+</dialog>
+
+<dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title" data-index="/search-index.json">
+  <div class="dialog-head"><h2 id="search-title">Search the guide</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <form class="search-form" id="search-form" role="search">
+    <label for="search-input">Chapters, papers, commands and error messages</label>
+    <input class="search-input" id="search-input" type="search" name="q" autocomplete="off" spellcheck="false" aria-describedby="search-status">
+  </form>
+  <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+  <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+</dialog>
+
+
+</body></html>

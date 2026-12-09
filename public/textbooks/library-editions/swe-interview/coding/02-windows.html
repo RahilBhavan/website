@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>02-windows · SWE Interview Course</title>
+    <style>html{color-scheme:light;background:#f4f5ef;color:#142e28;font:17px/1.65 system-ui,sans-serif}body{margin:auto;max-width:72ch;padding:1.4rem}a{color:#245743;text-underline-offset:.18em}main{overflow-wrap:anywhere}pre{overflow:auto;background:#e0eadb;padding:1em}table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:.5em;border:1px solid #a5b7a9}img,svg{max-width:100%;height:auto}</style><link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+    <body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><nav aria-label="Library"><a>← Textbook library</a></nav><main><h1 id="two-pointers-and-sliding-windows">Two pointers and sliding windows</h1>
+<p><a href="/textbooks/swe-interview">Course</a> · <a href="/textbooks/library-editions/swe-interview/problems.html#windows">Contracts</a></p>
+<p><strong>Goal:</strong> prove when advancing a boundary cannot discard a better answer.</p>
+<h2 id="cold-attempt">Cold attempt</h2>
+<p>A sorted list is <code>[1,2,4,7,9]</code>. You need two values summing to 11. If the smallest plus largest is too small, which pointer can move, and why? If input were unsorted, would the same reasoning hold?</p>
+<h2 id="opposite-ends">Opposite ends</h2>
+<p>In a sorted list, if <code>nums[left] + nums[right]</code> is below the target, pairing that left value with any smaller right value also falls short. Moving left discards only impossible pairs. If the sum is too large, moving right discards an analogous impossible set. This is the proof; the fact that there are two pointers is incidental.</p>
+<p>Counting every pair adds a complication. When a matching endpoint value repeats, each left occurrence pairs with each right occurrence. If both endpoints have the same value, the whole remaining range is equal and contributes <code>m*(m-1)//2</code> pairs. Returning one pair does not solve the counting task.</p>
+<h2 id="a-moving-contiguous-range">A moving contiguous range</h2>
+<p>A window is useful when extending or shrinking it changes validity in a predictable direction. With positive costs, extending cannot reduce the sum, and shrinking cannot increase it. With negative values, that property fails: <code>[1,-1,5]</code> with target 5 has a length-one answer even though stopping the shrink at an invalid intermediate window can miss it.</p>
+<p>For distinct values, an invalid window becomes valid by removing enough of its left side. Retain counts, or each value’s most recent position. Never move the left boundary backward when a repeated value was last seen outside the current window.</p>
+<h2 id="worked-example-most-visits-in-a-time-interval">Worked example: most visits in a time interval</h2>
+<p>Input timestamps are sorted. Count the maximum number of visits in an inclusive interval of duration <code>width</code>.</p>
+<pre><code class="language-python">def busiest(times, width):
+    left = 0
+    best = 0
+    for right, current in enumerate(times):
+        while current - times[left] &gt; width:
+            left += 1
+        best = max(best, right - left + 1)
+    return best
+</code></pre>
+<p><code>busiest([1,2,5,6,7], 2)</code> returns <code>3</code>, from <code>[5,6,7]</code>. After shrinking, the window is valid; any earlier start would violate width. Each index enters once and the left pointer passes it once, so total time is linear despite the nested loop. Empty input returns zero. This inclusive boundary differs from the event lab’s explicitly left-open window; translate the actual contract, not a memorized comparison.</p>
+<details><summary>Check your preserved cold prediction</summary>
+<p>1 + 9 is 10, below 11. Move the left pointer: keeping 1 and reducing its partner cannot reach 11. Then 2 + 9 matches. This elimination requires sorted input; array endpoints alone provide no such bound in an unsorted list.</p>
+</details>
+<h2 id="practice">Practice</h2>
+<p>Implement <code>pair_count</code> and <code>min_window_sum</code>; reserve <code>longest_distinct</code> for the diagnostic if you have not taken it yet. Use <code>check &lt;solution.py&gt; --task pair_count --task min_window_sum</code>; check <code>longest_distinct</code> separately once its diagnostic attempt is saved. Predict duplicate endpoints and an unattainable sum before running. A set alone can support a distinct window if you remove values until the repeat disappears; a count map is needed when repeated membership must be represented without repeated removal.</p>
+<h2 id="recall">Recall</h2>
+<ol>
+<li>Which property justifies opposite-end movement?</li>
+<li>Why does a nested shrink loop still permit linear time?</li>
+<li>Why does allowing negative values change minimum-sum-window reasoning?</li>
+</ol>
+<details><summary>Check after answering</summary>
+<ol>
+<li>Sorted order bounds all remaining partners for an endpoint. 2. Boundary movement is monotone and totals at most the input size. 3. Removing a negative value can increase the sum, so the earlier monotonicity argument fails.</li>
+</ol>
+</details>
+<p>Fresh variant: find the longest contiguous stretch containing at most two distinct labels. State how to detect invalidity and when to remove a key from the frequency map. Manually check <code>['a','b','a','c','c']</code> → length 3. Ask for a different limit only after preserving your first attempt.</p></main></body></html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>9. Read, test and debug the work</title><link rel="stylesheet" href="/textbooks/public-edition.css"></head><body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><main class="public-book-prose"><p><a href="/textbooks/mecg-ai">Chapter list</a></p><h1 id="9-read-test-and-debug-the-work">9. Read, test and debug the work</h1>
+<p><strong>You will learn to:</strong> identify the main parts of a web app, write a reproducible bug report, and distinguish a useful test from a weak demonstration.</p>
+<h2 id="explain-the-failure-before-requesting-a-fix">Explain the failure before requesting a fix</h2>
+<p>A bug is a difference between expected and actual behavior. Give the agent the steps that produce that difference.</p>
+<p>For example: add two tasks with the same title, edit one, and observe that both change. This report points toward task identity. “It is broken” does not.</p>
+<!-- diagram:debug -->
+<h2 id="learn-the-three-layers-of-the-first-project">Learn the three layers of the first project</h2>
+<p>HTML describes the document’s structure and controls: headings, labels, inputs and buttons. CSS controls presentation and layout. JavaScript supplies behavior such as creating a task, saving data and responding to a click. A single HTML file can contain all three, which is convenient for the first lesson. As a project grows, separate files can make responsibilities easier to change. [R-MDN-FIRST]</p>
+<p>The browser constructs a document representation called the DOM. JavaScript can read and change it. The tracker also has application state, such as its task list. A bug can occur because the underlying state is wrong, the display is wrong or storage and state disagree. Ask the agent to identify which layer a proposed fix changes before it rewrites everything.</p>
+<h2 id="trace-one-action-end-to-end">Trace one action end to end</h2>
+<p>Follow “Add a task”: the user enters text, the handler validates it, the state receives a task with a stable ID, storage is updated if available, and the list is rendered. Trace the failure behavior at each step: reject empty titles, avoid a false “saved” message after a storage error, and keep display filtering separate from deleting state.</p>
+<p>This trace turns a vague request to “explain the code” into a focused learning question. Ask for the relevant function and a small example input. Then predict a changed case yourself. If you cannot predict what happens with two identical titles, return to identity before adding another feature.</p>
+<h2 id="a-bug-report-is-a-small-experiment">A bug report is a small experiment</h2>
+<p>Keep four fields: expected result, actual result, reproduction steps and environment/evidence. Copy the exact error message if there is one, after removing secrets. “It doesn’t work” does not distinguish a network failure from an invalid input or an incorrect assumption.</p>
+<pre><code class="language-prompt">Expected: editing a task changes only that task.
+Actual: both tasks with the same title change owner.
+Steps: add two tasks titled Agenda with different owners;
+edit the first task's owner; inspect the second task.
+Environment: [browser/version, local URL, project version].
+Evidence: [exact message or screenshot; say none if none].
+Reproduce first. Explain the cause, make the smallest fix,
+and rerun the original case plus a nearby regression case.
+</code></pre>
+<h2 id="separate-diagnosis-from-patching">Separate diagnosis from patching</h2>
+<p>The duplicate-title case suggests the code may identify tasks by title instead of stable ID. That is a hypothesis, not a proven cause until the relevant path is inspected. A good repair changes identity handling and reruns the two-task case. A broad rewrite that merely hides one row would not fix the underlying defect.</p>
+<p>Use a bounded loop: reproduce, inspect, change one relevant thing, rerun, and compare. If a repair does not address the same failure, record it rather than silently changing the test. When repeated patches fail, return to the last working version and inspect assumptions. Generating more code is not a substitute for finding the failing step.</p>
+<h2 id="what-a-test-can-and-cannot-establish">What a test can and cannot establish</h2>
+<p>A manual behavior check exercises the app as a user would. An automated unit test checks a small function against expected results. An integration test checks interacting components. An end-to-end test exercises a whole path. These approaches complement each other; none proves every possible input is safe.</p>
+<p>A meaningful test has an expected result that comes from the requirement, not a copy of the implementation. If a function totals three costs, calculate the expected number independently. Include representative normal, missing and boundary inputs. When learning a test tool, deliberately break the code once and see the relevant test fail. That demonstrates the test can detect that failure. [R-PYTEST]</p>
+<h2 id="worked-example-a-total-with-a-missing-value">Worked example: a total with a missing value</h2>
+<p>Suppose rows contain costs 120, 80 and a missing value. The right result depends on the requirement. If missing means unknown, a total of 200 must be labeled “known costs only,” not the full cost. A test expecting 200 without that label may encode the same bad assumption as the function. Clarify the domain meaning before arguing about syntax.</p>
+<h2 id="diagnose-a-poor-ai-result-before-switching-models">Diagnose a poor AI result before switching models</h2>
+<p>Use this route for writing, research and code. Fix the first failed boundary, then rerun the same case. Preserve the failing example so the next attempt can be compared fairly.</p>
+<!-- diagram:ai_failure_route -->
+<p><strong>The target is unclear:</strong> restate the user, expected output, constraints and one inspectable check. A model cannot reliably infer an unstated definition of success.</p>
+<p><strong>The target is clear but the inputs are wrong:</strong> provide the original source, current files, exact error or a representative example. Remove obsolete instructions. Chapter 3 explains a clean handoff when a long thread has accumulated conflicting context.</p>
+<p><strong>The task needs an unavailable action:</strong> verify the tool, credentials, selected environment and actual call result. A stronger text model cannot open an inaccessible file or grant account permission. Repair the specific connection before asking for another interpretation.</p>
+<p><strong>The brief, inputs and tools are adequate but the same case still fails:</strong> reduce the task to a reproducible case. Try a suitable stronger model or effort setting on that unchanged case. Record the actual cost and result. Avoid widening the scope during comparison.</p>
+<p><strong>The result looks plausible:</strong> compare it with the source or expected behavior. Run the original failure and a different nearby case. A fluent explanation, green compile or attractive screenshot is not enough for every claim. Stop when the agreed checks pass; record unresolved limits.</p>
+<p>The company walkthrough shows a common diagnosis: a wrong weighted percentage needs a correct definition and unequal-group test before it needs a more expensive model. Use RESULTS-LOG.csv to retain the failed attempt and its repair.</p></main></body></html>

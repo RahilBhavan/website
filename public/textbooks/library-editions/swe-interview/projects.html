@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>projects · SWE Interview Course</title>
+    <style>html{color-scheme:light;background:#f4f5ef;color:#142e28;font:17px/1.65 system-ui,sans-serif}body{margin:auto;max-width:72ch;padding:1.4rem}a{color:#245743;text-underline-offset:.18em}main{overflow-wrap:anywhere}pre{overflow:auto;background:#e0eadb;padding:1em}table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:.5em;border:1px solid #a5b7a9}img,svg{max-width:100%;height:auto}</style><link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+    <body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><nav aria-label="Library"><a>← Textbook library</a></nav><main><h1 id="project-evidence-and-walkthroughs">Project evidence and walkthroughs</h1>
+<p><a href="/textbooks/swe-interview">Course</a> · <a href="/textbooks/library-editions/swe-interview/04-screening.html">Screening practice</a></p>
+<p>These are two locally evidenced <strong>candidate projects</strong> for discussion. They are not assertions that Rahil personally wrote every component. Sources describe project behavior and historical checks; they do not establish contribution, production scale or current deployment quality. Fill the contribution fields from actual work before using a first-person interview narrative.</p>
+<h2 id="candidate-a-the-personal-operations-hub">Candidate A: the personal operations hub</h2>
+<p>Source: <a>run-local-hub</a>, especially manual intake, original versions, replay handling, backup and source/task/check separation. Read the current implementation for your chosen slice before rehearsing; the hub has evolved beyond its original V1 description.</p>
+<p><strong>Problem to explain:</strong> organizing personal evidence and accepted work without confusing imported text, suggestions, agent completion and a verified outcome.</p>
+<p><strong>Walkthrough:</strong> select one manual text input → identify the source/request identity → preserve its original version → retrieve it → separately accept a concrete task → record a check against the output. Choose only a path you have actually exercised. Do not claim unverified Instagram or Foresight integration.</p>
+<p><strong>Decision questions:</strong> Why preserve versions? Why is a repeated request different from a revised source? What makes a check stale? Why not mark a task complete when an agent run finishes? Where is durable state stored, and what happens after a restart?</p>
+<p><strong>Useful failure example from the runbook:</strong> a historical occupied-port restart loop motivated startup/maintenance protections. Treat it as a documented project incident; do not claim you diagnosed or repaired it unless your contribution evidence supports that.</p>
+<p><strong>Evidence to select:</strong> exact source passage; relevant code/diff; one manually observed request/response; persisted value after restart; duplicate/retry outcome. Historical performance figures in the runbook must retain their date and workload if mentioned; they are not current generic benchmarks.</p>
+<p><strong>My verified contribution:</strong> [unfilled]. <strong>AI/collaborator work:</strong> [unfilled]. <strong>Behavior I personally exercised:</strong> [unfilled]. <strong>Remaining limitation:</strong> [unfilled].</p>
+<h2 id="candidate-b-next-moves-offline-evidence-baseline">Candidate B: Next Move’s offline evidence baseline</h2>
+<p>Sources: <a>public interface and fixture contract</a> and <a>October 30 parent verification</a>. Later Next Move UI/native work exists; this candidate deliberately stays with the explicit offline slice these sources describe.</p>
+<p><strong>Problem to explain:</strong> recovering selected requirements and structured execution evidence without presenting an assistant’s assertion as a verified result or mixing evidence from another context.</p>
+<p><strong>Walkthrough:</strong> synthetic selected fixture → <code>freeze</code> into canonical packet bytes → <code>validate</code> with exact context → <code>recap</code> with relevance/freshness/coverage distinctions. Explain how content hashes and context identity address different questions. A matching hash does not prove the source is true or appropriate for a later environment.</p>
+<p><strong>Decision questions:</strong> Why preserve original bytes? Why reject conflicting versions instead of splicing them? Why distinguish unknown, partial and inconsistent coverage? Why can an old updated timestamp not make a newly observed item historical? What limits follow from the absence of an atomic source snapshot?</p>
+<p><strong>Documented bug example:</strong> independent acceptance checks found regressing cursor positions and incomplete/truncated receipt handling that earlier checks missed. The parent verification records repairs. Explain one exact failure from the source before discussing the fix; avoid turning a report of passed tests into a claim of human benefit.</p>
+<p><strong>Evidence limits:</strong> the cited baseline is Linux synthetic/offline evidence. It does not establish live capture fidelity, measured learning benefit or Mac proof. The source’s 65 reported test executions include inherited duplicates, so do not call them 65 distinct behaviors.</p>
+<p><strong>My verified contribution:</strong> [unfilled]. <strong>AI/collaborator work:</strong> [unfilled]. <strong>Behavior I personally exercised:</strong> [unfilled]. <strong>Remaining limitation:</strong> [unfilled].</p>
+<h2 id="reusable-contribution-worksheet">Reusable contribution worksheet</h2>
+<p>Select one bounded slice before writing: one entry point, implementation file/function, representative input, expected output and one failure. The hub candidate might use manual text intake alone; Next Move might use one synthetic freeze/validate fixture. These are candidate scopes, not assertions of your contribution. Locate and personally exercise the slice before using a three-minute account. Distinguish broader project context from that observation.</p>
+<p>For either candidate, retain these fields in your private attempt notes:</p>
+<pre><code class="language-text">User/problem and one concrete input/output:
+Selected entry point / implementation function / one failure:
+Scope I selected or changed:
+Decision I personally made and alternative considered:
+Exact file/diff/issue supporting my contribution:
+Implementation supplied by AI or collaborators:
+How I reviewed that implementation:
+Original failing input or baseline:
+Command/action I personally ran and observed result:
+Behavior after retry/restart, if applicable:
+What remains unknown:
+60-second account:
+Three-minute technical account:
+</code></pre>
+<p>A project you understand and can verify is useful material. Its presence in the repository does not authorize a first-person story. If neither candidate matches your own contribution, replace it with coursework or a smaller project and keep the same evidence standard.</p></main></body></html>

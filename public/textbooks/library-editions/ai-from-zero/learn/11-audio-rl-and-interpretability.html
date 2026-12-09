@@ -1,0 +1,157 @@
+<!DOCTYPE html><!-- design-owner: Ignition 1.1.0 because Rahil explicitly approved the guide-only navy/blue/orange identity (docs/guides/ai-from-zero/design-system). --><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audio, decisions and interventions · AI from zero</title>
+<meta name="description" content="CTC, Q-learning, causal controls and distributed gradients.">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Audio, decisions and interventions">
+<meta property="og:description" content="CTC, Q-learning, causal controls and distributed gradients.">
+<meta property="og:url" content="https://ai-from-zero-rahil.rbhavanzim.chatgpt.site/learn/11-audio-rl-and-interpretability.html">
+<meta name="theme-color" content="#070B24">
+<link rel="icon" href="/textbooks/library-editions/ai-from-zero/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/textbooks/library-editions/ai-from-zero/assets/Archivo-VF.ttf" as="font" type="font/ttf" crossorigin="">
+<link rel="stylesheet" href="/textbooks/library-editions/ai-from-zero/assets/site.css">
+
+
+<link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+<body class="page-lesson" data-page-id="11-audio-rl-and-interpretability"><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav>
+<a class="skip" href="#article">Skip to the lesson</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a class="nav-optional" href="/textbooks/ai-from-zero#curriculum">Course</a>
+      <a class="nav-optional" href="/textbooks/library-editions/ai-from-zero/resources/operator-card.html">Operator card</a>
+      <a class="contents-link" href="#lesson-contents">Contents</a>
+      <button class="tool-button contents-button" type="button" data-open-contents="" hidden="" aria-haspopup="dialog">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
+        <span>Contents</span>
+      </button>
+      <button class="tool-button" type="button" data-open-search="" hidden="" aria-haspopup="dialog" aria-keyshortcuts="/">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg>
+        <span class="tool-label">Search</span><kbd aria-hidden="true">/</kbd>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <header class="lesson-head">
+    <div class="lesson-head-art" aria-hidden="true"><img src="/textbooks/library-editions/ai-from-zero/assets/blue-fold.webp" width="1536" height="1024" alt="" decoding="async"></div>
+    <div class="wrap">
+      <p class="kicker">05 / Investigate the mechanism</p>
+      <h1 id="lesson-title">Audio, decisions and interventions</h1>
+      <p class="lesson-dek">CTC, Q-learning, causal controls and distributed gradients.</p>
+      <p class="lesson-state" id="lesson-state"></p>
+    </div>
+  </header>
+
+  <div class="lesson-body">
+    <div class="wrap lesson-layout">
+      <div class="rail course-rail">
+<nav class="course-nav" aria-label="Course lessons"><div class="nav-group"><h3>01 / Make your first change</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/01-foundations.html" data-lesson-id="01-foundations">Your first working change</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/00-programming-bridge.html" data-lesson-id="00-programming-bridge">The programming bridge</a></li></ul></div><div class="nav-group"><h3>02 / Give agents useful context</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/02-workspace.html" data-lesson-id="02-workspace">Context, folders and skills</a></li></ul></div><div class="nav-group"><h3>03 / Build software you can trust</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/03-engineering.html" data-lesson-id="03-engineering">Reliable software and agent teams</a></li></ul></div><div class="nav-group"><h3>04 / Understand and build AI systems</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html" data-lesson-id="07-learning-foundations">How a model learns</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/12-optimizer-and-probability.html" data-lesson-id="12-optimizer-and-probability">Optimizers and probability</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/13-generalization-workshop.html" data-lesson-id="13-generalization-workshop">The generalization workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/10-language-models-and-adaptation.html" data-lesson-id="10-language-models-and-adaptation">Language models and adaptation</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/04-ai-systems.html" data-lesson-id="04-ai-systems">Build an AI system you can evaluate</a></li></ul></div><div class="nav-group"><h3>05 / Investigate the mechanism</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/papers/attention.html" data-lesson-id="attention">Attention</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/lora.html" data-lesson-id="lora">LoRA</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/dpo.html" data-lesson-id="dpo">Direct Preference Optimization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/rag.html" data-lesson-id="rag">Original RAG</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html" data-lesson-id="08-research-practice">From paper to experiment</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/research-case.html" data-lesson-id="research-case">A completed mechanism study</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/05-performance.html" data-lesson-id="05-performance">Model and performance specialization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/14-vision-workshop.html" data-lesson-id="14-vision-workshop">The vision workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/09-specialization-and-assessment.html" data-lesson-id="09-specialization-and-assessment">Choose a depth</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/11-audio-rl-and-interpretability.html" data-lesson-id="11-audio-rl-and-interpretability" aria-current="page">Audio, decisions and interventions</a></li></ul></div><div class="nav-group"><h3>06 / Put your chosen branch into practice</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/17-tested-agent-boundaries.html" data-lesson-id="17-tested-agent-boundaries">Test coding-agent boundaries</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/18-datasets-labels-and-graders.html" data-lesson-id="18-datasets-labels-and-graders">Construct datasets and labels</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/16-real-model-evaluation.html" data-lesson-id="16-real-model-evaluation">Evaluate a real model</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/15-tensors-autodiff-and-decoder.html" data-lesson-id="15-tensors-autodiff-and-decoder">Train a tiny decoder</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/19-operate-and-recover.html" data-lesson-id="19-operate-and-recover">Operate and recover a local service</a></li></ul></div><div class="nav-group"><h3>07 / Prove independence</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/06-mastery.html" data-lesson-id="06-mastery">Independent work and the capstone</a></li></ul></div></nav>
+      </div>
+
+      <div class="lesson-main">
+        <article class="prose" id="article" tabindex="-1" aria-labelledby="lesson-title">
+<p>This chapter supplies a first mechanism lesson for four routes introduced in chapter 9. It does not certify specialization. Work the examples before running the lab; then change the numbers and explain what remains invariant. The experiments are original arithmetic models, not reproductions of the source systems. None trains Whisper, runs Atari, traces a language model or launches distributed workers.</p>
+<p>From the repository root, run the standard-library checks:</p>
+<pre><code class="language-bash">cd docs/guides/ai-from-zero
+python3 labs/breadth.py
+python3 -m unittest discover -s labs -p 'test_breadth.py' -v
+</code></pre>
+<p>Keep a notebook with predictions, measured results, rejected explanations and the evidence needed for the next scale. Passing a test after reading its answer is practice. The transfer gates below require an unfamiliar case and an explanation without the supplied implementation.</p>
+<h2 id="audio-a-waveform-has-a-clock">Audio: a waveform has a clock</h2>
+<p><strong>Prerequisites.</strong> Understand arrays, seconds versus samples, sine waves, probability products and cross entropy. For the feature pipeline add Fourier transforms: a windowed transform measures frequency content locally; changing the window changes the tradeoff between temporal and frequency resolution.</p>
+<p><strong>Source boundary.</strong> <a href="https://arxiv.org/html/2212.04356v1#S2.SS2">Whisper, §§2.2–2.3 and §6</a> describes resampling to 16 kHz, 80-channel log-Mel features with 25 ms windows and 10 ms stride, and an encoder–decoder with task tokens. Its decoder predicts tokens conditioned on audio and previous tokens. This is an autoregressive sequence model, not CTC. Its limitations include unreliable generated text. Read the source as a particular recognition system rather than a universal audio recipe.</p>
+<p><strong>Original worked example.</strong> A two-second, mono recording at 48,000 samples/second contains 96,000 sample values. At 16,000 samples/second it should contain 32,000 values while retaining two seconds of duration. Merely changing the header of the original array to 16 kHz produces six seconds of playback: <code>96000/16000=6</code>. A 1,000 Hz tone then plays at about 333.3 Hz. Proper resampling changes the sample sequence; it does not change the event's intended duration.</p>
+<p>For an exact synthetic tone, define <code>x[n]=sin(2π·1000·n/48000)</code>. Sampling that same continuous function at 16 kHz gives <code>y[m]=sin(2π·1000·m/16000)</code>. Here <code>y[m]=x[3m]</code>; this equality is safe for this deliberately band-limited signal. It does not justify blindly retaining every third sample in real audio. A 10 kHz input tone lies above the new 8 kHz Nyquist limit and aliases to 6 kHz if decimated without filtering. An actual downsampler must suppress frequencies that cannot be represented before decimation. Upsampling also needs an interpolation rule; inserting samples does not recover missing speech information.</p>
+<p>At 16 kHz, 25 ms spans 400 samples and 10 ms spans 160 samples. With a deliberately unpadded two-second signal, complete windows start at indices <code>0,160,…,31520</code>, giving <code>1+floor((32000−400)/160)=198</code> windows. Do not call this Whisper's exact tensor length: centering, padding, chunking and convolution alter lengths. Record those choices when reproducing preprocessing. A window produces spectral magnitudes; a Mel filter bank aggregates frequency bands, and a logarithm compresses their dynamic range. Frequency bins, Mel channels and text tokens are different axes.</p>
+<p><strong>Alignment is part of the objective.</strong> The primary <a href="https://www.cs.toronto.edu/~graves/icml_2006.pdf">CTC paper, §§3–4</a> defines framewise distributions including a blank symbol. A path probability is a product of frame probabilities conditioned on the input. The transcript probability sums probabilities of paths that collapse to that transcript: adjacent repeats merge, then blanks disappear. Dynamic programming avoids enumerating every path. This conditional factorization differs from predicting each next output token given earlier output tokens.</p>
+<p>For an original two-frame alphabet <code>{a, blank}</code>, set probabilities to <code>[.6,.4]</code> then <code>[.7,.3]</code>. Transcript <code>a</code> receives paths <code>aa</code>, <code>a blank</code>, and <code>blank a</code>: <code>.42+.18+.28=.88</code>. The empty transcript receives <code>.4·.3=.12</code>. There is no two-frame path for <code>aa</code>: consecutive a's merge; a separating blank needs a third frame. In an autoregressive decoder, <code>P(aa|audio)</code> can instead be <code>P(a|audio)P(a|a,audio)P(end|aa,audio)</code>. If those factors are <code>.6,.5,.8</code>, the complete sequence probability is <code>.24</code>. These two numerical models have different events and parameterizations; <code>.88</code> versus <code>.24</code> is not a quality comparison.</p>
+<p><strong>Failure and transfer gate.</strong> A transcript can look fluent while inventing words during silence. Evaluate silence, background music and unfamiliar accents, retain raw and normalized transcripts, and split by speaker or recording before chunking. For the unaided gate, derive durations at a fresh pair of rates, identify a tone that would alias, and enumerate CTC paths for a repeated target. Then reproduce one real clip's preprocessing with explicit padding and compare against a trusted implementation. Arithmetic alone establishes neither recognition accuracy nor safe deployment.</p>
+<h2 id="reinforcement-learning-actions-change-the-data">Reinforcement learning: actions change the data</h2>
+<p><strong>Prerequisites.</strong> Understand conditional expectation, finite state machines, discounted sums and optimization. Define an environment's transition and terminal rules before choosing a learning algorithm. A policy maps observed information to actions; an action-value estimates return after a specified action and continuation policy.</p>
+<p><strong>Source boundary.</strong> <a href="https://arxiv.org/html/1312.5602v1#S2">Playing Atari with Deep Reinforcement Learning, §2 equations 1–3 and §4</a> introduces a Q-network, bootstrapped Bellman targets and replayed transitions. Replay samples previous experience to reduce temporal correlation. The source is the 2013 DQN paper; do not silently attribute every later DQN improvement to it. Its learned value targets depend on estimates, unlike fixed supervised labels.</p>
+<p>For a finite Markov decision process, the Bellman optimality relation is</p>
+<p><code>Q*(s,a) = E[r + γ max_b Q*(s',b) | s,a]</code>,</p>
+<p>with continuation value zero at a true terminal state. The expectation averages possible outcomes; a single observed transition supplies one noisy target, not that whole expectation. A tabular Q-learning update moves one entry toward a sampled target:</p>
+<p><code>Q(s,a) ← Q(s,a) + α [r + γ max_b Q(s',b) − Q(s,a)]</code>.</p>
+<p><strong>Original worked example.</strong> A robot can choose <code>left</code> or <code>right</code>. At the current state their estimated values are 2 and 3. It tries left, receives reward 1, and reaches a nonterminal state whose action estimates are 4 and 2. With <code>γ=.9</code>, the target is <code>1+.9·4=4.6</code>. With <code>α=.5</code>, the old left value becomes <code>2+.5(4.6−2)=3.3</code>; right remains 3. A greedy policy now chooses left. This is an estimate-driven choice, not proof that left is truly best.</p>
+<p>If that transition actually ended the episode, the target would be 1 and the new left value 1.5. Bootstrapping through a terminal state invents future reward. A time-limit truncation can be different from a true task termination; decide which semantics the environment exposes rather than treating every stopped rollout identically.</p>
+<p>Now specify a complete two-step environment. Left yields 1 immediately and then a forced reward of 4; right yields 3 and ends. At discount .9 their actual returns are 4.6 and 3. At discount .4, left returns 2.6 and right still returns 3. The preferred action changes because the objective changed. No optimizer can fix an objective that assigns the wrong relative value to delay. Likewise, rewarding the count of boxes moved may encourage moving the same box repeatedly rather than completing deliveries.</p>
+<p><strong>Failure and transfer gate.</strong> A greedy learner that never tries left may preserve its initial mistaken values forever. Exploration affects which transitions exist in the dataset; replay cannot invent unobserved outcomes. Separate a behavior policy that collects data from the greedy policy being evaluated. Compare return across fresh episodes and seeds, report failures and episode lengths, and freeze reward semantics. For transfer, implement a tiny stochastic environment with two actions, compute exact expected returns by enumeration, and explain a disagreement with learned estimates. Include terminal transitions and an exploration baseline. This chapter's update check is not an environment experiment, a convergence proof or evidence of deep-RL proficiency.</p>
+<h2 id="interpretability-change-a-variable-to-test-a-story">Interpretability: change a variable to test a story</h2>
+<p><strong>Prerequisites.</strong> Trace a forward computation, distinguish activations from weights, and understand confounding. A feature that predicts an output might be a passenger, an upstream cause, a downstream effect or a mixture of unrelated functions.</p>
+<p><strong>Source boundary.</strong> Anthropic's <a href="https://transformer-circuits.pub/2025/attribution-graphs/methods.html">Circuit Tracing methods, “Validating Attribution Graph Hypotheses with Interventions,” “Evaluating Mechanistic Faithfulness,” and “Limitations”</a> builds graphs using an interpretable replacement for parts of a model. Graph hypotheses require perturbation checks in the underlying model. Its constrained patching fixes attention patterns and restricts propagation within the patch range. Replacement error and those restrictions limit what the graphs explain. The scalar example below illustrates intervention logic; it does not implement that method.</p>
+<p><strong>Original worked example.</strong> Let an input switch <code>x</code> set both hidden variables: <code>h=x</code>, <code>c=x</code>. Let the output score be <code>z=2h+3c</code>. Across ordinary inputs, h perfectly predicts z: with x zero the score is zero; with x one the score is five. A mistaken explanation says h contributes all five units. Patch h to zero while preserving c=1. The score becomes three, so the intervention changed the score by two. Correlation alone did not identify that contribution.</p>
+<p>Treat x=1 as a clean run and x=0 as a corrupted run. Replacing only corrupted h with clean h produces score two. The normalized recovery is <code>(2−0)/(5−0)=.4</code>. Restoring h to the clean run leaves five: this self-patch checks that the patch machinery itself is neutral. Patching an unused variable changes nothing, supplying a negative control. Restoring both h and c recovers five. In this additive toy, contributions add; nonlinear networks need not permit such a decomposition.</p>
+<p>Predeclare the output metric. A target-versus-alternative logit difference can isolate a decision more directly than an arbitrary activation norm. Check a wrong donor, a nearby irrelevant location, multiple matched prompts and both directions of intervention. A patch may create an activation combination the model never naturally encounters. Strong suppression can break many behaviors, so also measure unrelated outputs and overall degradation. A large effect establishes sensitivity under that intervention; it does not establish a complete natural-language explanation of the feature.</p>
+<p><strong>Failure and transfer gate.</strong> Patching every layer while claiming to isolate one layer confounds localization. Selecting the largest effect after searching hundreds of sites and reporting only that result exaggerates evidence. For transfer, receive a fresh hidden-variable circuit with an interaction term, predict interventions before execution, and find a case where individual recoveries do not add to joint recovery. For a real model, retain exact prompts, hook sites, donor activations and controls, validate replacement fidelity when applicable, and distinguish observed effects from proposed mechanisms. This chapter provides no evidence about consciousness, private intentions or a model's complete reasoning.</p>
+<h2 id="distributed-training-whose-average-is-this">Distributed training: whose average is this?</h2>
+<p><strong>Prerequisites.</strong> Derive a mean-loss gradient, apply one SGD step, and distinguish a process from a device. Collective communication combines tensors across participating processes; it does not decide what statistical population each tensor represents.</p>
+<p><strong>Source boundary.</strong> The official <a href="https://docs.pytorch.org/tutorials/intermediate/ddp_tutorial.html">PyTorch DDP tutorial, “Basic Use Case,” “Skewed Processing Speeds,” and “Save and Load Checkpoints”</a> explains replicated models, backward-time gradient synchronization and ordered synchronization points. Checkpoint loading must wait for saving and map devices appropriately. The averaging convention is explicit in the <a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.parallel.DistributedDataParallel.html">DDP API gradient note</a>. Pin the installed version before applying this lesson to a job; custom communication hooks can change reduction behavior.</p>
+<p><strong>Original worked example.</strong> Worker A has one example whose scalar gradient is 2. Worker B has three examples whose gradients are all 6. Their local mean gradients are 2 and 6. Averaging workers gives <code>(2+6)/2=4</code>; summing workers gives 8. The global example mean is <code>(1·2+3·6)/4=5</code>. These are three different quantities. Equal worker weighting overrepresents A's single example.</p>
+<p>For ordinary DDP averaging across W workers, scale each local mean loss by <code>W·n_local/N</code>, where N is the global example count for that synchronized step. With W=2 the factors are .5 and 1.5. Their scaled gradients are 1 and 9, and DDP's average is 5. Equivalently, average scaled local sums with factor W/N. At parameter 10 and learning rate .1, the intended SGD step yields 9.5; the unweighted-worker version yields 9.6 and the raw sum yields 9.2. Equal starting weights cannot repair incorrect normalization.</p>
+<p><strong>Failure and transfer gate.</strong> For token losses, N may need to count unmasked target tokens rather than sequences. Gradient accumulation also needs normalization across the complete effective batch. A worker exiting before a collective can leave others waiting; algebraically correct scaling does not solve participation mismatches. For transfer, derive a three-worker unequal-size case and compare one distributed update against a single-process update on the identical combined data. Start with deterministic operations and simple SGD, then check optimizer state and checkpoint restart. The supplied lab simulates arithmetic only: it provides no throughput, communication, multi-GPU or recovery measurements.</p>
+<p>Return to <a href="/textbooks/library-editions/ai-from-zero/learn/09-specialization-and-assessment.html">chapter 9</a> to choose one route for sustained experiments. A meaningful next claim names the mechanism tested, the counterexample survived and the boundary the evidence has not crossed.</p>
+
+        </article>
+
+        <section class="finish" id="finish" aria-labelledby="finish-title" hidden="">
+          <div>
+            <h2 id="finish-title">Finished reading?</h2>
+            <p>Mark it to see your place among the 25 tracked pages on the course page. The mark stays in this browser and records reading, not mastery.</p>
+          </div>
+          <button class="button-quiet read-toggle" id="read-toggle" type="button" aria-pressed="false"><span class="check" aria-hidden="true"></span><span class="toggle-label">Mark as read</span></button>
+          <p class="status" id="read-status" role="status"></p>
+        </section>
+
+<nav class="lesson-pagination" aria-label="Lesson navigation"><a class="prev" href="/textbooks/library-editions/ai-from-zero/learn/09-specialization-and-assessment.html"><span>Previous lesson</span><strong>Choose a depth</strong></a><a class="next" href="/textbooks/library-editions/ai-from-zero/learn/17-tested-agent-boundaries.html"><span>Next lesson</span><strong>Test coding-agent boundaries</strong></a></nav>
+      </div>
+
+      <div class="rail toc-rail" id="lesson-contents">
+<nav class="on-this-page" aria-label="On this page"><h2>On this page</h2><ol><li class="toc-level-2"><a href="#audio-a-waveform-has-a-clock">Audio: a waveform has a clock</a></li><li class="toc-level-2"><a href="#reinforcement-learning-actions-change-the-data">Reinforcement learning: actions change the data</a></li><li class="toc-level-2"><a href="#interpretability-change-a-variable-to-test-a-story">Interpretability: change a variable to test a story</a></li><li class="toc-level-2"><a href="#distributed-training-whose-average-is-this">Distributed training: whose average is this?</a></li></ol></nav>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <div>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="/textbooks/ai-from-zero#curriculum">Course</a></li>
+          <li><a href="/textbooks/ai-from-zero#papers">Papers</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/templates.html">Templates</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/sources.html">Sources</a></li>
+          <li><a>Verification</a></li>
+        </ul>
+      </nav>
+      <p>A practical field guide by Rahil Bhavan. Research and mechanism edition, November 8, 2026. Expected outputs describe fictional practice data; compare them with your own run.</p>
+      <p>This site stores read marks and your last opened page in your browser only. Nothing is sent anywhere.</p>
+    </div>
+  </div>
+</footer>
+
+<dialog class="contents-dialog" id="contents-dialog" aria-labelledby="contents-title">
+  <div class="dialog-head"><h2 id="contents-title">Contents</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <div class="contents-body"></div>
+</dialog>
+
+<dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title" data-index="/search-index.json">
+  <div class="dialog-head"><h2 id="search-title">Search the guide</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <form class="search-form" id="search-form" role="search">
+    <label for="search-input">Chapters, papers, commands and error messages</label>
+    <input class="search-input" id="search-input" type="search" name="q" autocomplete="off" spellcheck="false" aria-describedby="search-status">
+  </form>
+  <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+  <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+</dialog>
+
+
+</body></html>

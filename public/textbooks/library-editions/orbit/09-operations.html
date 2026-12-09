@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>09-operations · Orbit, from evidence to action</title>
+    <style>html{color-scheme:light;background:#f4f5ef;color:#142e28;font:17px/1.65 system-ui,sans-serif}body{margin:auto;max-width:72ch;padding:1.4rem}a{color:#245743;text-underline-offset:.18em}main{overflow-wrap:anywhere}pre{overflow:auto;background:#e0eadb;padding:1em}table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:.5em;border:1px solid #a5b7a9}img,svg{max-width:100%;height:auto}</style><link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+    <body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><nav aria-label="Library"><a>← Textbook library</a></nav><main><h1 id="09-running-and-changing-orbit">09. Running and changing Orbit</h1>
+<p><strong>Capability.</strong> Diagnose a failed path across browser, process, data, and provider layers, then show what a repair proves. Before starting, choose at least one flow in Chapters 03–08 that you can trace from its entry point.</p>
+<h2 id="start-where-somebody-can-observe-the-failure">Start where somebody can observe the failure</h2>
+<p>Suppose Orbit’s calendar pane stops opening. Start with a fixture that should render, then watch three independent questions.</p>
+<ol>
+<li><strong>Did the service serve the requested data?</strong> Read the status and body shape for the relevant scratch HTTP endpoint. A successful API response can coexist with client rendering failure.</li>
+<li><strong>Did the browser load and execute the right modules?</strong> Check asset registration, names, dependencies, and console errors. A file on disk can be omitted from the entry page. A test harness can also load a set of scripts that differs from the browser.</li>
+<li><strong>Does the user-visible behavior work across the important states?</strong> Render the actual page with empty, populated, stale, and failed request fixtures as relevant. Confirm the selected evidence or action after reload where persistence matters.</li>
+</ol>
+<p>The current checkout supplies a concrete example. <code>planning-grid.js</code> references <code>OrbitCalendarLayout</code>; <code>planning-layout.js</code> defines it. The entry HTML and the Node fixture’s manual script list omit that module. The focused Planning suite reports <code>ReferenceError: OrbitCalendarLayout is not defined</code> in one frontend check. Eleven other Planning tests passed. The failure is evidence about this checkout and its test harness. Production behavior requires its own observation after a scoped fix. <a>Renderer</a> · <a>Layout module</a> · <a>Entry page</a> · <a>Frontend regression</a></p>
+<h2 id="choose-a-check-that-matches-the-claim">Choose a check that matches the claim</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Claim</th><th>Evidence that fits</th></tr></thead><tbody><tr><td>A retry cannot duplicate a committed local mutation</td><td>Same-key HTTP replay after lost response or process restart, plus persisted identities</td></tr><tr><td>This action fails visibly when source coverage is partial</td><td>Fixture-backed HTTP behavior and an actual browser path with a partial response</td></tr><tr><td>A backup can be recovered</td><td>Start a scratch instance from a private copy and read back originals and record relationships</td></tr><tr><td>The live service loaded the intended change</td><td>Exact revision and service log/readback after the ordinary release path</td></tr><tr><td>The new workflow saves time on your work</td><td>Comparable real tasks with handling, corrections, and outcome observations</td></tr></tbody></table>
+<p>The tests answer the exact behavior they exercise. A browser screenshot can show a render and a timestamp. An HTTP readback after restart demonstrates persistence. A live log demonstrates startup and observed errors. Real handling data establishes usefulness within its sample. Combine them when the claim spans layers. <a>Feature verification map</a> · <a>Engineering workflow</a></p>
+<h2 id="local-operations-and-recovery">Local operations and recovery</h2>
+<p>The service runbook assigns the live hub to port 8791. Scratch tests use a different port and database. The primary process can create a consistent backup through SQLite’s backup API. Use a distinct private file for a restore rehearsal, since startup and reads can change the restored copy. Retain the original backup privately as required. Keep live secrets and real source text out of fixtures, screenshots, and Git.</p>
+<p>The runbook records an October restart loop that grew usage storage to 9.3 GB. Later protection vacates startup with a distinct error when the port is occupied, and systemd restart rules bound retries. The interesting lesson is that a startup loop can multiply work with persistent side effects. A restart policy should distinguish likely recoverable exit conditions from invalid configuration, and observability should expose repeat effects before they crowd out useful work. <a>Runbook and backup procedure</a></p>
+<p>Use the shared workload gate for heavy builds or full browser/test batches. The point is to keep multiple repos from saturating the same host while user services run. Follow the repository’s CI and delivery gates when actually changing code. An admitted local command is a resource decision, while required status checks and code review are delivery decisions. An exception in one layer does not supply approval in another. <a>Workload and CI runbook</a> · <a>Delivery gates</a></p>
+<h2 id="practice">Practice</h2>
+<p><strong>Guided.</strong> For the calendar failure, name the expected asset order, then tell the difference between adding it only to the fixture and adding it only to the entry page. Lab D gives the exact reproduction target.</p>
+<p><strong>Independent 09.</strong> The UI says “last checked today,” but a record that used to be visible has dropped out. Write a diagnosis plan that distinguishes a display/filter issue, a partial capture, a withdrawal, and an actual change in current authority. Include a scratch test for one hypothesis and the minimal live evidence you would want before claiming an incident.</p>
+<p><strong>Recall.</strong> Describe the difference between a replay test, browser proof, deployment check, and usefulness observation in one sentence each.</p></main></body></html>

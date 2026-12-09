@@ -1,0 +1,196 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>lesson · FPGA Engineering Textbook</title>
+    <style>html{color-scheme:light;background:#f4f5ef;color:#142e28;font:17px/1.65 system-ui,sans-serif}body{margin:auto;max-width:72ch;padding:1.4rem}a{color:#245743;text-underline-offset:.18em}main{overflow-wrap:anywhere}pre{overflow:auto;background:#e0eadb;padding:1em}table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:.5em;border:1px solid #a5b7a9}img,svg{max-width:100%;height:auto}</style><link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+    <body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><nav aria-label="Library"><a>← Textbook library</a></nav><main><h1 id="fp08--finite-state-accepted-events-and-interface-promises">FP08 — Finite state, accepted events and interface promises</h1>
+<p>Prerequisite: FP07, especially pre-edge inputs versus post-NBA observations and a checker that rejects missing output. This is original private instruction. No learner attempt is known. Read lesson and lab first; keep answers.md closed until an attempt. Visual companion pending: this text contains no visual artifact. Simulation is not synthesis, timing, formal proof or board evidence.</p>
+<h2 id="entry-check-and-objectives">Entry check and objectives</h2>
+<p>Before reading further, explain why <code>q&lt;=d</code> does not change q immediately, why a successful simulator exit does not prove the trace complete, and why a two-bit register has four possible binary values. If uncertain, revisit FP04/06/07 and take the assisted terminal route in lab.md.</p>
+<p>O1: turn remembered history into states, transitions and invariants. O2: distinguish Moore outputs, Mealy outputs and accepted events. O3: implement complete current/next-state logic without accidental storage. O4: specify request/response timing, stalls and simultaneous events. O5: recover/reset within the declared simulation contract and test it without claiming physical fault tolerance. Sections below teach these in order; practice.md maps guided and unfamiliar tasks to each objective.</p>
+<h2 id="1-state-is-a-promise-about-the-future">1. State is a promise about the future</h2>
+<p>A controller remembers only distinctions that affect future legal behavior. An empty worker may accept a job; a working worker must reject another job; a finished worker must preserve its answer until consumed. These are different states even if all happen to contain a numerical zero. Conversely, two completed jobs with different answers need not use different control states: put the answer in a data register. Control state describes the phase; data state describes the token.</p>
+<p>Our example has IDLE=00, WORK=01, OUT=10. Encoding 11 is unused. IDLE means no outstanding token, WORK means one accepted job whose result is not ready, OUT means one result awaiting delivery. No counter is needed because completion is an external event, not a fixed latency. Giving WORK a name does not cause work to finish: without done_i it can persist forever.</p>
+<p>An invariant is a condition that should hold for every reachable step, not just one example: there is at most one outstanding token; accepted requests occur only in IDLE; response transfers occur only in OUT; saved data cannot change during an ordinary OUT stall. These are safety properties. Eventual response is a liveness claim and needs assumptions that completion and sink readiness eventually happen. This finite lab makes no such universal claim.</p>
+<p>Guided O1: explain why merging WORK and OUT loses information. Then name the data that must survive a long stall. Check your reasoning separately in answers.md.</p>
+<h2 id="2-levels-are-not-events">2. Levels are not events</h2>
+<p>A signal req held at 1 for five cycles is five sampled levels, not automatically five jobs and not automatically one job. A protocol defines the event. Here acceptance is <code>req &amp;&amp; req_ready</code> immediately before a rising edge. The input producer must keep req and data stable until acceptance, unless reset or abort cancels the attempt. The worker may ignore raw data while not accepting. Completion is <code>done_i</code> sampled while in WORK on a non-reset, non-abort edge; a done level in IDLE or OUT is ignored. A response transfer is <code>out_valid &amp;&amp; sink_ready</code> before the edge. A sink must never infer a transfer just because data looks plausible.</p>
+<p>A Moore output depends only on stored state: busy is true in WORK or OUT. A Mealy output depends on state and current inputs: req_ready is IDLE qualified by !rst and !abort_i. Our output-valid decode is likewise qualified. In a pure Moore variant, valid could be OUT alone, but then abort and a ready sink might report a transfer on a canceled edge. Qualification implements our chosen cancellation semantics. It can react between edges, so this is a synchronous interface with input stability requirements, not a promise of glitch-free asynchronous signaling. Registering a decode changes its temporal contract; do not insert that register without revisiting acceptance timing.</p>
+<p>This ready/valid vocabulary borrows the handshake idea, not the complete AXI protocol. In particular our custom abort may withdraw a result; standard ready/valid contracts commonly require valid and payload to persist until handshake. Treat abort as an explicitly agreed cancellation channel, not a rule you may silently add to AXI. See SOURCES.md, Arm IHI0022H A3.2.1/A3.3.1.</p>
+<p>Guided O2: req remains high while the worker is busy. Find the first later edge at which it could be accepted again. It is not the completion edge.</p>
+<h2 id="3-exact-worker-contract">3. Exact worker contract</h2>
+<p>All ports are synchronous to clk. rst, req, abort_i, done_i and sink_ready are one-bit known binary inputs; data_i is three-bit unsigned. Drive inputs while clk is low and hold across its rising edge. rst is active-high synchronous for the registers; combinational ready/valid are immediately masked while rst is high. There is no asynchronous reset claim. Initialize with a reset edge before normal operation.</p>
+<p>At each rising edge, apply the following ordered rules. First reset clears state and saved data to IDLE/0. Otherwise abort clears both to IDLE/0, including when completion or delivery would otherwise occur. There is no accepted request or response on either kind of clearing edge because both handshake outputs are masked. Otherwise apply the state table. Invalid binary 11 recovers on the next edge even if no event occurs; until then ready/valid/busy are 0 and data_o is 0. Unknown-state injection is outside the binary recovery promise; X/Z <em>observed outputs</em> must fail the checker.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Current</th><th>Condition after reset/abort excluded</th><th>Next</th><th>Saved register action</th></tr></thead><tbody><tr><td>IDLE</td><td>req=1 (ready is 1)</td><td>WORK</td><td>capture data_i</td></tr><tr><td>IDLE</td><td>req=0</td><td>IDLE</td><td>hold (normally 0)</td></tr><tr><td>WORK</td><td>done_i=1</td><td>OUT</td><td>saved XOR 3’b101</td></tr><tr><td>WORK</td><td>done_i=0</td><td>WORK</td><td>hold</td></tr><tr><td>OUT</td><td>sink_ready=1 (valid is 1)</td><td>IDLE</td><td>clear to 0</td></tr><tr><td>OUT</td><td>sink_ready=0</td><td>OUT</td><td>hold</td></tr><tr><td>11</td><td>any</td><td>IDLE</td><td>clear to 0</td></tr></tbody></table>
+<p>Output validity is separate from value: data_o is saved only in OUT, zero elsewhere. In OUT with reset/abort asserted, data may still show the old saved value before the clearing edge, but valid is 0, so it is not a token. During ordinary OUT stalls valid stays 1 and data is unchanged. busy is a Moore decode and therefore remains 1 before a reset/abort edge if the old state is occupied; after that edge it is 0. req_ready is 0 throughout WORK/OUT. No simultaneous consume-and-replace is supported: an OUT handshake returns to IDLE, and a new request can be accepted only on a subsequent edge. A held req thus requests a new job when readiness returns. For one job per rising req level, add a different release/rearm contract; do not assume edge detection here.</p>
+<p>If req and done are both high in IDLE, capture a job but ignore done. If both high in WORK, complete the old job and ignore req. If both high in OUT, ignore both and use sink_ready alone. If abort, done, req and sink_ready are all high, abort wins globally. Reset wins over abort (both have the same visible clearing action here). These explicit choices prevent two engineers from implementing incompatible controllers.</p>
+<h2 id="4-a-complete-trace">4. A complete trace</h2>
+<p>Each row is one rising edge. pre state is the stored phase before it; R/V are ready/valid before it. Nonlisted controls are 0. Initial state is established by row 0. Values are decimal unless binary stated.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Edge</th><th>pre</th><th>Inputs</th><th>R,V</th><th>Accepted action</th><th>post</th><th>post data_o</th></tr></thead><tbody><tr><td>0</td><td>unknown</td><td>rst=1</td><td>0,0</td><td>reset</td><td>IDLE</td><td>0</td></tr><tr><td>1</td><td>IDLE</td><td>req=1,data=3,done=1</td><td>1,0</td><td>request 3</td><td>WORK</td><td>0</td></tr><tr><td>2</td><td>WORK</td><td>req=1,data=7</td><td>0,0</td><td>none</td><td>WORK</td><td>0</td></tr><tr><td>3</td><td>WORK</td><td>done=1</td><td>0,0</td><td>completion</td><td>OUT</td><td>6</td></tr><tr><td>4</td><td>OUT</td><td>req=1,data=1</td><td>0,1</td><td>stall</td><td>OUT</td><td>6</td></tr><tr><td>5</td><td>OUT</td><td>sink_ready=1,req=1</td><td>0,1</td><td>deliver 6</td><td>IDLE</td><td>0</td></tr><tr><td>6</td><td>IDLE</td><td>req=1,data=2</td><td>1,0</td><td>request 2</td><td>WORK</td><td>0</td></tr><tr><td>7</td><td>WORK</td><td>abort=1,done=1</td><td>0,0</td><td>cancel</td><td>IDLE</td><td>0</td></tr><tr><td>8</td><td>IDLE</td><td>req=1,data=4</td><td>1,0</td><td>request 4</td><td>WORK</td><td>0</td></tr><tr><td>9</td><td>WORK</td><td>done=1,rst=1</td><td>0,0</td><td>reset</td><td>IDLE</td><td>0</td></tr></tbody></table>
+<p>3 XOR 5 is binary 011 XOR 101 = 110 = 6. It is a toy transformation, not an arithmetic accelerator. Notice that OUT valid first appears <em>after</em> edge 3; it was not available for delivery at edge 3 even if ready was already high. Earliest delivery is edge 4. Under immediate completion and an always-ready sink, acceptance can occur at edges 1,4,7,…: one job per three clock periods, with delivery two edges after each acceptance. External completion latency and backpressure can only lengthen this. There is no fixed finite bound without environment assumptions.</p>
+<p>Guided O4: change row 4 to abort=1 and sink_ready=1. Mark both the pre-edge valid and the accepted action before computing the next state.</p>
+<h2 id="5-turn-the-table-into-hardware">5. Turn the table into hardware</h2>
+<p>Read design.sv beside the table. The state and saved registers update with nonblocking assignments at posedge. Combinational next_state/next_saved are ordinary blocking calculations from current registers and current inputs. Start with hold defaults for registers and explicit assignments for every output. Then override for each transition, then apply abort; synchronous reset belongs in the register process and has highest priority. The ordering here is intentional authority, not aesthetic formatting.</p>
+<p>A default next_state=state means hold when no transition fires. Omitting a combinational assignment instead means retaining a previous evaluation’s value, potentially inferring a latch. Those are different storage mechanisms. Setting next_state=IDLE as a casual default avoids a latch but silently destroys a stalled WORK or OUT state. Complete assignments are necessary for correctness, but do not prove the chosen defaults correct. The checker includes that wrong-default DUT.</p>
+<p>Do not gate the entire case statement with req or done: the invalid branch must run even on an idle input cycle. Do not calculate completion from next_saved after overwriting it with new request data: current state decides whose event it is. Debug from the first failing edge: record old state, accepted request/response, priority decision, expected new state and payload. A final wrong result alone conceals whether the error was acceptance, calculation or delivery.</p>
+<h2 id="6-recovery-has-a-boundary">6. Recovery has a boundary</h2>
+<p>The lab deliberately deposits 11 into the simulation state variable while clk is low. This tests the RTL branch, not a real radiation upset, metastability or a synthesized encoding. Tools can re-encode or remove unreachable logic. AMD UG901 2022.2 FSM_SAFE_STATE describes explicit implementation options; Intel’s state-machine guidance cautions that unreachable default logic may be removed. A physical recovery claim needs synthesized netlist/tool settings and device-specific verification later. Never wire this testbench deposit into a production interface.</p>
+<p>Guided O3/O5: move the default branch inside <code>if(req)</code>. Predict a corrupt-state trace with req=0 and explain why recovery is now conditional. Then run the provided checker on the supplied wrong-next-state example before trying a repair.</p>
+<h2 id="7-what-the-lab-can-establish">7. What the lab can establish</h2>
+<p>The independent software oracle models lifecycle strings and a pending payload; it does not execute RTL next-state equations. It requires pre-edge handshakes and post-edge state/data/busy for every scheduled edge in exact order. Full dimensions, identity, binary widths and timestamps are checked before values. Exhaustive single-step controls from all encoded states are paired with longer seeded and directed histories: single-step coverage alone misses retention errors. This is finite evidence, not an exhaustive proof over arbitrary histories. No new waveform parser, concurrent SVA engine, formal proof, timing closure or hardware run is supplied.</p>
+<p>Continue with lab.md and practice.md. FP09 must provide the minimal runnable synthesis/tool bridge required by FORWARD-REQUIREMENTS.md before its mapping exercises; nothing here marks that future bridge complete.</p></main></body></html>

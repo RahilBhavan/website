@@ -1,0 +1,97 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>labs · Orbit, from evidence to action</title>
+    <style>html{color-scheme:light;background:#f4f5ef;color:#142e28;font:17px/1.65 system-ui,sans-serif}body{margin:auto;max-width:72ch;padding:1.4rem}a{color:#245743;text-underline-offset:.18em}main{overflow-wrap:anywhere}pre{overflow:auto;background:#e0eadb;padding:1em}table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:.5em;border:1px solid #a5b7a9}img,svg{max-width:100%;height:auto}</style><link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+    <body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><nav aria-label="Library"><a>← Textbook library</a></nav><main><h1 id="labs">Labs</h1>
+<p>Run these from the Orbit repository root. Lab A starts a loopback instance on a free port with a fresh database under <code>~/scratch</code>. The focused test modules in Labs B–D create their own isolated databases and servers. Where you want those fixture files on disk, use a fresh <code>TMPDIR</code> under a task-owned folder in <code>~/scratch</code>. These labs use synthetic records.</p>
+<h2 id="lab-a-one-write-three-identities">Lab A. One write, three identities</h2>
+<p>Predict the response and persisted counts before running the program. The code exercises the real HTTP route and then reads the committed state using SQLite. The demonstration starts its own server in-process and tears it down even if an assertion fails.</p>
+<pre><code class="language-python">import json
+import sqlite3
+import tempfile
+import threading
+from pathlib import Path
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+
+from hub.server import create_server
+
+scratch = Path.home() / "scratch"
+scratch.mkdir(exist_ok=True)
+
+with tempfile.TemporaryDirectory(prefix="orbit-textbook-lab-", dir=scratch) as workspace:
+    database = Path(workspace) / "hub.sqlite3"
+    server = create_server(database, 0)
+    thread = threading.Thread(target=server.serve_forever)
+    thread.start()
+    base = f"http://127.0.0.1:{server.server_port}"
+    friday = {
+        "kind": "coursework",
+        "source_key": "textbook:lab4",
+        "title": "Lab 4",
+        "content": "Lab 4 is due Friday at 17:00.",
+    }
+    monday = {**friday, "content": "Lab 4 is due Monday at 17:00."}
+
+    def send(key, body):
+        request = Request(
+            base + "/api/intake",
+            data=json.dumps(body).encode(),
+            headers={
+                "Content-Type": "application/json",
+                "X-Hub-Request": "1",
+                "Idempotency-Key": key,
+            },
+        )
+        try:
+            with urlopen(request, timeout=5) as response:
+                return response.status, json.load(response)
+        except HTTPError as error:
+            with error:
+                return error.code, json.load(error)
+
+    try:
+        original_status, original = send("lab-original", friday)
+        replay_status, replay = send("lab-original", friday)
+        new_key_status, duplicate = send("lab-same-capture", friday)
+        conflict_status, _ = send("lab-original", monday)
+        updated_status, updated = send("lab-revision", monday)
+        with urlopen(base + f"/api/sources/{original['id']}/versions", timeout=5) as response:
+            saved = json.load(response)["versions"]
+        with sqlite3.connect(database) as connection:
+            counts = tuple(
+                connection.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
+                for table in ("sources", "versions", "requests")
+            )
+
+        assert (original_status, replay_status, new_key_status, conflict_status, updated_status) == (200, 200, 200, 409, 200)
+        assert replay["replayed"] and replay["version_id"] == original["version_id"]
+        assert duplicate["deduplicated"] and duplicate["version_id"] == original["version_id"]
+        assert (updated["id"], updated["revision"]) == (original["id"], 2)
+        assert {version["id"] for version in saved} == {original["version_id"], updated["version_id"]}
+        assert counts == (1, 2, 3), counts
+        print("Verified 1 source, 2 versions, 3 write receipts, and one rejected conflict.")
+    finally:
+        server.shutdown()
+        thread.join()
+        server.server_close()
+</code></pre>
+<p>Paste it into a Python file under your scratch folder and run it with the repository on the import path, for example <code>PYTHONPATH=. python /path/to/your/lab-a.py</code>. Make a deliberate variant. Reuse <code>lab-same-capture</code> for the Monday change, then predict the result. Next capture Friday again under a fresh key after Monday. The content matches an older version but differs from the latest. Predict whether the new observation creates a third version and why that is useful when a decision is reversed.</p>
+<h2 id="lab-b-a-refresh-isnt-a-replacement-of-all-facts">Lab B. A refresh isn’t a replacement of all facts</h2>
+<pre><code class="language-bash">python -m unittest discover -s tests -p 'test_refresh.py' -v
+python -m unittest discover -s tests -p 'test_project_source_answers.py' -v
+</code></pre>
+<p>Open <a>the refresh fixture</a> and read <code>test_review_replay_personal_fields_partial_failure_rollback_restart</code>. Draw the source and revision before refresh, after review, and after restart and rollback. Name the field owned by the user and the field sourced from the provider. Then open <a>the conflicting source answer fixture</a> and identify the assertion that keeps a retrieved source statement from resolving a decision conflict. You pass if you can give one failure condition for each layer that would produce a persuasive-looking but incorrect UI.</p>
+<h2 id="lab-c-a-green-run-still-needs-evidence">Lab C. A green run still needs evidence</h2>
+<pre><code class="language-bash">python -m unittest discover -s tests -p 'test_workspace.py' -v
+python -m unittest discover -s tests -p 'test_outcomes.py' -v
+python -m unittest discover -s tests -p 'test_autonomy_stop.py' -v
+</code></pre>
+<p>Read <code>test_green_run_and_check_need_independent_outcome_then_accept</code> and <code>test_new_check_invalidates_outcome_and_failed_check_cannot_achieve</code> in <a>the outcome tests</a>. Write the attempt, artifact reference, check identity, and outcome identity in a row for each stage. Predict what happens after a newer failed check on the same returned artifact. Then trace <code>test_cancel_ack_error_and_timeout_do_not_mark_terminal</code> in <a>the stop tests</a>. Explain why acknowledgement and timeout are each insufficient to declare the execution over.</p>
+<h2 id="lab-d-a-frontend-error-with-a-healthy-service">Lab D. A frontend error with a healthy service</h2>
+<pre><code class="language-bash">python -m unittest discover -s tests -p 'test_planning.py' -v
+rg -n 'OrbitCalendarLayout' hub/web/planning-{grid,layout}.js
+rg -o 'planning-[a-z]+\.js' hub/web/index.html
+</code></pre>
+<p>In the checkout used for this book, expect the calendar bridge fixture to reach the renderer and raise a missing-global error. Compare the defining script and both load lists. If the branch has since been fixed, use the failure described in Chapter 09 as a read-through, then repeat the test to verify its current result. The transfer test is to explain why adding the script only to the harness, or only to the app, gives incomplete evidence. For a code change, use the feature verification recipe to exercise the scratch browser path as well.</p>
+<h2 id="lab-e-split-the-measurements">Lab E. Split the measurements</h2>
+<p>Start with an invented source set. A parent rollup is 1,200 inclusive tokens, a child contributes 450, and a different session reports 300 exclusive tokens. The usage export is missing one host and its quota window expired. Write the normalized observed total, the exclusive contribution of each record, the denominator or coverage caveat, and what happened to the current quota. Next compare a 4-minute answer plus 7 minutes of corrections with a 9-minute answer plus no corrections. Report the handling-time winner and a separate quality measure. Do the arithmetic before consulting the key.</p></main></body></html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html><!-- design-owner: Ignition 1.1.0 because Rahil explicitly approved the guide-only navy/blue/orange identity (docs/guides/ai-from-zero/design-system). --><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Independent work and the capstone · AI from zero</title>
+<meta name="description" content="A fresh project, rejecting checks, recovery and handoff.">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Independent work and the capstone">
+<meta property="og:description" content="A fresh project, rejecting checks, recovery and handoff.">
+<meta property="og:url" content="https://ai-from-zero-rahil.rbhavanzim.chatgpt.site/learn/06-mastery.html">
+<meta name="theme-color" content="#070B24">
+<link rel="icon" href="/textbooks/library-editions/ai-from-zero/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/textbooks/library-editions/ai-from-zero/assets/Archivo-VF.ttf" as="font" type="font/ttf" crossorigin="">
+<link rel="stylesheet" href="/textbooks/library-editions/ai-from-zero/assets/site.css">
+
+
+<link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+<body class="page-lesson" data-page-id="06-mastery"><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav>
+<a class="skip" href="#article">Skip to the lesson</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a class="nav-optional" href="/textbooks/ai-from-zero#curriculum">Course</a>
+      <a class="nav-optional" href="/textbooks/library-editions/ai-from-zero/resources/operator-card.html">Operator card</a>
+      <a class="contents-link" href="#lesson-contents">Contents</a>
+      <button class="tool-button contents-button" type="button" data-open-contents="" hidden="" aria-haspopup="dialog">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
+        <span>Contents</span>
+      </button>
+      <button class="tool-button" type="button" data-open-search="" hidden="" aria-haspopup="dialog" aria-keyshortcuts="/">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg>
+        <span class="tool-label">Search</span><kbd aria-hidden="true">/</kbd>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <header class="lesson-head">
+    <div class="lesson-head-art" aria-hidden="true"><img src="/textbooks/library-editions/ai-from-zero/assets/blue-fold.webp" width="1536" height="1024" alt="" decoding="async"></div>
+    <div class="wrap">
+      <p class="kicker">07 / Prove independence</p>
+      <h1 id="lesson-title">Independent work and the capstone</h1>
+      <p class="lesson-dek">A fresh project, rejecting checks, recovery and handoff.</p>
+      <p class="lesson-state" id="lesson-state"></p>
+    </div>
+  </header>
+
+  <div class="lesson-body">
+    <div class="wrap lesson-layout">
+      <div class="rail course-rail">
+<nav class="course-nav" aria-label="Course lessons"><div class="nav-group"><h3>01 / Make your first change</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/01-foundations.html" data-lesson-id="01-foundations">Your first working change</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/00-programming-bridge.html" data-lesson-id="00-programming-bridge">The programming bridge</a></li></ul></div><div class="nav-group"><h3>02 / Give agents useful context</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/02-workspace.html" data-lesson-id="02-workspace">Context, folders and skills</a></li></ul></div><div class="nav-group"><h3>03 / Build software you can trust</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/03-engineering.html" data-lesson-id="03-engineering">Reliable software and agent teams</a></li></ul></div><div class="nav-group"><h3>04 / Understand and build AI systems</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html" data-lesson-id="07-learning-foundations">How a model learns</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/12-optimizer-and-probability.html" data-lesson-id="12-optimizer-and-probability">Optimizers and probability</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/13-generalization-workshop.html" data-lesson-id="13-generalization-workshop">The generalization workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/10-language-models-and-adaptation.html" data-lesson-id="10-language-models-and-adaptation">Language models and adaptation</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/04-ai-systems.html" data-lesson-id="04-ai-systems">Build an AI system you can evaluate</a></li></ul></div><div class="nav-group"><h3>05 / Investigate the mechanism</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/papers/attention.html" data-lesson-id="attention">Attention</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/lora.html" data-lesson-id="lora">LoRA</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/dpo.html" data-lesson-id="dpo">Direct Preference Optimization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/rag.html" data-lesson-id="rag">Original RAG</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html" data-lesson-id="08-research-practice">From paper to experiment</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/research-case.html" data-lesson-id="research-case">A completed mechanism study</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/05-performance.html" data-lesson-id="05-performance">Model and performance specialization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/14-vision-workshop.html" data-lesson-id="14-vision-workshop">The vision workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/09-specialization-and-assessment.html" data-lesson-id="09-specialization-and-assessment">Choose a depth</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/11-audio-rl-and-interpretability.html" data-lesson-id="11-audio-rl-and-interpretability">Audio, decisions and interventions</a></li></ul></div><div class="nav-group"><h3>06 / Put your chosen branch into practice</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/17-tested-agent-boundaries.html" data-lesson-id="17-tested-agent-boundaries">Test coding-agent boundaries</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/18-datasets-labels-and-graders.html" data-lesson-id="18-datasets-labels-and-graders">Construct datasets and labels</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/16-real-model-evaluation.html" data-lesson-id="16-real-model-evaluation">Evaluate a real model</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/15-tensors-autodiff-and-decoder.html" data-lesson-id="15-tensors-autodiff-and-decoder">Train a tiny decoder</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/19-operate-and-recover.html" data-lesson-id="19-operate-and-recover">Operate and recover a local service</a></li></ul></div><div class="nav-group"><h3>07 / Prove independence</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/06-mastery.html" data-lesson-id="06-mastery" aria-current="page">Independent work and the capstone</a></li></ul></div></nav>
+      </div>
+
+      <div class="lesson-main">
+        <article class="prose" id="article" tabindex="-1" aria-labelledby="lesson-title">
+<p>You become advanced by making reliable decisions on unfamiliar work: when to ask for evidence, narrow a task, inspect code, write a check, change a design, recover, delegate or stop. Tool vocabulary and finished tutorials are useful preparation, but the assessments below test transfer.</p>
+<p>These are proposed teaching gates, not a validated professional certification or percentile ranking. Repeat them later with fresh cases to see what you retained.</p>
+<p>Read <a href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html">research practice</a> and the <a href="/textbooks/library-editions/ai-from-zero/learn/09-specialization-and-assessment.html">specialist assessment packet</a> before attempting Assessment D. They add paper reconstruction, controlled ablations, statistical uncertainty, scientific defense and negative-result interpretation to the engineering gates below.</p>
+<p>If working alone, use the <a href="/textbooks/library-editions/ai-from-zero/resources/answers.html">solo protocol and answer key</a>. Human peer checks are stronger evidence of real handoff; an agent substitute must be labeled as a synthetic recipient.</p>
+<h2 id="complete-four-assessments">Complete four assessments</h2>
+<p><strong>Assessment A: controlled operator.</strong> Receive a small unfamiliar repository and a visible change request. Locate the project and entry point, establish a baseline, direct the edit, show the actual behavior, explain the diff and recover one deliberate temporary mistake. No author may repair your environment silently. Record hints and interventions.</p>
+<p><strong>Assessment B: reliable builder.</strong> Add a persisted feature from a short brief. Clarify ambiguous behavior before coding. Demonstrate valid, empty, invalid and duplicate inputs, including restart. A reviewer plants one defect or weak test. Reproduce it and repair it without weakening the original criteria. Explain one data flow without AI and make one small change manually.</p>
+<p><strong>Assessment C: AI system owner.</strong> Deliver a source-grounded assistant over fictional versioned documents, with bounded tools and separate development/held-out evaluations. Include unknown, stale, conflicting and malicious-source cases. Explain a failed trial by inspecting retrieval, model output, tool trace and final state. Report quality, errors, latency and resource use without hiding failed runs.</p>
+<p><strong>Assessment D: advanced specialization.</strong> Choose a <a href="/textbooks/library-editions/ai-from-zero/learn/09-specialization-and-assessment.html">chapter 9 route</a>: language/post-training; vision/multimodal/generation; audio; reinforcement learning; data/evaluation; interpretability; or distributed training/efficiency. Form a hypothesis, build a reproducible experiment, test correctness, compare against a credible baseline and interpret a negative result. A GPU benchmark requires real hardware observations; a model-training claim requires a retained training/evaluation run. A written design alone is not an empirical result.</p>
+<h2 id="capstone-brief">Capstone brief</h2>
+<p>Build a fictional student-club reimbursement workbench. It imports expense CSVs, identifies repeat submissions, persists accepted records, shows per-category totals and answers questions from approved policy documents. Use a fresh dataset and codebase, not a renamed survey tutorial.</p>
+<p>Before implementation, define identity, conflicting duplicates, date handling, amount precision, transaction behavior, supported policy versions and unknown-answer behavior. Use integer minor currency units or an appropriate decimal representation; do not rely on binary floating-point arithmetic for exact money totals.</p>
+<p>Keep financial calculations deterministic. The language model may explain a policy with citations but must not silently change an amount or approve a reimbursement. Use fake names, fake amounts and fictional policy. No real payment or external submission is part of the exercise.</p>
+<p>Deliver a brief/spec, runnable code, meaningful checks, source fixtures, a factual checkpoint, a useful skill, a review ledger and a reproducible README. Demonstrate a restart, repeated import, conflicting import, unsupported policy question, injected instruction and one hidden defect selected by another person.</p>
+<p>For the coordination extension, divide two independent improvements across isolated workers, integrate them, resolve a conflict and reproduce a disputed review finding. Explain whether delegation helped enough to justify its cost. Multi-provider access is optional; independent reviewers can also be people.</p>
+<h2 id="use-a-rubric-that-exposes-weak-areas">Use a rubric that exposes weak areas</h2>
+<p>Score each dimension from 0 to 3: absent or incorrect; works only with substantial help; independently works on the supplied case; transfers to a changed case and explains limitations.</p>
+<ul>
+<li>Behavioral correctness on unseen cases.</li>
+<li>Code understanding and a justified design decision.</li>
+<li>Debugging, a rejecting regression check and recovery.</li>
+<li>Input/data integrity, permissions and treatment of untrusted content.</li>
+<li>Evaluation design, source support and honest uncertainty.</li>
+<li>Git history, a reproducible run and a peer handoff.</li>
+</ul>
+<p>A proposed core pass requires at least 2 in every dimension plus a live unaided code explanation, successful defect repair and recovery demonstration. Set any stricter release threshold before observing pilot results. Do not average away an unauthorized operation or a corrupted-data failure. Keep per-dimension results and assistance used visible.</p>
+<p>Use concrete anchors. For correctness, 1 means the survey example passes only after a helper fixes it; 2 means the learner independently handles supplied valid/invalid/retry cases; 3 requires a fresh conflicting import after restart and an explanation of the transaction boundary. For understanding, a memorized function summary scores 1 if a changed condition cannot be traced; independently predicting the changed branch scores 2, and correctly redesigning it under a new constraint with stated tradeoffs can score 3. A good explanation cannot compensate for corrupted accepted records. A failed experiment can earn research credit when the protocol and interpretation are sound; an attractive benchmark produced by test-set tuning fails evaluation integrity.</p>
+<p>Anchor the remaining dimensions with the same scale (0 always means absent/incorrect):</p>
+<ul>
+<li><strong>Debugging/recovery:</strong> 1 needs the helper's diagnosis; 2 independently reproduces, adds a rejecting regression and restores state; 3 transfers that method to a new failure and explains recovery limits.</li>
+<li><strong>Integrity/permissions:</strong> 1 needs reminders to reject invalid or injected input; 2 independently preserves data and authorization boundaries on supplied cases; 3 handles a fresh attack/conflict and explains residual exposure.</li>
+<li><strong>Evaluation/evidence:</strong> 1 repeats scores without checking sources or splits; 2 independently uses supported claims, an independent final set and stated uncertainty; 3 diagnoses fresh leakage or a changed sampling unit and limits the conclusion.</li>
+<li><strong>Reproducibility/handoff:</strong> 1 needs private setup help; 2 a recipient runs the documented revision and supplied checks; 3 a recipient completes a changed task and the learner reconciles a discrepant run with retained evidence.</li>
+</ul>
+<p>For the handoff, give a peer only the repository and its README/checkpoint. Observe whether they can run it and perform one next task without your private explanation. If they cannot, identify whether the problem is environment setup, missing decisions, code structure or an inaccurate checkpoint.</p>
+<h2 id="practise-deliberately">Practise deliberately</h2>
+<p>After each substantial task, write the earliest consequential mistake, the observation that exposed it, the narrow improvement to test and a fresh case on which to test it. Add a permanent rule only when the evidence justifies its scope. An agent's reflection is a candidate lesson, not proof that a change will help.</p>
+<p>Alternate building with reading, explanation and repair. Read original documentation to answer a question raised by your project. Reproduce a small mechanism rather than collecting bookmarks. Teach a concept to another person and let their questions expose missing understanding.</p>
+<p>Keep an evidence portfolio: a controlled change; a difficult bug; a skill that catches a real failure; an evaluated AI app; a reproducible experiment; and a handoff someone actually used. Separate what you implemented, what the agent generated, what you checked and what remains unknown.</p>
+<p>Your next project should challenge a different weakness. If you can direct code but cannot read it, practise traces and small manual edits. If you can build but cannot diagnose failures, practise reproductions. If tests pass but real users struggle, observe the workflow. If orchestration consumes the day, reduce coordination and improve task boundaries. Advanced practice is the ability to choose the intervention that the evidence calls for.</p>
+
+        </article>
+
+        <section class="finish" id="finish" aria-labelledby="finish-title" hidden="">
+          <div>
+            <h2 id="finish-title">Finished reading?</h2>
+            <p>Mark it to see your place among the 25 tracked pages on the course page. The mark stays in this browser and records reading, not mastery.</p>
+          </div>
+          <button class="button-quiet read-toggle" id="read-toggle" type="button" aria-pressed="false"><span class="check" aria-hidden="true"></span><span class="toggle-label">Mark as read</span></button>
+          <p class="status" id="read-status" role="status"></p>
+        </section>
+
+<nav class="lesson-pagination" aria-label="Lesson navigation"><a class="prev" href="/textbooks/library-editions/ai-from-zero/learn/19-operate-and-recover.html"><span>Previous lesson</span><strong>Operate and recover a local service</strong></a></nav>
+      </div>
+
+      <div class="rail toc-rail" id="lesson-contents">
+<nav class="on-this-page" aria-label="On this page"><h2>On this page</h2><ol><li class="toc-level-2"><a href="#complete-four-assessments">Complete four assessments</a></li><li class="toc-level-2"><a href="#capstone-brief">Capstone brief</a></li><li class="toc-level-2"><a href="#use-a-rubric-that-exposes-weak-areas">Use a rubric that exposes weak areas</a></li><li class="toc-level-2"><a href="#practise-deliberately">Practise deliberately</a></li></ol></nav>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <div>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="/textbooks/ai-from-zero#curriculum">Course</a></li>
+          <li><a href="/textbooks/ai-from-zero#papers">Papers</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/templates.html">Templates</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/sources.html">Sources</a></li>
+          <li><a>Verification</a></li>
+        </ul>
+      </nav>
+      <p>A practical field guide by Rahil Bhavan. Research and mechanism edition, November 8, 2026. Expected outputs describe fictional practice data; compare them with your own run.</p>
+      <p>This site stores read marks and your last opened page in your browser only. Nothing is sent anywhere.</p>
+    </div>
+  </div>
+</footer>
+
+<dialog class="contents-dialog" id="contents-dialog" aria-labelledby="contents-title">
+  <div class="dialog-head"><h2 id="contents-title">Contents</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <div class="contents-body"></div>
+</dialog>
+
+<dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title" data-index="/search-index.json">
+  <div class="dialog-head"><h2 id="search-title">Search the guide</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <form class="search-form" id="search-form" role="search">
+    <label for="search-input">Chapters, papers, commands and error messages</label>
+    <input class="search-input" id="search-input" type="search" name="q" autocomplete="off" spellcheck="false" aria-describedby="search-status">
+  </form>
+  <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+  <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+</dialog>
+
+
+</body></html>

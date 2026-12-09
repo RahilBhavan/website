@@ -1,0 +1,181 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>lesson · FPGA Engineering Textbook</title>
+    <style>html{color-scheme:light;background:#f4f5ef;color:#142e28;font:17px/1.65 system-ui,sans-serif}body{margin:auto;max-width:72ch;padding:1.4rem}a{color:#245743;text-underline-offset:.18em}main{overflow-wrap:anywhere}pre{overflow:auto;background:#e0eadb;padding:1em}table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:.5em;border:1px solid #a5b7a9}img,svg{max-width:100%;height:auto}</style><link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+    <body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><nav aria-label="Library"><a>← Textbook library</a></nav><main><h1 id="fp19--what-did-your-test-actually-rule-out">FP19 — What did your test actually rule out?</h1>
+<p>Prerequisites: FP06 event scheduling, FP07 self-checking benches, FP15 reset,
+FP16 FIFO accounting, FP18 ready/valid ownership. Python lists, dictionaries,
+exceptions, coroutines and a terminal are needed; lab.md supplies assisted setup.
+No learner baseline has been measured. Read practice.md before answers.md.</p>
+<p>After this chapter you should be able to turn a requirement into a falsifiable
+observation, separate stimulus from measurement and prediction, diagnose a coverage
+hole, replay a seeded HDL failure, and state the limits of a passing campaign.</p>
+<h2 id="start-with-a-claim-that-could-be-false">Start with a claim that could be false</h2>
+<p>“Works under backpressure” is not a testable requirement. Which signal owns a
+transaction? When does ownership change? What does reset cancel? Write these
+answers before selecting a random library. For our original buffer, a transaction
+is two unsigned eight-bit fields: a byte and a tag. The byte is transformed by
+bitwise XOR with hexadecimal 55; the tag is preserved. Tags are payload, not unique
+IDs. Two equal transactions are still two obligations. The single-entry buffer
+has no combinational output bypass. An input accepted on an edge becomes visible
+after that edge, so it cannot also retire on that same edge.</p>
+<p>R1: Outside reset, input ready is true exactly when the buffer is empty or the
+consumer is ready. Acceptance is input valid AND input ready at a rising edge.
+R2: Each acceptance creates one ordered output obligation with the transformed
+byte and unchanged tag. R3: Output valid and both fields remain stable while an
+obligation is stalled. A consuming edge may replace the old obligation with a new
+one. R4: A synchronous active-high reset edge cancels the outstanding obligation,
+clears output valid, and admits no new input. Reset wins even when ready is low.
+R5: After a finite campaign stops input and enables output ready, all obligations
+must retire within the declared drain bound. This bound belongs to this buffer;
+it is not a general bound for arbitrary pipelines.</p>
+<p>These rules define a deliberately restricted local interface, not full AXI
+conformance. Invalid data fields are not semantically compared but must be binary
+after priming reset in this bench. There is no CDC, asynchronous reset, physical
+clock uncertainty, byte enable, error response or packet boundary.</p>
+<h2 id="three-jobs-three-ways-to-be-wrong">Three jobs, three ways to be wrong</h2>
+<p>The driver chooses offers and consumer readiness. It must hold an offered byte,
+tag and valid until acceptance; generating a fresh random byte every stalled
+cycle violates the environment. The monitor reads only public ports at the
+contract’s sampling point. It must not use the driver’s intention as evidence of
+acceptance: a design that incorrectly lowers ready would otherwise appear to
+have accepted a transaction that never transferred.</p>
+<p>The oracle predicts obligations from observed input handshakes. Our deque contains
+transaction tuples, not a replica of the RTL registers. A retirement removes the
+oldest tuple before a simultaneous new acceptance appends its transformed tuple.
+Reset records cancellation separately from retirement. At the end, accepted count
+must equal retired plus canceled count. Counting alone is insufficient: swapped
+tags or corrupted bytes can conserve count. Every valid payload is compared,
+including during stalls. Expected ready is checked independently, preventing a
+DUT from hiding dropped work by refusing all inputs.</p>
+<p>These roles are logically separate functions within one coroutine here. That
+keeps scheduling explicit, but does not create organizational independence. The
+offline audit reconstructs a queue from saved port observations without using the
+saved expected queue. Both implementations still share the written specification
+and XOR constant; a mistaken requirement can fool both. Independent review and a
+second derivation reduce common-mode errors; naming a class Scoreboard does not.</p>
+<p>A weak checker in this lab deliberately skips valid and payload comparisons.
+Wrong-data hardware then passes the remaining ready and accounting checks. This
+is a measured demonstration of checker insensitivity, not a reason to trust the
+strong checker universally.</p>
+<h2 id="work-a-trace-before-running-it">Work a trace before running it</h2>
+<p>Assume an empty buffer, reset low. Offer byte 00/tag 01 with consumer ready high.
+Before the edge output valid is zero, input ready is one. After the edge output
+valid is one and payload is 55/01. Next offer FF/02 while consumer ready is low.
+Input ready is zero: the offer has not transferred. Holding that offer for two
+cycles cannot add two queue entries. When ready rises, the old 55/01 retires and
+FF/02 is accepted. The next obligation is AA/02. If reset now rises while ready
+is low, AA/02 is canceled on the reset edge. It must not reappear when ready rises.</p>
+<p>Predict the acceptance, retirement and cancellation counts for this trace. Then
+compare with the journal, not just the final output. Resetting both the DUT and
+scoreboard without recording canceled work would erase the evidence needed to
+explain where an accepted transaction went.</p>
+<h2 id="scheduling-is-part-of-the-measurement">Scheduling is part of the measurement</h2>
+<p>A signal edge trigger does not promise that all sequential and combinational HDL
+updates caused by that edge have settled. The official cocotb timing model makes
+this distinction explicit [S1]. This bench manually controls the clock to expose
+its sampling convention. First it drives a low clock and inputs. Five ns later,
+ReadOnly observes settled PRE-edge ports. One ns later it raises the clock. Four
+ns later ReadOnly sees the sequential results; reset clear is checked there.
+Another one ns Timer leaves ReadOnly before any next writes. The sampled cycles
+are 11 ns apart; the first observation is at 15 ns after a 10 ns priming reset.
+These are simulation units, not measured hardware timing.</p>
+<p>The priming edge is necessary because the RTL has synchronous reset and no
+power-on initialization. Reading output valid before that edge produces X, not a
+legitimate zero. The retained development run did exactly that and failed in the
+bench. It is not counted as rejecting any faulty hardware. Never write signals
+from ReadOnly; advance simulation first. In a free-running-clock bench, drive on
+a separate phase and explicitly distinguish pre-edge handshake values from
+post-edge state. Blindly adding RisingEdge followed by ReadOnly changes which
+state you observe and may require retaining the pre-edge valid/ready pair.</p>
+<h2 id="requirements-become-a-coverage-inventory">Requirements become a coverage inventory</h2>
+<p>A bin is a named event with a sampling rule, not a claim of correctness. R1 maps
+to accept and occupancy×ready. The four cross bins distinguish empty/full and
+ready low/high; occupancy is the oracle’s pre-edge obligation count, not an RTL
+internal state. R2 maps to accept and retire counts plus payload comparisons.
+R3 maps to hold: pending, no ready, no reset. R4 maps to reset and the temporal
+scenario reset_pending_stall: a previously accepted, still pending transaction
+exists when a reset edge is sampled with consumer ready low. R5 maps to final
+empty and the conservation check. All counters use sampled-cycle occurrences,
+except accept/retire which count transactions. A cross occurrence is not a new
+transaction. Reset cycles participate in occupancy×ready in this specific inventory.</p>
+<p>Coverage cannot replace assertions: hitting hold says a stall occurred; the
+payload comparison says whether ownership was preserved. Conversely, an assertion
+that never observes a stall can pass without testing hold at all. Keep both.</p>
+<p>The before seed-19 campaign has 90 monitored cycles: six directed, 80 random,
+one cleanup, three drain. It hits all four occupancy×ready bins but misses reset_pending_stall.
+The improved version has 94 cycles: ten directed, 80 random, one cleanup, three drain. The
+added four-cycle window accepts a transaction, stalls it, resets it while stalled,
+and then checks recovery. Seed 19 has accept=42, retire=41, cancellation=1,
+hold=37 and reset_pending_stall=1. The old reset mutant survives before and fails
+afterward. Adding seeds without changing the stimulus grammar cannot cover an
+event that the grammar never generates: the random phase never asserts reset.</p>
+<p>This inventory has nine named counters, not the universe of possible behaviors.
+We do not report “100% verification.” Missing dimensions include all 65,536
+byte/tag combinations, arbitrary stall lengths, reset phase offsets and changed
+parameter widths. Multiple seeds (19, 73, 211) explore finite legal traffic;
+they do not establish exhaustive distribution coverage. A rare event’s absence
+may be a probability issue, but an impossible event’s absence requires inspecting
+the constraints. For example occupancy=2 is unreachable for this one-entry
+contract and oracle. Record that invariant and rationale in the plan rather than
+silently deleting a denominator. There are no waived reachable bins here. A real
+waiver needs owner, requirement, reachability argument, risk, date and expiration;
+low observed frequency is not an unreachability proof.</p>
+<h2 id="make-randomness-reproducible-and-failures-smaller">Make randomness reproducible and failures smaller</h2>
+<p>The driver uses a private random.Random(seed), legal held offers, 80 random cycles,
+and an explicit readiness draw. The runner also pins cocotb’s seed. Keep both:
+Python global random calls in another coroutine must not perturb this driver’s
+sequence. Save tool and Python versions, source hashes, parameters, command,
+working directory, raw simulator output, XML, stimuli, observations and expected
+obligations. A seed alone cannot replay a changed generator or scheduler.</p>
+<p>Replay an existing stimulus list with the same clock phases and RTL first. Locate
+the earliest mismatch; later errors often follow from that one lost obligation.
+For minimization, preserve the reset prefix and remove complete transaction
+windows, rerunning each candidate in a new output directory. Keep only reductions
+that reproduce the same behavioral assertion, not a new illegal-driver failure.
+Then simplify data values and shorten stalls. The reset failure here is already
+isolated to the added accept/stall/reset/recover window. replay_minimize.py executes both a full saved-input replay and a reasoned
+five-input reduction against actual faulty HDL, requiring the same reset-clear
+failure. File-stimulus replay bypasses random generation. Automated delta-debugging
+and a proof of global minimality are not implemented; a shorter trace is useful
+only if it preserves the relevant legal history and failure identity.</p>
+<h2 id="what-coverage-and-mutation-can-say">What coverage and mutation can say</h2>
+<p>Code coverage asks which statements, branches or toggles executed. Functional
+coverage asks which requirement-level situations occurred. Executing the reset
+branch once with ready high may satisfy statement coverage and miss reset under
+stall. A branch can also execute with no assertion observing its result. This
+Icarus campaign collects functional counters only; no code coverage percentage is
+measured. A production plan would separately collect tool-supported code coverage,
+review exclusions, and link remaining holes to requirements.</p>
+<p>Mutations ask whether a selected wrong behavior is observable to this campaign.
+MUT=1 flips the XOR mask; MUT=2 suppresses reset when consumer ready is low;
+MUT=3 loses tags. The executed strong checker rejects all three once the added
+scenario is present. MUT=2 survives the missing-scenario run; MUT=1 survives the
+weak-checker run. Six actual report mutations also challenge completeness,
+identity, type, fields, units and payload. These report checks are not HDL mutant
+rejections. Compiler errors, skipped tests, absent XML, unsupported tools and
+timeouts are infrastructure failures, never evidence that a checker detected a
+behavioral defect. The runner requires the named campaign XML and a BEHAVIOR
+assertion before classifying rejection.</p>
+<p>Three selected defects cannot measure all possible faults. Equivalent mutants,
+unreachable faulty code and two wrong components agreeing require separate
+analysis. Simulation evidence remains finite. FP20 next introduces safety,
+liveness, assumptions and induction; neither functional coverage nor a mutation
+score proves safety or eventual progress for all legal executions.</p>
+<p>Sources S1–S4 and exact passage locators are in SOURCES.md. The reader stores text
+and practice only; this chapter does not claim a new portal feature, hardware
+measurement, protocol certification or learner mastery.</p>
+<h3 id="r1-repair-source-ownership-at-phase-boundaries">R1 repair: source ownership at phase boundaries</h3>
+<p>The random budget stops <strong>new</strong> offers, not an outstanding offer. A separate
+cleanup cycle forces consumer-ready high and holds the pending valid, byte and
+tag until the input handshake; only then do three input-idle drain cycles run.
+For this one-entry buffer cleanup takes one cycle, even if the output was full.
+The 80 random cycles and their RNG sequence are unchanged. Seed73 cycle89
+(994 ns) holds byte16/tag60 with iv1/ir0; cycle90 (1005 ns) now retains iv1,
+byte16/tag60 with consumer-ready1 and ir1. Cycle91 starts input-idle drain.
+Both offline audits track source valid/payload obligations across every boundary;
+reset alone may cancel them. File replay validates the entire input history before
+execution and preserves a final outstanding offer through cleanup.</p>
+<p>Current repaired evidence is <code>repair-evidence/fresh-copy</code>; older evidence directories,
+reader logs and receipts are historical. In particular the former seed73 passing
+HDL label does <strong>not</strong> establish legal-driver behavior: its cycle90 withdraws the
+offer. See REPAIR.md for exact replacement counts, controls and limitations.</p></main></body></html>

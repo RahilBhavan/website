@@ -1,0 +1,244 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>START-HERE · FPGA Engineering Textbook</title>
+    <style>html{color-scheme:light;background:#f4f5ef;color:#142e28;font:17px/1.65 system-ui,sans-serif}body{margin:auto;max-width:72ch;padding:1.4rem}a{color:#245743;text-underline-offset:.18em}main{overflow-wrap:anywhere}pre{overflow:auto;background:#e0eadb;padding:1em}table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:.5em;border:1px solid #a5b7a9}img,svg{max-width:100%;height:auto}</style><link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+    <body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><nav aria-label="Library"><a>← Textbook library</a></nav><main><h1 id="fpga-engineering-textbook--growing-edition">FPGA engineering textbook — growing edition</h1>
+<p>FP01–FP32 have independent bounded acceptance for their declared text, executed HDL and reader scope. Implementation evidence varies by chapter. Final assembly review is in progress; visuals, physical hardware/signoff and learner competence remain pending.</p>
+<ol>
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp01/lesson.html">FP01: wires, gates, state and parallelism</a></li>
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp01/practice.html">FP01 guided and independent practice</a></li>
+</ol>
+<p>Attempt exercises before opening answers.md. The lab contains reference solutions and is assisted work. Import only lesson.md and practice.md into Learning Lab. See PLAN.md for the finite scope and <a>current assembly/source supplement</a> for its status, FORWARD-REQUIREMENTS.md for setup/prerequisite additions, and reviews/FP01-REVIEW.md for exact acceptance limits.</p>
+<ol start="3">
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp02/lesson.html">FP02: binary, signed arithmetic, widths and overflow</a></li>
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp02/practice.html">FP02 practice</a></li>
+</ol>
+<p>Read <a>setup correction</a> before FP02 lab.</p>
+<ol start="5">
+<li>
+<p><a href="/textbooks/library-editions/fpga-engineering/chapters/fp03/lesson.html">FP03: combinational circuits</a></p>
+</li>
+<li>
+<p><a href="/textbooks/library-editions/fpga-engineering/chapters/fp03/practice.html">FP03 practice</a></p>
+</li>
+<li>
+<p><a href="/textbooks/library-editions/fpga-engineering/chapters/fp04/lesson.html">FP04: registers, clocks and reset</a></p>
+</li>
+<li>
+<p><a href="/textbooks/library-editions/fpga-engineering/chapters/fp04/practice.html">FP04 practice</a></p>
+</li>
+</ol>
+<p>FP04 answer-key trace pointer correction is in ERRATA.md.</p>
+<ol start="9">
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp05/lesson.html">FP05: modules, types and synthesizable constructs</a></li>
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp05/practice.html">FP05 practice</a></li>
+</ol>
+<p>Read ERRATA.md for FP05 type-wording clarifications.</p>
+<ol start="11">
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp06/lesson.html">FP06: simulation scheduling and assignments</a></li>
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp06/practice.html">FP06 practice</a></li>
+</ol>
+<p>Read ERRATA.md before FP06 T2.</p>
+<ol start="13">
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp07/lesson.html">FP07: testbenches, assertions and debugging</a></li>
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp07/practice.html">FP07 practice</a></li>
+</ol>
+<p>FP07 machine VCD checks accepted only for declared constrained format; GUI/concurrent SVA remain pending.</p>
+<ol start="15">
+<li>
+<p><a href="/textbooks/library-editions/fpga-engineering/chapters/fp08/lesson.html">FP08: state machines and protocols</a></p>
+</li>
+<li>
+<p><a href="/textbooks/library-editions/fpga-engineering/chapters/fp08/practice.html">FP08 practice</a></p>
+</li>
+<li>
+<p><a href="/textbooks/library-editions/fpga-engineering/chapters/fp09/lesson.html">FP09: FPGA architecture and synthesis bridge</a></p>
+</li>
+<li>
+<p><a href="/textbooks/library-editions/fpga-engineering/chapters/fp09/practice.html">FP09 practice</a></p>
+</li>
+</ol>
+<p>FP09 additionally has bounded actual synthesis/count/driver and mapped W5 simulation acceptance; timing and physical hardware remain unverified.</p>
+<ol start="19">
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp10/lesson.html">FP10: reproducible implementation flow</a></li>
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp10/practice.html">FP10 practice</a></li>
+</ol>
+<p>FP10 offline synthesis/P&amp;R/pack and clean rebuild accepted only for declared target; board behavior and timing signoff remain unverified.</p>
+<ol start="21">
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp11/lesson.html">FP11: static timing, setup, hold and slack</a></li>
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp11/practice.html">FP11 practice</a></li>
+</ol>
+<p>FP11 numerical timing and bounded actual-report extraction accepted; physical hold and complete I/O/corner signoff unavailable.</p>
+<ol start="23">
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp12/lesson.html">FP12: clocks, I/O and constraint validation</a></li>
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp12/practice.html">FP12 practice</a></li>
+</ol>
+<p>FP12 separates actual native PCF/CLI execution from educational I/O and illustrative vendor constraints; complete I/O/hold signoff unavailable.</p>
+<ol start="25">
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp13/lesson.html">FP13: pipelining and timing closure</a></li>
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp13/practice.html">FP13 practice</a></li>
+</ol>
+<p>Read ERRATA.md fresh-copy guidance before repeating FP13 lab.</p>
+<ol start="27">
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp14/lesson.html">FP14: FIFO foundations and clock-domain crossing</a></li>
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp14/practice.html">FP14 practice</a></li>
+</ol>
+<p>Synchronous FIFO prerequisite bridge and finite digital async histories accepted; physical CDC/metastability/MTBF remain unverified.</p>
+<ol start="29">
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp15/lesson.html">FP15: reset release and startup safety</a></li>
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp15/practice.html">FP15 practice</a></li>
+</ol>
+<p>Read ERRATA.md before FP15 lab: repaired expected counts are 36 behavioral faults and 30 malformed traces; independent medium finding closed, low count mismatch parent-adjudicated nonblocking.</p>
+<ol start="31">
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp16/lesson.html">FP16: memory inference, FIFOs and buffering</a></li>
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp16/practice.html">FP16 practice</a></li>
+</ol>
+<p>FP16 mapped initialized-safe memory behavior accepted; mapped collision and whole-FIFO equivalence remain unverified.</p>
+<ol start="33">
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp17/lesson.html">FP17: UART, SPI, I²C and I/O boundaries</a></li>
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp17/practice.html">FP17 practice</a></li>
+</ol>
+<p>Read ERRATA.md for canonical guided-evidence paths. Serial lab acceptance is ideal digital subset behavior, not electrical/protocol certification.</p>
+<ol start="35">
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp18/lesson.html">FP18: ready/valid, backpressure and buses</a></li>
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp18/practice.html">FP18 practice</a></li>
+</ol>
+<p>Read ERRATA.md: FP18 T1 is guided, T4 is unfamiliar transfer. Bus scope is declared simulation subsets, not full AXI4 certification.</p>
+<ol start="37">
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp19/lesson.html">FP19: verification plans, coverage and cocotb</a></li>
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp19/practice.html">FP19 practice</a></li>
+</ol>
+<p>FP19 uses repaired legal-driver evidence; historical seed73 passes are disqualified. Finite coverage does not establish formal safety or liveness.</p>
+<ol start="39">
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp20/lesson.html">FP20: formal verification</a></li>
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp20/practice.html">FP20 practice</a></li>
+</ol>
+<p>FP20 proves selected safety properties under explicit assumptions; no universal liveness or physical hardware approval.</p>
+<ol start="41">
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp21/lesson.html">FP21: fixed-point DSP and filters</a></li>
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp21/practice.html">FP21 practice</a></li>
+</ol>
+<p>FP21 finite RTL, exact arithmetic and generic synthesis accepted; device mapping, timing, hardware and VHDL execution unverified.</p>
+<ol start="43">
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp22/lesson.html">FP22: video timing and graphics</a></li>
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp22/practice.html">FP22 practice</a></li>
+</ol>
+<p>FP22 digital raster/pixel simulations and generic synthesis accepted; physical monitor, clock and device timing unverified.</p>
+<ol start="45">
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp23/lesson.html">FP23: RISC-V ISA and multicycle CPU</a></li>
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp23/practice.html">FP23 practice</a></li>
+</ol>
+<p>Selected ISA finite CPU behavior accepted, not full ISA certification. FP10 historical external log hash exception remains documented in FP23 review.</p>
+<ol start="47">
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp24/lesson.html">FP24: pipelined CPU hazards and forwarding</a></li>
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp24/practice.html">FP24 practice</a></li>
+</ol>
+<p>FP24 selected ISA pipeline finite histories accepted; full compliance and device timing unverified. Low validation error-class limitation is recorded in FP24-REVIEW.md.</p>
+<ol start="49">
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp25/lesson.html">FP25: SoC fabric, DMA and interrupts</a></li>
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp25/practice.html">FP25 practice</a></li>
+</ol>
+<p>FP25 executes a bus-master harness. FP32 closes its actual CPU interrupt-entry/return and software bus-error obligation within the selected ISA/custom trap contract; full privileged ISA and board operation remain unverified.</p>
+<ol start="51">
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp26/lesson.html">FP26: processor fabric, caches and coherency</a></li>
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp26/practice.html">FP26 practice</a></li>
+</ol>
+<p>FP26 educational ownership model accepted; actual ARM/Linux coherency and CPU integration unverified.</p>
+<ol start="53">
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp27/lesson.html">FP27: external memory and DDR integration</a></li>
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp27/practice.html">FP27 practice</a></li>
+</ol>
+<p>FP27 lab checksum command correction: <code>sha256sum -c manifest.sha256</code> from the chapter directory. Educational UI simulation does not establish physical DDR operation.</p>
+<ol start="55">
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp28/lesson.html">FP28: transceivers, SERDES, Ethernet and PCIe</a></li>
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp28/practice.html">FP28 practice</a></li>
+</ol>
+<p>Educational framing and assembly accepted; real physical/protocol compliance unverified. See review for finite coverage limits.</p>
+<ol start="57">
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp29/lesson.html">FP29: VHDL and mixed-language boundaries</a></li>
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp29/practice.html">FP29 practice</a></li>
+</ol>
+<p>Separate VHDL/SV simulations accepted; broader mixed-language co-simulation unverified. See ERRATA for numeric_std citation label.</p>
+<ol start="59">
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp30/lesson.html">FP30: bring-up and reproducible debugging</a></li>
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp30/practice.html">FP30 practice</a></li>
+</ol>
+<p>Simulated capture/debug evidence accepted; real-board bring-up and vendor ILA remain unverified.</p>
+<ol start="61">
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp31/lesson.html">FP31: verified streaming DSP capstone</a></li>
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp31/practice.html">FP31 practice</a></li>
+</ol>
+<p>Mapped self-driven HX1K harness accepted within internal setup estimate; physical streaming I/O, full hold and hardware unverified.</p>
+<ol start="63">
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp32/lesson.html">FP32: RISC-V SoC and accelerator capstone</a></li>
+<li><a href="/textbooks/library-editions/fpga-engineering/chapters/fp32/practice.html">FP32 practice</a></li>
+</ol>
+<p>Actual CPU firmware/interrupt/error integration accepted within its explicit selected ISA/custom trap contract; full ISA/privileged compliance unverified. Read ERRATA before labs.</p>
+<h2 id="visual-companions">Visual companions</h2>
+<ul>
+<li>
+<p><a>FP01 spatial hardware trainer</a>: bounded exact visual acceptance; physical keyboard/touch/AT, hardware and comprehension untested. Standalone HTML; reader does not execute it.</p>
+</li>
+<li>
+<p><a>FP02 signed widths and overflow</a>: bounded exact visual acceptance; physical input/AT, hardware and comprehension untested.</p>
+</li>
+<li>
+<p><a>FP03 combinational logic</a>: bounded exact visual acceptance; physical input/AT, hardware and comprehension untested.</p>
+</li>
+<li>
+<p><a>FP04 registers, clocks and reset</a>: bounded exact visual acceptance; physical input/AT, hardware and comprehension untested.</p>
+</li>
+<li>
+<p><a>FP05 SystemVerilog modules and types</a>: bounded repaired visual acceptance; physical input/AT, hardware and comprehension untested.</p>
+</li>
+<li>
+<p><a>FP07 self-checking testbenches</a>: bounded visual acceptance; physical input/AT, hardware and comprehension untested.</p>
+</li>
+<li>
+<p><a>FP08 FSMs and protocols</a>: bounded visual acceptance; physical input/AT, hardware and comprehension untested.</p>
+</li>
+<li>
+<p><a>FP09 FPGA architecture</a>: bounded visual acceptance; physical input/AT, hardware and comprehension untested.</p>
+</li>
+<li>
+<p><a>FP10 reproducible toolchains</a>: bounded visual acceptance; physical input/AT, hardware, timing signoff and comprehension untested.</p>
+</li>
+<li>
+<p><a>FP12 clock and I/O constraints</a>: bounded visual acceptance; phone focus-clipping advisory, physical input/AT, hardware and comprehension untested.</p>
+</li>
+<li>
+<p><a>FP15 reset release and startup</a>: bounded repaired visual acceptance; physical input/AT, hardware and comprehension untested.</p>
+</li>
+<li>
+<p><a>FP16 memory and synchronous FIFOs</a>: bounded visual acceptance; physical input/AT, hardware and comprehension untested.</p>
+</li>
+<li>
+<p><a>FP17 serial protocols and I/O</a>: bounded visual acceptance; physical input/AT, hardware and comprehension untested.</p>
+</li>
+<li>
+<p><a>FP18 ready/valid and buses</a>: bounded visual acceptance; physical input/AT, hardware and comprehension untested.</p>
+</li>
+<li>
+<p><a>FP19 verification histories and replay</a>: bounded visual acceptance; physical input/AT, hardware and comprehension untested.</p>
+</li>
+<li>
+<p><a>FP20 formal verification</a>: bounded visual acceptance; physical input/AT, hardware and comprehension untested.</p>
+</li>
+<li>
+<p><a>FP22 video timing and graphics</a>: bounded repaired visual acceptance; physical input/AT, hardware and comprehension untested.</p>
+</li>
+<li>
+<p><a>FP23 multicycle CPU</a>: bounded visual acceptance; physical input/AT, hardware and comprehension untested.</p>
+</li>
+<li>
+<p><a>FP24 pipelined CPU hazards</a>: bounded visual acceptance; physical input/AT, hardware and comprehension untested.</p>
+</li>
+<li>
+<p><a>FP25 SoC fabric, DMA and interrupts</a>: bounded repaired visual acceptance within harness scope; physical input/AT, hardware and comprehension untested.</p>
+</li>
+<li>
+<p><a>FP26 caches and coherency</a>: bounded repaired visual acceptance within educational model; physical input/AT, hardware and comprehension untested.</p>
+</li>
+<li>
+<p><a>FP27 external memory sequencing</a>: bounded ideal kinematic model; DDR PHY/hardware, physical input/AT and comprehension untested.</p>
+</li>
+</ul></main></body></html>

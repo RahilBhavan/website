@@ -1,7 +1,7 @@
-import { readdirSync, readFileSync, writeFileSync, mkdirSync, copyFileSync, cpSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync, mkdirSync, copyFileSync, cpSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
-import { parse, parseFragment, serialize } from 'parse5';
+import { parseFragment, serialize } from 'parse5';
 import { createMarkdownProcessor } from '@astrojs/markdown-remark';
 
 const sourceRoot = 'src/textbooks';
@@ -25,7 +25,11 @@ copyFileSync('node_modules/d3/LICENSE', join(outRoot, 'vendor/d3-LICENSE'));
 cpSync('node_modules/katex/dist', join(outRoot, 'vendor/katex'), { recursive: true });
 copyFileSync('node_modules/katex/LICENSE', join(outRoot, 'vendor/katex/LICENSE'));
 const receipts = [];
-for (const slug of readdirSync(sourceRoot).sort()) {
+// Retire generated files from older checkouts as well as omitting the reader route.
+rmSync(join(outRoot, 'ssrd'), { recursive: true, force: true });
+rmSync('.generated/textbooks/ssrd.html', { force: true });
+const slugs = [...metadata.map(book => book.slug), 'strategy-bitcoin'].sort();
+for (const slug of slugs) {
   const folder = join(sourceRoot, slug);
   const meta = JSON.parse(readFileSync(join(folder, 'meta.json'), 'utf8'));
   const output = join(outRoot, slug);

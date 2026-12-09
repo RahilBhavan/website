@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>18. Trace a working application and its failures</title><link rel="stylesheet" href="/textbooks/public-edition.css"></head><body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><main class="public-book-prose"><p><a href="/textbooks/mecg-ai">Chapter list</a></p><h1 id="18-trace-a-working-application-and-its-failures">18. Trace a working application and its failures</h1>
+<p><strong>You will learn to:</strong> follow input through a small application, distinguish memory from saved state and apply a failure check.</p>
+<h2 id="use-a-visible-reference-before-a-larger-build">Use a visible reference before a larger build</h2>
+<p>The kit’s index.html remains an unfinished starter. The separate reference-tracker.html supplies a complete teaching implementation. It includes title, owner, editing, deletion, status and filtering. It deliberately omits deadlines, sharing and authentication.</p>
+<p>Keep the two files separate. Reading this reference can explain a mechanism; copying it does not establish that your own project satisfies its brief.</p>
+<!-- diagram:reference -->
+<h2 id="open-the-reference">Open the reference</h2>
+<p>Start the local server from Chapter 8 inside the Learning-Kit folder. Keep the Terminal window open. In your browser, open <code>http://127.0.0.1:8000/reference-tracker.html</code>.</p>
+<p><strong>Expected result:</strong> a task form appears beside a trace panel and two data inspectors. The memory inspector starts with an empty array unless this reference already has saved data at that address.</p>
+<p><strong>Recovery:</strong> a directory listing means the server is running but the reference page is not selected. Open reference-tracker.html from that listing. A connection error means you should inspect the server process and its printed address.</p>
+<p>The reference uses a separate storage key. It does not read tasks from the unfinished starter. It makes no AI model calls and requires no API key.</p>
+<h2 id="follow-one-input-through-the-system">Follow one input through the system</h2>
+<p>Add a fictional task named Agenda with owner Mira. The form handler reads the input. It rejects a blank title. It assigns the new task an ID, updates the array in memory, attempts a save and redraws the list.</p>
+<p>The memory inspector shows fields including id, title, owner and done. Open the saved-storage inspector. After a successful write, it contains JSON describing the same state.</p>
+<p><strong>Check:</strong> refresh the same page in the same browser. The task should reappear. The app reads the saved JSON into memory before rendering the list.</p>
+<p><strong>Code route:</strong> the form submit handler changes tasks; save() writes JSON; render() builds the visible rows; inspect() displays the two copies. The source uses textContent for task text rather than interpreting it as HTML.</p>
+<h2 id="see-why-an-id-matters">See why an ID matters</h2>
+<p>Add a second Agenda task with another owner. Each row has a different ID. Edit only the first task’s owner. Its title can stay identical to the other title.</p>
+<p><strong>Expected result:</strong> only the selected row changes. The code compares IDs, not titles. Deleting one row should leave the other intact.</p>
+<p>Filtering to Done changes which rows are visible. It does not remove open tasks from the array. Return to All to see the remaining tasks.</p>
+<h2 id="make-a-save-fail-deliberately">Make a save fail deliberately</h2>
+<p>Enable “Simulate a failed storage write.” Add another fictional task.</p>
+<p><strong>Expected result:</strong> the new task is visible in memory, while the saved-storage inspector retains its previous content. The message says the change is not saved.</p>
+<p>Refresh while remaining at the same address. The unsaved addition disappears because it was never written. This is an intentional demonstration, not proof that saving worked.</p>
+<p>Turn the simulation off before normal use. Doing so does not save earlier unsaved changes by itself. Export current memory before leaving if you need a local copy.</p>
+<p><strong>Failure check:</strong> a false “saved” message after this simulated error would be a bug. The editor script <code>verify_reference.mjs</code>, supplied in the Learning Kit, checks for that failure message. It requires the documented browser-test environment; it is not part of the beginner setup.</p>
+<h2 id="preserve-a-malformed-saved-value">Preserve a malformed saved value</h2>
+<p>Saved data is external input to the next page load. The reference validates the array, task fields and ID uniqueness. Invalid data is not silently treated as a valid empty list.</p>
+<p>If existing storage is unreadable or malformed, the page reports the problem and avoids overwriting it. New edits can remain in memory. Export them before repairing the saved value.</p>
+<p>The automated browser fixture exercised this state in an isolated Mac browser context. Do not corrupt your ordinary browser data just to reproduce it.</p>
+<h2 id="apply-the-same-trace-elsewhere">Apply the same trace elsewhere</h2>
+<p>For a spreadsheet, follow a raw cell through validation, a formula and the final table. For a research memo, follow an original passage through a claim and the recommendation. Preserve evidence at each step.</p>
+<p>When the output is wrong, locate the first mismatch. Repair that step, then rerun the same case. This keeps a focused diagnosis from turning into an unrelated rewrite.</p>
+<p><strong>Limit:</strong> the reference is a local teaching prototype. It has no shared database, concurrent-edit protocol or complete production security review. The supplied fixture passed 14 automated browser checks on macOS with Chrome 156.0.8078.76. These cover editing by ID, filtering, failed saves, refresh and server-restart persistence, export, keyboard operation and a narrow layout. This verifies the tested reference and environment; it does not establish reader understanding, a clean T3 installation or production readiness.</p></main></body></html>

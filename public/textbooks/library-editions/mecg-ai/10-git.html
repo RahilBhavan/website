@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>10. Save history and collaborate deliberately</title><link rel="stylesheet" href="/textbooks/public-edition.css"></head><body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><main class="public-book-prose"><p><a href="/textbooks/mecg-ai">Chapter list</a></p><h1 id="10-save-history-and-collaborate-deliberately">10. Save history and collaborate deliberately</h1>
+<p><strong>You will learn to:</strong> explain a commit, inspect a diff, and separate local history from public sharing.</p>
+<h2 id="keep-a-recoverable-version-of-the-work">Keep a recoverable version of the work</h2>
+<p>Saving updates a file. A Git commit records a chosen version in local project history. A push sends commits to a configured remote repository.</p>
+<p>Use a local commit after a working slice. Review the changed files first. You can use Git without creating a GitHub account or publishing the project.</p>
+<!-- diagram:git -->
+<h2 id="git-is-history-github-is-a-hosting-service">Git is history; GitHub is a hosting service</h2>
+<p>Saving a file updates the working copy. A Git commit records a selected snapshot with a message and history. GitHub hosts repositories and adds collaboration features such as issues and pull requests. You can use local Git without publishing to GitHub. A commit on your laptop is not automatically a remote backup. [R-GIT-INTRO, R-GITHUB-HELLO]</p>
+<p>Before installing more software, run <code>git --version</code>. On some Macs this may prompt for Apple’s command-line developer tools; follow Apple’s supported installation instructions if you choose to proceed. You do not need the full Xcode application for a simple static webpage. If Git setup would block the first lesson, keep a clearly named working-copy backup and return to this chapter. [R-APPLE-CLI]</p>
+<h2 id="finish-git-setup-when-it-is-needed">Finish Git setup when it is needed</h2>
+<p><strong>Place: Terminal.</strong> Run <code>git --version</code>. A printed version means Git is available. If macOS offers Command Line Tools, follow Apple’s installer and retry afterward. Full Xcode is unnecessary for this project. [R-APPLE-CLI]</p>
+<p>If a commit later asks for identity, set it for this project. Use your own name and an email you intend to attach to its commits. These values describe the author; they do not sign you into GitHub.</p>
+<pre><code class="language-sh">git config --local user.name "Your Name"
+git config --local user.email "[contact omitted]"
+</code></pre>
+<p>Replace both example values before running the commands. Run them inside the initialized project repository, after <code>git init</code>. A missing identity does not mean the code or the installation is broken.</p>
+<h2 id="record-a-small-checkpoint">Record a small checkpoint</h2>
+<p>In your own exercise folder, after reviewing the files:</p>
+<pre><code class="language-sh">git init
+git status
+git add README.md BRIEF.md STATUS.md index.html
+git diff --cached
+git commit -m "Build first tested tracker"
+</code></pre>
+<p>Only stage files that exist and belong in the repository; adjust the list to your actual project. <code>git status</code> shows what changed. <code>git add</code> stages selected content. <code>git diff --cached</code> shows the staged changes. <code>git commit</code> records them locally. If Git asks for identity, configure the name and email you intend to use for this repository; do not copy another learner’s identity. [R-GIT-RECORD]</p>
+<p>Review the diff before the commit. Confirm that the changed files match the agreed scope. Exclude secrets, exports of personal data, generated dependency folders and local databases. If you are unsure what a file is, inspect it before staging it. Avoid <code>git add .</code> as your first reflex when learning what should be included.</p>
+<h2 id="a-diff-is-a-review-surface">A diff is a review surface</h2>
+<p>A diff shows additions and removals relative to a version. Read it together with the requirement. A harmless-looking line can change a storage key and make existing tasks disappear. A large stylesheet change might obscure an unrelated logic edit. Ask the agent to explain each changed responsibility, then test the important behavior yourself.</p>
+<p>Write commit messages around useful behavior: “Preserve task ID when editing” tells a future maintainer more than “updates.” Keep checkpoints small enough that a reviewer can explain their purpose and checks. Preserve a known working version before a risky change.</p>
+<h2 id="revert-with-understanding">Revert with understanding</h2>
+<p>There are several ways to undo changes, and they have different consequences for working files and shared history. Before asking an agent to restore a version, specify which files or behavior you want back, what current work must be retained and whether the branch is shared. Ask it to inspect status and explain the operation first. Do not teach a destructive reset as the default escape hatch.</p>
+<p>A learner can practice undo in a disposable repository, but an existing team repository may contain other people’s uncommitted work. Full access does not give the exercise permission to discard that work. The dedicated project folder is a practical boundary for learning.</p>
+<h2 id="a-pull-request-is-a-proposal">A pull request is a proposal</h2>
+<p>A pull request presents a branch’s changes for review. Describe the problem, resulting behavior and checks performed. Include limitations. Do not call an untested change “verified” because the code compiles. A passing automated check is useful evidence about that check, not a substitute for the intended user task.</p>
+<p>Use GitHub’s optional Hello World tutorial in a disposable repository. Inspect its diff before merging. Publishing or pushing shared work requires separate authority. [R-GITHUB-HELLO]</p></main></body></html>

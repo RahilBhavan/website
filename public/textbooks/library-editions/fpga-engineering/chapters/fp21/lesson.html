@@ -1,0 +1,223 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>lesson · FPGA Engineering Textbook</title>
+    <style>html{color-scheme:light;background:#f4f5ef;color:#142e28;font:17px/1.65 system-ui,sans-serif}body{margin:auto;max-width:72ch;padding:1.4rem}a{color:#245743;text-underline-offset:.18em}main{overflow-wrap:anywhere}pre{overflow:auto;background:#e0eadb;padding:1em}table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:.5em;border:1px solid #a5b7a9}img,svg{max-width:100%;height:auto}</style><link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+    <body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><nav aria-label="Library"><a>← Textbook library</a></nav><main><h1 id="fp21--fixed-point-arithmetic-quantization-dsp-and-filters">FP21 — Fixed-point arithmetic, quantization, DSP and filters</h1>
+<p>A filter in an FPGA does not compute with real numbers. It computes with integers and a binary-point convention that the designer keeps in their head and in comments. This chapter makes that convention explicit. You will budget every bit of a small FIR filter, choose how it rounds and saturates, and prove its output exactly against a rational-number oracle.</p>
+<p><strong>Prerequisites.</strong> FP02: two’s complement, width growth, sign extension. FP13: latency and throughput. FP18: ready/valid transfers and backpressure. FP19: legal source histories and complete-trace checks. Check yourself before reading on. What is <code>8'sb1111_0000</code> as a signed integer? What does <code>{1'b0, x}</code> do to a negative <code>x</code>? When does a ready/valid transfer happen? If any answer is uncertain, revisit FP02 §2 and FP18 §1 first. The answers are −16; it makes <code>x</code> non-negative; on a rising edge where both valid and ready are 1.</p>
+<p><strong>Objectives.</strong> After this chapter you can:</p>
+<ol>
+<li>State a Q(W,F) format’s range, resolution and the integer code for a real value.</li>
+<li>Derive product and accumulator widths, from the general rule and from exact coefficient bounds.</li>
+<li>Implement and distinguish truncation, round-half-up, ties-away-from-zero and ties-to-even, including negative ties, and predict truncation bias.</li>
+<li>Choose saturation or wrap and place saturation after rounding.</li>
+<li>Quantize coefficients and compute the exact frequency-response change at chosen frequencies.</li>
+<li>State a pipeline’s latency, throughput and sample-rate relationship under backpressure.</li>
+<li>Separate four layers: ideal math, quantized coefficients, RTL finite arithmetic and measured signal quality.</li>
+<li>Verify a fixed-point datapath with an exact oracle, rejecting real faults behaviorally.</li>
+</ol>
+<p>Scope: the numbers in this chapter come from simulating actual SystemVerilog (Icarus Verilog 13.0) and from a generic Yosys synthesis that shows the RTL is synthesizable. No FPGA device, DSP-slice mapping, timing, power or hardware signal was measured. Statements about DSP slices are vendor documentation, labelled as such.</p>
+<hr>
+<h2 id="1-the-qwf-convention">1. The Q(W,F) convention</h2>
+<p>We write <strong>Q(W,F)</strong> for a W-bit two’s-complement word with F fractional bits. The stored integer code is k; the value it means is k / 2^F.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Property</th><th>Q(W,F)</th><th>Q(8,4) example</th></tr></thead><tbody><tr><td>Code range</td><td>−2^(W−1) … 2^(W−1)−1</td><td>−128 … 127</td></tr><tr><td>Value range</td><td>−2^(W−1−F) … 2^(W−1−F) − 2^(−F)</td><td>−8 … 7.9375</td></tr><tr><td>Resolution (1 LSB)</td><td>2^(−F)</td><td>1/16 = 0.0625</td></tr></tbody></table>
+<p>Several notations exist. Arm’s CMSIS-DSP writes “1.15” for a 16-bit word with 15 fractional bits; that counts the sign bit as the one integer bit. Other texts write Q15, Q1.15 or Qm.n with or without the sign bit. Always state which convention you use. This book uses Q(W,F) because W and F are both visible and nothing is implied.</p>
+<p>To encode a value v, compute v·2^F. If it is not an integer, that is a <strong>quantization</strong> decision, which §4 covers. Example in Q(8,4): −2.75·16 = −44. As eight bits, −44 is 256 − 44 = 212 = <code>1101_0100</code>. Check: the sign bit has weight −128, so −128 + 64 + 16 + 4 = −44. The asymmetry matters: −8 is representable (<code>1000_0000</code>) but +8 is not. The largest positive value is 7.9375.</p>
+<p><strong>The binary point is not in the hardware.</strong> <code>logic signed [7:0] x</code> is an 8-bit integer. The “Q(8,4)” lives in your contract, comments and checker. The worked RTL publishes it as localparams <code>IN_W=8, IN_F=4, OUT_W=8, OUT_F=4, ACC_W=15, ACC_F=7</code>. The testbench prints them in a header line, and the checker compares that line against the contract before any data, so a scale mismatch is caught as <code>scale:</code> rather than as thousands of wrong numbers.</p>
+<h2 id="2-addition-sign-extension-and-growth">2. Addition, sign extension and growth</h2>
+<p>To add two fixed-point numbers you must <strong>align binary points</strong> first: Q(8,4) + Q(8,6) needs one operand shifted by two bits. Addition with aligned points produces one extra integer bit in the worst case. Adding N terms of the same format needs ceil(log2 N) extra bits in the worst case.</p>
+<p>Widening a signed value copies the sign bit: −16 in 8 bits is <code>1111_0000</code>, and in 9 bits it is <code>1_1111_0000</code>. In SystemVerilog this happens when all operands in the expression are signed. IEEE 1800-2017 §11.8.1 says the type of an expression depends only on its operands. Concatenations and part-selects are always unsigned. If any operand is unsigned, the whole expression is evaluated unsigned. This is the most common way to lose a sign in a datapath. The worked RTL widens explicitly, with <code>$signed({x[7], x})</code>. Fault BUG2 writes <code>$signed({1'b0, x})</code> instead. That turns −16 into +240 and the output into a large positive number. In the final campaign, BUG2’s first defined mismatch is the first negative sample.</p>
+<h2 id="3-multiplication-and-the-exact-accumulator-bound">3. Multiplication and the exact accumulator bound</h2>
+<p>A W1-bit by W2-bit signed product needs W1+W2 bits, with F1+F2 fractional bits. Q(8,4) × Q(5,3) gives Q(13,7). The one case that needs the very top bit is (−128)·(−16) = 2048. IEEE 1800-2017 §11.6.1 notes that multiplication keeps all bits only when the result is assigned to something wide enough. The RTL’s products <code>a</code>, <code>b</code> and <code>c</code> are declared <code>[12:0]</code> for that reason.</p>
+<p>Now sum three products. Two budgets exist:</p>
+<ul>
+<li><strong>General worst case.</strong> For any 5-bit coefficients, AMD’s PG149 (FIR Compiler v7.2, Equation 3-2) gives bit growth B = C_w + ceil(log2 N) = 5 + 2 = 7. Accumulator width = data width + B = 8 + 7 = 15. The RTL uses 15 bits.</li>
+<li><strong>Exact bound for fixed coefficients.</strong> PG149 Equation 3-3 uses ceil(log2 Σ|a_n|) instead. Here Σ|a_n| = 7+3+7 = 17, so B = 5 and 13 bits suffice. We can be even more exact. The largest accumulator value is 7·127 − 3·(−128) + 7·127 = 2162. The smallest is 7·(−128) − 3·127 + 7·(−128) = −2173. A 13-bit signed range is −4096…4095, so it holds both. A 12-bit range, −2048…2047, does not.</li>
+</ul>
+<p>The two spare bits in our 15-bit accumulator are deliberate <strong>headroom</strong>. They let you reload coefficients without redoing the bound. Here they cost a little adder logic and no flip-flops, because the accumulator is combinational.</p>
+<p>Fault BUG1 truncates the accumulator to 12 bits, one bit below the exact bound. This is the most instructive fault in the chapter. Only 4,764 of the 16,777,216 possible input triples (0.028%) overflow 12 bits. The final campaign’s <code>first_defined_mismatch</code> records show where BUG1 differs. With seed 52107, its mismatches are 2 directed rows (the two saturation cases), 22 rows in the alternating-extreme pattern and only 2 of about 1,800 random cycles. With seed 53024 the random segment never hits it. The every-code segment, which tests one sample at a time, cannot overflow. Random testing at realistic lengths may never hit a bug that sits at the edge of the range. The directed min/max cases are what reliably catch it.</p>
+<h2 id="4-reducing-precision-truncation-and-rounding">4. Reducing precision: truncation and rounding</h2>
+<p>The output is Q(8,4), so 3 of the accumulator’s 7 fractional bits must go. Write acc = 8·q + r, with q = floor(acc/8) and 0 ≤ r ≤ 7. In SystemVerilog, <code>acc &gt;&gt;&gt; 3</code> on a signed value is an arithmetic shift. IEEE 1800-2017 §11.4.10 says it fills vacated bits with the sign bit, which makes it floor division, <em>also for negative numbers</em>. <code>acc[2:0]</code> is r, a non-negative remainder even when acc is negative.</p>
+<p>The rounding modes, in the vocabulary of PG149’s “Output Rounding” section:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Mode</th><th>Rule on q, r (m=3 discarded bits)</th><th>−3.5 (acc −28)</th><th>−2.5 (acc −20)</th><th>+2.5 (acc 20)</th><th>Bias</th></tr></thead><tbody><tr><td>Truncation (floor)</td><td>q</td><td>−4</td><td>−3</td><td>2</td><td>−(1−2^−m)/2 LSB = −7/16 for m=3 with uniform r</td></tr><tr><td>Round half up, <code>(acc+4)&gt;&gt;&gt;3</code></td><td>q + (r ≥ 4)</td><td>−3</td><td>−2</td><td>3</td><td>+1/16 LSB from ties</td></tr><tr><td>Ties away from zero</td><td>q + (r &gt; 4 or r = 4 and acc ≥ 0)</td><td>−4</td><td>−3</td><td>3</td><td>0 for symmetric data, nonzero otherwise</td></tr><tr><td>Ties to even (convergent)</td><td>q + (r &gt; 4 or r = 4 and q odd)</td><td>−4</td><td>−2</td><td>2</td><td>0 when ties fall equally on odd and even q</td></tr></tbody></table>
+<p>Three points matter in practice.</p>
+<ol>
+<li><strong>Negative ties are where implementations differ.</strong> <code>(acc + 4) &gt;&gt;&gt; 3</code> is correct round-to-nearest <em>except at ties</em>, where it always goes up: −3.5 becomes −3. It is not “round half away from zero”. Writing <code>acc / 8</code> with the <code>/</code> operator truncates toward zero instead, which is different again from floor. Test the negative ties directly.</li>
+<li><strong>Truncation is biased.</strong> PG149 says truncation “has the disadvantage of being biased towards the negative by 0.5”. That figure is the limit for many discarded bits. With m = 3 and all residues equally likely, the mean error is −(0+1+…+7)/8/8 = −7/16 LSB. The final quality run measured this on actual RTL output (§9).</li>
+<li><strong>The rounding increment can overflow.</strong> 127.5 rounds to 128, outside Q(8,4). The RTL widens <code>rounded</code> by one guard bit before adding 1, and saturates afterwards.</li>
+</ol>
+<p>The worked RTL implements ties to even as <code>remn &gt; 4 || (remn == 4 &amp;&amp; shifted[0])</code>. BUG3 is truncation (it never adds 1). BUG4 uses <code>!acc[14]</code> as the tie decision, which sends ties away from zero. BUG4 agrees with the reference on every non-tie, positive ties whose floor is odd, and negative ties whose floor is even. It differs only on half the ties: positive ties whose floor is even, and negative ties whose floor is odd. A test with only one kind of tie can miss it.</p>
+<h2 id="5-saturation-versus-wrap">5. Saturation versus wrap</h2>
+<p>When the rounded value lies outside the output range, there are two choices:</p>
+<ul>
+<li><strong>Wrap</strong>: keep the low 8 bits. 270 becomes 270 − 256 = 14. That is a large error with the wrong character: a loud positive signal becomes a small one. In audio it is a click; in control it can be catastrophic.</li>
+<li><strong>Saturate</strong>: clamp to 127 or −128. The error is the distance to the rail, and the sign is right.</li>
+</ul>
+<p>Saturation costs a comparator and a mux. Wrap costs nothing. Modular wrap is correct in one important special case: <em>intermediate</em> sums in a long accumulation. In two’s-complement arithmetic, intermediate overflow cancels out if the final result fits. That is why you can size an accumulator for the final bound instead of for each partial sum, provided nothing saturates in the middle. Saturate once, at the end, after rounding. CMSIS-DSP’s <code>arm_fir_q15</code> follows the same order (v1.16.2 source comment): accumulate the 2.30 products in a 64-bit accumulator, truncate to 34.15, then saturate to 1.15. Note that CMSIS truncates where our RTL rounds. Different libraries make different, documented choices.</p>
+<p>Directed case: inputs 127, −128, 127 after reset give accumulator values 889, −1277 and 2162. Divided by 8: 111.125, −159.625 and 270.25. Rounded: 111, −160 and 270. Saturated: <strong>111, −128, 127</strong>. BUG5 (wrap) prints 111, 96, 14.</p>
+<h2 id="6-coefficient-quantization">6. Coefficient quantization</h2>
+<p>Suppose a design study chose ideal coefficients h = (9/10, −2/5, 9/10). In Q(5,3) the codes are 0.9·8 = 7.2 and −0.4·8 = −3.2. Nearest gives 7 and −3, and so does round-toward-zero. (PG149’s Quantize Only option describes its rounding as “a simple round towards zero algorithm”; for these values the two rules agree, so nothing depends on that wording.) The quantized coefficients are (7/8, −3/8, 7/8).</p>
+<p>Because the filter is symmetric (h0 = h2), its frequency response is</p>
+<p>H(ω) = h0 + h1·e^(−jω) + h0·e^(−2jω) = e^(−jω) · (2·h0·cos ω + h1).</p>
+<p>The factor e^(−jω) is a pure one-sample delay: linear phase, group delay exactly one sample. The real factor A(ω) = 2·h0·cos ω + h1 sets the gain. At frequencies where cos ω is rational, the gain is an exact rational number:</p>
+<p>| Frequency | cos ω | Ideal A(ω) | Quantized A(ω) | Quantized |H| |
+|---|---|---|---|---|
+| DC | 1 | 7/5 = 1.4 | 11/8 = 1.375 | 1.375 |
+| fs/6 | 1/2 | 1/2 | 1/2 | 0.5 |
+| fs/4 | 0 | −2/5 | −3/8 | 0.375 |
+| fs/2 (Nyquist) | −1 | −11/5 = −2.2 | −17/8 = −2.125 | 2.125 |</p>
+<p>Three conclusions follow.</p>
+<ul>
+<li><strong>This is not a low-pass filter.</strong> It passes Nyquist with gain 2.125 and DC with gain 1.375. It has a zero where A(ω) = 0, which makes it a notch. The ideal notch is at cos ω = 2/9 (ω ≈ 0.4287π, about 0.2143·fs). The quantized notch is at cos ω = 3/14 (ω ≈ 0.4313π, about 0.2156·fs). Quantization moved the notch by about 0.0013·fs. Those decimals are floating-point evaluations of arccos, for display only. The rational cos values are exact.</li>
+<li><strong>The coefficient error is exact and bounded.</strong> ΔA(ω) = 2·(7/8 − 9/10)·cos ω + (−3/8 + 2/5) = −(1/20)·cos ω + 1/40. Its largest magnitude is 3/40 = 0.075, at Nyquist. In general |ΔH| ≤ Σ|Δh_n| = 0.025+0.025+0.025 = 0.075, and this filter reaches that bound. Multiplied by the largest input magnitude, 8, the coefficient error alone can reach 0.6 in output units. That is about 9.6 output LSBs, far more than output rounding’s ½ LSB. In this design, coefficient width, not output rounding, dominates the error against the ideal design.</li>
+<li><strong>Limits of a frequency response.</strong> These gains describe the steady-state response to an infinitely long sinusoid in a linear system. Our system is linear only while nothing saturates and before rounding. A tone that starts after reset has a two-sample transient. A tone large enough to saturate is no longer described by H at all. Quantizing the input sinusoid adds its own error. The quality run uses tones whose samples are exact integers, so it can isolate the RTL.</li>
+</ul>
+<h2 id="7-rate-latency-and-throughput">7. Rate, latency and throughput</h2>
+<p>The worked filter has one output register and the FP18 handshake: <code>ir = !rst &amp;&amp; (!ov_q || ordy)</code> and <code>ov = ov_q &amp;&amp; !rst</code>.</p>
+<ul>
+<li><strong>Latency</strong>: an input accepted at edge n appears as <code>ov=1</code> with the matching <code>oid</code> immediately after edge n, i.e. visible during cycle n+1. The checker’s ledger asserts exactly one cycle and at most one pending output.</li>
+<li><strong>Throughput</strong>: one sample per clock while <code>ordy</code> stays 1. When the output is full and <code>ordy=0</code>, <code>ir</code> falls and the source must hold <code>iv</code>, <code>x</code> and <code>iid</code> unchanged (FP19 legal history). The <em>sample rate</em> of the filter is therefore the rate of accepted transfers, not the clock rate. A 100 MHz clock with one accepted sample every four cycles is a 25 MS/s filter. The math assumes samples are equally spaced in time; if they are not, the frequency response of §6 applies to sample index, not to seconds.</li>
+<li><strong>Reset</strong>: synchronous. It cancels a pending output and clears history. During a reset cycle <code>ir=0</code> and <code>ov=0</code>, so neither side can transfer. That rule was added while this chapter was being produced. Without it, a consumer that sees <code>ov=1, ordy=1</code> during reset could take a value the producer considers cancelled.</li>
+<li><strong>History advances on transfer, not on valid.</strong> BUG7 advances <code>d1, d2</code> whenever <code>iv=1</code>, including stalled cycles. With no backpressure it is indistinguishable from the reference. It fails only when a held offer is re-presented, which shifts the same sample into the history twice.</li>
+<li><strong>Decimation</strong> (the transfer task) halves the output rate: one output per two accepted inputs. If the consumer is slower than half the input rate, backpressure reaches the source exactly as before.</li>
+</ul>
+<p>Why does a production FIR pipeline the multiply and add, as vendor IP does? For timing. This chapter’s single combinational path is small; generic synthesis reports 423 gate-level cells. But no timing was run, so we make no Fmax claim. FP13’s pipelining rules apply unchanged: every added register adds one cycle of latency and must be added to the ledger.</p>
+<h2 id="8-verifying-fixed-point-hardware-exactly">8. Verifying fixed-point hardware exactly</h2>
+<p>A floating-point reference with a tolerance cannot check a rounding rule. If the oracle computes 0.875·x[n] … in doubles and accepts |error| ≤ 0.5 LSB, then truncation passes on most samples, and ties away from zero passes on every sample. The rounding choice is exactly the thing such an oracle cannot see. This chapter’s <code>oracle.py</code> uses Python’s <code>fractions.Fraction</code>, which provides exact rational arithmetic. It works in physical units: it multiplies <code>Fraction(7,8)</code> by <code>Fraction(x,16)</code> and then converts to output codes. That is a different route from the RTL’s integer bit manipulation. It applies ties-to-even with its own floor-and-compare rule and cross-checks it against <code>Fraction.__round__</code>, which the Python 3.14 documentation says rounds half to even. If the two tie rules disagree, the oracle stops.</p>
+<p>The checker in <code>campaign.py</code> runs in a fixed order:</p>
+<ol>
+<li><strong>Shape</strong>: header present; formats equal the contract (<code>scale:</code>); exactly one line per stimulus row plus header and trailer; eleven fields; integers; cycle number equals line index; input columns echo the stimulus; handshake and data ranges.</li>
+<li><strong>Unknowns</strong>: X or Z in DUT-driven columns is reported as <code>unknown:</code>, a DUT behavior failure.</li>
+<li><strong>Ledger</strong>: from the observed trace alone, every emitting accepted <code>iid</code> must transfer once, in order, one cycle later, with at most one pending, unless a reset cancels it; nothing may remain at the end.</li>
+<li><strong>Behavior</strong>: every row equals the exact oracle’s row.</li>
+</ol>
+<p>A fault counts as rejected only if it passes shape and then fails unknown, ledger or behavior. Any other outcome is an infrastructure or checker failure and stops the campaign. Malformed traces are real corrupted copies of a passing trace: truncated, extra row, duplicate row, non-numeric field, X, missing field, wrong cycle, bad trailer, missing header, wrong scale, and a swapped <code>oid</code>. Each must be rejected for the right reason. The swapped <code>oid</code> keeps the shape intact, so only the ledger catches it.</p>
+<p>Not every change to the RTL is a fault. In the transfer design, leaving <code>prev</code> uncleared at reset has no observable effect, because phase 0 always overwrites <code>prev</code> before any output uses it. It is an <strong>equivalent mutant</strong>, and the campaign does not count it. The transfer’s reset fault instead resets phase to 1.</p>
+<h2 id="9-four-layers-of-correct">9. Four layers of “correct”</h2>
+<p>Keep these separate when you report results:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Layer</th><th>What it is</th><th>Evidence in this chapter</th></tr></thead><tbody><tr><td>L0 ideal math</td><td>(9/10, −2/5, 9/10) on exact input samples</td><td>exact Fractions in <code>quality.py</code></td></tr><tr><td>L1 quantized coefficients</td><td>(7/8, −3/8, 7/8), still unrounded</td><td>exact Fractions; also the reference for the ½-LSB bound</td></tr><tr><td>L2 RTL finite arithmetic</td><td>what <code>fir.sv</code> actually prints</td><td>Icarus traces, checked exactly against the oracle</td></tr><tr><td>Measured signal quality</td><td>statistics of L2 − L1 and L2 − L0</td><td><code>quality-canonical/quality.json</code></td></tr></tbody></table>
+<p>Measured on 6,000 non-saturating random samples and four exact tones (actual RTL, seed 52109; exact fractions in <code>quality-canonical/quality.json</code>):</p>
+<ul>
+<li>Reference, L2 − L1: maximum |error| exactly ½ LSB, as the rounding bound requires; mean 143/24000 ≈ +0.006 LSB.</li>
+<li>BUG3 truncation, L2 − L1: mean −10669/24000 ≈ −0.445 LSB, close to the predicted −7/16 = −0.4375 for uniform residues. Maximum 7/8 LSB.</li>
+<li>BUG4 ties away from zero: the same mean square as the reference (every tie is still ½ LSB off), mean 53/8000 ≈ +0.007 LSB. Its bias depends on how ties fall by sign, so this stream says little about it in general.</li>
+<li>L2 − L0 for every design is dominated by coefficient quantization: up to 3.7 LSB for the reference and 4.2 for truncation. The display SNR against the ideal is 29.49 dB for the reference and 28.97 dB for truncation, about half a dB apart. Truncation’s harm is not noise power; it is a DC bias that a downstream integrator would accumulate.</li>
+<li>Tones: measured steady-state peaks are exactly 44, 32, 15 and 68 codes for DC, fs/6, fs/4 and fs/2. These equal the quantized gains 11/8, 1/2, 3/8 and 17/8 times the input amplitudes. The ideal gains would give 44.8 and 16, so quantization error is visible directly at DC and fs/4.</li>
+</ul>
+<p>These are measurements of simulated RTL, not of a converter, board or analog signal path.</p>
+<h2 id="10-verilog-and-vhdl-notes">10. Verilog and VHDL notes</h2>
+<p>Verilog-2001 supports the same constructs (<code>signed</code>, <code>$signed</code>, <code>&gt;&gt;&gt;</code>). Replace <code>logic</code> with <code>reg</code>/<code>wire</code> and <code>always_comb</code> with <code>always @*</code>. The sign rules are the same and so are the traps. In VHDL with <code>ieee.numeric_std</code>, use <code>signed</code> types; <code>resize(x, 9)</code> sign-extends a <code>signed</code>; <code>shift_right(acc, 3)</code> on a <code>signed</code> is arithmetic, i.e. floor; multiplication of <code>signed(7 downto 0)</code> by <code>signed(4 downto 0)</code> returns 13 bits. A VHDL sketch of the rounding step, <strong>not compiled or simulated in this chapter</strong>:</p>
+<pre><code class="language-vhdl">q   := shift_right(acc, 3);                 -- floor(acc/8)
+r   := unsigned(std_logic_vector(acc(2 downto 0)));
+if r &gt; 4 or (r = 4 and q(0) = '1') then q := q + 1; end if;
+</code></pre>
+<p><code>numeric_std</code> has no saturating resize: <code>resize</code> of a <code>signed</code> to fewer bits keeps the sign bit and drops high bits. Clamp explicitly, as in the SystemVerilog.</p>
+<h2 id="11-what-remains-unverified">11. What remains unverified</h2>
+<p>The RTL was simulated and generically synthesized. No device synthesis, DSP-block inference, placement, timing analysis, hardware run or analog measurement happened. A real FPGA flow might map the multipliers to DSP slices or to LUTs. PG149 notes that some rounding modes need an extra DSP slice on some families. Those statements are documentation, not results here. Learner mastery is unknown until you attempt the practice and lab.</p>
+<h2 id="self-check-answers-in-answersmd">Self-check (answers in answers.md)</h2>
+<ol>
+<li>What are the range and resolution of Q(10,6)? What is the code for −1.015625?</li>
+<li>Why does <code>(acc + 4) &gt;&gt;&gt; 3</code> fail the −3.5 case under ties-to-even, and what does it return?</li>
+<li>Give the exact accumulator bound for coefficients (5, −2, 5)/8 with Q(8,4) inputs, and the minimum signed width.</li>
+<li>Where must saturation sit relative to rounding, and why?</li>
+<li>Why does a 12-bit accumulator pass almost every random test of this filter?</li>
+</ol></main></body></html>

@@ -30,6 +30,7 @@ openEden\ Consulting\ Project/
 
 # Generated textbook reading editions (source lives in src/textbooks)
 public/textbooks/*/
+!public/textbooks/library-editions/
 
 .generated/
 docs/textbook-verification/*.png

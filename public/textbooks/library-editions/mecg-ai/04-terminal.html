@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>4. Get comfortable with your Mac and Terminal</title><link rel="stylesheet" href="/textbooks/public-edition.css"></head><body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><main class="public-book-prose"><p><a href="/textbooks/mecg-ai">Chapter list</a></p><h1 id="4-get-comfortable-with-your-mac-and-terminal">4. Get comfortable with your Mac and Terminal</h1>
+<p><strong>You will learn to:</strong> identify your Mac’s architecture, navigate to a project folder, and explain a command before running it.</p>
+<h2 id="finder-and-terminal-reach-the-same-files">Finder and Terminal reach the same files</h2>
+<p>Finder lets you open folders with clicks. Terminal lets you use typed commands. The current directory is the folder a command starts from.</p>
+<p>Use Terminal for the command blocks in this book. Use the T3 message box for the prompt blocks. Do not paste a chat prompt into Terminal.</p>
+<!-- diagram:terminal -->
+<h2 id="you-do-not-need-a-full-developer-stack-yet">You do not need a full developer stack yet</h2>
+<p>HTML is the text format that describes a webpage. A browser displays it. The first build uses one HTML file. You do not need Node.js, a cloud database, a GitHub account or the complete Xcode application to begin. Tools become useful when a project requires them. Installing everything at once makes it harder to identify which component failed.</p>
+<p>Use Apple menu &gt; About This Mac to record the macOS version and whether the machine shows an Apple chip or an Intel processor. Do not infer architecture from the purchase year. Choose the appropriate Mac release when the application offers separate downloads. Each tool has its own supported macOS versions; one tool working does not establish compatibility for the whole stack. [R-APPLE-CHIP]</p>
+<h2 id="terminal-is-another-interface-to-your-files">Terminal is another interface to your files</h2>
+<p>Press Command-Space, type Terminal and press Return. The prompt is the text Terminal displays while waiting for you. A command in this book does not include a leading dollar sign. Paste one command at a time, press Return, read its output, and continue only when you understand the result. [R-APPLE-TERMINAL]</p>
+<p>These commands have narrow purposes:</p>
+<pre><code class="language-sh">pwd
+ls
+mkdir -p "$HOME/Projects/mecg-first-project"
+cd "$HOME/Projects/mecg-first-project"
+pwd
+</code></pre>
+<p><code>pwd</code> prints the current directory. <code>ls</code> lists visible entries there. <code>mkdir -p</code> creates the named directory and any missing parent directories, without erasing an existing folder. <code>cd</code> changes the current directory. <code>$HOME</code> expands to your home folder. The quotation marks keep a path together if it contains spaces. [R-SHELL]</p>
+<p><strong>Expected observation:</strong> the final printed path ends in <code>/Projects/mecg-first-project</code>. Your username will differ from other learners’ usernames. Check that ending before giving an agent a file-changing task. If the directory already contains work, choose a new exercise folder instead of letting the lesson overwrite it.</p>
+<h2 id="read-a-command-block-correctly">Read a command block correctly</h2>
+<p>The shaded blocks marked as Terminal commands belong in Terminal. Run one line, read the result, then run the next line. Do not type the shading, the label or a leading dollar sign.</p>
+<p>A command usually starts with a program name. Extra words select an operation, a file or an option. In <code>python3 --version</code>, <code>python3</code> is the program and <code>--version</code> requests its version.</p>
+<p><code>cd</code> often succeeds without printing anything. Use <code>pwd</code> afterward to confirm the folder. A version command should print text. Silence does not mean the same thing for every command.</p>
+<p>The shell expands <code>$HOME</code> to your home directory. Keep the quotation marks shown around paths. A trailing backslash joins a long command to the next line. Copy the complete joined block before running it.</p>
+<h2 id="paths-extensions-and-hidden-files">Paths, extensions and hidden files</h2>
+<p>An absolute path starts at the filesystem root; a relative path is interpreted from the current directory. <code>README.md</code> means a file in the current folder. <code>../README.md</code> means one level up. A <code>.md</code> extension usually denotes Markdown text; <code>.html</code> denotes a web document. A filename starting with a dot is commonly hidden in ordinary directory listings. The name alone does not prove what a file contains.</p>
+<p>When an instruction says “open the project,” it means the folder containing the relevant project files, not your entire home folder. A dedicated folder makes it easier to inspect what changed and preserve a working copy.</p>
+<h2 id="what-path-means">What PATH means</h2>
+<p>Typing <code>codex</code> asks the shell to locate an executable by searching directories listed in PATH. A program can be installed but undiscoverable if its directory is absent. The installer may show the exact step needed for your shell. Open a fresh Terminal window after following it. Do not add unrelated directories or repeat setup lines every time an error appears.</p>
+<pre><code class="language-sh">command -v codex
+command -v claude
+command -v t3
+</code></pre>
+<p>Each command checks discovery, not account access. Only the provider you chose needs to be present. The T3 desktop app can work without you using its terminal command. On an Intel Mac, do not treat a missing standalone <code>t3</code> as proof that the desktop route is unsupported. [R-T3-INSTALL]</p>
+<h2 id="read-before-execution">Read before execution</h2>
+<p>An installer command downloads and runs software. A command containing <code>sudo</code> asks for elevated authority; it is not a universal fix for a failed install. Ask what a proposed command reads, writes, deletes and contacts over the network. Never paste a command you do not understand just because the model presents it in a code block.</p>
+<p>If a trusted installer requests your Mac password in Terminal, typed characters may not appear. Use the official tool’s instructions for that particular prompt. Do not enter a website password or API key into an unrelated request. Keep setup screenshots free of credentials and personal account details.</p></main></body></html>

@@ -1,0 +1,1484 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Sandbox Infrastructure · Boat Project Textbook</title>
+<meta name="description" content="A project textbook on measuring and building infrastructure for coding agents.">
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f4f5ef;
+  --surface: #fff;
+  --ink: #142e28;
+  --muted: #466357;
+  --rule: #c4cec3;
+  --accent: #dfff5e;
+  --selection: #e8eddf;
+  --link: #245743;
+  --cover: #142e28;
+  --cover-text: #f4f5ef;
+  --cover-muted: #c3d3c5;
+  --cover-rule: #698579;
+  --display: Archivo, "Arial Black", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --top: 66px;
+  --rail-width: 272px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { color-scheme: dark; --paper: #142420; --surface: #1d3029; --ink: #f4f5ef; --muted: #b2c5b6; --rule: #526c61; --selection: #283e34; --link: #d0efa7; }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #142420; --surface: #1d3029; --ink: #f4f5ef; --muted: #b2c5b6; --rule: #526c61; --selection: #283e34; --link: #d0efa7;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-padding-top: calc(var(--top) + 18px); }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.62 var(--body); }
+a { color: var(--link); text-underline-offset: .2em; text-decoration-thickness: .07em; }
+a:hover { text-decoration-thickness: .14em; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; }
+.cover :focus-visible { outline-color: var(--accent); }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button, .start { min-height: 44px; }
+p, h1, h2, h3, h4, figure { margin: 0; }
+h1, h2, h3, h4 { line-height: 1.12; text-wrap: balance; }
+h1, h2 { font-family: var(--display); }
+h1, h2, h3 { letter-spacing: -.04em; }
+.skip { position: fixed; z-index: 10; background: var(--surface); padding: .6rem 1rem; inset: 8px auto auto 8px; transform: translateY(-140%); }
+.skip:focus { transform: none; }
+.topbar {
+  position: sticky; z-index: 4; top: 0; min-height: var(--top); padding: 0 26px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: var(--paper); border-bottom: 1px solid var(--rule);
+}
+.wordmark { display: inline-flex; align-items: center; gap: 11px; color: var(--ink); text-decoration: none; font-weight: 750; line-height: 1.2; font-size: 17px; }
+.wordmark-secondary { color: var(--muted); font-weight: 450; }
+.wordmark-icon {
+  flex: 0 0 26px; height: 24px;
+  background: linear-gradient(var(--accent),var(--accent)) center 6px / 10px 2px no-repeat,
+              linear-gradient(var(--accent),var(--accent)) center 10px / 16px 2px no-repeat,
+              linear-gradient(var(--accent),var(--accent)) center 14px / 10px 2px no-repeat, var(--cover);
+}
+.top-actions { display: flex; gap: 8px; align-items: center; }
+.top-actions button, .search-head button, .mark-read {
+  padding: 0 12px; border: 1px solid var(--rule); background: transparent; font-size: 14px; font-weight: 650; line-height: 1.2;
+}
+.top-actions button:hover, .search-head button:hover, .mark-read:hover { background: var(--selection); }
+#contents-button { display: none; }
+#find-book { display: inline-flex; align-items: center; gap: 8px; }
+.search-icon { display: inline-block; width: 12px; height: 12px; border: 1.5px solid currentColor; border-radius: 50%; position: relative; margin-right: 3px; }
+.search-icon::after { content: ""; position: absolute; bottom: -3px; right: -3px; width: 5px; border-top: 1.5px solid currentColor; transform: rotate(45deg); }
+kbd { color: var(--muted); font: 12px var(--mono); line-height: 1; border: 1px solid var(--rule); padding: 4px 6px; }
+.book-layout { display: grid; grid-template-columns: var(--rail-width) minmax(0, 1fr); }
+.rail {
+  position: sticky; top: var(--top); height: calc(100dvh - var(--top)); overflow: auto;
+  padding: 21px 15px 20px 23px; border-right: 1px solid var(--rule); scrollbar-width: thin;
+}
+.rail a { display: flex; gap: 8px; padding: 7px 9px; color: var(--ink); text-decoration: none; line-height: 1.3; font-size: 14px; border-left: 2px solid transparent; }
+.rail a:is(:hover,[aria-current="location"]) { background: var(--selection); }
+.rail a[aria-current="location"] { border-left-color: var(--link); font-weight: 750; }
+.rail-overview { font-weight: 700; }
+.rail-group { margin-top: 18px; }
+.rail-group p, .eyebrow { color: var(--muted); font: 600 .74rem/1.45 var(--mono); text-transform: uppercase; letter-spacing: .055em; }
+.rail-group p { padding: 0 0 6px 11px; font-size: .67rem; }
+.rail ul { list-style: none; padding: 0; margin: 0; }
+.nav-number, .index-number { min-width: 1.8em; color: var(--muted); font-family: var(--mono); font-weight: 500; font-variant-numeric: tabular-nums; }
+.reading-progress { padding: 18px 10px 0; margin-top: 18px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 13px; }
+.reading-progress span { display: block; }
+progress { display: block; margin-top: 7px; width: 100%; height: 8px; accent-color: var(--link); }
+main { min-width: 0; }
+.cover {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(185px, .47fr); align-items: end;
+  gap: clamp(28px, 5vw, 76px); padding: clamp(35px, 5.6vw, 89px) clamp(27px, 4.8vw, 78px);
+  background: var(--cover); color: var(--cover-text); min-width: 0;
+  border-bottom: 5px solid var(--accent);
+}
+.cover .eyebrow { color: var(--cover-muted); }
+.cover h1 { font-size: clamp(3rem, 5.65vw, 7.55rem); line-height: .91; letter-spacing: -.055em; word-spacing: .07em; font-weight: 870; margin: 28px 0 22px; text-wrap: initial; }
+.cover-intro { color: var(--cover-muted); max-width: 40ch; font-size: clamp(1rem, 1.65vw, 1.28rem); line-height: 1.52; }
+.cover-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 26px; }
+.cover-actions a { font-weight: 750; font-size: .88rem; }
+.start { display: inline-flex; align-items: center; gap: 15px; background: var(--accent); color: var(--cover); text-decoration: none; padding: 0 14px; }
+.start:hover { text-decoration: underline; }
+.jump, #continue-reading { color: var(--cover-text); }
+#continue-reading { display: inline-block; margin-top: 16px; font-size: .88rem; }
+.cover-figure { max-width: 360px; width: 100%; justify-self: end; margin-bottom: 1px; }
+.cover-figure figcaption { font-size: .79rem; color: var(--cover-muted); margin: 11px 0 0; }
+.pipeline { position: relative; border-top: 1px solid var(--cover-rule); padding: 16px 0 6px; color: var(--cover-text); font: 500 clamp(.66rem, 1.05vw, .86rem)/1.3 var(--mono); }
+.pipe-stage { position: relative; display: flex; align-items: center; gap: 14px; min-height: 48px; padding-left: 14px; }
+.pipe-stage::after { content: ""; position: absolute; top: 24px; height: 48px; left: 19px; border-left: 1px solid var(--cover-rule); }
+.pipeline i { flex: 0 0 11px; height: 11px; display: inline-block; z-index: 1; border: 1px solid var(--accent); background: var(--cover); }
+.pipe-stage:nth-child(2) i { background: var(--accent); }
+.pipe-forks { display: grid; grid-template-columns: 1fr 1fr; position: relative; padding: 13px 0 0 14px; gap: 12px; }
+.pipe-forks::before { content: ""; position: absolute; left: 19px; right: calc(50% - 16px); top: 12px; border-top: 1px solid var(--cover-rule); }
+.pipe-forks > div { position: relative; display: flex; align-items: center; padding-top: 17px; gap: 8px; }
+.pipe-forks > div::before { content: ""; position: absolute; left: 5px; top: 0; height: 27px; border-left: 1px solid var(--cover-rule); }
+.overview-body, .chapters, .book-footer { width: min(100%, 1020px); margin-inline: auto; padding-inline: clamp(20px, 4.8vw, 70px); }
+.overview-body { padding-top: 28px; padding-bottom: 62px; }
+.baseline {
+  display: grid; grid-template-columns: minmax(135px,.31fr) 1fr; align-items: start; gap: 12px 28px;
+  border-block: 1px solid var(--rule); padding: 14px 0; font-size: .88rem;
+}
+.baseline .eyebrow { padding-top: .18rem; }
+.baseline a { white-space: nowrap; }
+.reading-order { margin-top: 38px; }
+.reading-order h2 { font-size: clamp(2.1rem, 4vw, 3rem); margin-bottom: 12px; }
+.reading-order > p { max-width: 62ch; }
+.overview-part { display: grid; grid-template-columns: minmax(135px,.31fr) minmax(0,1fr); gap: 12px 28px; align-items: start; border-top: 1px solid var(--rule); margin-top: 22px; }
+.overview-part h3 { font: 600 .8rem/1.45 var(--mono); letter-spacing: 0; color: var(--muted); padding-top: 14px; }
+.overview-part ol { list-style: none; margin: 0; padding: 0; }
+.overview-part li + li { border-top: 1px solid var(--rule); }
+.overview-part a { min-height: 55px; display: grid; grid-template-columns: 2rem 1fr auto; align-items: start; gap: 9px; text-decoration: none; padding: 9px 3px; color: var(--ink); line-height: 1.32; }
+.overview-part a:hover { background: var(--selection); }
+.overview-part small { display: block; color: var(--muted); font-size: .82rem; margin-top: 4px; }
+.index-number { padding-top: 1px; font-size: .81rem; }
+.reference-links { display: flex; flex-wrap: wrap; gap: 6px 18px; padding-top: 16px; margin-top: 20px; border-top: 1px solid var(--rule); font-size: .88rem; }
+.reference-links a { padding: 6px 0; }
+.chapter { padding: 42px 0 56px; border-top: 1px solid var(--rule); }
+.chapter-heading { margin: 0 0 27px; }
+.chapter-heading .eyebrow { margin-bottom: 12px; }
+.chapter-heading h2 { font-size: clamp(2.3rem, 5.3vw, 4.8rem); line-height: .98; letter-spacing: -.052em; max-width: 22ch; }
+.chapter-copy > :is(p,ul,ol), .answers p { max-width: 68ch; }
+.chapter-copy p { margin-bottom: 1em; }
+.chapter-copy > p:first-child { border-left: 3px solid var(--link); padding-left: 14px; color: var(--muted); }
+.chapter-copy h3 { font-size: clamp(1.55rem, 3vw, 2rem); margin: 1.6em 0 .6em; }
+.chapter-copy h4 { font-size: 1.25rem; margin: 1.5em 0 .55em; }
+.chapter-copy li { margin-block: .42em; }
+.chapter-copy :is(ul,ol) { padding-left: 1.35em; }
+code, pre { font-family: var(--mono); font-size: .82em; }
+p code, li code { overflow-wrap: anywhere; background: var(--selection); padding: .08em .24em; }
+pre { overflow: auto; background: var(--selection); border-left: 2px solid var(--rule); padding: 14px 16px; line-height: 1.64; margin: 1.4rem 0; }
+pre code { font-size: 1em; }
+.table-scroll { margin: 1.35rem 0 1.6rem; max-width: 100%; overflow-x: auto; border-block: 1px solid var(--rule); }
+table { width: 100%; min-width: 540px; border-collapse: collapse; font-size: .87rem; font-variant-numeric: tabular-nums; line-height: 1.45; }
+td, th { padding: .65rem .75rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
+thead { background: var(--selection); }
+tbody tr:last-child td { border-bottom: 0; }
+.chapter-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; border-top: 1px solid var(--rule); margin-top: 28px; padding-top: 15px; font-size: .9rem; }
+.mark-read[aria-pressed="true"] { background: var(--selection); }
+.chapter-actions > a { padding-block: 8px; }
+.practice { border-top: 3px solid var(--rule); max-width: 69ch; padding: 15px 0 4px; margin-top: 30px; }
+.practice h3 { margin-top: 0; }
+.practice-link { display: inline-block; font-weight: 650; padding: 6px 0; }
+.answers { border-block: 1px solid var(--rule); padding: 12px 0; }
+.answers summary { padding: 7px 5px; cursor: pointer; font-weight: 700; }
+.answers > div { padding-left: 5px; }
+.book-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 15px; color: var(--muted); padding-block: 15px 40px; font-size: .87rem; }
+.lab { border-block: 1px solid var(--rule); background: var(--surface); margin: 26px 0; padding: clamp(15px, 3vw, 25px); max-width: 72ch; }
+.lab .eyebrow { margin: 0 0 7px; }
+.lab h4 { margin: 0 0 10px; font-size: 1.37rem; letter-spacing: -.025em; }
+.lab p { max-width: 63ch; }
+.lab fieldset { margin: 0 0 12px; padding: 0; border: 0; min-width: 0; }
+.lab legend, .lab label { font-weight: 650; }
+.lab legend { margin-bottom: 4px; }
+.lab label span { font-family: var(--mono); font-size: .86em; }
+.lab input[type="range"] { display: block; width: min(100%, 420px); max-width: 100%; height: 40px; margin: 0 0 8px; accent-color: var(--link); }
+.lab input[type="radio"] { accent-color: var(--link); }
+.radio-options { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.radio-options label { display: inline-flex; align-items: center; min-height: 44px; gap: 5px; }
+.lab .table-scroll { margin-block: 9px 13px; }
+.lab table { min-width: 0; }
+.lab th, .lab td { padding: .45em .65em; overflow-wrap: anywhere; }
+.lab .lab-result { margin: 9px 0 0; color: var(--ink); font-weight: 650; }
+.lab-results th { background: var(--selection); }
+.lab [data-results] { font-variant-numeric: tabular-nums; }
+.compare-bars { list-style: none; margin: 14px 0 8px; padding: 0 !important; }
+.compare-bars li { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 5px 8px; margin-bottom: 11px; }
+.compare-bars b { font: 600 .86rem/1.5 var(--mono); }
+.bar-track { grid-column: 1 / -1; height: 8px; border-left: 1px solid var(--muted); background: var(--selection); }
+.bar-fill { display: block; width: var(--bar); height: 100%; background: var(--muted); }
+.bar-fill.physical { background: var(--link); }
+.lab .chart-note { font-size: .84rem; color: var(--muted); margin: 0; }
+dialog { background: var(--surface); color: var(--ink); width: min(660px, calc(100% - 24px)); max-height: min(78dvh,720px); padding: 19px; border: 1px solid var(--rule); margin-top: min(15vh,100px); }
+dialog::backdrop { background: #142e28b3; }
+.search-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.search-head h2 { font-size: clamp(1.35rem,5vw,2rem); }
+#search-input { width: 100%; min-height: 44px; display: block; margin-top: 12px; padding: 5px 8px; border: 1px solid var(--rule); background: var(--paper); }
+#search-status { margin-block: 9px; font-size: .86rem; color: var(--muted); }
+#search-results { list-style: none; margin: 0; padding: 0; }
+#search-results a { display: block; padding: 7px 6px; border-top: 1px solid var(--rule); text-decoration: none; }
+#search-results a:hover, #search-results a:focus-visible { background: var(--selection); }
+#search-results small { display: block; color: var(--muted); font-size: .82rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+@media (max-width: 1120px) {
+  :root { --rail-width: 220px; }
+  .rail { padding-inline: 12px; }
+  .cover { gap: 20px; padding-inline: 30px; }
+}
+@media (max-width: 900px) {
+  :root { --top: 62px; }
+  .book-layout { display: block; }
+  .rail { position: static; height: auto; border-width: 0 0 1px; }
+  .js #contents-button { display: block; }
+  .js .rail { display: none; }
+  .js .rail[data-open] { display: block; position: sticky; z-index: 3; top: var(--top); max-height: 65dvh; background: var(--paper); }
+  .rail a { min-height: 36px; }
+  .cover h1 { font-size: clamp(3rem,7.2vw,5.2rem); }
+}
+@media (max-width: 720px) {
+  .cover { grid-template-columns: minmax(0,1fr); }
+  .cover-figure { justify-self: start; }
+}
+@media (max-width: 600px) {
+  .topbar { padding-inline: 12px; gap: 7px; }
+  .wordmark { font-size: .85rem; gap: 6px; }
+  .wordmark-icon { flex-basis: 21px; height: 21px; }
+  .wordmark-secondary, #find-book kbd, #find-book .search-icon { display: none; }
+  .top-actions { gap: 3px; }
+  .top-actions button { padding-inline: 7px; font-size: .74rem; }
+  .cover { grid-template-columns: minmax(0,1fr); padding: 30px 20px; gap: 24px; }
+  .cover h1 { font-size: clamp(2.65rem,11vw,4.5rem); margin-top: 18px; margin-bottom: 15px; }
+  .cover-actions { margin-top: 18px; }
+  .cover-figure { justify-self: start; max-width: 275px; }
+  .pipeline { padding-top: 7px; font-size: .72rem; }
+  .pipe-stage { min-height: 34px; }
+  .pipe-stage::after { top: 17px; height: 34px; }
+  .pipe-forks { padding-top: 9px; }
+  .pipe-forks::before { top: 8px; }
+  .pipe-forks > div { padding-top: 11px; }
+  .pipe-forks > div::before { height: 21px; }
+  .baseline, .overview-part { grid-template-columns: minmax(0,1fr); gap: 6px; }
+  .overview-part h3 { padding-top: 11px; }
+  .overview-part a { padding-inline: 0; }
+  .chapter { padding-top: 32px; }
+}
+@media (max-width: 360px) {
+  .wordmark-icon { display: none; }
+  .cover h1 { font-size: clamp(2.25rem,11.5vw,2.6rem); }
+  .lab th, .lab td { padding-inline: .32em; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .top-actions button, .rail a, .mark-read { transition: background-color 140ms ease; }
+}
+@media print {
+  :root { color-scheme: light; --paper: #fff; --ink: #142e28; --muted: #466357; --surface: #fff; --link: #245743; }
+  .topbar, .rail, .chapter-actions, .cover-actions, .cover-figure, #continue-reading, dialog { display: none !important; }
+  .book-layout, .cover { display: block; }
+  .cover { background: none; color: var(--ink); border-bottom: 1px solid var(--rule); }
+  .cover .eyebrow, .cover-intro { color: var(--muted); }
+  .chapter { break-before: page; }
+  table { min-width: 0; }
+  .table-scroll, pre { overflow: visible; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+</style>
+<link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+<body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav>
+<a class="skip" href="#overview">Skip to the textbook</a>
+<header class="topbar">
+  <a class="wordmark" href="#overview"><span class="wordmark-icon" aria-hidden="true"></span><span>Boat Project <span class="wordmark-secondary">/ Textbook</span></span></a>
+  <div class="top-actions">
+    <button type="button" id="contents-button" aria-expanded="false" aria-controls="chapter-rail" hidden="">Contents</button>
+    <button type="button" id="find-book" aria-haspopup="dialog" hidden=""><span class="search-icon" aria-hidden="true"></span>Search <kbd aria-hidden="true">/</kbd></button>
+    <button type="button" id="theme-button" hidden="">Theme</button>
+  </div>
+</header>
+<div class="book-layout">
+  <aside class="rail" id="chapter-rail">
+    <nav aria-label="Textbook chapters">
+      <a class="rail-overview" href="#overview" data-nav="">Overview</a><div class="rail-group"><p>Foundations</p><ul><li><a href="#01-session" data-nav=""><span class="nav-number" aria-hidden="true">01</span><span>Follow one agent session</span></a></li><li><a href="#02-timing" data-nav=""><span class="nav-number" aria-hidden="true">02</span><span>Measure elapsed time and load</span></a></li><li><a href="#03-statistics" data-nav=""><span class="nav-number" aria-hidden="true">03</span><span>Make a performance claim</span></a></li></ul></div><div class="rail-group"><p>Inside the sandbox</p><ul><li><a href="#04-virtualization" data-nav=""><span class="nav-number" aria-hidden="true">04</span><span>Boot a small Linux VM</span></a></li><li><a href="#05-restore" data-nav=""><span class="nav-number" aria-hidden="true">05</span><span>Restore a running machine</span></a></li><li><a href="#06-storage" data-nav=""><span class="nav-number" aria-hidden="true">06</span><span>Fork persistent disks</span></a></li><li><a href="#07-density" data-nav=""><span class="nav-number" aria-hidden="true">07</span><span>Fit a fleet on one host</span></a></li></ul></div><div class="rail-group"><p>From evidence to portfolio</p><ul><li><a href="#08-providers" data-nav=""><span class="nav-number" aria-hidden="true">08</span><span>Compare cloud sandboxes</span></a></li><li><a href="#09-usage" data-nav=""><span class="nav-number" aria-hidden="true">09</span><span>Turn fleet counters into costs</span></a></li><li><a href="#10-build-plan" data-nav=""><span class="nav-number" aria-hidden="true">10</span><span>Run, review and defend</span></a></li></ul></div><div class="rail-group"><p>Practice and reference</p><ul><li><a href="#13-capstone" data-nav=""><span>Capstone</span></a></li><li><a href="#11-decisions" data-nav=""><span>Decision guide</span></a></li><li><a href="#12-answer-key" data-nav=""><span>Practice answers</span></a></li></ul></div>
+    </nav>
+    <div class="reading-progress" hidden="">
+      <span id="progress-count">0 of 10 read</span>
+      <progress max="10" value="0" aria-label="Chapters marked as read"></progress>
+    </div>
+  </aside>
+  <main id="book">
+    <section class="overview" id="overview" tabindex="-1" aria-labelledby="book-title">
+      <div class="cover">
+        <div class="cover-copy">
+          <p class="eyebrow">Boat Project / Engineering textbook</p>
+          <h1 id="book-title">Agent Sandbox<br>Infrastructure</h1>
+          <p class="cover-intro">Follow a coding agent from its first command through VM restore, disk forks, fleet density, and cost.</p>
+          <div class="cover-actions">
+            <a class="start" href="#01-session">Start reading <span aria-hidden="true">→</span></a>
+            <a class="jump" href="#10-build-plan">Open the build plan <span aria-hidden="true">↗</span></a>
+          </div>
+          <a id="continue-reading" hidden="">Continue reading <span aria-hidden="true">→</span></a>
+        </div>
+        <figure class="cover-figure" aria-label="One sandbox forks into two independent workspaces">
+          <div class="pipeline" aria-hidden="true">
+            <div class="pipe-stage"><i></i><span>Create the sandbox</span></div>
+            <div class="pipe-stage"><i></i><span>Run the first command</span></div>
+            <div class="pipe-stage"><i></i><span>Save and restore state</span></div>
+            <div class="pipe-forks"><div><i></i><span>Try fix A</span></div><div><i></i><span>Try fix B</span></div></div>
+          </div>
+          <figcaption>One session forks into two workspaces.</figcaption>
+        </figure>
+      </div>
+      <div class="overview-body">
+        <aside class="baseline">
+          <p class="eyebrow">Project baseline · Dec 8, 2026</p>
+          <p>The minimal guest boot passed. The benchmark experiments are pending. The two implementation exercises belong to Rahil. <a>Project status</a></p>
+        </aside>
+        <div class="reading-order">
+          <h2>Reading order</h2>
+          <p>Start with the lifecycle if the project is new to you. For your first coding session, go to <a href="#02-timing">Chapter 02</a> and run the clock lab before opening the harness.</p>
+          <div class="overview-part"><h3>Foundations</h3><ol><li><a href="#01-session"><span class="index-number">01</span><span><strong>Follow one agent session</strong><small>The lifecycle and what each operation preserves</small></span><span aria-hidden="true">↗</span></a></li><li><a href="#02-timing"><span class="index-number">02</span><span><strong>Measure elapsed time and load</strong><small>Clocks, arrivals, failures and coordinated omission</small></span><span aria-hidden="true">↗</span></a></li><li><a href="#03-statistics"><span class="index-number">03</span><span><strong>Make a performance claim</strong><small>Quantiles, uncertainty and experiment design</small></span><span aria-hidden="true">↗</span></a></li></ol></div><div class="overview-part"><h3>Inside the sandbox</h3><ol><li><a href="#04-virtualization"><span class="index-number">04</span><span><strong>Boot a small Linux VM</strong><small>KVM, Firecracker and the first guest command</small></span><span aria-hidden="true">↗</span></a></li><li><a href="#05-restore"><span class="index-number">05</span><span><strong>Restore a running machine</strong><small>Snapshots, page faults and the working set</small></span><span aria-hidden="true">↗</span></a></li><li><a href="#06-storage"><span class="index-number">06</span><span><strong>Fork persistent disks</strong><small>Copy-on-write, durability and first writes</small></span><span aria-hidden="true">↗</span></a></li><li><a href="#07-density"><span class="index-number">07</span><span><strong>Fit a fleet on one host</strong><small>Memory accounting, sharing and fleet limits</small></span><span aria-hidden="true">↗</span></a></li></ol></div><div class="overview-part"><h3>From evidence to portfolio</h3><ol><li><a href="#08-providers"><span class="index-number">08</span><span><strong>Compare cloud sandboxes</strong><small>Provider claims, quotas and replication</small></span><span aria-hidden="true">↗</span></a></li><li><a href="#09-usage"><span class="index-number">09</span><span><strong>Turn fleet counters into costs</strong><small>Usage counters, privacy and billing assumptions</small></span><span aria-hidden="true">↗</span></a></li><li><a href="#10-build-plan"><span class="index-number">10</span><span><strong>Run, review and defend</strong><small>What to build, what to measure and what to defend</small></span><span aria-hidden="true">↗</span></a></li></ol></div>
+        </div>
+        <div class="reference-links">
+          <a href="#13-capstone">Work the capstone →</a>
+          <a href="#11-decisions">Browse the 39 decisions →</a>
+          <a>Markdown edition and prerequisites ↗</a>
+        </div>
+      </div>
+    </section>
+    <div class="chapters"><article class="chapter" id="01-session" aria-labelledby="01-session-title" tabindex="-1">
+<header class="chapter-heading"><p class="eyebrow">Chapter 01</p>
+<h2 id="01-session-title">Follow one agent session</h2></header>
+<div class="chapter-copy"><p><strong>Capability.</strong> Draw the lifecycle of a coding sandbox and describe the evidence you would need for each promise. Bring one example of a process and one of persistent data.</p>
+<h3 id="01-session-what-a-sandbox-has-to-preserve">What a sandbox has to preserve</h3>
+<p>Imagine the agent is fixing a parser. It has a Git checkout, an uncommitted edit, a language server with a warm cache, and a shell waiting for input. Those pieces live in different places. The checkout and saved edit are file bytes. The language server has a process, mappings and caches in memory. The shell may depend on a client connection. Infrastructure can preserve each at a different cost.</p>
+<p>A <strong>sandbox</strong> is the environment in which the agent executes commands. The provider's <strong>control plane</strong> accepts lifecycle requests and tracks instances. The <strong>data plane</strong> runs guest compute and stores its bytes. An API can return an instance identifier when the request is accepted. The agent needs a stronger signal before it can work. It must run a command and receive output.</p>
+<pre><code class="language-text">client ── create request ──&gt; provider API ── provisions ──&gt; sandbox
+client &lt;─ first output ──── command channel &lt;─ stdout ── guest process
+guest  ── file write ─────&gt; workspace disk
+guest  ── pause + capture ─&gt; VM state + memory snapshot
+disk   ── clone metadata ──&gt; two writable disk views
+</code></pre>
+<p>A cold create allocates an environment and starts it from an image. A stop may close the environment while keeping the disk. A resume may start a new VM over the old disk or reconstruct an old execution state. A memory snapshot records enough guest execution state for a supported restore path. A disk fork gives a separate disk view to another execution. One vendor's word “resume” can describe a different operation from another's. In a benchmark, name the preserved state and the start and end events first. <a>Goal 1 operations</a> · <a>Provider interface</a></p>
+<h3 id="01-session-turn-a-feature-label-into-evidence">Turn a feature label into evidence</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Follow one agent session table"><table>
+<thead>
+<tr>
+<th scope="col">Promise</th>
+<th scope="col">Evidence in a controlled fixture</th>
+<th scope="col">Loose interpretation to avoid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Create makes progress</td>
+<td>Client starts create, then receives expected output from a fixed command</td>
+<td>A ready status can precede a usable command channel</td>
+</tr>
+<tr>
+<td>Disk state survives stop</td>
+<td>Write a fixture, hash it, stop and resume, hash it again</td>
+<td>A matching hash covers the fixture bytes</td>
+</tr>
+<tr>
+<td>Memory state survives restore</td>
+<td>Restore an expected guest state and observe a live guest process or known continuation</td>
+<td>A disk checksum alone cannot see memory</td>
+</tr>
+<tr>
+<td>Forks are independent</td>
+<td>Two forks start at the same baseline and each sees only its own changes</td>
+<td>Identical starting bytes say nothing about later isolation</td>
+</tr>
+<tr>
+<td>A stop saves money</td>
+<td>Apply each billing dimension to elapsed running and idle time, storage and start costs</td>
+<td>Low CPU alone does not tell you what the provider bills</td>
+</tr>
+<tr>
+<td>The working environment is fast</td>
+<td>Named client-observed interval, latency distribution, attempts and failures</td>
+<td>A median can hide stalls or failures</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Worked example.</strong> In a synthetic run the create call starts at 0 ms, returns an ID at 24 ms, reports ready at 110 ms, and produces the first expected byte at 151 ms. The four labels describe specific events. API acceptance is 24 ms, ready is 110 ms, and create-to-first-output is 151 ms. The post-ready portion takes 41 ms and includes whatever transport and command work happens there. It would take more instrumentation to assign all 41 ms to one component.</p>
+<p>For the saved parser patch, run the checksum on a known file before stop and again after resume. Then give two children different writes. Check the parent and both child hashes. The checks exercise survival and separation as distinct properties. A failed command or missing fixture remains an outcome in the benchmark record.</p>
+<h3 id="01-session-why-these-projects-belong-together">Why these projects belong together</h3>
+<p>The public benchmark asks what developers experience across products. The local implementation asks which mechanism produced a difference. The usage logger asks how often a difference matters and how it enters a cost model. A provider comparison can find a long resume tail. A controlled local restore can separate cache residency from guest working-set size. A real trace can show how often agents wait long enough for stop/resume to matter. A local result can motivate a question for a provider, but it cannot identify the provider's internals.</p>
+<p>DEC-002 chose lifecycle work because prior projects already cover throughput and selected lifecycle operations. The proposed contribution combines command-ready boundaries, persistence checks, forks, geography, reliability and reproducible workload definitions. DEC-004 chose a local reference for Mini-Boat, which keeps the work focused on implementation and measurement. DEC-001 connects both artifacts to an internship pitch. Goal 0 remains open until Boat's hiring and location constraints are known. <a>Prior comparisons</a> · <a>DEC-002</a> · <a>DEC-004</a></p>
+<div class="practice"><h3>Practice</h3><p><strong>Guided.</strong> A service returns from its resume API in 60 ms and takes 270 ms to reach first command. Identify the reported durations, then name one piece of evidence needed for persistence. First hint is the start event belongs in both labels.</p>
+<p><strong>Independent.</strong> Give four event names and two state checks for an agent that trades its old shell connection for a fresh one after resume. Score one point each for a client start event, a complete output event, a disk test, and a separate live-memory or connection test. Explain how a result could pass persistence but fail usability.</p>
+<p><strong>Recall.</strong> In your own words, explain acceptance, readiness and durability. For a changed case, suppose the provider retains files but rebuilds every process. Say which of your resume promises still holds.</p>
+<a class="practice-link" href="#12-answer-key-01-follow-one-agent-session">Check your answer <span aria-hidden="true">↗</span></a></div></div><footer class="chapter-actions"><button class="mark-read" type="button" data-mark="01-session" aria-pressed="false" hidden="">Mark as read</button><a href="#02-timing">Next · Measure elapsed time and load <span aria-hidden="true">→</span></a></footer>
+</article>
+<article class="chapter" id="02-timing" aria-labelledby="02-timing-title" tabindex="-1">
+<header class="chapter-heading"><p class="eyebrow">Chapter 02</p>
+<h2 id="02-timing-title">Measure elapsed time and load</h2></header>
+<div class="chapter-copy"><p><strong>Capability.</strong> Write down what latency means for both harness modes and explain why a slow server can make a benchmark send less work. Prerequisite is Chapter 01's event boundaries.</p>
+<h3 id="02-timing-a-timestamp-belongs-to-a-clock">A timestamp belongs to a clock</h3>
+<p>Use a wall clock to date a run. Use a monotonic clock to subtract two readings on the same host. Wall time may be adjusted while a request is in flight. Linux's <code>CLOCK_MONOTONIC</code> advances monotonically and can be rate-adjusted. <code>CLOCK_MONOTONIC_RAW</code> exposes the underlying elapsed-time source without NTP rate adjustment. Clock choice does not remove scheduling delays. Keep durations in integer nanoseconds until you report them, and document the clock in the manifest.</p>
+<p><strong>Resolution</strong> is the granularity the system reports or the smallest observed tick, depending on the definition. <strong>Read cost</strong> is the overhead of observing the clock. Back-to-back differences include the measurement loop as well as the clock call. A 1 ns resolution report cannot establish that a network measurement is accurate to 1 ns. E0 asks for both read-cost quantiles and the minimum positive tick. Consecutive reads can legitimately be equal. Compare two events on the host clock and avoid subtracting a guest timestamp from a host timestamp. <a>Harness contract</a> · <a href="https://man7.org/linux/man-pages/man3/clock_gettime.3.html">Linux clock_gettime(3)</a></p>
+<p><strong>Clock lab.</strong> Run this read-only example on Linux. It samples the runtime and leaves the large E0 clock run for the approved protocol.</p>
+<pre><code class="language-python">import statistics
+import time
+
+clock = time.CLOCK_MONOTONIC
+reads = [time.clock_gettime_ns(clock) for _ in range(2000)]
+steps = [later - earlier for earlier, later in zip(reads, reads[1:])]
+print("stated resolution (ns)", time.clock_getres(clock) * 1e9)
+print("median observed step (ns)", statistics.median(steps))
+print("smallest positive step (ns)", min(step for step in steps if step &gt; 0))
+assert min(steps) &gt;= 0
+</code></pre>
+<h3 id="02-timing-who-controls-the-next-arrival">Who controls the next arrival?</h3>
+<p>A closed-loop worker sends another request after it gets a reply. That models a fixed population of interactive clients. A single worker blocked on a slow request prevents more arrivals from being observed. With open-loop load, a schedule assigns each request an intended time independent of replies. The client may be late sending one, but its waiting time belongs to the open-loop latency.</p>
+<pre><code class="language-text">intended ───── client queue ─────&gt; actual send ─── service + transport ───&gt; reply
+  └────────────────────── open-loop elapsed ─────────────────────────────┘
+                                    └──── closed-loop elapsed ──────────┘
+</code></pre>
+<p><strong>Worked timeline.</strong> An independent schedule intends arrivals at 0, 20, 40, 60 and 80 ms. Suppose a freeze defers all five replies to 105 ms and the client still sends each on time. Open-loop durations are 105, 85, 65, 45 and 25 ms. A single closed-loop worker sends at 0 ms, gets its answer at 105 ms, and can then send more calls. Those later calls can be fast. The closed-loop sample contains one stalled call and none of the four arrivals scheduled behind it. This is <strong>coordinated omission</strong> when the closed-loop result is used to describe that independent arrival stream. Both modes can be valid for their own workloads.</p>
+<p>A separate problem is counting from send whenever a client falls behind. A request intended at 40 ms, sent at 90 ms, with a reply at 105 ms has 65 ms latency against the open-loop deadline and 15 ms from actual send. Losing the first 50 ms makes slow load generation look like faster service. Fixed-rate and Poisson schedules both express independent arrival times. E0 uses Poisson arrivals for specified cells, which vary the intervals while keeping the expected rate. <a>E0 §§3.2–3.4</a> · <a>Tene reference and methodology</a></p>
+<section class="lab" id="timing-lab" aria-labelledby="timing-lab-title">
+  <p class="eyebrow">Interactive lab · Synthetic timeline</p>
+  <h4 id="timing-lab-title">Count the wait before send</h4>
+  <p>The client intends to send at 40 ms, but a blocked dispatcher holds the request. The server takes 5 ms after actual send. Move the release time and compare the two timing start events.</p>
+  <div data-lab-controls="" hidden="">
+    <label for="dispatch">Dispatcher releases at <span id="dispatch-label">90 ms</span></label>
+    <input id="dispatch" type="range" min="40" max="120" step="5" value="90">
+  </div>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Synthetic timing events">
+    <table class="lab-results">
+      <thead><tr><th scope="col">Intended send</th><th scope="col">Actual send</th><th scope="col">Reply</th></tr></thead>
+      <tbody><tr><td>40 ms</td><td id="actual-send">90 ms</td><td id="timing-reply">95 ms</td></tr></tbody>
+    </table>
+  </div>
+  <p class="lab-result" id="timing-result" aria-live="polite">From intended send: 55 ms. From actual send: 5 ms. The extra 50 ms is client queueing.</p>
+</section>
+<h3 id="02-timing-what-the-fake-server-contributes">What the fake server contributes</h3>
+<p>The fixture schedule records a seed and delay per request. The server receives a line with an ID and sends a reply with the same ID. It waits to an absolute deadline, using a timer and a short final spin. A single event loop serves multiple connections. This design limits thread scheduling noise, which would make the fixture harder to calibrate.</p>
+<p>Join the two logs on request ID. <strong>Nominal</strong> is the intended injected delay. <strong>Realized</strong> is the server's elapsed receive-to-send time. <strong>Observed</strong> is the harness's elapsed time. Compare nominal with realized to check the fixture. Compare realized and observed on matched IDs to check the measurement path. The null path with zero injected delay shows the client, event loop and transport floor. It is normally reported alongside the result. E0 defines a specific fallback for the smallest-delay case. Report both the floor and the decision if that fallback is used. <a>Server code</a> · <a>E0 analysis</a> · <a>DEC-008</a> · <a>DEC-032</a></p>
+<h3 id="02-timing-the-record-is-the-interface">The record is the interface</h3>
+<p>A request record contains its ID, intended time when relevant, actual start, end, and outcome. Warm-up records and failed records are kept for audit. The primary latency quantiles use successful post-warm-up records. The failure count has the full post-warm-up denominator. If a reply arrives after a timeout, it cannot become the next request's successful reply. A fresh connection or strict matching needs to protect that invariant. Socket reads can split a line or return several lines at once. Time the event the contract names and handle framing before assigning success.</p>
+<div class="practice"><h3>Practice</h3><p><strong>Guided.</strong> An open-loop request is intended at 7 ms, starts at 12 ms, and returns a complete reply at 20 ms. Identify its scheduled elapsed time, send-to-reply time and client queue delay. Mark which one enters the report.</p>
+<p><strong>Independent.</strong> Three records have intended/start/end values of (0, 1, 8), (5, 13, 20), and (10, 14, 40) ms. The first is warm-up and the third timed out. Produce the open-loop and send-to-reply latency for the retained record, total non-warm-up attempts, failure count, and one protection against attributing the late reply to another request.</p>
+<p><strong>Recall.</strong> What three comparisons distinguish timer trouble, server scheduling error and harness overhead? Suppose client dispatch itself becomes CPU-bound. Predict which timestamps reveal it.</p>
+<a class="practice-link" href="#12-answer-key-02-measure-elapsed-time-and-load">Check your answer <span aria-hidden="true">↗</span></a></div></div><footer class="chapter-actions"><button class="mark-read" type="button" data-mark="02-timing" aria-pressed="false" hidden="">Mark as read</button><a href="#03-statistics">Next · Make a performance claim <span aria-hidden="true">→</span></a></footer>
+</article>
+<article class="chapter" id="03-statistics" aria-labelledby="03-statistics-title" tabindex="-1">
+<header class="chapter-heading"><p class="eyebrow">Chapter 03</p>
+<h2 id="03-statistics-title">Make a performance claim</h2></header>
+<div class="chapter-copy"><p><strong>Capability.</strong> Compute a quantile, choose a confidence interval that respects the sampling unit, and describe what would make an experiment inconclusive. Review Chapter 02's record and sampling modes first.</p>
+<h3 id="03-statistics-the-tail-and-the-uncertainty-are-different-quantities">The tail and the uncertainty are different quantities</h3>
+<p>A latency distribution describes how an operation varies from attempt to attempt. Its median is the 50th percentile. Its p99 describes a boundary near the slowest 1% of attempts. A confidence interval for the median instead describes uncertainty about the median you would estimate across repeated runs. It can be narrow while the individual requests are highly variable.</p>
+<p>The repo uses type-7 sample quantiles. Sort n observations. The zero-based index is h = (n − 1)q, with q between 0 and 1. Interpolate between the two surrounding observations if h falls between them. For the illustrative sample [8, 9, 10, 11, 62] ms, p50 is 10 ms. At q = 0.90, h = 3.6 and p90 is 11 + 0.6 × (62 − 11) = 41.6 ms. This small sample gives no strong evidence about the far tail. An empirical CDF shows the fraction of observations at or below each latency and helps a reader see fast and slow modes. Add separate outcome counts beside a successful-attempt ECDF. <a>Statistics implementation</a> · <a href="https://htor.inf.ethz.ch/publications/img/hoefler-scientific-benchmarking.pdf">Hoefler and Belli</a></p>
+<h3 id="03-statistics-three-ways-to-bound-a-quantile">Three ways to bound a quantile</h3>
+<ol>
+<li>A <strong>percentile bootstrap</strong> samples observations with replacement, computes the statistic on each resample, and uses quantiles of those estimates as interval endpoints. It is easy to explain and may under-cover with small, correlated or skewed samples.</li>
+<li><strong>BCa</strong> adjusts those bootstrap endpoint percentiles using estimated bias and acceleration. The acceleration term estimates the statistic's sensitivity to leaving observations out. It cannot create independent information absent from the sample.</li>
+<li>An <strong>order-statistic interval</strong> chooses lower and upper ranked observations using the distribution of how many observations fall below the population quantile. In the independent, continuous case, that count is binomial with n trials and probability q. Dependence and ties complicate the nominal justification. Check the behavior empirically with the actual estimator and gating conditions.</li>
+</ol>
+<p>E0 checks coverage by repeating simulated experiments with a known median. If 948 of 1,000 intervals cover the reference value, estimated coverage is 94.8%. Around nominal 95%, the Monte Carlo standard error is about √(0.95 × 0.05 / 1000) = 0.0069, or 0.69 percentage points. The 93% floor is a project rule for each gated cell. The protocol orders the candidate methods in advance. IID draws test independent data; contiguous windows from real runs retain local dependence. The latter use the full stream's median as a finite reference. Neither establishes universal coverage. The A/A check feeds both sides data from the same generating process. It checks how often the difference interval incorrectly excludes zero under the test conditions. <a>E0 §§3.4, 5–6</a> · <a>DEC-009</a> · <a>Coverage code</a></p>
+<h3 id="03-statistics-replicate-the-part-that-varies">Replicate the part that varies</h3>
+<p>A request, a sandbox, a fleet, and a day are four different units. Ten trials inside one sandbox share a CPU and platform placement. Treating ten hundred-trial sandboxes as 1,000 independent sandboxes overstates what you've learned about placement. E6 pairs harness runs inside a sandbox and uses a two-level analysis. E1 interleaves conditions within randomized blocks and compares across shared blocks. E2 runs batches on one disk and keeps the batch as a cluster. E3 has only a few fleet replicates for memory and reports each observed replicate with its range. E8 clusters activity by day.</p>
+<p>Blocking groups nearby runs so drift affects several conditions together. Randomization changes the order within that constraint. Pinning limits CPU placement variation, while frequency and host pressure still need observation. A large sample of biased measurements converges on the wrong number. Long runs add another risk because software, machine load and temperature can change partway through the study. <a href="https://www.usenix.org/conference/osdi18/presentation/maricq">Taming Performance Variability</a> · <a href="https://doi.org/10.1145/2464157.2464160">Kalibera and Jones</a> · <a>E1 §§3.5–6</a></p>
+<h3 id="03-statistics-pilot-sizes-and-practical-differences">Pilot sizes and practical differences</h3>
+<p>DEC-011 uses a rough planning model. For normal log latency with standard deviation s, the median's asymptotic standard error on the log scale is about s√(π / (2n)). Solve 1.96 times that error ≤ 0.05 and n is about 2,414s². The protocol uses 2,413, multiplies pilot s by 1.28, rounds up and applies a cap. The log half-width 0.05 approximates a 5% relative margin. For s = 0.20, ceil(2413 × 0.256²) = 159 starting trials before caps. The pilot establishes a starting point. Plot the distribution and report achieved precision if the model, cap or interval produces a different answer. Repeatedly looking at an ordinary fixed-sample interval can change its coverage under sequential stopping. Before the definitive run, check whether the E0 simulation also supports the planned stopping rule or label the interval accordingly. <a>DEC-011</a> · <a>Sample-size code</a></p>
+<p>If B takes 48 ms and A takes 60 ms, B/A = 0.80. That is a 20% reduction in latency and A/B = 1.25 times as long. E1 has a specified band around 1 for claims of meaningful difference, and a separate band for some “no difference” claims. An interval of [0.92, 1.12] cannot establish equivalence inside [0.90, 1.10]. Failure to establish a difference can mean the data are too noisy. Compare the whole interval with the predeclared margin.</p>
+<div class="practice"><h3>Practice</h3><p><strong>Guided.</strong> A plan needs 159 attempts, but a quota permits 120. Describe the number to run and the evidence to report afterward. Hint: the achieved interval is a result.</p>
+<p><strong>Independent.</strong> Eight fresh sandboxes each run each harness twice. One sandbox is roughly twice as slow for both. Explain how you would keep the pairing and estimate uncertainty. State what an interval for B/A of [0.91, 1.08] supports under a predeclared [0.90, 1.10] equivalence band, and why a p-value for zero difference answers a different question.</p>
+<p><strong>Recall.</strong> Explain the difference between a p99 and a 95% interval for p50. Then predict what happens to a naive interval if all the runs repeat on fewer hosts.</p>
+<a class="practice-link" href="#12-answer-key-03-make-a-performance-claim">Check your answer <span aria-hidden="true">↗</span></a></div></div><footer class="chapter-actions"><button class="mark-read" type="button" data-mark="03-statistics" aria-pressed="false" hidden="">Mark as read</button><a href="#04-virtualization">Next · Boot a small Linux VM <span aria-hidden="true">→</span></a></footer>
+</article>
+<article class="chapter" id="04-virtualization" aria-labelledby="04-virtualization-title" tabindex="-1">
+<header class="chapter-heading"><p class="eyebrow">Chapter 04</p>
+<h2 id="04-virtualization-title">Boot a small Linux VM</h2></header>
+<div class="chapter-copy"><p><strong>Capability.</strong> Explain how a Linux process runs code inside a VM and locate the first missing milestone when startup fails. Bring Chapter 01's control and command paths.</p>
+<h3 id="04-virtualization-where-the-guest-kernel-runs">Where the guest kernel runs</h3>
+<p>On an ordinary Linux host, a process asks the host kernel to handle a system call. A container restricts what its processes see through mechanisms such as namespaces and controls resource pressure through cgroups. Those processes still call the host kernel. A virtual machine runs its own kernel. Its applications call the guest kernel, and that kernel sees virtual CPUs, memory and devices.</p>
+<p><strong>KVM</strong> is the host kernel interface that lets a userspace hypervisor run guests using hardware virtualization. <strong>Firecracker</strong> is the virtual machine monitor, or VMM, that opens KVM, configures guest memory and vCPUs, and provides a small set of virtual devices. A vCPU has virtual execution state and runs when its host thread is scheduled. Much guest code executes directly on the CPU. Certain events cause a VM exit so the host kernel or VMM can handle the operation. A <strong>microVM</strong> is a VM with a deliberately small device and management surface. That design can reduce fixed work and supports isolation goals, while host configuration and VMM hardening still matter. <a href="https://docs.kernel.org/virt/kvm/api.html">KVM API</a> · <a href="https://www.usenix.org/conference/nsdi20/presentation/agache">Firecracker paper</a></p>
+<pre><code class="language-text">host client ── Unix API requests ──&gt; Firecracker process
+Firecracker ── vCPU, memory and device setup ──&gt; Linux KVM
+KVM ── runs scheduled vCPUs ──&gt; guest kernel ── executes ──&gt; guest process
+guest process ── command output via vsock ──&gt; host client
+</code></pre>
+<p>The <strong>API socket</strong> configures the VMM. The <strong>vsock path</strong> carries application traffic between host and guest. Vsock provides a socket transport across the VM boundary without an IP interface. A live API socket proves the control process can answer. The first response from the guest responder proves the test command path can deliver output. The production security configuration of a sandbox needs a threat model, resource isolation, least privilege and maintenance. DEC-012's direct launch without a jailer is a local experimental choice and does not validate a multi-tenant deployment. <a>DEC-012</a> · <a href="https://github.com/firecracker-microvm/firecracker/blob/main/docs/design.md">Firecracker design</a></p>
+<h3 id="04-virtualization-from-bytes-on-disk-to-a-command">From bytes on disk to a command</h3>
+<p>A guest <strong>kernel</strong> starts and discovers its virtual devices. An <strong>initramfs</strong> is an initial file tree loaded into memory early in boot. The kernel runs an init process from it or switches to a persistent root filesystem and runs init there. The minimal rung uses a static executable so it needs no dynamic loader or shared libraries in the initial tree. A normal Ubuntu image brings a file hierarchy and services. <strong>Systemd</strong>, running as the init process in the normal rung, starts and tracks units. The Docker daemon adds processes and state, and the node workload brings an agent-like memory footprint.</p>
+<p>The Ubuntu CI rootfs is a compressed read-only SquashFS artifact. Mini-Boat needs a writable ext4 guest filesystem inside a host file. That image file lives on btrfs. These are distinct filesystem layers. Preserving ownership during extraction matters because the guest reads numeric ownership recorded inside ext4. Pinning the kernel, VMM and rootfs plus verifying digests makes exact input bytes identifiable in a report. Artifact versions need not share a release number, but compatibility is limited to behavior checked on the pinned pair. <a>Setup evidence</a> · <a>Artifact pins</a> · <a>DEC-034</a></p>
+<p><strong>Worked diagnosis.</strong> A VMM reports its API socket at 5 ms. Serial output reaches “userspace reached,” but the host never gets a command reply. The first two observations support VMM startup and entry to guest userspace. Examine responder startup, the configured vsock path and port, and the guest command. If guest output says the command never started, debug the responder path first. If the command runs but no byte returns, narrow the problem to output and transport. A healthy kernel boot cannot establish resume latency.</p>
+<h3 id="04-virtualization-what-this-repo-actually-proved">What this repo actually proved</h3>
+<p>The recorded smoke run used Firecracker v1.18.0, kernel 6.1.155, one vCPU and 128 MiB with a tiny initramfs. The guest reached userspace, printed a marker and exited cleanly. The run did not load a snapshot or boot the full Ubuntu rung. The inspection found an Ubuntu 24.04.3 CI rootfs with package manager binaries but no installed-package database. Installing Docker and Node on that image can pull in already-present dependencies. That challenges the E1 ladder assumption that each rung changes one layer. Compare a consistent base across conditions once the image decision is made. <a>Smoke runner</a> · <a>DEC-035</a> · <a>Root steps</a></p>
+<div class="practice"><h3>Practice</h3><p><strong>Guided.</strong> Draw a line from <code>echo ok</code> to the host. Label where a guest syscall is handled, where bytes cross the VM boundary and where a client observes success.</p>
+<p><strong>Independent.</strong> A new guest produces kernel messages, gives no responder output, and has an answering API socket. Produce an ordered three-step diagnosis and specify the logs or signals that change your next step. Then explain what an Ubuntu rootfs on disk adds to rung B and what systemd adds to rung C.</p>
+<p><strong>Recall.</strong> Why does a container still rely on the host kernel? How would the latency endpoint change if a real application needs SSH before doing useful work?</p>
+<a class="practice-link" href="#12-answer-key-04-boot-a-small-linux-vm">Check your answer <span aria-hidden="true">↗</span></a></div></div><footer class="chapter-actions"><button class="mark-read" type="button" data-mark="04-virtualization" aria-pressed="false" hidden="">Mark as read</button><a href="#05-restore">Next · Restore a running machine <span aria-hidden="true">→</span></a></footer>
+</article>
+<article class="chapter" id="05-restore" aria-labelledby="05-restore-title" tabindex="-1">
+<header class="chapter-heading"><p class="eyebrow">Chapter 05</p>
+<h2 id="05-restore-title">Restore a running machine</h2></header>
+<div class="chapter-copy"><p><strong>Capability.</strong> Describe what a snapshot contains, trace the first useful command, and predict which memory operations dominate a restore. Read Chapters 02–04 first.</p>
+<h3 id="05-restore-three-pieces-of-persistent-state">Three pieces of persistent state</h3>
+<p>A VM snapshot consists of serialized machine state and guest memory data, plus the external resources needed to make them meaningful. Machine state covers virtual CPU and device state. Memory contains guest pages with kernel and process state. A snapshot references its disk resources. Manage those disk bytes and paths separately. A memory snapshot paired with the wrong disk generation can restore a process whose idea of filesystem state disagrees with the disk. Reopening the local command transport after resume is also required for this experiment because existing vsock connections reset.</p>
+<p>The main lifecycle is boot, settle, pause, capture, prepare independent disk state, launch or reuse an empty VMM process, load, resume, reconnect, run the fixed command and clean up. A test should preserve failures through cleanup. A failed API call, a missing connected responder and a command timeout are separate observations. Each should be traceable to one attempt ID. A VM left running after a timeout invalidates future measurements of host load. <a href="https://github.com/firecracker-microvm/firecracker/blob/main/docs/snapshotting/snapshot-support.md">Firecracker snapshot support</a> · <a>Learner-owned restore contract</a></p>
+<h3 id="05-restore-fetch-now-fetch-later-or-fetch-the-probable-pages">Fetch now, fetch later, or fetch the probable pages</h3>
+<p>A <strong>page</strong> is a unit of memory mapping. A <strong>page fault</strong> is the event that lets the kernel resolve a missing or protected mapping. A minor fault can be resolved without a backing-device read in the Linux accounting sense. A major fault requires I/O under that accounting. A page can already reside in the host page cache while the new VMM still needs a mapping. The count of faults and the latency of serving them are different measurements. Handler-served fault counts are a separate instrument in the UFFD modes.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Restore a running machine table"><table>
+<thead>
+<tr>
+<th scope="col">E1 mode</th>
+<th scope="col">Before guest runs</th>
+<th scope="col">After guest runs</th>
+<th scope="col">Likely sensitivity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1 eager</td>
+<td>Copy the whole memory image into the VM's backing memory</td>
+<td>Serve accesses from installed pages, subject to later memory pressure</td>
+<td>Total bytes and copy throughput</td>
+</tr>
+<tr>
+<td>M2 File</td>
+<td>Map the file privately with Firecracker's file backend</td>
+<td>Accesses fault in touched pages and divergent writes become private</td>
+<td>Cache state and access pattern</td>
+</tr>
+<tr>
+<td>M3 UFFD lazy</td>
+<td>Register memory ranges with a userspace fault handler</td>
+<td>Handler supplies requested pages on demand</td>
+<td>Working set, fault count and handler overhead</td>
+</tr>
+<tr>
+<td>M4 working-set prefetch</td>
+<td>Populate pages identified in a prior untimed observation</td>
+<td>Handle remaining faults lazily</td>
+<td>Accuracy and cost of predicting the next working set</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Userfaultfd</strong> lets a userspace handler receive and resolve certain memory faults. It gives the experiment control over memory population and adds a handler to the critical path. The <strong>working set</strong> here is the subset of pages touched by the endpoint workload during the planned observation window. If after resume the agent runs something new, pages that were never observed may enter the critical path. Prefetch can save repeated fault handling or wait on unused pages before the guest runs. Evaluate the total from the declared start through first output. <a href="https://docs.kernel.org/admin-guide/mm/userfaultfd.html">Linux userfaultfd</a> · <a href="https://arxiv.org/abs/2101.09355">REAP paper</a> · <a href="https://www.sysnet.ucsd.edu/~voelker/pubs/faasnap-eurosys22.pdf">FaaSnap paper</a> · <a>E1 §§3.3–4</a></p>
+<p><strong>Worked bound.</strong> Assume sustained effective copy bandwidth of 8 GiB/s and use GiB throughout this example. Copying a whole 2 GiB image costs 0.25 s at that rate. Copying 32 MiB of touched data costs about 3.9 ms of bandwidth time. With 4 KiB pages, 32 MiB corresponds to 8,192 pages. Even 2 μs of serialized overhead per page adds about 16.4 ms. This simplified arithmetic excludes overlap, readahead, huge pages and changing bandwidth. It explains why “lazy loads less data” does not predict the winner by itself.</p>
+<h3 id="05-restore-the-first-byte-is-a-contract">The first byte is a contract</h3>
+<p>Cold-VMM timing begins before spawning Firecracker. Warm-VMM timing begins immediately before the load call with the API process already ready. Warm-VMM timing and warm cache are separate treatments. Both endpoints end at the first output byte. API-ready, load response, resume response, accepted vsock connection and command send are intermediate events. Phase durations may leave inter-call gaps. Compute the total from its two endpoint timestamps, then report uncovered gaps if the difference matters.</p>
+<p><strong>Worked timeline.</strong> In an illustrative cold run, measure spawn at 0 ms, API ready at 7, load request at 9, load response at 16, resume request at 17, resume response at 19, vsock accepted at 23, command sent at 24 and first byte at 30. Cold total is 30 ms. The load-relative slice is 21 ms. The named phases sum to 7 + 7 + 2 + 4 + 6 = 26 ms. The missing 4 ms is between selected events. A separate warm run may behave differently because process preparation and contention changed.</p>
+<p>E1 tests a ladder from tiny initramfs through an Ubuntu disk, systemd, Docker and an idle node process. It also changes configured RAM, touched bytes and disk size. Warm and checked cold file states make page-cache residency an explicit input. The plan uses per-file cache advice and verifies residency before timing. A cache hint is a request to the kernel. A residency check is an observation. A calibration bound on the tiny guest checks plausibility against the reading list before interpreting larger cases. Published figures only calibrate under comparable boundaries. <a>E1 §§2–7</a> · <a>Cache helper</a> · <a href="#11-decisions">Snapshot decisions</a></p>
+<section class="lab" id="restore-lab" aria-labelledby="restore-lab-title">
+  <p class="eyebrow">Interactive lab · Synthetic restore trace</p>
+  <h4 id="restore-lab-title">Move the start of the restore timer</h4>
+  <p>Both views end at the first byte at 30 ms. The warm view starts at the load request at 9 ms. This uses one trace to show the boundary change. E1 measures the two conditions in their own runs.</p>
+  <fieldset data-lab-controls="" hidden="">
+    <legend>Timing scope</legend>
+    <div class="radio-options">
+      <label><input type="radio" name="restore-scope" value="cold" checked=""> Cold VMM</label>
+      <label><input type="radio" name="restore-scope" value="warm"> Warm VMM</label>
+    </div>
+  </fieldset>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Synthetic VM restore phases">
+    <table class="lab-results">
+      <thead><tr><th scope="col">Phase</th><th scope="col">Event interval</th><th scope="col">Elapsed</th></tr></thead>
+      <tbody>
+        <tr id="spawn-phase"><th scope="row">VMM startup</th><td>0–7 ms</td><td>7 ms</td></tr>
+        <tr><th scope="row">Snapshot load</th><td>9–16 ms</td><td>7 ms</td></tr>
+        <tr><th scope="row">Resume call</th><td>17–19 ms</td><td>2 ms</td></tr>
+        <tr><th scope="row">Guest channel ready</th><td>19–23 ms</td><td>4 ms</td></tr>
+        <tr><th scope="row">Command to first byte</th><td>24–30 ms</td><td>6 ms</td></tr>
+        <tr><th scope="row">Gaps between phases</th><td>Within the selected scope</td><td id="restore-gap">4 ms</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="lab-result" id="restore-result" aria-live="polite">Cold VMM total is 30 ms. Named phases account for 26 ms and the gaps account for 4 ms.</p>
+</section>
+<div class="practice"><h3>Practice</h3><p><strong>Guided.</strong> Sketch M1 and M3 at 1 GiB and 4 GiB when the command touches the same 32 MiB. State the condition under which the lazy curve could still climb.</p>
+<p><strong>Independent.</strong> Draw cold and warm timestamp paths for an API call that loads and resumes together. Identify the combined phase, the source of total latency and the cleanup invariant. Then predict how a cold run changes when the command touches 256 MiB instead of 16 MiB. Name a counter or phase that could falsify your explanation.</p>
+<p><strong>Recall.</strong> Explain why a new guest can fault on a warm file and why fault count alone does not equal storage reads. Distinguish E1's exploration from Goal 2's separate 5,000-restore acceptance run.</p>
+<a class="practice-link" href="#12-answer-key-05-restore-a-running-machine">Check your answer <span aria-hidden="true">↗</span></a></div></div><footer class="chapter-actions"><button class="mark-read" type="button" data-mark="05-restore" aria-pressed="false" hidden="">Mark as read</button><a href="#06-storage">Next · Fork persistent disks <span aria-hidden="true">→</span></a></footer>
+</article>
+<article class="chapter" id="06-storage" aria-labelledby="06-storage-title" tabindex="-1">
+<header class="chapter-heading"><p class="eyebrow">Chapter 06</p>
+<h2 id="06-storage-title">Fork persistent disks</h2></header>
+<div class="chapter-copy"><p><strong>Capability.</strong> Compare disk fork strategies and explain why a fast clone can still give a slow first write. Read Chapters 03 and 04 first.</p>
+<h3 id="06-storage-follow-the-edit-to-the-device">Follow the edit to the device</h3>
+<p>The parser patch travels from a guest process to a guest filesystem. The guest sends block writes to the virtual disk. Firecracker handles those requests using a host file. Btrfs maps ranges of that file to extents on disk. An extent describes a run of blocks. A file can have a large logical length while using fewer physical bytes, for example because of holes, compression or shared extents. Reporting image size alone cannot tell a reader how much data a full copy must move.</p>
+<p>A <strong>reflink</strong> clones the file's extent references. Two writable files then refer to shared old extents. A write to one file makes its modified range private through <strong>copy-on-write</strong> (CoW). The other file still refers to the previous data. A <strong>subvolume snapshot</strong> applies a similar idea across a btrfs subvolume. A <strong>full copy</strong> copies contents and has independent backing from creation under the protocol's allocated, incompressible conditions. A <strong>qcow2 overlay</strong> resolves reads against a base or overlay and writes private changes into the overlay. A <strong>thin snapshot</strong> places sharing at the block volume layer. The optional E2 thin-pool setup would still run on a btrfs-backed file, so the observed behavior combines layers. <a>E2 §§3.1–3.4</a> · <a href="https://btrfs.readthedocs.io/en/latest/Introduction.html">Btrfs introduction</a> · <a href="https://man7.org/linux/man-pages/man2/ioctl_ficlonerange.2.html">FICLONE</a></p>
+<pre><code class="language-text">before write                    after fork B writes
+base and A ── refer ──&gt; extent X   base and A ── keep ──&gt; extent X
+fork B ────── refers ──&gt; extent X   fork B ── refers ─────&gt; private data
+</code></pre>
+<h3 id="06-storage-return-durability-and-first-write">Return, durability, and first write</h3>
+<p>E2 times return from the fork call and a separately defined durability boundary. The second includes the required filesystem synchronization. File data and a directory entry are distinct state. A system may report successful return long before a change is durable under the promised conditions. In a batch, the last success determines when all requested forks are ready. Substituting the median individual time for batch wall time misses scheduling and tail effects.</p>
+<p>First write is a different question. Writing to a shared range needs a private allocation and metadata changes. A second write to the same logical location can behave differently because it no longer shares the same extents with the source. Btrfs can still use CoW for ordinary writes, so the useful comparison is first and repeated writes against an independent full-copy control. Host-direct I/O probes the outer filesystem and storage path. In-guest I/O adds guest filesystem and virtual block layers. The guest can use its own monotonic clock for its local elapsed interval. Favor matched runs and disclose the extra layers rather than subtracting one headline number to claim a universal virtio cost. <a>DEC-020</a> · <a>Reflink code</a></p>
+<p><strong>Worked estimate.</strong> With an illustrative 20 GiB fully allocated base, 100 complete forks require about 2,000 GiB of new payload, plus the base and overhead. In the idealized sharing case, if each fork changes 32 MiB in disjoint private extents, new changed payload is 3,200 MiB, or 3.125 GiB, plus metadata and any write amplification. Compression and sparse holes could change either estimate. E2 bounds both allocation and free space, so it compares only the full copies the test machine can afford. A missing cell is a bounded result of the design. It cannot support a measured 100-copy speedup at 20 GiB. The goals and protocols mix GB and binary sizes in prose. Record exact bytes for a run.</p>
+<p>Compression was found enabled on the host filesystem. Compressible test data could make image size exaggerate actual I/O. The setup disabled compression on selected paths, rewrote existing files there and checked sample extents. E2 also distinguishes fresh and fragmented layouts. A clone across many extents can add metadata work even when few payload bytes move. <a>Setup evidence</a> · <a>DEC-019</a> · <a>DEC-036</a></p>
+<div class="practice"><h3>Practice</h3><p><strong>Guided.</strong> Imagine return at 8 ms and durable at 35 ms for one fork. Identify which boundary a dashboard can promise if it only measures syscall return.</p>
+<p><strong>Independent.</strong> A reflink reaches API return in 4 ms, durable state in 32 ms, then sees 12 ms on the first write and 3 ms on the second. A full copy reaches durable state in 400 ms and both writes take 4 ms. Choose measurements for three cases: restore a fork after a crash, open a fork immediately for an agent, and compare first-write behavior. List one control to keep each conclusion sound.</p>
+<p><strong>Recall.</strong> Explain the guest ext4 and host btrfs layers. Then describe why an immutable backing image and unique writable children matter in a restored fleet.</p>
+<a class="practice-link" href="#12-answer-key-06-fork-persistent-disks">Check your answer <span aria-hidden="true">↗</span></a></div></div><footer class="chapter-actions"><button class="mark-read" type="button" data-mark="06-storage" aria-pressed="false" hidden="">Mark as read</button><a href="#07-density">Next · Fit a fleet on one host <span aria-hidden="true">→</span></a></footer>
+</article>
+<article class="chapter" id="07-density" aria-labelledby="07-density-title" tabindex="-1">
+<header class="chapter-heading"><p class="eyebrow">Chapter 07</p>
+<h2 id="07-density-title">Fit a fleet on one host</h2></header>
+<div class="chapter-copy"><p><strong>Capability.</strong> Explain which bytes a density number counts and give a measured condition for stopping fleet growth. Review the restore page paths and disk independence first.</p>
+<h3 id="07-density-capacity-starts-with-memory-accounting">Capacity starts with memory accounting</h3>
+<p>Configured guest RAM holds the address range available to the guest. The resident subset is what currently occupies host physical memory. A VMM's <strong>RSS</strong> counts pages mapped into its process, counting each shared page in each process. <strong>PSS</strong> divides each mapped shared page by its mapping count. A unique-set measure counts only private resident pages for that process. The fleet's cgroup <code>memory.current</code> accounts for memory charged to that scope and its descendants. It can include file cache and additional kernel memory that process PSS does not represent. Charge attribution across scopes can also change the relationship. Report both the scope's incremental use and per-process PSS with their definitions.</p>
+<p><strong>Worked accounting.</strong> Two VMMs map the same 120 MiB of clean pages, and each maps 40 MiB of private pages. Each has 160 MiB RSS. Each has 120/2 + 40 = 100 MiB PSS. The physical total for just these mappings is 200 MiB rather than the 320 MiB sum of RSS. If the scope charges another 20 MiB of overhead above its baseline, 220 MiB/2 is 110 MiB per VM for those assumptions. The quantities answer different questions. Treat an extrapolation such as <code>headroom / per-VM slope</code> as a model with a workload and a linearity assumption. <a>E3 §§3–6</a> · <a href="https://docs.kernel.org/admin-guide/cgroup-v2.html">Linux cgroup v2 memory accounting</a></p>
+<section class="lab" id="density-lab" aria-labelledby="density-lab-title">
+  <p class="eyebrow">Interactive lab · Synthetic memory accounting</p>
+  <h4 id="density-lab-title">Count the shared pages once</h4>
+  <p>Every VMM maps the same 120 MiB of clean pages and holds 40 MiB of private pages. Add VMMs and watch what happens when resident set size (RSS) counts the shared pages once per process.</p>
+  <div data-lab-controls="" hidden="">
+    <label for="density-count">VMMs <span id="vm-count-label">2</span></label>
+    <input id="density-count" type="range" min="1" max="8" step="1" value="2">
+  </div>
+  <ul class="compare-bars">
+    <li><span>Summed RSS</span><b id="rss-total">320 MiB</b><span class="bar-track" aria-hidden="true"><i class="bar-fill" id="rss-bar" style="--bar:25%"></i></span></li>
+    <li><span>Distinct mapped bytes</span><b id="physical-total">200 MiB</b><span class="bar-track" aria-hidden="true"><i class="bar-fill physical" id="physical-bar" style="--bar:15.625%"></i></span></li>
+  </ul>
+  <p class="chart-note">Shared scale from 0 to 1,280 MiB. The model excludes cgroup overhead and other host memory.</p>
+  <p class="lab-result" id="density-result" aria-live="polite">Per-VM proportional set size (PSS) is 100 MiB. Summed RSS counts 120 MiB more than the distinct mapped bytes.</p>
+</section>
+<h3 id="07-density-three-ways-to-use-fewer-physical-pages">Three ways to use fewer physical pages</h3>
+<ul>
+<li><strong>Shared file mapping.</strong> VMMs can map the same snapshot file. Clean pages can use the same page-cache backing; writes to private mappings diverge.</li>
+<li><strong>KSM.</strong> Kernel Samepage Merging scans eligible memory and deduplicates pages with identical contents. A later write makes a private page. It costs scan CPU and may change wake latency. An opt-in path determines which memory is eligible. A global run flag by itself cannot make a chosen VMM's mappings mergeable.</li>
+<li><strong>Balloon and free-page reporting.</strong> The driver and hypervisor cooperate to reclaim memory from a guest. Free-page reporting identifies guest pages whose contents do not need preservation. Reclaim reduces host use but future guest work can require page population again. Kernel and device support need an actual check.</li>
+</ul>
+<p>Shared file mapping links equivalent backing bytes by identity. KSM finds eligible anonymous pages with equal contents. Ballooning reports availability from inside each guest. Compare memory, CPU and latency because each mechanism changes a different part of service quality. KSM can weaken isolation across trust boundaries through observable effects of sharing. The optional E4 outline records that trade-off. Treat any production decision as a threat-model and isolation question. <a href="https://docs.kernel.org/admin-guide/mm/ksm.html">Linux KSM</a> · <a href="https://docs.kernel.org/mm/free_page_reporting.html">Linux free-page reporting</a> · <a>E4 outline</a></p>
+<h3 id="07-density-find-the-limiting-resource">Find the limiting resource</h3>
+<p>E3 grows a scope from 10 through 300 VMs, subject to a cap computed from available host memory. It measures after a settle period. For sharing settings, the settle check helps separate merge lag from steady-state density. Measure host <code>MemAvailable</code> and <strong>pressure stall information</strong> (PSI), which tracks time tasks lose waiting for a resource. Track cgroup out-of-memory events, host OOM counters, scope memory and swap activity. The fleet has swap capped at zero inside its scope. Other scopes can still swap. A fleet can hit bad wake times or a pressure threshold before an OOM kill. The allowed result is the observed knee or stop point with its reason.</p>
+<p>E3 times a new restored VM, a command inside an idle resident VM and an agent-like Git action. These probe separate costs. The usable density curve needs one writable disk and one independent host endpoint per VM even if each guest uses the same port internally. The launcher is scaffolding. Prove that two restores maintain distinct endpoints, disks and cleanup before scaling. A cap based on actual baseline headroom can be below 16 GB. Any claim about a full 16 GB budget must say whether it was directly tested. <a>DEC-022</a> · <a>Launcher</a> · <a>Watchers</a> · <a href="https://docs.kernel.org/accounting/psi.html">Linux PSI</a></p>
+<div class="practice"><h3>Practice</h3><p><strong>Guided.</strong> Calculate summed RSS and PSS for four VMMs sharing 100 MiB and holding 25 MiB private each. Which measure better approximates physical bytes for these mappings?</p>
+<p><strong>Independent.</strong> Scope memory moves from 2.4 GiB at 25 guests to 4.4 GiB at 50. At 75 it is 7.4 GiB, PSI rises and wake p99 doubles. Compute both marginal per-VM slopes. Give two measurements or controls that would help explain the bend, and distinguish a pressure-limited result from a capacity projection.</p>
+<p><strong>Recall.</strong> Explain why a density record must keep guest size, memory path, scope limit, concurrency and wake workload together. Predict how the result might change when many agents write to the same formerly clean pages at once.</p>
+<a class="practice-link" href="#12-answer-key-07-fit-a-fleet-on-one-host">Check your answer <span aria-hidden="true">↗</span></a></div></div><footer class="chapter-actions"><button class="mark-read" type="button" data-mark="07-density" aria-pressed="false" hidden="">Mark as read</button><a href="#08-providers">Next · Compare cloud sandboxes <span aria-hidden="true">→</span></a></footer>
+</article>
+<article class="chapter" id="08-providers" aria-labelledby="08-providers-title" tabindex="-1">
+<header class="chapter-heading"><p class="eyebrow">Chapter 08</p>
+<h2 id="08-providers-title">Compare cloud sandboxes</h2></header>
+<div class="chapter-copy"><p><strong>Capability.</strong> Turn a vendor statement into a testable claim, map it to an adapter, and explain why a replication can disagree. Read Chapters 03, 05 and 06 before designing a comparison.</p>
+<h3 id="08-providers-define-the-operation-before-looking-for-winners">Define the operation before looking for winners</h3>
+<p>Start with the exact quote, date, linked source, product version, workload, size, region and end condition. “Starts under 90 ms” could mean prewarmed allocation on the provider's server, launching a fresh instance, or first output from a remote client. A client can compare equal user-visible outcomes regardless of provider implementation. A claim about a hidden internal phase can remain untestable from outside. A best-case statement belongs beside an explicitly labeled minimum or lower tail rather than a median. The cited figures are inputs to the claim ledger, not measured results. <a>E5 §§3, 6</a> · <a>Provider terms ledger</a></p>
+<p>A machine in another region changes network path, geography and load. Client-observed time includes the actual trips taken. E5 records a batch RTT proxy from TCP-plus-TLS handshakes and shows an adjustment subtracting one median proxy. This does not recover server time. An SDK may reuse connections, make several calls, or use a different server for commands. Use the raw arrival-to-output number as the user experience. Explain any adjustment and its limitation next to it. Keep E5's residential pilot distinct from the later US and EU cloud-client study.</p>
+<p><strong>Worked verdict.</strong> A synthetic pilot reports 124 ms client-observed median. Its batch median proxy is 30 ms, giving a 94 ms adjusted median. Suppose the comparable adjusted interval is [82, 107] ms and the headline claim is “less than 90 ms.” The interval spans 90, so the E5 rule at the cap does not confirm or contradict the claim. A value of 94 alone cannot decide. The precise threshold equality rule differs between DEC-024 and parts of the protocol/code, so settle it before the live run. <a>DEC-024</a> · <a>Verdict code</a></p>
+<h3 id="08-providers-adapter-timer-and-guard">Adapter, timer and guard</h3>
+<p>The adapter translates lifecycle commands and provider responses into a shared vocabulary. It reports capabilities and environment, accepts the caller's clock, and returns outcomes with timestamps. The guard tracks pacing, terms state, quotas and 429 handling. The benchmark runner coordinates those pieces, deletes any created sandbox after each attempt, then verifies there are no leftovers. A recorded or mocked adapter test can exercise HTTP status, retry signaling and cleanup without using real quota. The only existing adapter is local and can inject simulated 429s. There is no common live benchmark runner yet.</p>
+<p>A 429 is both an operational signal and data. It may shift the latency distribution only if a client silently retries and counts the eventually successful attempt as ordinary. Record the response and its retry instruction first. E5 proposes spacing starts, retaining a quota reserve and stopping after specified repeated 429 bursts. Its pace, a provider's minute/hour/day limits and total credits all need to hold together. Confirm the guard against the approved rules before live runs. The desk review found terms exclusions, ambiguity and cost prerequisites. Dated terms and a provider go-list decide eligibility for a particular run. <a>Provider adapter guide</a> · <a>Local adapter</a> · <a>Guard</a> · <a>DEC-025</a></p>
+<h3 id="08-providers-replicate-an-earlier-benchmark-without-conflating-two-causes">Replicate an earlier benchmark without conflating two causes</h3>
+<p>E6 compares three estimates. The first is StarSling's published result. The second is StarSling's method rerun on fresh sandboxes. The third is our method on the same current workload paired within those sandboxes. A difference between publication and rerun can arise from a provider or hardware change. A difference within the paired rerun can point to timing, warm-up or tool behavior. Both are hypotheses until the observed conditions or another control support them.</p>
+<p><strong>Worked replication.</strong> Published median is 100 ms, independent rerun of the same method is 130 ms, and the local harness gives 132 ms. The ratios are 1.30 and about 1.015. This makes the historical gap the first place to investigate. It cannot prove that the provider changed its CPUs. Record placement, image, SDK version, warm-up and exact method, then use the declared uncertainty rule for the ratios. A few cells cannot provide a general coverage estimate. E7's TrEnv-X versus E2B comparison is an optional desk-first outline. Even a successful rerun of the published E2B workload would establish only that side under the current setup. <a>E6</a> · <a>E7</a> · <a href="https://github.com/starslingdev/hpc-sandbox-benchmarks">StarSling repository</a></p>
+<p>Goal 1 adds state-checked resume, snapshots and restore where supported, fork fan-out, a fixed end-to-end coding task, reliability, two client geographies and a dated cost model. Freeze the task version, input repository and success definition. If a provider lacks an operation, record its capability and keep comparison denominators visible. A performance ranking would otherwise mix “unavailable” with “slow.” Disclose your interest in working at Boat in the benchmark README and offer providers the specified review window for identifying setup errors when authorized. Publish corrections with version history. <a>Goals 0, 1 and 5</a></p>
+<div class="practice"><h3>Practice</h3><p><strong>Guided.</strong> Two providers expose create events differently. Write one shared client-observed endpoint both support, and record an auxiliary provider phase only where visible.</p>
+<p><strong>Independent.</strong> A claim says “as little as 100 ms” for a cached create. Your random default-image test has a 130 ms median and an 82 ms minimum. Give the verdict you can defend, define a matching follow-up cell and explain how a 429 and a failed deletion enter the record.</p>
+<p><strong>Recall.</strong> Explain why a larger sample on one client still leaves geography unanswered. Then explain which comparisons remain possible after one provider forbids publication of benchmark results.</p>
+<a class="practice-link" href="#12-answer-key-08-compare-cloud-sandboxes">Check your answer <span aria-hidden="true">↗</span></a></div></div><footer class="chapter-actions"><button class="mark-read" type="button" data-mark="08-providers" aria-pressed="false" hidden="">Mark as read</button><a href="#09-usage">Next · Turn fleet counters into costs <span aria-hidden="true">→</span></a></footer>
+</article>
+<article class="chapter" id="09-usage" aria-labelledby="09-usage-title" tabindex="-1">
+<header class="chapter-heading"><p class="eyebrow">Chapter 09</p>
+<h2 id="09-usage-title">Turn fleet counters into costs</h2></header>
+<div class="chapter-copy"><p><strong>Capability.</strong> Given per-session resource samples and a price schedule, calculate two idle statistics and a defensible cost scenario. Read Chapters 03, 07 and 08 first.</p>
+<h3 id="09-usage-what-the-logger-sees">What the logger sees</h3>
+<p>A cgroup is a named set of processes with resource accounting and controls. A systemd scope can group processes that belong to one agent invocation. Cumulative CPU microseconds are converted to cores by dividing the change in CPU time by elapsed wall time in the same units. For example, 150,000 CPU microseconds over 1,000,000 wall microseconds is 0.15 cores. Four CPUs working in parallel can produce a ratio greater than 1.0. At one-second cadence a process-tree CPU source based on 10 ms ticks resolves roughly 0.01 cores per tick in that window. It cannot retrieve every activity of a process that starts and exits between samples. Use the source label and report sampling gaps.</p>
+<p>T3 scopes provide cgroup counters where available. Terminal-launched sessions can fall back to process-tree accounting. The two sources measure memory differently. A cgroup charge can include file cache, while summed process PSS apportions resident mapped bytes. An apparent gap between providers or agent families could be a counter-definition gap. Disk I/O deltas have their own coverage limits. Per-cgroup network bytes are omitted. The repository already has a collector, a SQLite schema, a release scan and a systemd unit. The setup recorded a small smoke sample. Longitudinal collection and the E8 analysis are still ahead. <a>Collector</a> · <a>DEC-033</a> · <a>Service guide</a></p>
+<h3 id="09-usage-session-weighted-and-time-weighted-are-different-questions">Session-weighted and time-weighted are different questions</h3>
+<p>In an illustrative case, Session A lasts 2 s with CPU [0, 0] cores. Session B lasts 8 s with [0.20, 0.20, 0.20, 0.20, 0.20, 0.20, 0, 0]. E8's headline filter would exclude these short examples. Use them here to see the arithmetic. At a 0.10-core threshold the share of quiet samples is 4/10 = 40%. Session A is the only session averaging at most 0.10 cores. The share of quiet sessions is 1/2 = 50%. The share of time in quiet-on-average sessions is 2/10 = 20%. None of those numbers can substitute for another.</p>
+<p>For a memory series [200, 200, 800, 200] MiB, the mean is 350 MiB, the sampled peak is 800 MiB, and peak-to-mean is about 2.29. A cumulative peak counter and the maximum of periodic samples also differ. A short spike can vanish between ticks. Averaging the data into five-minute intervals can hide bursts visible each second. E8 distinguishes 5% of a platform's CPU request from 5% of one core and requires comparable sample definitions before comparing prior results. A single-host dataset with many sessions still has fewer independent days. <a>E8 §§3.4, 5–6</a> · <a>DEC-027</a></p>
+<h3 id="09-usage-from-utilization-to-a-bill">From utilization to a bill</h3>
+<p>Make one row per billing dimension. Ask whether compute is billed for allocated cores, consumed CPU, or time in a running sandbox. Check the GiB-hour price, persistent storage, fixed fees, metered operations, minimum increments and rounding. Decide which gaps are long enough to stop, then model both the savings and the cost of reopening the sandbox. Burst concurrency and memory peaks also affect whether the tier can run the workload at all. Price calculations require dated input sources and explicit assumptions about how representative the trace period is. Goal 1 asks for scenarios at 10%, 33% and 90% use in addition to a trace-derived case.</p>
+<p><strong>Worked scenario.</strong> Suppose a sandbox is booked for 100 h, spends 30 h usable and active, and keeps a 2 GiB disk for a month. A fully running example priced at $0.05/h costs $5 compute. A hypothetical suspendable plan at the same active rate costs $1.50 compute if it is stopped for 70 h. At $0.10 per GiB-month, the same disk contributes $0.20 either way. If the suspendable schedule has 100 resumptions with an extra billable minute each, add 100/60 × $0.05 ≈ $0.083. Totals in this model are $5.20 and about $1.78 before other charges. These rates and times are invented. Under usage-based CPU billing the answer could change because allocation time is no longer the compute unit.</p>
+<h3 id="09-usage-why-aggregate-release-evidence-is-separate-from-collection">Why aggregate release evidence is separate from collection</h3>
+<p>The storage write path accepts a fixed schema. A canary exercise sends planted private-looking strings through the real pipeline to catch regressions. The release scanner checks patterns and deny-list data. Even a salted identifier with no command text can leave a behavioral fingerprint through distinctive durations and rhythms. Decide which summaries are useful enough to release, review unusual patterns, and explain collection and missingness in a datasheet. The local logger can read limited process information for classification and retain derived counters. The allow-list and tests give evidence for the stored output fields, while the exact dataset to be released still needs review. <a>Store schema</a> · <a>Release scanner</a> · <a>DEC-028</a> · <a>Prior trace sources</a></p>
+<div class="practice"><h3>Practice</h3><p><strong>Guided.</strong> Your sample covers 1.2 seconds and accumulates 120,000 CPU microseconds. Compare the true fraction of a core with the number you would get by assuming exactly one second.</p>
+<p><strong>Independent.</strong> One 60-second session uses 0.04 cores throughout. A 240-second session uses 0 cores for its first 120 seconds and 0.24 for the rest. Calculate the share of sessions averaging at most 0.05 cores and the share of time at most 0.10 cores. Identify the difference between bounding billing from allocated time and bounding it from busy CPU time.</p>
+<p><strong>Recall.</strong> Explain the effect of averaging bursts and the limitation of transferring a one-host observation to a different fleet. Give one reason to publish an aggregate rather than a trace.</p>
+<a class="practice-link" href="#12-answer-key-09-turn-fleet-counters-into-costs">Check your answer <span aria-hidden="true">↗</span></a></div></div><footer class="chapter-actions"><button class="mark-read" type="button" data-mark="09-usage" aria-pressed="false" hidden="">Mark as read</button><a href="#10-build-plan">Next · Run, review and defend <span aria-hidden="true">→</span></a></footer>
+</article>
+<article class="chapter" id="10-build-plan" aria-labelledby="10-build-plan-title" tabindex="-1">
+<header class="chapter-heading"><p class="eyebrow">Chapter 10</p>
+<h2 id="10-build-plan-title">Run, review and defend the work</h2></header>
+<div class="chapter-copy"><p><strong>Capability.</strong> Pick the next dependency, record why it matters and show the proof that lets the project advance. Read Chapter 01 first. Use this chapter again after each experiment.</p>
+<h3 id="10-build-plan-from-question-to-receipt">From question to receipt</h3>
+<p>The designer writes a preregistration with a falsifiable claim, sample unit, sequence, stop rules and analysis. The runner executes the approved version. The scribe records what happened and who chose. The skeptic checks raw data before the summary and recomputes the claim. The tutor turns the result into mechanism questions and prepares a changed-case prediction. These roles hand off through files. The existing project rule reserves hypothesis and sample size approval, protocol changes after approval, scope, provider decisions, spending, sending and publication for Rahil. An agent can document a choice as pending without claiming that Rahil accepted it. <a>Project instructions</a> · <a>Decision template</a></p>
+<p>For each approved run, write a manifest before the first attempt. Include the code commit, protocol digest, artifact digests, machine and environment, designated clock, treatment, seed and applicable limits. Record commands, outputs, failures, resource readings and deviations. Keep raw data intact and private inputs out of the public artifact. Compute the planned summary from raw inputs. A reviewer should be able to pick one claim, follow its row to the raw evidence and recompute it independently.</p>
+<p><strong>Worked review.</strong> A run attempts 200 cold starts, records 180 successful first outputs and 20 timeouts, and reports 45 ms median on successes. The evidence supports “45 ms median among 180 successes and a 10% timeout rate in 200 attempts” for that cell if its protocol and environment checks hold. A product claim that nearly all launches are ready in 45 ms would need a very different distribution. Read the manifest, check timeout IDs, inspect whether a retry replaced them, and recompute the median and failure rate. That is the difference between reviewing a chart and reviewing an experiment.</p>
+<h3 id="10-build-plan-what-to-do-next-and-what-it-earns-you">What to do next and what it earns you</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Run, review and defend the work table"><table>
+<thead>
+<tr>
+<th scope="col">Order</th>
+<th scope="col">Work and ownership</th>
+<th scope="col">Evidence that unlocks the next step</th>
+<th scope="col">Why it matters to Boat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Learn the timer</td>
+<td>Rahil reads Chapters 02–03 and implements the clock functions first, then record filtering and reporting, closed and open-loop requests, and phase timings. Preserve the learner-owned file marker.</td>
+<td>The 14 harness acceptance tests pass. A short decision explains the selected clock and units.</td>
+<td>Shows you can specify an end-to-end latency measurement and find misleading instrumentation.</td>
+</tr>
+<tr>
+<td>2. Calibrate, E0</td>
+<td>Rahil resolves the open protocol choices and approves E0. The runner validates the fixture, performs the matched fidelity and stall checks, simulates coverage and runs A/A. Reviewer recomputes the results.</td>
+<td>A reviewed E0 run identifies the clock, floor, selected interval method and which cells passed. Investigate a failed calibration before relying on the numbers.</td>
+<td>Gives a maintainer a reason to trust, question and reproduce your latency tables.</td>
+</tr>
+<tr>
+<td>3. Restore one guest, E1</td>
+<td>Rahil writes the restore path, starting with the tiny guest. Work from an ordinary lifecycle and develop the additional restore modes against the spec. Agree on the Ubuntu base before D/E.</td>
+<td>The 18 restore tests pass, one restored guest returns expected command output, and both success and failure clean up. Approval and E0 precede the measured ladder.</td>
+<td>Shows you can connect KVM, guest memory, persistent state and a user's first command.</td>
+</tr>
+<tr>
+<td>4. Measure usable restore</td>
+<td>After approval, run E1's staged cells. Write a prediction before changing RAM, touched memory or disk size. Record cache residency and both timing scopes.</td>
+<td>Phase breakdowns, fault counts, uncertainty and missing cells support an explanation. Goal 2's separate 5,000-restore acceptance run needs its own execution evidence.</td>
+<td>A miss with a diagnosed bottleneck can demonstrate stronger judgment than a bare speed number.</td>
+</tr>
+<tr>
+<td>5. Fork a disk, E2</td>
+<td>Rahil reviews which arms fit the quota, builds the host and guest first-write probes, and approves the plan. Start at the smallest allowed case.</td>
+<td>Parent and children diverge as expected. Report return, durable and first-write latency with their controls and disk limits.</td>
+<td>Shows where a cheap clone moves costs, which is important when one agent fans out into many.</td>
+</tr>
+<tr>
+<td>6. Grow a fleet, E3</td>
+<td>Prove two isolated restores and cleanup. Record the headroom baseline. Resolve usable KSM/balloon settings and any host-wide changes before scaling.</td>
+<td>The monitored run reports cgroup and process accounting, wake latency, a stop reason and any extrapolation. E4 is an optional isolation discussion and a separate project decision.</td>
+<td>Explains real per-VM resource economics and the trade-offs behind a capacity number.</td>
+</tr>
+<tr>
+<td>7. Compare providers, E5 and E6</td>
+<td>In parallel with local setup, finish the operation and terms ledger. Build mocked adapters. Rahil decides the go-list and any spend. After E0, pilot E5, then rerun one permitted prior workload under E6. E7 remains optional and desk-first.</td>
+<td>The release protocol pins client region, task, image, cost and outcome definitions. Live runs have reviewed receipts and cleanup evidence, with disagreements explained or left open.</td>
+<td>Produces a useful external comparison with enough detail for another engineer to challenge it.</td>
+</tr>
+<tr>
+<td>8. Sample the box, E8</td>
+<td>As its own optional track, read the logger deviations, approve collection and separately authorize its service. Then build the analysis from recorded samples and their quality metadata.</td>
+<td>Privacy checks and datasheet, evidence of usable sample size, source-specific measures and dated price assumptions.</td>
+<td>Turns generic “agents idle” claims into a workload-specific capacity and cost estimate.</td>
+</tr>
+<tr>
+<td>9. Earn the publication and the conversation</td>
+<td>Rahil does the unaided defense, a before-run changed-case prediction and the mock interview. Prepare reproducible releases and an authorized provider preview, then publish approved artifacts. Confirm hiring and logistics with Boat after the agreed milestone.</td>
+<td>Claim-to-evidence trail, reproduction record, author-interest disclosure, feedback log, a real recruiting response if available.</td>
+<td>Gives an engineer something concrete to discuss and a place to inspect your judgment.</td>
+</tr>
+<tr>
+<td>10. Optional ecosystem work</td>
+<td>Find an integration maintainers actually want. Check the existing SDK/CLI/docs and any CI use case. Start with a bounded contribution after the core evidence.</td>
+<td>Maintainer interest, a reviewed integration or fix, and evidence of normal CI behavior and cost if runner work is pursued.</td>
+<td>Demonstrates you can work inside somebody else's interfaces and support the integration afterward.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="10-build-plan-first-coding-session">First coding session</h4>
+<p>Open <a>E0</a>, <a>the harness contract</a> and <a>its acceptance tests</a>. Write a six-line explanation of the time origin, units, what a timeout preserves, how warm-ups are marked, and the two latency formulas. Implement the smallest clock contract. Use <code>uv run pytest tests/test_harness_rahil.py -k clock -x</code> from the repo. Record one observation the unit tests establish and one only E0 can establish. The <a>learner implementation guide</a> has the complete entry points. Approval applies to running the experiment. A unit test is a local implementation check.</p>
+<h4 id="10-build-plan-reconcile-these-before-the-affected-measurement-or-release">Reconcile these before the affected measurement or release</h4>
+<ul>
+<li><strong>E0.</strong> Verify what the stall oracle counts at freeze boundaries and how paired request IDs survive timeouts. Record any floor treatment next to raw observed and realized measurements. Confirm the empirical validation matches the final interval and run-stopping procedure.</li>
+<li><strong>E1.</strong> The full Ubuntu plan still needs its disk images and Docker/Node base decision. The early smoke boot had no snapshot. Use a consistent base to preserve the ladder comparison. E1's prereg lays out up to 124 cells and a 25-hour budget. Stage results explicitly instead of promising that the first post represents every rung.</li>
+<li><strong>E2.</strong> The precise prereg lists three core arms and two optional arms. It defines both a 60 GB free-space floor and a 60 GB footprint ceiling. The existing notes mix GB, GiB and host MiB thresholds. Freeze exact byte units in the manifest. The first-write measurement tools are future work.</li>
+<li><strong>E3.</strong> Reserve unique writable disk paths and host endpoints for clones. The current launcher returns a VMM handle to the fleet only after load succeeds. Prove that a failed load cleans up the VMM as well as earlier successful starts. Check the host's actual baseline and document KSM/balloon support. The E3 plan uses scope-local swap limits and can stop earlier due to host pressure. A target count belongs with the actual cap.</li>
+<li><strong>E5/E6.</strong> Eight provider candidates from the desk review do not equal eight ready integrations. Recheck terms, accounts, paid access and documented capacities. E5 H5.1 says a lower bound at the claim threshold contradicts it. DEC-024 and the verdict function use a strict above comparison. E6's written agreement rule combines margins and interval overlap. Freeze how that becomes a verdict and record what the interval comparison does and does not imply.</li>
+<li><strong>E8.</strong> Review DEC-033 and source definitions before enabling collection. For example, the logger records restart gaps after 5 seconds in code and DEC-033 describes gaps over 6 hours. Pin the intended rule and verify it with a fixture. Decide how much difference between a cgroup charge and PSS you can explain without pooling them. The optional logger release and recurring benchmark runs have separate authorizations.</li>
+<li><strong>Dates.</strong> The December 23 post and January 8 benchmark are targets in the roadmap. The roadmap puts writing the restore path after an earlier stage that already needs it. Move the implementation ahead of any timed restore. GOALS.md and ROADMAP.md also place the first hiring check at different milestones. Use the dependency order above and record the chosen milestone with Rahil. The build estimates already exceed the original time budget, and the date alone cannot substitute for verification.</li>
+</ul>
+<h3 id="10-build-plan-what-a-strong-portfolio-output-contains">What a strong portfolio output contains</h3>
+<p>A benchmark release gives the question, exact endpoints, prior-work gap, source and script versions, successful latency distributions, attempts and failures, and a rerun recipe. A Mini-Boat write-up follows one restore all the way to first command with a phase diagram, a disk-fork durability comparison and a density curve at observed limits. A results post can lead with one measured number and a condition such as machine, cache state or workload, then link the evidence. Keep outreach material grounded in those finished artifacts. Visibility and responses are tracking metrics. An offer depends on an actual hiring decision.</p>
+<p>The project's Goal 6 records an unaided 8/10 defense, a changed-case prediction within 2× for restore and density, and an 80% mock interview. Those are separate from tests passing. Give a fresh reviewer the relevant evidence and ask them to score your answer. Before a changed treatment, date your prediction, define the interval and unit, and explain your predicted bottleneck. Reveal results after locking that prediction. A miss is useful when you can identify which assumption failed. <a>Goals and checkpoints</a> · <a>Roadmap</a> · <a>Skeptic role</a> · <a>Tutor role</a></p>
+<div class="practice"><h3>Practice</h3><p><strong>Guided.</strong> Pick a headline in this project and give its manifest, raw evidence and reviewer check. Ask what the reader would need to rerun it.</p>
+<p><strong>Independent.</strong> You have a passed tiny-guest smoke boot, a 45 ms median from 180 successes and 20 failures on an experimental local configuration, and no full Ubuntu run. Write one sentence you can substantiate now. Name the next two pieces of evidence needed for a full Ubuntu claim. Put a 1 GiB to 4 GiB prediction in a statement with modes, cache and endpoint, and say what evidence would disprove your mechanism.</p>
+<p><strong>Recall.</strong> Explain why independent review and a publication gate answer different questions. Describe what you can teach from a failed experiment without calling it a completed acceptance result.</p>
+<a class="practice-link" href="#12-answer-key-10-run-review-and-defend-the-work">Check your answer <span aria-hidden="true">↗</span></a></div></div><footer class="chapter-actions"><button class="mark-read" type="button" data-mark="10-build-plan" aria-pressed="false" hidden="">Mark as read</button><a href="#13-capstone">Next · Capstone <span aria-hidden="true">→</span></a></footer>
+</article>
+<article class="chapter" id="13-capstone" aria-labelledby="13-capstone-title" tabindex="-1">
+<header class="chapter-heading">
+<h2 id="13-capstone-title">Capstone. Defend a result from a raw trace</h2></header>
+<div class="chapter-copy"><p><strong>Capability.</strong> Use one coherent set of evidence to debug the benchmark, interpret a restore experiment and design the next replication. Read Chapters 02, 03, 05, 07 and 08 first. Allow about 45 minutes. The fixture below is invented, so no setup, VM, credentials or provider access is required.</p>
+<h3 id="13-capstone-case-file">Case file</h3>
+<p>A local tool reports “Resume takes 18 ms.” It performed 60 attempts in each treatment and retained only attempts that finished before the 250 ms timeout. All recorded medians are warm-VMM intervals. The 20 GiB guest disk has the same contents in every treatment. Its host file and the memory file are separately checked for residency before timing. The fixed guest command is a synthetic memory probe. The test reserves 16 MiB in one case and 256 MiB in another and touches the reserved pages after resume. Each treatment used one contiguous block, in the order shown.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Capstone. Defend a result from a raw trace table"><table>
+<thead>
+<tr>
+<th scope="col">Treatment</th>
+<th scope="col">Cache</th>
+<th scope="col">Mode</th>
+<th scope="col">Touched</th>
+<th scope="col">Successes</th>
+<th scope="col">Median first output on successes</th>
+<th scope="col">Median VMM load phase on successes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>Warm</td>
+<td>File mapped</td>
+<td>16 MiB</td>
+<td>60/60</td>
+<td>18 ms</td>
+<td>7 ms</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Cold</td>
+<td>File mapped</td>
+<td>16 MiB</td>
+<td>56/60</td>
+<td>36 ms</td>
+<td>8 ms</td>
+</tr>
+<tr>
+<td>C</td>
+<td>Cold</td>
+<td>File mapped</td>
+<td>256 MiB</td>
+<td>40/60</td>
+<td>99 ms</td>
+<td>8 ms</td>
+</tr>
+<tr>
+<td>D</td>
+<td>Cold</td>
+<td>Eager</td>
+<td>256 MiB</td>
+<td>57/60</td>
+<td>132 ms</td>
+<td>110 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>A sample of the underlying event trace for treatment C follows. Times are relative to each attempt's load request. A dash is a missing event. A host probe recorded pressure only at block boundaries. It found growing CPU pressure from A through C and lower pressure by the time D ran.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Capstone. Defend a result from a raw trace table"><table>
+<thead>
+<tr>
+<th scope="col">Attempt</th>
+<th style="text-align:right">Cold spawn relative to load</th>
+<th style="text-align:right">Load response</th>
+<th style="text-align:right">Resume response</th>
+<th style="text-align:right">Vsock accepted</th>
+<th style="text-align:right">Command sent</th>
+<th style="text-align:right">First byte</th>
+<th scope="col">Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C-14</td>
+<td style="text-align:right">−11</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">21</td>
+<td style="text-align:right">22</td>
+<td style="text-align:right">104</td>
+<td>success</td>
+</tr>
+<tr>
+<td>C-15</td>
+<td style="text-align:right">−13</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">22</td>
+<td style="text-align:right">24</td>
+<td style="text-align:right">—</td>
+<td>timeout</td>
+</tr>
+<tr>
+<td>C-16</td>
+<td style="text-align:right">−10</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">21</td>
+<td style="text-align:right">96</td>
+<td>success</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both forked children start at the correct checksum. After a batch writes to both children, one saved patch unexpectedly appears in both and the parent. The fleet memory dashboard adds per-process RSS and estimates that 100 guests need 16 GiB. An engineer suggests posting both claims and opening ten provider accounts for replication.</p>
+<h3 id="13-capstone-write-a-one-page-review">Write a one-page review</h3>
+<ol>
+<li>Correct the headline, keeping the scope and exact outcomes. Give the cold and warm intervals for C-14 if the recorded spawn was part of the same attempt. Compute C's failure rate and explain why the C median cannot describe every attempt.</li>
+<li>Rank two plausible explanations for the B-to-C jump. Give one new instrument and one design change that discriminate them. Explain why D having a larger success median does not establish a worse timeout risk.</li>
+<li>Name a mechanism that might explain the unexpected write sharing. Specify a proof of independent disk views before doing a larger run. State what else must be unique in the restored fleet.</li>
+<li>List the accounting observations required before quoting a 16 GiB fleet limit. Distinguish the directly observed point, modeled extrapolation and why an agent might care about p99 wake latency.</li>
+<li>Translate the local claim into one vendor-testable client operation. Name a provider claim the local data cannot establish and list which terms, spend and experiment decisions precede provider calls.</li>
+<li>Write a before-data prediction for a changed treatment. Name the expected direction and approximate magnitude, what you will hold fixed and what would falsify your mechanism.</li>
+</ol>
+<p><strong>Scoring.</strong> Award up to two points per item. One point identifies the relevant concept and one connects it to the exact evidence, boundary or test design. A headline loses credit if it universalizes a conditional median or drops failures. A test plan loses credit if it cannot distinguish the causes it names. Write the attempt before reading the <a href="#12-answer-key-capstone">worked scoring notes</a>.</p>
+</div><footer class="chapter-actions"><a href="#11-decisions">Next · Decision guide <span aria-hidden="true">→</span></a></footer>
+</article>
+<article class="chapter" id="11-decisions" aria-labelledby="11-decisions-title" tabindex="-1">
+<header class="chapter-heading">
+<h2 id="11-decisions-title">Decision guide</h2></header>
+<div class="chapter-copy"><p><strong>Capability.</strong> Explain one original choice, its reason, and what would make you reopen it. Use the original records for ownership, alternatives and approval state. This guide renders the decisions as study notes. Most records were agent proposals pending Rahil's review. DEC-005 records his stated direction on quality and feasibility.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Decision guide table"><table>
+<thead>
+<tr>
+<th scope="col">Record</th>
+<th scope="col">Choice</th>
+<th scope="col">Reason</th>
+<th scope="col">Revisit when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a>DEC-001</a></td>
+<td>Public artifacts before the pitch</td>
+<td>Gives a small team work it can inspect and creates portfolio evidence for fallback employers.</td>
+<td>A hiring post or a direct answer changes the recruiting path.</td>
+</tr>
+<tr>
+<td><a>DEC-002</a></td>
+<td>Time lifecycle operations</td>
+<td>Prior work already covers throughput. The user's wait and state survival answer different questions.</td>
+<td>A new comparison covers the same operations and evidence.</td>
+</tr>
+<tr>
+<td><a>DEC-003</a></td>
+<td>Exclude exe.dev under the reviewed clause</td>
+<td>The approved provider list must respect benchmarking rights.</td>
+<td>Terms change or the vendor grants written permission.</td>
+</tr>
+<tr>
+<td><a>DEC-004</a></td>
+<td>Keep Mini-Boat local</td>
+<td>Makes the experiment about the underlying infrastructure and keeps service operations out of scope.</td>
+<td>The project explicitly changes purpose and hosting requirements.</td>
+</tr>
+<tr>
+<td><a>DEC-005</a></td>
+<td>Keep quality bars, move dates</td>
+<td>Protects the technical demonstrations when planned effort exceeds time available. This reflects Rahil's instruction.</td>
+<td>Actual hours force a checkpoint decision.</td>
+</tr>
+<tr>
+<td><a>DEC-006</a></td>
+<td>Calibrate before measurement</td>
+<td>A biased clock or wrong start event invalidates the downstream performance evidence.</td>
+<td>Repeat calibration when instrumentation changes.</td>
+</tr>
+<tr>
+<td><a>DEC-007</a></td>
+<td>Give each agent a specific role</td>
+<td>Precommitted method, raw execution and independent recomputation create evidence for different questions.</td>
+<td>Handoff overhead grows without added audit value.</td>
+</tr>
+<tr>
+<td><a>DEC-008</a></td>
+<td>Pair client and server by request ID</td>
+<td>Observations on the same delivered delays isolate timing disagreement from different random samples.</td>
+<td>The server fails its nominal-versus-realized calibration.</td>
+</tr>
+<tr>
+<td><a>DEC-009</a></td>
+<td>Fix the interval order and coverage gate</td>
+<td>Avoids choosing whichever method makes a preferred effect look precise. Median cells at n = 100, 200 and 1,000 are gated. p99 intervals have a separate rule.</td>
+<td>No method reaches 93% in a required median cell.</td>
+</tr>
+<tr>
+<td><a>DEC-010</a></td>
+<td>Time open-loop from intended send</td>
+<td>Counts time waiting behind scheduling and stalls so the load generator cannot silently erase user wait.</td>
+<td>An operation's actual workload has a closed-loop demand model.</td>
+</tr>
+<tr>
+<td><a>DEC-011</a></td>
+<td>Pilot, plan sample size and cap</td>
+<td>Uses observed spread to budget work. The 5% relative half-width target and cap make the trade-off visible.</td>
+<td>The pilot distribution or sequential validation undermines the approximation.</td>
+</tr>
+<tr>
+<td><a>DEC-012</a></td>
+<td>Direct Firecracker and vsock</td>
+<td>Times a real guest command with few moving parts in the local setup.</td>
+<td>A reviewer needs a separate production-like or jailer comparison.</td>
+</tr>
+<tr>
+<td><a>DEC-013</a></td>
+<td>Evict and verify only experiment files</td>
+<td>Avoids disturbing other projects while making file residency explicit.</td>
+<td>A cold-cache verification cell shows the per-file method behaves differently.</td>
+</tr>
+<tr>
+<td><a>DEC-014</a></td>
+<td>Disable btrfs compression on test paths</td>
+<td>Keeps compression from changing bytes read and written between image conditions.</td>
+<td>Extent inspection shows encoded data or cloning behaves differently.</td>
+</tr>
+<tr>
+<td><a>DEC-015</a></td>
+<td>Reset disk and cache before the timer</td>
+<td>Prevents a previous guest write or priming run from changing the next cell's starting state.</td>
+<td>Reset consumes the budget and prebuilt copies become viable.</td>
+</tr>
+<tr>
+<td><a>DEC-016</a></td>
+<td>Add guest layers in stages</td>
+<td>The smallest guest is a calibration. Ubuntu disk, systemd, Docker and Node create progressively different state.</td>
+<td>A rung changes multiple dependencies or the time budget runs out.</td>
+</tr>
+<tr>
+<td><a>DEC-017</a></td>
+<td>Name four memory modes and two VMM intervals</td>
+<td>Separates full-copy, lazy and prefetch mechanisms from process spawn cost.</td>
+<td>An unimplemented mode or unmatchable literature endpoint needs explicit treatment.</td>
+</tr>
+<tr>
+<td><a>DEC-018</a></td>
+<td>Pin cores and interleave blocked cells</td>
+<td>Reduces placement variation and distributes frequency or temperature drift across treatments.</td>
+<td>Pinning materially changes the result's practical meaning.</td>
+</tr>
+<tr>
+<td><a>DEC-019</a></td>
+<td>Use filled images with disk caps</td>
+<td>Makes payload bytes comparable and keeps full-copy baselines inside real storage limits.</td>
+<td>Headroom or an optional arm changes the matrix.</td>
+</tr>
+<tr>
+<td><a>DEC-020</a></td>
+<td>Measure first write from host and guest</td>
+<td>Separates shared extent costs from a guest-visible path and compares repeated writes to a full-copy control.</td>
+<td>A pilot shows the extra layer contributes no reproducible distinction.</td>
+</tr>
+<tr>
+<td><a>DEC-021</a></td>
+<td>Run seven fleet settings with scope limits</td>
+<td>Separates sharing mechanisms, bounds host impact and makes the fleet the unit of replication.</td>
+<td>A capability or memory delegation check fails.</td>
+</tr>
+<tr>
+<td><a>DEC-022</a></td>
+<td>Use baseline headroom and explain the stop</td>
+<td>Treats the 16 GB cap as conditional and preserves what pressure limit was reached.</td>
+<td>A normal-workload baseline cannot support the planned cap.</td>
+</tr>
+<tr>
+<td><a>DEC-023</a></td>
+<td>Verify KSM eligibility before timing</td>
+<td>The global scanner flag cannot demonstrate that the target memory participates.</td>
+<td>VMM memory cannot opt in without a larger design change.</td>
+</tr>
+<tr>
+<td><a>DEC-024</a></td>
+<td>Judge vendor claims by matched intervals</td>
+<td>A comparison needs equivalent endpoints, explicit uncertainty and separate treatment of best-case wording.</td>
+<td>The source clarifies the operation or protocol and code disagree at equality.</td>
+</tr>
+<tr>
+<td><a>DEC-025</a></td>
+<td>Pace starts and save 429s</td>
+<td>Protects quota and preserves failed attempts visible to actual users.</td>
+<td>A dated provider limit or billing rule is stricter.</td>
+</tr>
+<tr>
+<td><a>DEC-026</a></td>
+<td>Compare matched E6 sandboxes</td>
+<td>Keeps between-sandbox variation visible and qualifies what counts as agreement with prior work.</td>
+<td>The pilot spread exceeds the proposed practical margin.</td>
+</tr>
+<tr>
+<td><a>DEC-027</a></td>
+<td>Match E8 denominators and subset sizes</td>
+<td>Comparing maxima over different sample counts or percentages of different core allocations can mislead.</td>
+<td>The source supplies its allocation or a closer population becomes available.</td>
+</tr>
+<tr>
+<td><a>DEC-028</a></td>
+<td>Allow-list counters and cluster by day</td>
+<td>Constrains stored output and respects correlated usage across sessions from one day.</td>
+<td>A review flags an identifying field or an estimate is sensitive to the day unit.</td>
+</tr>
+<tr>
+<td><a>DEC-029</a></td>
+<td>Keep E4 and E7 optional outlines</td>
+<td>Preserves the questions while core measurements fill larger evidence gaps.</td>
+<td>The optional question becomes important enough to prioritize.</td>
+</tr>
+<tr>
+<td><a>DEC-030</a></td>
+<td>Share seeded statistical code</td>
+<td>The same quantile implementation is used for both sides, and a recorded seed makes simulations repeatable.</td>
+<td>The model of a freeze or quantile behavior fails against its evidence.</td>
+</tr>
+<tr>
+<td><a>DEC-031</a></td>
+<td>Use Python, uv and NumPy</td>
+<td>Keeps the toolchain focused on common code with vectorized resampling and pinned dependencies.</td>
+<td>A required kernel/Python feature or package capability changes.</td>
+</tr>
+<tr>
+<td><a>DEC-032</a></td>
+<td>Use a single event loop for the fixture</td>
+<td>Reduces per-request scheduling overhead and logs realized delay. Small fixture clients support independent checks.</td>
+<td>The pinned fixture still fails its calibration.</td>
+</tr>
+<tr>
+<td><a>DEC-033</a></td>
+<td>Label cgroup and process counters</td>
+<td>Covers terminal agents while preserving definitions, sample gaps and privacy boundaries.</td>
+<td>Measure source differences before pooling or settle on a narrower population.</td>
+</tr>
+<tr>
+<td><a>DEC-034</a></td>
+<td>Pin VMM and CI artifacts</td>
+<td>The digest ties results to concrete input bytes. The initial smoke boot supports one tested pair.</td>
+<td>A new pin or snapshot incompatibility requires fresh evidence.</td>
+</tr>
+<tr>
+<td><a>DEC-035</a></td>
+<td>Resolve the stripped package database</td>
+<td>Existing binaries do not mean dpkg knows what is installed. Rebuilding D/E could change more than the services under test.</td>
+<td>Package repair fails or the comparison needs a clean controlled base.</td>
+</tr>
+<tr>
+<td><a>DEC-036</a></td>
+<td>Apply and verify the compression policy</td>
+<td>The property affects new writes, so a rewrite and extent check address existing files too.</td>
+<td>New files still have encoded extents.</td>
+</tr>
+<tr>
+<td><a>DEC-037</a></td>
+<td>Use a static C responder and a separate smoke boot</td>
+<td>Keeps the smallest command path understandable and the first setup check cheap.</td>
+<td>A rung needs a workload the fixed responder cannot express.</td>
+</tr>
+<tr>
+<td><a>DEC-038</a></td>
+<td>Test watcher rules independently</td>
+<td>Pure threshold evaluation can be checked without a fleet. Launcher orchestration still needs the restore path and independent resources.</td>
+<td>Preregs alter a threshold or host evidence stops being readable.</td>
+</tr>
+<tr>
+<td><a>DEC-039</a></td>
+<td>Inject the caller's clock into adapters</td>
+<td>Makes timing consistent, leaves service guards separate and lets local fixtures test the common contract.</td>
+<td>A provider cannot expose a phase or guard requirements change.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Practice.</strong> Choose one measurement decision, one operational decision and one publication decision. For each, name the rejected approach from the full record and one observation that would justify switching. Then explain the evidence needed from the next run and who owns the call.</p>
+</div><footer class="chapter-actions"><a href="#12-answer-key">Next · Practice answers <span aria-hidden="true">→</span></a></footer>
+</article>
+<article class="chapter" id="12-answer-key" aria-labelledby="12-answer-key-title" tabindex="-1">
+<header class="chapter-heading">
+<h2 id="12-answer-key-title">Practice answers and scoring</h2></header>
+<div class="chapter-copy"><details class="answers"><summary>Open the worked answers</summary><div><p>Use this appendix after writing your first answers. The responses demonstrate the reasoning to look for. These are worked study questions. For Goal 6, have a fresh reviewer select new scenarios and score your unaided answers against the project rubric.</p>
+<h3 id="12-answer-key-01-follow-one-agent-session">01. Follow one agent session</h3>
+<p><strong>Guided.</strong> 60 ms is client start to API return. 270 ms is client start to first command under the declared end condition. A fixture's matching checksum before and after resume supports file preservation.</p>
+<p><strong>Independent.</strong> Example events are resume request started, API response received, fresh command connection established and expected output received. Compare a file hash across the lifecycle. Ask the recovered process for a known in-memory value and test whether a fresh connection can reach it. Durable files can survive while the responder never accepts the new connection. Award one point per item named in the chapter. The common error is to reuse one state check for every promise.</p>
+<h3 id="12-answer-key-02-measure-elapsed-time-and-load">02. Measure elapsed time and load</h3>
+<p><strong>Guided.</strong> Scheduled elapsed is 20 − 7 = 13 ms. Send-to-reply is 20 − 12 = 8 ms. Client queue delay is 12 − 7 = 5 ms. The open-loop report uses 13 ms.</p>
+<p><strong>Independent.</strong> The retained reply gives 20 − 5 = 15 ms open-loop and 20 − 13 = 7 ms send-to-reply. There are two post-warm-up attempts and one timeout. A late response must be isolated to its timed-out request. For example, discard that connection before issuing another request on it. A multiplexed implementation needs ID matching with timeout state. Full credit requires both calculations, attempts and failures, and a protection that still works if the reply arrives later. Quoting network time from either interval alone overclaims what the timestamps reveal.</p>
+<h3 id="12-answer-key-03-make-a-performance-claim">03. Make a performance claim</h3>
+<p><strong>Guided.</strong> Under the cap, plan at most the 120 available attempts and report the actual successful sample, failures and interval width. State whether it reached the planned precision.</p>
+<p><strong>Independent.</strong> Keep each sandbox's observations for both harnesses together and resample at the sandbox level. If modeling within-sandbox variation, resample trials inside each selected sandbox without breaking any trial pair that belongs to the design. [0.91, 1.08] lies wholly within [0.90, 1.10], so under the question's interval rule it supports practical equivalence at that margin. A test of exact equality starts from a different null and can detect a tiny difference that is still practically equivalent. Full credit includes the distinction between eight independent allocations and dozens of request observations.</p>
+<h3 id="12-answer-key-04-boot-a-small-linux-vm">04. Boot a small Linux VM</h3>
+<p><strong>Guided.</strong> Guest process issues the syscall to the guest kernel. It emits output through the guest responder. The bytes travel through the virtual socket transport to the host, where receipt completes the client observation.</p>
+<p><strong>Independent.</strong> Check serial output for init or mount success. Then check responder startup and port whether init is a static binary or systemd. Finally verify the host vsock path and request/output handling. Each step narrows the failure only if its milestone actually appears. B adds the Ubuntu file hierarchy on disk with the same static responder as init. C starts systemd and its configured services. Full credit distinguishes API readiness, userspace readiness and application response.</p>
+<h3 id="12-answer-key-05-restore-a-running-machine">05. Restore a running machine</h3>
+<p><strong>Guided.</strong> If hardware throughput stays fixed, M1 copies about four times as many image bytes at 4 GiB as at 1 GiB. M3 can stay nearer the same work if the touched pages and fault costs stay constant. The guest might touch more page tables or other resident pages, the backing reads might slow, or the handler/fault traffic might grow.</p>
+<p><strong>Independent.</strong> Start the cold path before process spawn and the warm path at load request with the VMM ready. When load resumes the VM, load-response timing includes the combined operation and the separate resume phase is zero under the harness contract. First byte minus the correct start gives total. Every failed and successful attempt must leave no VMM, handler, endpoint or writable clone owned by that attempt. If the workload really touches an extra 240 MiB on a cold path, expect more fault service or backing I/O to extend the time through first output, especially with lazy loading. Check the fault counters, handler count and the resume-through-output phases. If additional touches are served from already populated pages, the naive cold-I/O explanation weakens. Full credit states the timing scope, combined phase, cleanup and falsifier.</p>
+<h3 id="12-answer-key-06-fork-persistent-disks">06. Fork persistent disks</h3>
+<p><strong>Guided.</strong> The measured return promise is 8 ms. A 35 ms durability claim needs the specified sync boundary and its evidence.</p>
+<p><strong>Independent.</strong> For recovery after a crash, compare the 32 ms and 400 ms durable boundaries under matched persistence semantics, and validate recovery if the claim extends to crash behavior. For immediate use use the 4 ms return as a starting event and verify that the child really can run the required command. The first-write behavior appears in 12 vs 3 ms for the reflink and 4 vs 4 ms for the full-copy control. Match offsets, sizes, cache state and write/durability semantics. Full credit avoids treating a single return timestamp as crash evidence or generalizing one write to all writes.</p>
+<h3 id="12-answer-key-07-fit-a-fleet-on-one-host">07. Fit a fleet on one host</h3>
+<p><strong>Guided.</strong> Each RSS is 125 MiB and four RSS entries sum to 500 MiB. Each PSS is 100/4 + 25 = 50 MiB and they sum to 200 MiB. Under this simplified sharing model PSS matches distinct resident mapping bytes.</p>
+<p><strong>Independent.</strong> Between 25 and 50 the slope is (4.4 − 2.4) / 25 = 0.08 GiB/VM, or 81.92 MiB/VM. Between 50 and 75 it is (7.4 − 4.4) / 25 = 0.12 GiB/VM, or 122.88 MiB/VM. Check cgroup file and anon breakdown, per-VM PSS, KSM/balloon state or page faults and the baseline. The doubled wake p99 and higher PSI motivate looking at pressure. A pressure-limited stop is evidence about an observed load and constraint. Capacity beyond it depends on a model or another experiment. Full credit calculates both slopes and calls for evidence that discriminates at least two possible causes.</p>
+<h3 id="12-answer-key-08-compare-cloud-sandboxes">08. Compare cloud sandboxes</h3>
+<p><strong>Guided.</strong> Time the public create call through the client's receipt of expected command output on both providers. Show “internal ready” only where the provider exposes a documented event.</p>
+<p><strong>Independent.</strong> The 82 ms minimum shows an observed fast default-image run, but the best-case cached claim is not yet matched. Define cached image state, negotiated size and region, start and end events, and reporting of minimum and lower tail. Record 429 with timing, status and the documented backoff path. A failed deletion remains open cleanup and can keep consuming quota. The session cannot close successfully while a sandbox remains. Full credit avoids judging a best-case promise from a median or silently rerunning the failed request.</p>
+<h3 id="12-answer-key-09-turn-fleet-counters-into-costs">09. Turn fleet counters into costs</h3>
+<p><strong>Guided.</strong> 120,000 / 1,200,000 = 0.10 cores. Assuming 1 s gives 0.12 cores, a 20% overestimate.</p>
+<p><strong>Independent.</strong> Session means are 0.04 and (120 × 0 + 120 × 0.24) / 240 = 0.12 cores. Half the sessions average ≤ 0.05. Quiet time is (60 + 120) / 300 = 60%. Allocated billing uses the applicable booked cores or sandbox duration. Busy CPU billing can use CPU-core time, with memory and storage priced separately if the provider specifies them. Full credit keeps both denominators and explicitly states the billing unit.</p>
+<h3 id="12-answer-key-10-run-review-and-defend-the-work">10. Run, review and defend the work</h3>
+<p><strong>Guided.</strong> The median of a cell should trace to the manifest defining its treatment, the raw rows with event times and outcomes, and a reviewer recomputation using those exact rows and exclusions.</p>
+<p><strong>Independent.</strong> Example: “On this local configuration, the probe's 180 successful attempts had a median of 45 ms, and 20 of 200 attempts timed out.” A claim about full Ubuntu needs a specified booted Ubuntu configuration and an approved measured restore through the same first-output boundary with its own outcome record. Example prediction: “In cold-cache M2, warm VMM start, the first-byte median will stay within 2× when raising RAM from 1 to 4 GiB if touched pages are held fixed.” Stronger work could also give a falsifiable absolute range and a predicted change in measured phase. If the phase time grows with nominal RAM while faults and bytes touched stay comparable, recheck the fixed-cost assumption and look for a different memory initialization path. Full credit distinguishes the smoke boot from the measured example and gives a falsifier.</p>
+<h3 id="12-answer-key-11-practice-with-a-decision-record">11. Practice with a decision record</h3>
+<p>One defensible set is DEC-008 for measurement, DEC-022 for operations and DEC-003 for provider rights. Nominal-only calibration would blame the harness for a slow fixture. An unconditional 16 GB cap can ignore other projects' headroom. Proceeding with a forbidden benchmark exposes the project to a preventable dispute. Useful next evidence includes paired fixture timestamps, a representative headroom baseline and current written terms. Verify who owns each decision in the original record.</p>
+<h3 id="12-answer-key-capstone">Capstone</h3>
+<ol>
+<li>“For the warm-cache, file-mapped 16 MiB probe, the warm-VMM first-output median was 18 ms with 60 successes in 60 attempts.” C-14 spans 104 ms from load and 115 ms from pre-spawn. C times out on 20/60 = 33.3% of attempts. Its 99 ms median excludes those timeouts. C-15 has no observed first-byte timestamp.</li>
+<li>The colder touched working set grows from 16 to 256 MiB, while the load median stays at 8 ms. More faults or storage work on the post-resume path is plausible. Host pressure also grew, and the one-block fixed order confounds treatment with time. Sample fault counts and host I/O or pressure across attempts, then interleave repeated B and C blocks with residency checked. D's median of 132 ms is among its 57 successes. Its observed timeout rate is 3/60, lower than C's 20/60 here, with uncertainty and order still to check.</li>
+<li>The clones could have attached the same writable host drive path. Verify effective drive paths at load, write independent sentinel bytes, and check each child and the parent. Also give each VMM a distinct API socket and its own host vsock path. Test teardown before scaling.</li>
+<li>Collect scope memory.current with a zero-VM baseline, memory composition, per-process PSS, MemAvailable, PSI and swap. Verify actual live fleet count and the exercised cap. Summed RSS duplicates shared pages. The observed frontier comes from the measured load and stop reason. Extrapolation depends on linearity, workload and available resources. Wake p99 is a quality-of-service cost that can rise even when the fleet fits.</li>
+<li>Report client start of a supported resume call to first expected command output, with state checked separately and an explicit warmed/cold definition if observable. The local test says nothing directly about a provider's hidden service-side cold create. Review exact operations, ability to publish, current rate limits and expected charges. Freeze the plan, get the proper provider go-list and authorize any spend before live calls.</li>
+<li>For example, “With file-mapped, cold-cache warm-VMM restores, reducing touched memory to 32 MiB should lower post-resume time materially while leaving the ~8 ms load phase in the same range. I expect first output nearer 36 ms than 99 ms on successes.” Hold image, cache treatment, RAM, core placement and sample unit fixed. If timed bytes and page fault evidence drop but the tail stays high, recheck storage pressure, scheduler stalls, and truncation from timeouts before explaining the change by working-set size.</li>
+</ol>
+</div></details></div><footer class="chapter-actions"><a href="#overview">Back to overview ↑</a></footer>
+</article></div>
+    <footer class="book-footer"><a href="#overview">Back to overview ↑</a><span>Boat Project Textbook</span></footer>
+  </main>
+</div>
+<dialog id="search-dialog" aria-labelledby="search-title">
+  <div class="search-head"><h2 id="search-title">Search the textbook</h2><form method="dialog"><button aria-label="Close search">Close</button></form></div>
+  <label for="search-input" class="visually-hidden">Search chapters and sections</label>
+  <input id="search-input" type="search" placeholder="Try page faults or coordinated omission" autocomplete="off">
+  <p id="search-status" role="status"></p>
+  <ol id="search-results"></ol>
+</dialog>
+<script>
+(() => {
+  "use strict";
+
+  const byId = (id) => document.getElementById(id);
+  const root = document.documentElement;
+  const savedKey = "boat-textbook-reader-v1";
+  const navLinks = [...document.querySelectorAll("[data-nav]")];
+  const navById = new Map(navLinks.map((link) => [link.hash.slice(1), link]));
+  const chapters = [...document.querySelectorAll(".chapter")];
+  const marks = [...document.querySelectorAll("[data-mark]")];
+  const coreChapters = new Set(marks.map((mark) => mark.dataset.mark));
+  const defaultState = { completed: [], theme: "system", chapter: null };
+
+  function readState() {
+    try {
+      const value = JSON.parse(localStorage.getItem(savedKey));
+      if (value && typeof value === "object") {
+        return {
+          completed: Array.isArray(value.completed) ? value.completed : [],
+          theme: ["system", "light", "dark"].includes(value.theme) ? value.theme : "system",
+          chapter: coreChapters.has(value.chapter) ? value.chapter : null,
+        };
+      }
+    } catch {
+      // Reading and navigation still work when file storage is unavailable.
+    }
+    return defaultState;
+  }
+
+  const state = readState();
+  const completed = new Set(state.completed.filter((id) => coreChapters.has(id)));
+  const contentsButton = byId("contents-button");
+  const rail = byId("chapter-rail");
+  const dialog = byId("search-dialog");
+  const findButton = byId("find-book");
+  const searchInput = byId("search-input");
+  const searchResults = byId("search-results");
+  const themeButton = byId("theme-button");
+  const continueLink = byId("continue-reading");
+  const units = (value, unit) => value.toLocaleString("en-US", { maximumFractionDigits: 2 }) + " " + unit;
+
+  function saveState() {
+    try {
+      localStorage.setItem(savedKey, JSON.stringify({ ...state, completed: [...completed] }));
+    } catch {
+      // The current page can still track state for this session.
+    }
+  }
+
+  function toggleRail(open) {
+    rail.toggleAttribute("data-open", open);
+    contentsButton.setAttribute("aria-expanded", String(open));
+  }
+
+  function showTheme() {
+    root.dataset.theme = state.theme;
+    themeButton.textContent = state.theme === "system" ? "Theme" : state.theme === "light" ? "Light" : "Dark";
+    themeButton.setAttribute("aria-label", "Theme setting: " + state.theme + ". Switch theme.");
+  }
+
+  function showProgress() {
+    byId("progress-count").textContent = completed.size + " of " + marks.length + " read";
+    document.querySelector(".reading-progress progress").value = completed.size;
+    for (const button of marks) {
+      const isRead = completed.has(button.dataset.mark);
+      button.setAttribute("aria-pressed", String(isRead));
+      button.textContent = isRead ? "Marked as read ✓" : "Mark as read";
+    }
+  }
+
+  function updateResume() {
+    if (state.chapter && state.chapter !== "overview") {
+      continueLink.href = "#" + state.chapter;
+      continueLink.hidden = false;
+    }
+  }
+
+  let activeChapter = null;
+  let scrollQueued = false;
+  function updateActiveChapter() {
+    scrollQueued = false;
+    const threshold = document.querySelector(".topbar").getBoundingClientRect().bottom + 28;
+    let next = "overview";
+    for (const chapter of chapters) {
+      if (chapter.getBoundingClientRect().top > threshold) break;
+      next = chapter.id;
+    }
+    if (next === activeChapter) return;
+    navById.get(activeChapter)?.removeAttribute("aria-current");
+    navById.get(next).setAttribute("aria-current", "location");
+    activeChapter = next;
+  }
+
+  function revealTarget() {
+    if (!location.hash) return;
+    const target = byId(location.hash.slice(1));
+    const disclosure = target?.closest("details");
+    if (disclosure) {
+      disclosure.open = true;
+      target.scrollIntoView();
+    }
+    if (!target) return;
+    const chapter = target.closest(".chapter")?.id;
+    if (coreChapters.has(chapter) && chapter !== state.chapter) {
+      state.chapter = chapter;
+      saveState();
+      updateResume();
+    }
+    if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+  }
+
+  const clean = (value) => value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  let searchIndex;
+  function makeIndex() {
+    return chapters.filter((chapter) => chapter.id !== "12-answer-key").flatMap((chapter) => {
+      const title = chapter.querySelector("h2").textContent;
+      const matches = [{ id: chapter.id, title, section: "", body: "" }];
+      for (const element of chapter.querySelector(".chapter-copy").children) {
+        if (element.matches("h3")) {
+          matches.push({ id: element.id, title, section: element.textContent, body: "" });
+        } else if (element.matches(".lab")) {
+          matches.push({ id: element.id, title, section: element.querySelector("h4").textContent, body: element.textContent });
+        } else if (!element.matches(".practice")) {
+          matches.at(-1).body += " " + element.textContent;
+        }
+      }
+      return matches.map((match) => ({ ...match, headings: clean(match.title + " " + match.section), text: clean(match.body) }));
+    });
+  }
+
+  function renderSearch() {
+    const query = clean(searchInput.value);
+    searchResults.replaceChildren();
+    if (!query) {
+      byId("search-status").textContent = "Find topics, experiments, or decision records. Practice answers stay out of search.";
+      return;
+    }
+    const terms = query.split(" ");
+    const matches = searchIndex.map((entry) => {
+      const allText = entry.headings + " " + entry.text;
+      if (!terms.every((term) => allText.includes(term))) return null;
+      const score = (entry.headings.includes(query) ? 12 : 0) + terms.filter((term) => entry.headings.includes(term)).length * 3 + (entry.text.includes(query) ? 2 : 0);
+      return { entry, score };
+    }).filter(Boolean).sort((a, b) => b.score - a.score);
+    const shown = matches.slice(0, 12);
+    byId("search-status").textContent = matches.length
+      ? "Showing " + shown.length + " of " + matches.length + (matches.length === 1 ? " match." : " matches.")
+      : "No matches. Try a shorter term.";
+    for (const { entry } of shown) {
+      const item = document.createElement("li");
+      const link = document.createElement("a");
+      const title = document.createElement("strong");
+      link.href = "#" + entry.id;
+      title.textContent = entry.section || entry.title;
+      link.append(title);
+      if (entry.section) {
+        const context = document.createElement("small");
+        context.textContent = entry.title;
+        link.append(context);
+      }
+      item.append(link);
+      searchResults.append(item);
+    }
+  }
+
+  function openSearch() {
+    if (dialog.open) return;
+    searchIndex ??= makeIndex();
+    toggleRail(false);
+    dialog.showModal();
+    searchInput.focus();
+    renderSearch();
+  }
+
+  root.classList.add("js");
+  for (const element of document.querySelectorAll("[data-lab-controls], .reading-progress, [data-mark], .top-actions button")) {
+    element.hidden = false;
+  }
+  contentsButton.addEventListener("click", () => toggleRail(!rail.hasAttribute("data-open")));
+  findButton.addEventListener("click", openSearch);
+  searchInput.addEventListener("input", renderSearch);
+  searchResults.addEventListener("click", (event) => {
+    const link = event.target.closest("a");
+    if (!link) return;
+    dialog.close();
+    if (location.hash === link.hash) revealTarget();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "/" && !dialog.open && !event.ctrlKey && !event.metaKey && !event.altKey &&
+        !event.target.closest("input, textarea, select, [contenteditable]")) {
+      event.preventDefault();
+      openSearch();
+    }
+    if (event.key === "Escape" && rail.hasAttribute("data-open")) {
+      toggleRail(false);
+      contentsButton.focus();
+    }
+  });
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest("a[href^='#']");
+    if (!link) return;
+    toggleRail(false);
+    if (location.hash === link.hash) revealTarget();
+  });
+  themeButton.addEventListener("click", () => {
+    state.theme = { system: "light", light: "dark", dark: "system" }[state.theme];
+    showTheme();
+    saveState();
+  });
+  for (const button of marks) {
+    button.addEventListener("click", () => {
+      const id = button.dataset.mark;
+      if (completed.has(id)) completed.delete(id);
+      else completed.add(id);
+      showProgress();
+      saveState();
+    });
+  }
+  window.addEventListener("hashchange", revealTarget);
+  window.addEventListener("scroll", () => {
+    if (!scrollQueued) {
+      scrollQueued = true;
+      requestAnimationFrame(updateActiveChapter);
+    }
+  }, { passive: true });
+  showTheme();
+  showProgress();
+  updateResume();
+  revealTarget();
+  requestAnimationFrame(updateActiveChapter);
+
+  function updateTiming() {
+    const send = Number(byId("dispatch").value);
+    const reply = send + 5;
+    byId("dispatch-label").textContent = units(send, "ms");
+    byId("actual-send").textContent = units(send, "ms");
+    byId("timing-reply").textContent = units(reply, "ms");
+    byId("timing-result").textContent = "From intended send: " + units(reply - 40, "ms") +
+      ". From actual send: 5 ms. Client queueing: " + units(send - 40, "ms") + ".";
+  }
+
+  function updateRestore() {
+    const warm = document.querySelector("input[name='restore-scope']:checked").value === "warm";
+    byId("spawn-phase").hidden = warm;
+    byId("restore-gap").textContent = warm ? "2 ms" : "4 ms";
+    byId("restore-result").textContent = warm
+      ? "Warm VMM total is 21 ms. Named phases account for 19 ms and the gaps account for 2 ms."
+      : "Cold VMM total is 30 ms. Named phases account for 26 ms and the gaps account for 4 ms.";
+  }
+
+  function updateDensity() {
+    const count = Number(byId("density-count").value);
+    const rss = count * 160;
+    const physical = 120 + count * 40;
+    byId("vm-count-label").textContent = count;
+    byId("rss-total").textContent = units(rss, "MiB");
+    byId("physical-total").textContent = units(physical, "MiB");
+    byId("rss-bar").style.setProperty("--bar", rss / 1280 * 100 + "%");
+    byId("physical-bar").style.setProperty("--bar", physical / 1280 * 100 + "%");
+    byId("density-result").textContent = "Per-VM proportional set size (PSS) is " + units(physical / count, "MiB") +
+      ". Summed RSS counts " + units(rss - physical, "MiB") + " more than the distinct mapped bytes.";
+  }
+
+  byId("dispatch").addEventListener("input", updateTiming);
+  for (const radio of document.querySelectorAll("input[name='restore-scope']")) {
+    radio.addEventListener("change", updateRestore);
+  }
+  byId("density-count").addEventListener("input", updateDensity);
+  updateTiming();
+  updateRestore();
+  updateDensity();
+})();
+
+</script>
+
+
+</body></html>

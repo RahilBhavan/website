@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>01-method · SWE Interview Course</title>
+    <style>html{color-scheme:light;background:#f4f5ef;color:#142e28;font:17px/1.65 system-ui,sans-serif}body{margin:auto;max-width:72ch;padding:1.4rem}a{color:#245743;text-underline-offset:.18em}main{overflow-wrap:anywhere}pre{overflow:auto;background:#e0eadb;padding:1em}table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:.5em;border:1px solid #a5b7a9}img,svg{max-width:100%;height:auto}</style><link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+    <body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><nav aria-label="Library"><a>← Textbook library</a></nav><main><h1 id="language-fluency-and-the-coding-interview">Language fluency and the coding interview</h1>
+<p><a href="/textbooks/swe-interview">Course</a> · <a href="/textbooks/library-editions/swe-interview/problems.html">Problem contracts</a></p>
+<p><strong>After this chapter:</strong> turn a short prompt into an explicit contract, implement a correct solution, and explain why its cost fits the input limit.</p>
+<h2 id="cold-attempt">Cold attempt</h2>
+<p>Explain how you would find two entries in an unsorted integer list whose sum is a target. Can an entry pair with itself? What if the same value occurs twice? Do you return values or positions? What should happen when there is no pair? Those choices belong in the contract, before code.</p>
+<h2 id="a-repeatable-sequence">A repeatable sequence</h2>
+<ol>
+<li>Restate the output and clarify one ambiguous example. Ask about empty input, duplicates, ordering, mutation and size. Do not spend the whole round enumerating imaginary invalid inputs when the interviewer guarantees valid data.</li>
+<li>Give a simple correct approach. For the pair problem, enumerate <code>i &lt; j</code> and compare each sum. That is quadratic time and constant extra space. It is a baseline and an oracle for small inputs.</li>
+<li>Identify repeated work. Each new number needs a complementary value from earlier positions. Repeatedly scanning the prefix is the expensive part.</li>
+<li>Choose a representation and invariant. A map from value to its earliest earlier index answers the complement query. Before handling position <code>j</code>, it contains only positions less than <code>j</code>. Look up first, then insert; otherwise a single value may match itself.</li>
+<li>Walk a tiny case before typing: <code>[3,3]</code> with target 6 must return <code>(0,1)</code>; <code>[3]</code> must not return a pair. Then implement.</li>
+<li>Test one ordinary case and cases attacking the invariant: no answer, duplicates, negatives, empty input. Explain the cost in terms of <code>n</code> and any other parameter.</li>
+<li>Answer a changed requirement. Sorted input, all pairs, or minimum-memory streaming each changes the design. Do not keep an old algorithm merely because it passed the original samples.</li>
+</ol>
+<p>In a 35–45 minute practice round, leave time to run and explain tests. The exact allocation should change with difficulty; a fixed script is not a scoring requirement.</p>
+<h2 id="why-an-invariant-helps">Why an invariant helps</h2>
+<p>An invariant states what is already true at a point in the loop. A proof needs initialization, preservation and termination. “I use a sliding window” names a technique; “the window contains each value at most once, and all discarded starts would include a duplicate” explains correctness.</p>
+<p>You do not need a formal theorem in every answer. You do need a reason the algorithm cannot skip the optimal answer. For binary search, it is the maintained candidate range. For BFS, it is the increasing number of edges in each layer. For DP, it is that the smaller states used in the recurrence have already been solved.</p>
+<h2 id="complexity-as-a-prediction">Complexity as a prediction</h2>
+<p>Count how often the expensive operation happens. A nested <code>while</code> is not automatically quadratic: if each pointer advances at most <code>n</code> times across the entire run, the total movement is linear. Conversely, repeatedly slicing a suffix inside a loop can hide quadratic copying.</p>
+<p>For two-input algorithms, retain both sizes. Visiting a graph is <code>O(V+E)</code>, not just <code>O(n)</code> without saying what <code>n</code> means. Sorting <code>n</code> values then scanning is <code>O(n log n)</code> time. Report space including auxiliary maps, stacks, recursion frames and copied slices; distinguish required output storage if it dominates.</p>
+<p>Hash-table lookup is usually discussed as average constant time in interview analysis. State that assumption rather than claiming an unconditional worst-case guarantee. Building a key by sorting a string of length <code>m</code> adds <code>O(m log m)</code> work even if the map lookup is cheap.</p>
+<h2 id="language-fluency">Language fluency</h2>
+<p>If using Python, independently write a tiny example of each before doing timed tasks:</p>
+<ul>
+<li>A frequency dictionary; membership in a set; <code>dict.get</code>; the difference between missing and a stored zero.</li>
+<li><code>sorted(values, key=...)</code> versus <code>values.sort()</code>, which mutates the list and returns <code>None</code>.</li>
+<li>A <code>deque</code> for queue operations, and a list for a stack. Removing a list’s first element shifts the remainder.</li>
+<li>A min-heap with <code>heapq</code>. A tuple <code>(priority, stable_id)</code> gives a deterministic tie-breaker; a heap’s entire backing list is not globally sorted.</li>
+<li>A function returning <code>None</code> for absence, and a caller using <code>is None</code> so index zero is not mistaken for absence.</li>
+<li><code>[[0] * width for _ in range(height)]</code>. Repeating the same inner list with multiplication aliases rows.</li>
+<li>A class node with <code>next</code>; save the old next pointer before rewriting it. Avoid using a mutable object as a shared default argument.</li>
+<li>An iterative traversal for a deep graph. Python’s recursion limit is an implementation constraint, not evidence that a graph is acyclic.</li>
+</ul>
+<p>For Java/C++/another language, build the equivalent vocabulary: overflow, reference/value behavior, maps, queues, sorting comparators and the test harness. Do not switch languages solely to imitate the reference answers.</p>
+<h2 id="testing-that-can-disprove-your-idea">Testing that can disprove your idea</h2>
+<p>For a longest-distinct-window function, an all-distinct sample is weak evidence. A repeat outside the current window challenges a common bug where the left pointer moves backward. For a topological ordering, comparing against one arbitrary valid order is also wrong; check that every prerequisite precedes its dependent.</p>
+<p>Predict each expected result before execution. For tiny random inputs, compare against the simple exhaustive algorithm. That is a different reasoning path from reproducing the optimized implementation in the test. The supplied verification uses small brute-force oracles for this reason.</p>
+<p>Passing supplied tests is one rubric row. It does not establish asymptotic complexity, clarity, or your ability to reconstruct the solution.</p>
+<h2 id="coaching-prompt">Coaching prompt</h2>
+<blockquote>
+<p>I am practicing [function/contract]. Here is my original attempt and a failing case: [paste]. Ask one question that exposes my mistaken assumption. Do not write the replacement solution. After I answer, give one hint if needed. Then use a different problem to check whether I can apply the idea without help.</p>
+</blockquote>
+<h2 id="recall-then-close-the-chapter">Recall, then close the chapter</h2>
+<ol>
+<li>Why must complement lookup happen before insertion in the pair example?</li>
+<li>What invariant would prove that a window never moves leftward?</li>
+<li>Give an algorithm with nested loops that still takes linear time.</li>
+<li>What does a test prove that a plausible explanation cannot?</li>
+</ol>
+<details><summary>Check after answering</summary>
+<ol>
+<li>To prevent using the current position twice. 2. Every valid candidate start is at least the current left boundary; update it with a maximum. 3. A window where each index enters and exits at most once. 4. It demonstrates the exercised behavior for that input; it still does not prove all inputs or understanding.</li>
+</ol>
+</details>
+<p>Fresh check: write down a tie-breaking rule for the two-sum task, then produce an input on which a map that overwrites earlier indices violates it. Do not open the reference implementation until you have your own example.</p></main></body></html>

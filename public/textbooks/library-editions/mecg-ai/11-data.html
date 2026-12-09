@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>11. Use AI for analysis without losing the numbers</title><link rel="stylesheet" href="/textbooks/public-edition.css"></head><body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><main class="public-book-prose"><p><a href="/textbooks/mecg-ai">Chapter list</a></p><h1 id="11-use-ai-for-analysis-without-losing-the-numbers">11. Use AI for analysis without losing the numbers</h1>
+<p><strong>You will learn to:</strong> define a data question, preserve missing values, independently check a calculation and write a source-grounded recommendation.</p>
+<h2 id="check-the-meaning-before-calculating">Check the meaning before calculating</h2>
+<p>AI can organize a spreadsheet and write formulas. You still need to define each column, its units and how missing values should be handled.</p>
+<p>For an on-time delivery rate, divide on-time deliveries by all deliveries. Add compatible counts before dividing. Do not average supplier percentages when their delivery counts differ.</p>
+<!-- diagram:data -->
+<h2 id="a-small-consulting-case">A small consulting case</h2>
+<p>A fictional team is comparing three suppliers for a single illustrative monthly period. All amounts are fictional US dollars. This example is a learning exercise; it is not client evidence or a financial recommendation. The kit’s <code>suppliers.csv</code> contains the same values:</p>
+<pre><code class="language-text">supplier,monthly_cost_usd,on_time_deliveries,total_deliveries
+North,12000,18,20
+East,10000,17,20
+West,11000,19,20
+</code></pre>
+<p>The decision is to identify the supplier to investigate first for a service improvement conversation. Notice that this is narrower than selecting a supplier for a contract. The data has no quality, capacity, contract, penalty or risk information. The recommendation must preserve those gaps.</p>
+<h2 id="define-meaning-before-calculating">Define meaning before calculating</h2>
+<p>A CSV is a text representation of rows and columns. It does not guarantee a field’s meaning, units or quality. Explain the period, currency, denominator and any missing-value rule. Preserve the original file and record transformations in a separate file or script. Never overwrite the only raw input while asking a model to “clean everything.”</p>
+<p>For this case, on-time rate means on-time deliveries divided by total deliveries for that same period. If total deliveries is zero, the rate is undefined for this definition; it should not quietly become zero percent or one hundred percent. A blank cost is unknown, not a free supplier. If periods differ, compare them only after making the mismatch explicit.</p>
+<h2 id="work-the-calculation-yourself">Work the calculation yourself</h2>
+<p>North: 18 / 20 = 90%. East: 17 / 20 = 85%. West: 19 / 20 = 95%. Across all deliveries, the combined rate is (18 + 17 + 19) / (20 + 20 + 20) = 54 / 60 = 90%.</p>
+<p>The monthly costs sum to $33,000. Equal delivery counts make the simple average of the three rates equal the combined rate here. That equality does not generally hold. If one supplier had many more deliveries, use the total numerator over the total denominator for an overall delivery rate, rather than an unweighted average of supplier percentages.</p>
+<p>Keep the units close to the number. “$10,000 per month in this example” is different from “$10,000 per year.” A percentage-point difference between 85% and 95% is ten percentage points; it is not a ten percent relative increase. Precision in the wording is part of the analysis.</p>
+<h2 id="ask-ai-to-structure-the-work">Ask AI to structure the work</h2>
+<pre><code class="language-prompt">Use the supplied fictional CSV only. Define each metric before
+calculating it. Preserve missing and undefined values explicitly.
+Return the raw totals, the supplier-level rates and the combined
+rate with units and period. Show enough arithmetic to check them.
+Then propose one investigation, separating data from assumptions.
+Do not infer contract quality, savings or causation from this file.
+</code></pre>
+<p>You can let AI write a short script or draft the memo. Check the script’s outputs against the hand calculation. If it produces a chart, first decide what the reader needs to compare; do not ask for a decorative dashboard by default. A clear sentence may be enough for three rates.</p>
+<h2 id="write-a-conclusion-the-data-supports">Write a conclusion the data supports</h2>
+<p>A defensible statement is: “East has the lowest observed on-time rate, 17 of 20 deliveries, in this fictional month. Investigate the causes of those three late deliveries before considering a change. The data does not establish service quality outside this period or the cost of switching.”</p>
+<p>A stronger claim such as “Choose West and save money” is unsupported. West costs more than East in the file, and the consequences of late deliveries are unknown. A recommendation can prioritize an investigation without pretending the decision is settled.</p>
+<h2 id="missing-and-adversarial-cases">Missing and adversarial cases</h2>
+<p>Now imagine East’s total deliveries is blank. Do not invent 20 to keep the analysis tidy. Flag that its rate cannot be calculated from the supplied row and ask for the missing field. Imagine North has 22 on-time deliveries out of 20: that violates the stated relationship and needs investigation before calculation. These are meaningful boundary cases for an AI-assisted analysis workflow.</p></main></body></html>

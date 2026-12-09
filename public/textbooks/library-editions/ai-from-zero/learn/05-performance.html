@@ -1,0 +1,172 @@
+<!DOCTYPE html><!-- design-owner: Ignition 1.1.0 because Rahil explicitly approved the guide-only navy/blue/orange identity (docs/guides/ai-from-zero/design-system). --><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model and performance specialization · AI from zero</title>
+<meta name="description" content="Memory, KV cache, profiling, rooflines and online softmax.">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Model and performance specialization">
+<meta property="og:description" content="Memory, KV cache, profiling, rooflines and online softmax.">
+<meta property="og:url" content="https://ai-from-zero-rahil.rbhavanzim.chatgpt.site/learn/05-performance.html">
+<meta name="theme-color" content="#070B24">
+<link rel="icon" href="/textbooks/library-editions/ai-from-zero/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/textbooks/library-editions/ai-from-zero/assets/Archivo-VF.ttf" as="font" type="font/ttf" crossorigin="">
+<link rel="stylesheet" href="/textbooks/library-editions/ai-from-zero/assets/site.css">
+
+
+<link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+<body class="page-lesson" data-page-id="05-performance"><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav>
+<a class="skip" href="#article">Skip to the lesson</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a class="nav-optional" href="/textbooks/ai-from-zero#curriculum">Course</a>
+      <a class="nav-optional" href="/textbooks/library-editions/ai-from-zero/resources/operator-card.html">Operator card</a>
+      <a class="contents-link" href="#lesson-contents">Contents</a>
+      <button class="tool-button contents-button" type="button" data-open-contents="" hidden="" aria-haspopup="dialog">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
+        <span>Contents</span>
+      </button>
+      <button class="tool-button" type="button" data-open-search="" hidden="" aria-haspopup="dialog" aria-keyshortcuts="/">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg>
+        <span class="tool-label">Search</span><kbd aria-hidden="true">/</kbd>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <header class="lesson-head">
+    <div class="lesson-head-art" aria-hidden="true"><img src="/textbooks/library-editions/ai-from-zero/assets/blue-fold.webp" width="1536" height="1024" alt="" decoding="async"></div>
+    <div class="wrap">
+      <p class="kicker">05 / Investigate the mechanism</p>
+      <h1 id="lesson-title">Model and performance specialization</h1>
+      <p class="lesson-dek">Memory, KV cache, profiling, rooflines and online softmax.</p>
+      <p class="lesson-state" id="lesson-state"></p>
+    </div>
+  </header>
+
+  <div class="lesson-body">
+    <div class="wrap lesson-layout">
+      <div class="rail course-rail">
+<nav class="course-nav" aria-label="Course lessons"><div class="nav-group"><h3>01 / Make your first change</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/01-foundations.html" data-lesson-id="01-foundations">Your first working change</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/00-programming-bridge.html" data-lesson-id="00-programming-bridge">The programming bridge</a></li></ul></div><div class="nav-group"><h3>02 / Give agents useful context</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/02-workspace.html" data-lesson-id="02-workspace">Context, folders and skills</a></li></ul></div><div class="nav-group"><h3>03 / Build software you can trust</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/03-engineering.html" data-lesson-id="03-engineering">Reliable software and agent teams</a></li></ul></div><div class="nav-group"><h3>04 / Understand and build AI systems</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html" data-lesson-id="07-learning-foundations">How a model learns</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/12-optimizer-and-probability.html" data-lesson-id="12-optimizer-and-probability">Optimizers and probability</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/13-generalization-workshop.html" data-lesson-id="13-generalization-workshop">The generalization workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/10-language-models-and-adaptation.html" data-lesson-id="10-language-models-and-adaptation">Language models and adaptation</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/04-ai-systems.html" data-lesson-id="04-ai-systems">Build an AI system you can evaluate</a></li></ul></div><div class="nav-group"><h3>05 / Investigate the mechanism</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/papers/attention.html" data-lesson-id="attention">Attention</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/lora.html" data-lesson-id="lora">LoRA</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/dpo.html" data-lesson-id="dpo">Direct Preference Optimization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/rag.html" data-lesson-id="rag">Original RAG</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html" data-lesson-id="08-research-practice">From paper to experiment</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/research-case.html" data-lesson-id="research-case">A completed mechanism study</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/05-performance.html" data-lesson-id="05-performance" aria-current="page">Model and performance specialization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/14-vision-workshop.html" data-lesson-id="14-vision-workshop">The vision workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/09-specialization-and-assessment.html" data-lesson-id="09-specialization-and-assessment">Choose a depth</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/11-audio-rl-and-interpretability.html" data-lesson-id="11-audio-rl-and-interpretability">Audio, decisions and interventions</a></li></ul></div><div class="nav-group"><h3>06 / Put your chosen branch into practice</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/17-tested-agent-boundaries.html" data-lesson-id="17-tested-agent-boundaries">Test coding-agent boundaries</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/18-datasets-labels-and-graders.html" data-lesson-id="18-datasets-labels-and-graders">Construct datasets and labels</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/16-real-model-evaluation.html" data-lesson-id="16-real-model-evaluation">Evaluate a real model</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/15-tensors-autodiff-and-decoder.html" data-lesson-id="15-tensors-autodiff-and-decoder">Train a tiny decoder</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/19-operate-and-recover.html" data-lesson-id="19-operate-and-recover">Operate and recover a local service</a></li></ul></div><div class="nav-group"><h3>07 / Prove independence</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/06-mastery.html" data-lesson-id="06-mastery">Independent work and the capstone</a></li></ul></div></nav>
+      </div>
+
+      <div class="lesson-main">
+        <article class="prose" id="article" tabindex="-1" aria-labelledby="lesson-title">
+<p>Prerequisite: chapter 4's evaluated application, <a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html">learning foundations</a>, <a href="/textbooks/library-editions/ai-from-zero/learn/10-language-models-and-adaptation.html">language models</a> and the <a href="/textbooks/library-editions/ai-from-zero/papers/attention.html">attention dossier</a>. Common performance literacy helps every AI builder. Training models, custom kernels and distributed serving are deeper branches; choose one after establishing the foundation.</p>
+<p>Start with the <a href="/textbooks/library-editions/ai-from-zero/resources/labs.html#numerical-model-and-timing">worked numerical and timing labs</a>: they print reference values for softmax, a loss/gradient update, causal attention and a repeated CPU benchmark. You should already be able to use lists, functions, imports, assertions and JSON. Learn array shapes and indexing here before adopting NumPy or a tensor framework.</p>
+<h2 id="use-the-foundations-to-diagnose-divergence">Use the foundations to diagnose divergence</h2>
+<p>Complete <a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html">the worked foundations</a>, <a href="/textbooks/library-editions/ai-from-zero/learn/12-optimizer-and-probability.html">optimizer companion</a> and <a href="/textbooks/library-editions/ai-from-zero/learn/13-generalization-workshop.html">generalization comparison</a> before selecting a larger training experiment. Those lessons supply actual derivatives, stateful steps and separate-data results instead of a list of mathematics to learn later.</p>
+<p>Here is a stability calculation you can falsify. Hold bias fixed at zero and optimize <strong>only w</strong> for one example with <code>L=½(wx−y)²</code>, x≠0. The optimum is <code>w*=y/x</code>. Gradient descent gives <code>w′=w−ηx(wx−y)</code>, so the error obeys <code>w′−w*=(1−ηx²)(w−w*)</code>. Convergence from a nonoptimal start requires <code>|1−ηx²|&lt;1</code>, or <code>0&lt;η&lt;2/x²</code>. At x=2 the upper boundary is .5. At exactly .5 the error flips sign without shrinking; above .5 its magnitude grows. Starting w=1,y=3 and η=.6 gives w′=2.2, loss .98 instead of .5. Predict the next step: w″=.52, loss 1.9208. A zero gradient at the exact optimum is an exception to divergence.</p>
+<p>This bound applies to the specified one-weight problem, not every neural network. Updating both weight and bias changes the Hessian and the stability bound. Confusing this example with chapter 7's simultaneous weight/bias update would test a different dynamical system. Compare the declared loss, update rule and numerical curve before calling an optimizer defective.</p>
+<h2 id="choose-a-model-building-branch">Choose a model-building branch</h2>
+<p>Build a toy next-character predictor before a tiny Transformer. Create train/validation/test splits before training; keep repeated or near-duplicate sequences from leaking across splits. Implement token IDs, batches, loss, gradients and sampling. Save data provenance, configuration, random seeds, checkpoints and environment versions.</p>
+<p>Next implement a small causal attention block and compare it with a trusted reference on tiny inputs. Verify masking: perturbing future tokens must not alter earlier-position outputs in the causal computation. Check tensor shapes and tolerances. Add embeddings, residual connections, normalization and a feed-forward block only when you can explain their role.</p>
+<p>A toy trained model demonstrates your implementation and experimental method. It does not reproduce frontier capability. Do not infer that an attention visualization faithfully explains a deployed model's reasoning. Study the <a href="https://arxiv.org/abs/1706.03762">original Transformer paper</a> alongside implementation, distinguishing its encoder-decoder architecture from your decoder-only exercise.</p>
+<p><strong>Branch gate:</strong> train on a small lawful dataset; reproduce a saved run; diagnose a deliberately broken mask or data split; report held-out behavior and an example of failure. Defend why the evaluation could reject a memorizing implementation.</p>
+<h2 id="understand-where-inference-spends-resources">Understand where inference spends resources</h2>
+<p>Parameters consume storage. Activations and runtime state consume additional memory. The accelerator has limited capacity and limited bandwidth; fitting a model does not make it fast. A simple unquantized weight estimate is parameter count times bytes per parameter. For example, one billion parameters at two bytes each occupy two billion bytes of weights, before runtime state and overhead.</p>
+<p>During autoregressive generation, prefill processes the prompt; decode generates later tokens using the accumulated context. A conventional attention KV cache stores keys and values so they need not be projected again for every previous position. For a full-attention model, a useful per-sequence storage estimate is:</p>
+<pre><code class="language-text">KV bytes ≈ 2 × layers × KV_heads × head_dimension × stored_tokens × bytes_per_element
+</code></pre>
+<p>The factor two represents keys and values. This estimates cache tensors, not total device memory. Architecture changes, sliding windows, sharing, quantization and allocator overhead change the real budget. The DeepMind-authored scaling book derives these inference tradeoffs. <a href="https://jax-ml.github.io/scaling-book/inference/">Inference chapter</a>.</p>
+<p><strong>Arithmetic lab:</strong> for an invented 8-layer model with 2 KV heads, head dimension 64, 1,024 stored tokens and two-byte elements, the estimate is 4,194,304 bytes per sequence, or 4 MiB. Eight independent equally sized caches total 32 MiB before overhead. Double context length and predict the new value before calculating it. These are teaching dimensions, not specifications of a commercial model.</p>
+<p>For dense full attention, prefill computes a quadratic number of position-pair scores in prompt length T. Cached single-token decode attends across the stored prefix, so its KV reads grow roughly linearly with T per step; cumulative decoding work still grows with generated length. Actual bottlenecks depend on batch size, shapes and hardware. Explain why a longer context can increase memory and latency. Separate prompt-prefix reuse, cached application answers and model KV storage: they cache different objects and have different validity conditions.</p>
+<h2 id="measure-the-request-the-user-experiences">Measure the request the user experiences</h2>
+<p>Before timing, make an arithmetic model. Imagine a dense one-billion-parameter model whose two-byte weights must be read once per decode step from memory. That is approximately 2 GB of weight traffic for one sequence's next token; multiplying weights by activations costs roughly 2 billion floating-point operations if a multiply and an add count separately. At an invented sustained bandwidth of 100 GB/s, the weight-read term alone is approximately 0.02 seconds. This is a lower-bound component under stated assumptions, not predicted measured latency. KV reads, activations, compute and overhead can dominate instead. Reusing the same loaded weights across a batch can amortize weight bytes per output token, while KV traffic grows with the batch. Calculate the weight term per token for batch eight before measuring: approximately 250 MB under perfect weight reuse.</p>
+<p>A batching roofline connects that traffic model to arithmetic intensity. If a batch of B next-token predictions reuses each loaded two-byte weight perfectly, the weight-dominated linear work is about <code>2NB</code> FLOPs for <code>2N</code> bytes: intensity about B FLOP/byte. On a <strong>separate invented device</strong> with 100 TFLOP/s compute and 1 TB/s bandwidth, the ridge is 100 FLOP/byte, corresponding to B≈100 in this stripped-down model. Below it, the weight bandwidth ceiling can dominate; above it, compute can dominate. KV reads, imperfect reuse, communication and utilization change the actual crossing. This calculation does not recommend batch 100 or measure latency.</p>
+<p>Quantization changes the storage term. Packing one billion weights into four bits each gives 0.5 GB before scales, zeros, alignment and metadata. At the earlier invented 100 GB/s bandwidth, that weight-read term alone is .005 seconds. Dequantization and kernel support add costs; activations and KV storage need their own formats. A smaller representation introduces approximation and may require calibration or compensation. Compare numerical outputs and held-out task quality before claiming equal behavior. <a href="https://arxiv.org/abs/2210.17323">GPTQ</a> studies one post-training weight-quantization method; its results are not a speed or quality guarantee for this arithmetic example.</p>
+<p>Training accounting asks another question. The common dense approximation <code>C ≈ 6ND</code> estimates training floating-point operations for N parameters and D training tokens, with a forward/backward convention and architecture assumptions. Attention and other terms can matter, especially at long sequence lengths. It is not a formula for device time, energy or inference cost. <a href="https://arxiv.org/html/2203.15556v1">Chinchilla, compute accounting and allocation</a> studies a fitted training-budget tradeoff. At fixed toy C, doubling N halves D algebraically; it does not establish that either choice is optimal for your dataset or lifecycle serving budget. State which costs and quality measurements your experiment actually includes.</p>
+<p>Define timing boundaries before collecting numbers. Time to first token includes whatever your measurement boundary includes, potentially network, queueing and prefill. Inter-token gaps describe streaming progress. End-to-end latency includes completion. A high aggregate token rate can coexist with long pauses for an individual request.</p>
+<p>Build a deterministic mock stream that emits ten numbered tokens with one deliberate pause. Record request start, each arrival and completion with a monotonic clock. Explain why an average hides the pause. Label these as mock timings; they say nothing about a real GPU.</p>
+<p>For real inference, freeze model revision, prompt distribution, output policy, generation settings, concurrency, cache conditions and hardware. Record actual generated lengths and failures. Compare like work and quality. An engine that generates fewer tokens or lower-quality answers has not automatically become faster at the original task.</p>
+<p>Set a latency objective and count completed requests meeting it. Inspect tails and errors rather than only the mean. Do not compare a warm optimized run with a cold baseline that includes loading and compilation. Save raw samples and report variability.</p>
+<h2 id="diagnose-before-optimizing">Diagnose before optimizing</h2>
+<p>Use a whole-application timeline to distinguish preprocessing, transfers, launches, device work and idle gaps. Inspect a kernel only after determining that it matters to the application. NVIDIA's <a href="https://docs.nvidia.com/nsight-systems/UserGuide/">Nsight Systems guide</a> and <a href="https://docs.nvidia.com/nsight-compute/ProfilingGuide/">Nsight Compute profiling guide</a> describe different measurement scopes.</p>
+<p>GPU work is often asynchronous. Timing a host launch without waiting can measure submission rather than completed work. Use an appropriate synchronization boundary or device events for the question being measured. Profile to diagnose, then benchmark outside instrumentation and account for profiler replay effects. <a href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/#timing">CUDA timing guidance</a>.</p>
+<p>A roofline estimate compares compute demand with memory traffic. Arithmetic intensity is operations divided by bytes moved. A rough ceiling is the smaller of peak compute throughput and memory bandwidth times arithmetic intensity. This is a diagnostic model, not a measured speed prediction; real scheduling, shapes and communication matter.</p>
+<p><strong>Lab:</strong> hypothesize that repeated host-to-device transfers dominate a small workload. Preserve a baseline trace, remove one unnecessary transfer, verify outputs and repeat measurements. Report whether the predicted bottleneck changed. A failed speedup is useful evidence if you can explain the mismatch.</p>
+<h2 id="learn-kernels-in-dependency-order">Learn kernels in dependency order</h2>
+<p>The CUDA/Nsight branch requires an NVIDIA GPU and a compatible driver/toolkit. Apple Silicon does not run that CUDA path. Triton backend support is platform-specific, including supported non-NVIDIA configurations; consult the selected release rather than assuming any GPU works. The supplied standard-library CPU benchmark is the no-accelerator alternative and measures no GPU performance.</p>
+<p>With compatible hardware and an explicitly chosen resource budget, follow vector addition, reductions/softmax, matrix multiplication and attention. The <a href="https://triton-lang.org/main/getting-started/tutorials/index.html">official Triton tutorial sequence</a> provides worked starting points. Learn strides, masks, memory locality, reductions, synchronization and dtype behavior before architecture-specific instructions.</p>
+<p>For every kernel, compare against an independent reference across boundary shapes, including nonmultiples of tile size. Use dtype-appropriate numerical tolerances. Exercise relevant memory and synchronization checks where supported. A faster wrong kernel fails the task.</p>
+<p>FlashAttention reduces attention IO through tiled computation; it is distinct from KV allocation. PagedAttention addresses dynamic KV memory management and sharing for serving. Read the original mechanisms without transferring their historical speedup numbers to your machine. <a href="https://arxiv.org/abs/2205.14135">FlashAttention</a>, <a href="https://arxiv.org/abs/2309.06180">PagedAttention</a>.</p>
+<h3 id="work-the-online-normalization-before-a-kernel">Work the online normalization before a kernel</h3>
+<figure class="mechanism-figure"><picture><source media="(max-width: 360px)"><img alt="Stored numerator and denominator are rescaled by one third before adding a new chunk, producing output five rather than four." decoding="async" loading="lazy" src="/textbooks/library-editions/ai-from-zero/assets/figures/online-normalization.png"></picture></figure>
+<p>Softmax appears to need every score before normalization. You can instead retain a running maximum m, denominator l and weighted numerator a. For a new chunk with scores s and values v, set <code>m′=max(m,max(s))</code>, then:</p>
+<pre><code class="language-text">l′ = exp(m−m′) l + Σ exp(s_j−m′)
+a′ = exp(m−m′) a + Σ exp(s_j−m′) v_j
+output = a′ / l′
+</code></pre>
+<p>Initialize m=−∞, l=0, a=0 and process nonempty chunks. Rescaling both old accumulators is essential when the maximum changes. For scores <code>[0, log 3]</code> and scalar values <code>[2,6]</code>, the full weights are <code>[1/4,3/4]</code>, so the answer is 5. After the first one-item chunk, <code>(m,l,a)=(0,1,2)</code>. After the second, <code>(m,l,a)=(log 3,4/3,20/3)</code>, again giving 5. Omitting the old-state correction gives 4 instead: a concrete rejecting case.</p>
+<p>Run <code>python online_attention.py</code> and <code>python -m unittest -v test_online_attention</code> from the copied labs directory. The tests compare an independently materialized reference across different partitions and reversed order, including logits near 1000. Algebraic equivalence holds in exact arithmetic; floating-point implementations need tolerances. This is the numerical core of an online weighted normalization, not an implementation of tiled multihead forward/backward, a GPU kernel or a performance result. The <a href="https://arxiv.org/html/2205.14135">FlashAttention algorithm and appendix</a> explain how tiling and recomputation avoid materializing the full score array in slow device memory.</p>
+<p>Read the <a href="/textbooks/library-editions/ai-from-zero/papers/research-case.html">completed mechanism study</a> for a frozen protocol, exact source evidence, seven observed comparisons and a deliberately broken accumulator.</p>
+<p><strong>Transfer gate:</strong> extend the numerator to vector values and add causal/empty-row handling with a specified policy. An all-masked row needs explicit handling because subtracting −∞ from −∞ is undefined. Predict and test the new-maximum case before timing. Distinguish an IO-saving algorithm from an approximation that changes the mathematical attention operation.</p>
+<p><strong>Kernel lab:</strong> adapt fused softmax to several row widths; compare against available native and compiled baselines using equal shapes/dtypes and identical timing boundaries. State when rows exceed the assumptions of the chosen method. Preserve correctness and raw timing records. A CPU implementation can teach arithmetic and masking but cannot establish accelerator throughput.</p>
+<h2 id="scale-only-after-one-device-is-understood">Scale only after one device is understood</h2>
+<p>For a serving experiment, sweep offered load on a frozen request mix and report latency, errors, completed work and quality. For multiple devices, study communication topology and collectives before tensor, pipeline or expert parallelism. More devices can introduce communication costs that overwhelm the intended gain.</p>
+<p>Use <a href="https://github.com/wafer-ai/gpu-perf-engineering-resources">Wafer's resource map</a> to select the next primary reference according to the bottleneck you observed. It is a curated reading path, not a benchmark suite or a shortcut around prerequisites. Avoid renting hardware merely to complete a reading checklist.</p>
+<p><strong>Specialization gate:</strong> produce a report with a falsifiable hypothesis, exact environment, baseline, correctness oracle, matched workloads, repeated raw measurements, interpretation and limitations. Another person with a compatible environment should be able to attempt reproduction. Hardware-unavailable work remains a conceptual or mock exercise, with empirical performance unmeasured.</p>
+<h2 id="execute-the-bridges-before-claiming-performance-depth">Execute the bridges before claiming performance depth</h2>
+<p>Use <a href="/textbooks/library-editions/ai-from-zero/learn/15-tensors-autodiff-and-decoder.html">chapter 15</a> for framework training and resume controls. <a href="/textbooks/library-editions/ai-from-zero/learn/19-operate-and-recover.html">Chapter 19</a> measures a local service lifecycle with a synthetic stream; its README gives a separately labelled real-runtime measurement protocol. Synthetic timings are not token-generation or GPU results.</p>
+
+        </article>
+
+        <section class="finish" id="finish" aria-labelledby="finish-title" hidden="">
+          <div>
+            <h2 id="finish-title">Finished reading?</h2>
+            <p>Mark it to see your place among the 25 tracked pages on the course page. The mark stays in this browser and records reading, not mastery.</p>
+          </div>
+          <button class="button-quiet read-toggle" id="read-toggle" type="button" aria-pressed="false"><span class="check" aria-hidden="true"></span><span class="toggle-label">Mark as read</span></button>
+          <p class="status" id="read-status" role="status"></p>
+        </section>
+
+<nav class="lesson-pagination" aria-label="Lesson navigation"><a class="prev" href="/textbooks/library-editions/ai-from-zero/papers/research-case.html"><span>Previous lesson</span><strong>A completed mechanism study</strong></a><a class="next" href="/textbooks/library-editions/ai-from-zero/learn/14-vision-workshop.html"><span>Next lesson</span><strong>The vision workshop</strong></a></nav>
+      </div>
+
+      <div class="rail toc-rail" id="lesson-contents">
+<nav class="on-this-page" aria-label="On this page"><h2>On this page</h2><ol><li class="toc-level-2"><a href="#use-the-foundations-to-diagnose-divergence">Use the foundations to diagnose divergence</a></li><li class="toc-level-2"><a href="#choose-a-model-building-branch">Choose a model-building branch</a></li><li class="toc-level-2"><a href="#understand-where-inference-spends-resources">Understand where inference spends resources</a></li><li class="toc-level-2"><a href="#measure-the-request-the-user-experiences">Measure the request the user experiences</a></li><li class="toc-level-2"><a href="#diagnose-before-optimizing">Diagnose before optimizing</a></li><li class="toc-level-2"><a href="#learn-kernels-in-dependency-order">Learn kernels in dependency order</a></li><li class="toc-level-3"><a href="#work-the-online-normalization-before-a-kernel">Work the online normalization before a kernel</a></li><li class="toc-level-2"><a href="#scale-only-after-one-device-is-understood">Scale only after one device is understood</a></li><li class="toc-level-2"><a href="#execute-the-bridges-before-claiming-performance-depth">Execute the bridges before claiming performance depth</a></li></ol></nav>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <div>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="/textbooks/ai-from-zero#curriculum">Course</a></li>
+          <li><a href="/textbooks/ai-from-zero#papers">Papers</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/templates.html">Templates</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/sources.html">Sources</a></li>
+          <li><a>Verification</a></li>
+        </ul>
+      </nav>
+      <p>A practical field guide by Rahil Bhavan. Research and mechanism edition, November 8, 2026. Expected outputs describe fictional practice data; compare them with your own run.</p>
+      <p>This site stores read marks and your last opened page in your browser only. Nothing is sent anywhere.</p>
+    </div>
+  </div>
+</footer>
+
+<dialog class="contents-dialog" id="contents-dialog" aria-labelledby="contents-title">
+  <div class="dialog-head"><h2 id="contents-title">Contents</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <div class="contents-body"></div>
+</dialog>
+
+<dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title" data-index="/search-index.json">
+  <div class="dialog-head"><h2 id="search-title">Search the guide</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <form class="search-form" id="search-form" role="search">
+    <label for="search-input">Chapters, papers, commands and error messages</label>
+    <input class="search-input" id="search-input" type="search" name="q" autocomplete="off" spellcheck="false" aria-describedby="search-status">
+  </form>
+  <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+  <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+</dialog>
+
+
+</body></html>

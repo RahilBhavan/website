@@ -1,0 +1,225 @@
+<!DOCTYPE html><!-- design-owner: Ignition 1.1.0 because Rahil explicitly approved the guide-only navy/blue/orange identity (docs/guides/ai-from-zero/design-system). --><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How a model learns · AI from zero</title>
+<meta name="description" content="Shapes, derivatives, backpropagation, probability and evidence.">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="How a model learns">
+<meta property="og:description" content="Shapes, derivatives, backpropagation, probability and evidence.">
+<meta property="og:url" content="https://ai-from-zero-rahil.rbhavanzim.chatgpt.site/learn/07-learning-foundations.html">
+<meta name="theme-color" content="#070B24">
+<link rel="icon" href="/textbooks/library-editions/ai-from-zero/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/textbooks/library-editions/ai-from-zero/assets/Archivo-VF.ttf" as="font" type="font/ttf" crossorigin="">
+<link rel="stylesheet" href="/textbooks/library-editions/ai-from-zero/assets/site.css">
+
+
+<link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+<body class="page-lesson" data-page-id="07-learning-foundations"><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav>
+<a class="skip" href="#article">Skip to the lesson</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a class="nav-optional" href="/textbooks/ai-from-zero#curriculum">Course</a>
+      <a class="nav-optional" href="/textbooks/library-editions/ai-from-zero/resources/operator-card.html">Operator card</a>
+      <a class="contents-link" href="#lesson-contents">Contents</a>
+      <button class="tool-button contents-button" type="button" data-open-contents="" hidden="" aria-haspopup="dialog">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
+        <span>Contents</span>
+      </button>
+      <button class="tool-button" type="button" data-open-search="" hidden="" aria-haspopup="dialog" aria-keyshortcuts="/">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg>
+        <span class="tool-label">Search</span><kbd aria-hidden="true">/</kbd>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <header class="lesson-head">
+    <div class="lesson-head-art" aria-hidden="true"><img src="/textbooks/library-editions/ai-from-zero/assets/blue-fold.webp" width="1536" height="1024" alt="" decoding="async"></div>
+    <div class="wrap">
+      <p class="kicker">04 / Understand and build AI systems</p>
+      <h1 id="lesson-title">How a model learns</h1>
+      <p class="lesson-dek">Shapes, derivatives, backpropagation, probability and evidence.</p>
+      <p class="lesson-state" id="lesson-state"></p>
+    </div>
+  </header>
+
+  <div class="lesson-body">
+    <div class="wrap lesson-layout">
+      <div class="rail course-rail">
+<nav class="course-nav" aria-label="Course lessons"><div class="nav-group"><h3>01 / Make your first change</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/01-foundations.html" data-lesson-id="01-foundations">Your first working change</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/00-programming-bridge.html" data-lesson-id="00-programming-bridge">The programming bridge</a></li></ul></div><div class="nav-group"><h3>02 / Give agents useful context</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/02-workspace.html" data-lesson-id="02-workspace">Context, folders and skills</a></li></ul></div><div class="nav-group"><h3>03 / Build software you can trust</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/03-engineering.html" data-lesson-id="03-engineering">Reliable software and agent teams</a></li></ul></div><div class="nav-group"><h3>04 / Understand and build AI systems</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html" data-lesson-id="07-learning-foundations" aria-current="page">How a model learns</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/12-optimizer-and-probability.html" data-lesson-id="12-optimizer-and-probability">Optimizers and probability</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/13-generalization-workshop.html" data-lesson-id="13-generalization-workshop">The generalization workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/10-language-models-and-adaptation.html" data-lesson-id="10-language-models-and-adaptation">Language models and adaptation</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/04-ai-systems.html" data-lesson-id="04-ai-systems">Build an AI system you can evaluate</a></li></ul></div><div class="nav-group"><h3>05 / Investigate the mechanism</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/papers/attention.html" data-lesson-id="attention">Attention</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/lora.html" data-lesson-id="lora">LoRA</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/dpo.html" data-lesson-id="dpo">Direct Preference Optimization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/rag.html" data-lesson-id="rag">Original RAG</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html" data-lesson-id="08-research-practice">From paper to experiment</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/research-case.html" data-lesson-id="research-case">A completed mechanism study</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/05-performance.html" data-lesson-id="05-performance">Model and performance specialization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/14-vision-workshop.html" data-lesson-id="14-vision-workshop">The vision workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/09-specialization-and-assessment.html" data-lesson-id="09-specialization-and-assessment">Choose a depth</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/11-audio-rl-and-interpretability.html" data-lesson-id="11-audio-rl-and-interpretability">Audio, decisions and interventions</a></li></ul></div><div class="nav-group"><h3>06 / Put your chosen branch into practice</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/17-tested-agent-boundaries.html" data-lesson-id="17-tested-agent-boundaries">Test coding-agent boundaries</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/18-datasets-labels-and-graders.html" data-lesson-id="18-datasets-labels-and-graders">Construct datasets and labels</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/16-real-model-evaluation.html" data-lesson-id="16-real-model-evaluation">Evaluate a real model</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/15-tensors-autodiff-and-decoder.html" data-lesson-id="15-tensors-autodiff-and-decoder">Train a tiny decoder</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/19-operate-and-recover.html" data-lesson-id="19-operate-and-recover">Operate and recover a local service</a></li></ul></div><div class="nav-group"><h3>07 / Prove independence</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/06-mastery.html" data-lesson-id="06-mastery">Independent work and the capstone</a></li></ul></div></nav>
+      </div>
+
+      <div class="lesson-main">
+        <article class="prose" id="article" tabindex="-1" aria-labelledby="lesson-title">
+<p>You can build useful AI software before understanding every equation in a research paper. But investigating learning algorithms requires a second skill: connecting numbers, code and evidence. This chapter builds that connection with a small model you can inspect completely.</p>
+<p>Your outcome is specific: calculate a prediction and a gradient, explain what the training program changes, and reject an evaluation that leaks information. Use paper and a calculator first. Use the supplied Python afterward to check your reasoning. A working command is evidence about the program; your explanation is evidence about your understanding.</p>
+<h2 id="numbers-with-shapes">Numbers with shapes</h2>
+<p>A <strong>scalar</strong> is one number. A <strong>vector</strong> is an ordered collection of numbers. A <strong>matrix</strong> arranges numbers in rows and columns. A tensor generalizes these arrangements to more axes. Shapes tell you what an operation means before you calculate anything.</p>
+<p>Suppose two examples each contain two features:</p>
+<pre><code class="language-text">X = [[1, 2],       shape (2, 2): examples × features
+     [3, 4]]
+w = [2, -1]       shape (2,): one weight per feature
+b = 1             scalar
+</code></pre>
+<p>The matrix–vector product takes a dot product for each row:</p>
+<pre><code class="language-text">Xw = [1×2 + 2×(-1), 3×2 + 4×(-1)] = [0, 2]
+Xw + b = [1, 3]
+</code></pre>
+<p>Adding the scalar to both outputs is broadcasting. It is convenient, but write down which axis receives the addition. In an array library, <code>X * w</code> can mean elementwise multiplication with broadcasting, producing <code>[[2,-2],[6,-4]]</code>, shape <code>(2,2)</code>. That is different from the matrix product, commonly written <code>X @ w</code>.</p>
+<p>Transpose swaps the two matrix axes. If the residual vector is <code>r=[1,-2]</code>, then <code>X.T @ r</code> has shape <code>(2,)</code>, one accumulated quantity per feature:</p>
+<pre><code class="language-text">X.T @ r = [1×1 + 3×(-2), 2×1 + 4×(-2)] = [-5, -6]
+</code></pre>
+<p>This is the shape of a weight gradient in a simple regression model. Each feature receives contributions from all examples. In larger models the numbers grow, but the discipline stays the same: label every axis, check contracted dimensions, and identify the remaining axes. <a href="https://d2l.ai/chapter_preliminaries/linear-algebra.html">Dive into Deep Learning's linear algebra chapter</a> develops these operations with executable examples.</p>
+<h2 id="rank-limits-which-outputs-a-linear-map-can-reach">Rank limits which outputs a linear map can reach</h2>
+<p>The column space of a matrix is the set of all linear combinations of its columns; its rank is the number of independent column directions. For <code>A=[[1,2],[2,4]]</code>, the second column is twice the first. Thus <code>Aw=[w0+2*w1, 2*(w0+2*w1)]</code>: every output lies on the line of multiples of <code>[1,2]</code>. Rank is 1. The target <code>[1,0]</code> is unreachable regardless of how long you optimize. Distinct weights such as <code>[1,0]</code> and <code>[-1,1]</code> both produce <code>[1,2]</code>, so the output does not uniquely identify weights.</p>
+<p>For <code>I=[[1,0],[0,1]]</code>, the columns are independent and rank is 2. Its column space is the whole two-dimensional plane: <code>Iw=w</code> reaches <code>[1,0]</code> by choosing that weight vector. Rank describes representational limits, while optimization describes how parameters are chosen. Before blaming a learning rate, ask whether the model can represent the target at all. Predict which outputs <code>A</code> can reach if its input weights change, then justify your answer from its columns.</p>
+<h2 id="a-derivative-tells-us-which-change-to-try">A derivative tells us which change to try</h2>
+<figure class="mechanism-figure"><picture><source media="(max-width: 360px)"><img alt="Prediction 2 produces residual minus one and loss 0.5; gradients minus two and minus one update weight to 1.2 and bias to 0.1." decoding="async" loading="lazy" src="/textbooks/library-editions/ai-from-zero/assets/figures/learning-step.png"></picture></figure>
+<p>A derivative measures a function's local rate of change. If a small weight change <code>δ</code> changes loss by approximately <code>g×δ</code>, then <code>g</code> is the derivative with respect to that weight. A positive derivative suggests decreasing the weight to reduce loss locally; a negative derivative suggests increasing it. This is a local approximation, not a guarantee for an arbitrarily large step.</p>
+<p>Take one example:</p>
+<pre><code class="language-text">x=2, target y=3, weight w=1, bias b=0
+prediction p = wx+b = 2
+residual r = p-y = -1
+loss L = r²/2 = 0.5
+</code></pre>
+<p>The chain rule multiplies local effects along a dependency path:</p>
+<pre><code class="language-text">dL/dp = p-y = -1
+dp/dw = x = 2        so dL/dw = -2
+dp/db = 1            so dL/db = -1
+</code></pre>
+<p>Gradient descent updates parameters with <code>parameter − rate×gradient</code>. With learning rate <code>0.1</code>, the new weight is <code>1.2</code> and the new bias is <code>0.1</code>. The new prediction is <code>2.5</code>, giving loss <code>0.125</code>. The target remained <code>3</code>: learning changed the parameters, not the observation.</p>
+<p>The factor <code>1/2</code> makes the derivative simpler. Changing that convention rescales the gradient and can require a different learning rate. A rate that is too large can overshoot and increase loss. Compare this calculation with <code>regression_step()</code> in <a>learning.py</a>, then read the objective-based regression treatment in <a href="https://cs229.stanford.edu/main_notes.pdf">Stanford's CS229 notes</a>.</p>
+<h2 id="follow-the-gradient-through-the-whole-network">Follow the gradient through the whole network</h2>
+<p>The lab's MLP has <strong>two hidden units in one hidden layer</strong>, followed by one linear output. It does not have two hidden layers. Its nine parameters, in Python list order, are:</p>
+<pre><code class="language-text">θ = [w00,w01,w10,w11,b0,b1,v0,v1,c]
+</code></pre>
+<p>For a single two-feature input <code>x</code>, the forward calculation is:</p>
+<pre><code class="language-text">a0 = w00*x0 + w01*x1 + b0
+a1 = w10*x0 + w11*x1 + b1
+h0 = tanh(a0); h1 = tanh(a1)
+p = v0*h0 + v1*h1 + c
+r = p-y; L = r²/2
+</code></pre>
+<p>In matrix notation, <code>W</code> has shape <code>(2,2)</code>, <code>x</code> shape <code>(2,)</code>, hidden bias and hidden activation shape <code>(2,)</code>, and output weights shape <code>(2,)</code>. The final prediction is scalar. <code>tanh</code> bends the function; stacking purely linear transformations would still produce a linear function.</p>
+<p>To compute derivatives, walk backward. The output derivatives are <code>dL/dv0=r*h0</code>, <code>dL/dv1=r*h1</code>, and <code>dL/dc=r</code>. Since the derivative of <code>tanh(a)</code> is <code>1−tanh(a)²</code>, define:</p>
+<pre><code class="language-text">back0 = r*v0*(1-h0*h0)
+back1 = r*v1*(1-h1*h1)
+</code></pre>
+<p>Then the full gradient, in the exact parameter order, is:</p>
+<pre><code class="language-text">[back0*x0, back0*x1, back1*x0, back1*x1,
+ back0, back1, r*h0, r*h1, r]
+</code></pre>
+<p>That is <code>mlp_loss_gradient()</code>. Backpropagation reuses intermediate derivatives instead of separately rebuilding every path. If a parameter affects several paths, its contributions must be added.</p>
+<p>Work a small numeric case. Set <code>x=[1,0]</code>, <code>y=1</code>, and parameters to <code>[0,0,0,0,0,0,1,1,0]</code>. Both hidden activations and the prediction are zero, so <code>r=-1</code> and <code>L=0.5</code>. Both <code>back</code> values are <code>-1</code>. The gradient is:</p>
+<pre><code class="language-text">[-1,0,-1,0,-1,-1,0,0,-1]
+</code></pre>
+<p>At rate <code>0.1</code>, the first input weight of each unit, both hidden biases, and the output bias increase to <code>0.1</code>. The output weights stay at <code>1</code> in this step. The new hidden preactivations are <code>0.2</code>, so the new prediction is <code>2*tanh(0.2)+0.1 ≈ 0.4948</code>, and loss is about <code>0.1276</code>.</p>
+<p>This symmetric example is for arithmetic, not initialization advice. Identically initialized hidden units receive identical updates and remain redundant. The lab initializes its parameters with seeded random values.</p>
+<p>A gradient check independently approximates each derivative:</p>
+<pre><code class="language-text">[L(θ+εe_j) − L(θ−εe_j)] / (2ε)
+</code></pre>
+<p>Here <code>e_j</code> changes only parameter <code>j</code>. The test uses <code>ε=1e-5</code> and checks all nine derivatives at an asymmetric input. Excessively small <code>ε</code> can amplify floating-point cancellation; excessively large <code>ε</code> adds higher-order truncation error (the leading smooth error for this central difference involves the third derivative). Passing this check supports derivative correctness at the tested case. It does not prove the model is useful.</p>
+<h2 id="probability-changes-what-a-loss-means">Probability changes what a loss means</h2>
+<p>Squared error measures numeric prediction error. For a binary outcome, a model can instead predict <code>q=P(y=1|x)</code>. Conditional probability means probability under specified information; it is not a guarantee about one outcome.</p>
+<p>A scalar logit <code>z</code> becomes a binary probability through the sigmoid, <code>σ(z)=1/(1+exp(−z))</code>. At <code>z=0</code>, it gives <code>1/2</code>; at <code>z=ln(4)</code>, <code>exp(−z)=1/4</code>, so it gives <code>.8</code>. A logit is an unrestricted score, while the sigmoid output lies between zero and one. This arithmetic alone does not establish calibration.</p>
+<p>For one observed binary label, negative log likelihood is:</p>
+<pre><code class="language-text">L = -[y*ln(q) + (1-y)*ln(1-q)]
+</code></pre>
+<p>The logarithms here are natural logs. For a positive label and <code>q=0.8</code>, loss is about <code>0.2231</code>; for a positive label and <code>q=0.2</code>, it is about <code>1.6094</code>. Their mean is <code>0.9163</code>. Two predictions of <code>0.6</code> on those positive labels instead give mean loss about <code>0.5108</code>. A confident miss is expensive. Likelihood treats the observed labels as fixed and compares parameter settings through the probabilities they assign; it is not itself a probability distribution over those parameters.</p>
+<p>Bayes' rule also forces you to account for the base rate. Imagine a positive-class prevalence of <code>1%</code>, sensitivity of <code>90%</code>, and false-positive rate of <code>5%</code>. Among 10,000 cases, expect 100 positive-class cases and 9,900 others. Expected positive test results are <code>90</code> true positives and <code>495</code> false positives. Therefore:</p>
+<pre><code class="language-text">P(class positive | test positive) = 90/(90+495) ≈ 15.4%
+</code></pre>
+<p>Sensitivity answers a different conditional question. Reversing the condition without the base rate gives the wrong answer. These are hypothetical expected counts, not measured diagnostic performance. <a href="https://cs229.stanford.edu/main_notes.pdf">CS229's notes</a> provide the probability and likelihood foundation for probabilistic models.</p>
+<p>Calibration asks whether predicted probabilities match outcome frequencies across comparable cases. Discrimination asks whether the model ranks positive cases above negative ones. A model can rank well while being overconfident. Choose evaluation measures to match the decision you need to make.</p>
+<h2 id="fit-is-not-generalization">Fit is not generalization</h2>
+<p>The XOR lab fits four examples: inputs <code>[0,0]</code> and <code>[1,1]</code> have target <code>-1</code>; <code>[0,1]</code> and <code>[1,0]</code> have target <code>1</code>. Each update averages gradients over all four examples, so this is full-batch gradient descent. The output is linear, and its sign supplies the class decision; it is not a probability.</p>
+<p>All four inputs are used during training. A tiny final loss establishes that this implementation can fit this finite truth table. There is no unseen input from that binary domain left over. It does not establish generalization, robustness to noisy measurements, or performance on another task. <a href="https://d2l.ai/chapter_multilayer-perceptrons/generalization-deep.html">D2L's generalization chapter</a> explains why optimization success and prediction on new observations require separate reasoning.</p>
+<figure class="mechanism-figure"><picture><source media="(max-width: 360px)"><img alt="Training fits parameters; validation selects settings; the method is frozen before evaluating untouched test cases." decoding="async" loading="lazy" src="/textbooks/library-editions/ai-from-zero/assets/figures/split-boundaries.png"></picture></figure>
+<p><strong>Figure task:</strong> apply this diagram to the patient example below. Identify the unit that must stay together and propose a deployment time boundary. Explain what information a random row split could expose.</p>
+<p>Suppose 100 patients contribute ten rows each. A random row split may expose the same patient's characteristics during both training and testing. If deployment means predicting outcomes for new patients, split by patient. If deployment means predicting future outcomes, respect chronology and the time when labels become available. For future unseen patients, both restrictions may matter. The correct split follows the intended use.</p>
+<p>Fit scalers, imputers and learned feature selection only on training data; apply their saved transformations to validation and test data. Fitting them on the whole dataset uses information from the held-out distribution, even without labels. Tune with validation data. Reserve a final test for the frozen comparison. Repeatedly changing the model after viewing test errors turns that test into development data.</p>
+<h2 id="two-more-correct-answers-may-tell-different-stories">Two more correct answers may tell different stories</h2>
+<p>Suppose a baseline is correct on 80 of 100 cases and a candidate on 82. Preserve <strong>paired</strong> outcomes: both systems answered the same cases. Assign <code>+1</code> when the candidate alone is correct, <code>-1</code> when the baseline alone is correct, and <code>0</code> when their correctness agrees.</p>
+<p>One candidate fixes two errors and breaks none. Another fixes twenty and breaks eighteen. Both gain two percentage points, but the second changes far more cases and has more variable paired differences.</p>
+<p>The lab's <code>paired_bootstrap()</code> resamples those differences with replacement and computes their mean repeatedly. Its percentile interval summarizes variation under this resampling procedure. It assumes independent sampling units. Ten rows from one patient are not ten independent patients; resample appropriate groups when groups are the units. A narrow interval cannot repair a leaky split, selection over many hidden attempts, or an unrepresentative sample. Nor does an observed interval guarantee where the true effect lies. Record the comparison, sampling plan and all attempted configurations before choosing a winner.</p>
+<figure class="mechanism-figure"><picture><source media="(max-width: 360px)"><img alt="Training examples feed a loss and gradient that update weights; retrieved text enters the current prediction’s context." decoding="async" loading="lazy" src="/textbooks/library-editions/ai-from-zero/assets/figures/weights-vs-evidence.png"></picture></figure>
+<p><strong>Figure task:</strong> point to what gradient descent changes and where retrieval supplies information. Could a system train its retriever as well? Explain why neither extra context nor another thousand training steps creates an independent test set.</p>
+<h2 id="run-predict-explain">Run, predict, explain</h2>
+<p>From the repository root, use standard-library Python; no API or GPU is required:</p>
+<pre><code class="language-bash">python3 docs/guides/ai-from-zero/labs/learning.py
+python3 -m unittest discover -s docs/guides/ai-from-zero/labs -p 'test_learning.py' -v
+</code></pre>
+<p>The first command also prints later mechanism examples. For this chapter, inspect <code>regression</code>, <code>xor</code>, <code>paired_two_fixes</code>, and <code>paired_churn</code>. Record actual outputs. The XOR history records selected losses before updates, while <code>final_training_loss</code> uses final parameters. Do not mistake their small difference for nondeterminism.</p>
+<p>Before running, answer these questions with the agent closed:</p>
+<ol>
+<li>If the regression target changes from <code>3</code> to <code>1</code>, what are the gradient and updated parameters?</li>
+<li>In the numeric MLP example, why do the output weights receive zero gradient despite nonzero loss? What changes if both output weights are also zero?</li>
+<li>If you duplicate every XOR example, does the mean gradient change? Does this create new evidence?</li>
+<li>Why should the churn bootstrap interval generally be wider? What does an all-zero observed difference vector fail to establish?</li>
+</ol>
+<p>After recording your unaided attempt, compare with the <a href="/textbooks/library-editions/ai-from-zero/resources/practice-solutions.html#learning-foundations-transfer">separate solutions</a>.</p>
+<p>Move on when you can repeat these calculations with changed numbers, locate a planted gradient error, and defend a split for a new deployment scenario. Keep the calculations and failed predictions. This is a foundation for research, not an expertise certificate; the next step is a controlled experiment whose limited conclusion survives independent scrutiny.</p>
+<p>Continue with <a href="/textbooks/library-editions/ai-from-zero/learn/12-optimizer-and-probability.html">optimizers and probability</a> to distinguish gradients, optimizer state and update conventions, then the <a href="/textbooks/library-editions/ai-from-zero/learn/13-generalization-workshop.html">generalization workshop</a> to calculate a complete validation selection and its shifted failure.</p>
+
+        </article>
+
+        <section class="finish" id="finish" aria-labelledby="finish-title" hidden="">
+          <div>
+            <h2 id="finish-title">Finished reading?</h2>
+            <p>Mark it to see your place among the 25 tracked pages on the course page. The mark stays in this browser and records reading, not mastery.</p>
+          </div>
+          <button class="button-quiet read-toggle" id="read-toggle" type="button" aria-pressed="false"><span class="check" aria-hidden="true"></span><span class="toggle-label">Mark as read</span></button>
+          <p class="status" id="read-status" role="status"></p>
+        </section>
+
+<nav class="lesson-pagination" aria-label="Lesson navigation"><a class="prev" href="/textbooks/library-editions/ai-from-zero/learn/03-engineering.html"><span>Previous lesson</span><strong>Reliable software and agent teams</strong></a><a class="next" href="/textbooks/library-editions/ai-from-zero/learn/12-optimizer-and-probability.html"><span>Next lesson</span><strong>Optimizers and probability</strong></a></nav>
+      </div>
+
+      <div class="rail toc-rail" id="lesson-contents">
+<nav class="on-this-page" aria-label="On this page"><h2>On this page</h2><ol><li class="toc-level-2"><a href="#numbers-with-shapes">Numbers with shapes</a></li><li class="toc-level-2"><a href="#rank-limits-which-outputs-a-linear-map-can-reach">Rank limits which outputs a linear map can reach</a></li><li class="toc-level-2"><a href="#a-derivative-tells-us-which-change-to-try">A derivative tells us which change to try</a></li><li class="toc-level-2"><a href="#follow-the-gradient-through-the-whole-network">Follow the gradient through the whole network</a></li><li class="toc-level-2"><a href="#probability-changes-what-a-loss-means">Probability changes what a loss means</a></li><li class="toc-level-2"><a href="#fit-is-not-generalization">Fit is not generalization</a></li><li class="toc-level-2"><a href="#two-more-correct-answers-may-tell-different-stories">Two more correct answers may tell different stories</a></li><li class="toc-level-2"><a href="#run-predict-explain">Run, predict, explain</a></li></ol></nav>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <div>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="/textbooks/ai-from-zero#curriculum">Course</a></li>
+          <li><a href="/textbooks/ai-from-zero#papers">Papers</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/templates.html">Templates</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/sources.html">Sources</a></li>
+          <li><a>Verification</a></li>
+        </ul>
+      </nav>
+      <p>A practical field guide by Rahil Bhavan. Research and mechanism edition, November 8, 2026. Expected outputs describe fictional practice data; compare them with your own run.</p>
+      <p>This site stores read marks and your last opened page in your browser only. Nothing is sent anywhere.</p>
+    </div>
+  </div>
+</footer>
+
+<dialog class="contents-dialog" id="contents-dialog" aria-labelledby="contents-title">
+  <div class="dialog-head"><h2 id="contents-title">Contents</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <div class="contents-body"></div>
+</dialog>
+
+<dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title" data-index="/search-index.json">
+  <div class="dialog-head"><h2 id="search-title">Search the guide</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <form class="search-form" id="search-form" role="search">
+    <label for="search-input">Chapters, papers, commands and error messages</label>
+    <input class="search-input" id="search-input" type="search" name="q" autocomplete="off" spellcheck="false" aria-describedby="search-status">
+  </form>
+  <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+  <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+</dialog>
+
+
+</body></html>

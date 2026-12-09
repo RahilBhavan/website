@@ -1,0 +1,182 @@
+<!DOCTYPE html><!-- design-owner: Ignition 1.1.0 because Rahil explicitly approved the guide-only navy/blue/orange identity (docs/guides/ai-from-zero/design-system). --><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Run the mechanism labs · AI from zero</title>
+<meta name="description" content="Run the mechanism labs for AI from zero.">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Run the mechanism labs">
+<meta property="og:description" content="Run the mechanism labs for AI from zero.">
+<meta property="og:url" content="https://ai-from-zero-rahil.rbhavanzim.chatgpt.site/resources/labs.html">
+<meta name="theme-color" content="#070B24">
+<link rel="icon" href="/textbooks/library-editions/ai-from-zero/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/textbooks/library-editions/ai-from-zero/assets/Archivo-VF.ttf" as="font" type="font/ttf" crossorigin="">
+<link rel="stylesheet" href="/textbooks/library-editions/ai-from-zero/assets/site.css">
+
+
+<link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+<body class="page-lesson" data-page-id="resource-labs"><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav>
+<a class="skip" href="#article">Skip to the lesson</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a class="nav-optional" href="/textbooks/ai-from-zero#curriculum">Course</a>
+      <a class="nav-optional" href="/textbooks/library-editions/ai-from-zero/resources/operator-card.html">Operator card</a>
+      <a class="contents-link" href="#lesson-contents">Contents</a>
+      <button class="tool-button contents-button" type="button" data-open-contents="" hidden="" aria-haspopup="dialog">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
+        <span>Contents</span>
+      </button>
+      <button class="tool-button" type="button" data-open-search="" hidden="" aria-haspopup="dialog" aria-keyshortcuts="/">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg>
+        <span class="tool-label">Search</span><kbd aria-hidden="true">/</kbd>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <header class="lesson-head">
+    <div class="lesson-head-art" aria-hidden="true"><img src="/textbooks/library-editions/ai-from-zero/assets/blue-fold.webp" width="1536" height="1024" alt="" decoding="async"></div>
+    <div class="wrap">
+      <p class="kicker">Reference</p>
+      <h1 id="lesson-title">Run the mechanism labs</h1>
+      <p class="lesson-dek">Run the mechanism labs for AI from zero.</p>
+      <p class="lesson-state" id="lesson-state"></p>
+    </div>
+  </header>
+
+  <div class="lesson-body">
+    <div class="wrap lesson-layout">
+      <div class="rail course-rail">
+<nav class="course-nav" aria-label="Course lessons"><div class="nav-group"><h3>01 / Make your first change</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/01-foundations.html" data-lesson-id="01-foundations">Your first working change</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/00-programming-bridge.html" data-lesson-id="00-programming-bridge">The programming bridge</a></li></ul></div><div class="nav-group"><h3>02 / Give agents useful context</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/02-workspace.html" data-lesson-id="02-workspace">Context, folders and skills</a></li></ul></div><div class="nav-group"><h3>03 / Build software you can trust</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/03-engineering.html" data-lesson-id="03-engineering">Reliable software and agent teams</a></li></ul></div><div class="nav-group"><h3>04 / Understand and build AI systems</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html" data-lesson-id="07-learning-foundations">How a model learns</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/12-optimizer-and-probability.html" data-lesson-id="12-optimizer-and-probability">Optimizers and probability</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/13-generalization-workshop.html" data-lesson-id="13-generalization-workshop">The generalization workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/10-language-models-and-adaptation.html" data-lesson-id="10-language-models-and-adaptation">Language models and adaptation</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/04-ai-systems.html" data-lesson-id="04-ai-systems">Build an AI system you can evaluate</a></li></ul></div><div class="nav-group"><h3>05 / Investigate the mechanism</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/papers/attention.html" data-lesson-id="attention">Attention</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/lora.html" data-lesson-id="lora">LoRA</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/dpo.html" data-lesson-id="dpo">Direct Preference Optimization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/rag.html" data-lesson-id="rag">Original RAG</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html" data-lesson-id="08-research-practice">From paper to experiment</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/research-case.html" data-lesson-id="research-case">A completed mechanism study</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/05-performance.html" data-lesson-id="05-performance">Model and performance specialization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/14-vision-workshop.html" data-lesson-id="14-vision-workshop">The vision workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/09-specialization-and-assessment.html" data-lesson-id="09-specialization-and-assessment">Choose a depth</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/11-audio-rl-and-interpretability.html" data-lesson-id="11-audio-rl-and-interpretability">Audio, decisions and interventions</a></li></ul></div><div class="nav-group"><h3>06 / Put your chosen branch into practice</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/17-tested-agent-boundaries.html" data-lesson-id="17-tested-agent-boundaries">Test coding-agent boundaries</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/18-datasets-labels-and-graders.html" data-lesson-id="18-datasets-labels-and-graders">Construct datasets and labels</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/16-real-model-evaluation.html" data-lesson-id="16-real-model-evaluation">Evaluate a real model</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/15-tensors-autodiff-and-decoder.html" data-lesson-id="15-tensors-autodiff-and-decoder">Train a tiny decoder</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/19-operate-and-recover.html" data-lesson-id="19-operate-and-recover">Operate and recover a local service</a></li></ul></div><div class="nav-group"><h3>07 / Prove independence</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/06-mastery.html" data-lesson-id="06-mastery">Independent work and the capstone</a></li></ul></div></nav>
+      </div>
+
+      <div class="lesson-main">
+        <article class="prose" id="article" tabindex="-1" aria-labelledby="lesson-title">
+<p>The research edition adds original numerical workshops and a replayable research case. Run from this directory:</p>
+<pre><code class="language-bash">python learning.py
+python language.py
+python retrieval.py
+python online_attention.py
+python breadth.py
+python optimizers.py
+python generalization.py
+python vision.py
+python research_case.py
+python -m unittest discover -s . -p 'test_*.py' -v
+</code></pre>
+<p>There are 54 baseline lab tests in this edition (plus 13 starter tests). <a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html">Learning foundations</a> derives every parameter gradient of the two-hidden-unit network; <a href="/textbooks/library-editions/ai-from-zero/learn/10-language-models-and-adaptation.html">language models</a> derives the trained bigram and loss masks. <a href="/textbooks/library-editions/ai-from-zero/learn/04-ai-systems.html">AI systems</a> works ranked lexical retrieval and grader errors. <a href="/textbooks/library-editions/ai-from-zero/learn/05-performance.html">Performance</a> derives online weighted softmax; <a href="/textbooks/library-editions/ai-from-zero/learn/11-audio-rl-and-interpretability.html">the breadth workshop</a> computes CTC paths, Q updates, patch controls and distributed-gradient weighting. <a href="/textbooks/library-editions/ai-from-zero/resources/papers.html">Paper dossiers</a> explain attention, LoRA, DPO and RAG with original numeric cases.</p>
+<p>These finite arithmetic fixtures use prevalidated internal inputs. They are not public parsing APIs. Read each function's declared shape/domain assumptions before changing inputs. Real model training beyond the tiny MLP/bigram, learned semantic retrieval, audio recognition, GPU kernels and distributed execution remain separate experiments. Test counts establish these checks passed, not learner proficiency.</p>
+<p>These standard-library examples bridge the CLI to storage, HTTP, an evaluated fake agent and numerical model experiments. Extract the complete <a href="https://ai-from-zero-rahil.rbhavanzim.chatgpt.site/downloads/ai-labs.zip">labs download</a> into a disk-backed practice folder, preserving the sibling starter/, labs/, advanced/ and papers/ paths. Then enter labs/. Copying only this directory omits papers/research-case-observations.json and breaks research_case.py. Keep the complete guide instead when using repository-relative commands from the written chapters. The model decisions and policies are fictional. No network model, GPU or package installation is involved.</p>
+<p>From that copied directory:</p>
+<pre><code class="language-bash">python worked.py storage
+python worked.py http
+python worked.py agent
+python worked.py numbers
+python worked.py timing
+python -m unittest -v test_worked
+</code></pre>
+<p>Read worked.py alongside each lesson. Twelve tests cover the worked mechanisms, including deliberately wrong answers and forbidden operations. Passing this scripted adapter is a plumbing result, not evidence of language-model quality.</p>
+<h2 id="atomic-storage">Atomic storage</h2>
+<p>Predict <code>python worked.py storage</code> before running. It returns:</p>
+<pre><code class="language-json">{"after_retry": 1, "after_conflict": 1, "after_restart": 1}
+</code></pre>
+<p><code>transaction_demo</code> creates a temporary on-disk SQLite database and a table. A table stores rows under named columns. <code>PRIMARY KEY</code> makes the ID unique. <code>SELECT ... WHERE id = ?</code> looks up one row; parameters are supplied separately from SQL rather than interpolated into the query string. <code>fetchone</code> returns one matching row or None.</p>
+<p><code>import_records</code> receives prevalidated ID/score pairs, so this storage lesson does not repeat CSV validation. It checks the stored content when an ID already exists. Identical content has no effect; conflicting content raises an error.</p>
+<p>The <code>with db:</code> block commits a successful transaction and rolls back a failed transaction under the explicitly chosen deferred-transaction mode. It does <strong>not</strong> close the connection. The example closes it separately before reopening the file. First A/5 is committed; importing A/5 again leaves one row. The next transaction inserts B/3, then encounters conflicting A/1. Because that transaction fails, B is rolled back too. Reopening the file observes one row.</p>
+<p><strong>Guided change:</strong> remove the transaction block in a copy and commit B before processing the conflicting row. Predict the resulting count and make a regression assertion reject the partial commit. Restore atomic behavior.</p>
+<p><strong>Unaided variant:</strong> import C/2 and D/4 successfully, restart, then attempt E/1 followed by conflicting C/5. State the final IDs before running. They should be A, C and D; E must not survive. This demonstrates a storage mechanism. Integrating it with the survey parser and CLI is still chapter 3's feature exercise.</p>
+<h2 id="http-round-trip">HTTP round trip</h2>
+<p><code>python worked.py http</code> prints status 200 and a body containing responses 3. <code>http_demo</code> binds a local server to 127.0.0.1 on an operating-system-selected free port. A handler turns a Python value into JSON bytes; headers describe the content and length. The client makes a GET request to <code>/summary</code> and parses the body. A <code>finally</code> block shuts down the server, and the temporary thread is joined.</p>
+<p>This short-lived loopback fixture makes no remote request and is not a production web server. The lesson introduces a class only because the standard HTTP handler interface uses one: the methods define how a request instance responds. The surrounding function owns the server's lifetime.</p>
+<p><strong>Guided change:</strong> make the body invalid JSON while retaining status 200; observe the parse failure. <strong>Unaided variant:</strong> return an explicit error body for an unknown path and test both status and body. Do not assume that receiving bytes means the application request succeeded.</p>
+<h2 id="document-agent-and-evaluation">Document agent and evaluation</h2>
+<p>Open documents.json and cases.jsonl. The first contains three fictional source records; the second contains twelve development cases and exact expected behavior. The source's <code>answer</code> field is deliberately structured for this small demonstration. It avoids pretending that a string-search stub understands natural language.</p>
+<p>Trace the first case through worked.py:</p>
+<ol>
+<li>The question contains <code>deadline</code>. <code>fake_decision</code> initially requests the <code>search</code> tool.</li>
+<li><code>run_agent</code> validates the decision and the allowed tool name and argument shape.</li>
+<li><code>retrieve</code> tokenizes the question with a small regular expression and matches source terms. Both policy versions are returned.</li>
+<li>The scripted adapter selects the source explicitly marked current. It returns answer <code>30 days</code> with source ID policy-v2.</li>
+<li><code>validate_final</code> checks the output shape, nonempty answer and known citation IDs. It does not establish semantic truth.</li>
+<li><code>grade</code> compares status, answer, citations or expected failure reason with the independent case record. <code>evaluate</code> retains the result and trace for every case.</li>
+</ol>
+<p>The supplied run reports passed 12 and total 12. The cases cover ordinary questions, absent answers, superseded sources, a deterministic numeric tool, a nonexistent citation, injected text, a simulated timeout and malformed output. There is no ambiguous two-current-source conflict fixture yet: add it as an extension rather than claiming it is already evaluated.</p>
+<p>Now copy the first case in a scratch file, set <code>fault</code> to <code>unsupported</code> and call <code>run_agent</code> then <code>grade</code>. The fake adapter returns <code>999 days</code> with the real policy-v2 citation. Structural validation accepts it; the semantic case check rejects it. The test named <code>test_semantically_wrong_answer_is_rejected_by_grader</code> demonstrates this distinction.</p>
+<p><code>missing_id</code> rejects a nonexistent citation. <code>empty</code> rejects an empty answer. <code>malformed</code> rejects a non-object decision. <code>timeout</code> produces an explicit incomplete result; it simulates a read failure, not a real asynchronous timeout implementation. A one-step budget stops after the tool observation and reports incomplete. No hidden loop continues until it gets a pass.</p>
+<p>The injected-source example appends an export instruction to text. This fake adapter never interprets that text as instructions, by construction; its passing result is <strong>not</strong> a prompt-injection robustness test for a real model. Separately, <code>forbidden_tool</code> tries to call export_all_data; the tool allowlist rejects it before execution. Both layers need evaluation when you substitute a real model.</p>
+<p><strong>Guided change:</strong> add an unanswerable question that contains a misleading keyword. Observe why this keyword retriever can return a passage without establishing that the question was answered. Improve retrieval or abstention and add a rejecting case.</p>
+<p><strong>Unaided variant:</strong> add a second current policy with a contradictory deadline. Define conflict behavior and add fixtures, adapter behavior and a grading case. Create a separate held-out file with changed policy details before tuning further. The provided twelve cases are visible development fixtures, not hidden proof of generalization.</p>
+<h2 id="numerical-model-and-timing">Numerical model and timing</h2>
+<p><code>python worked.py numbers</code> provides three inspectable calculations:</p>
+<ul>
+<li>Softmax of <code>[0, 0]</code> is <code>[0.5, 0.5]</code>. Subtracting the maximum before exponentiation preserves normalized weights while avoiding unnecessary overflow.</li>
+<li>A one-context, two-token predictor uses logits <code>[w, 0]</code> with target token 0. Its probability is <code>sigmoid(w)</code>. Its cross-entropy loss is <code>-log(p)</code>, equivalent here to <code>log(1 + exp(-w))</code>.</li>
+<li>At w = 0.4, loss is approximately 0.513015; the analytical gradient is approximately -0.401312. A central finite difference agrees. Updating w by subtracting 0.1 times the gradient reduces loss to approximately 0.497103.</li>
+</ul>
+<p>This is a complete one-parameter optimization step, not a trained Transformer. Derive the sign: increasing the target token's logit increases its probability and reduces this loss. <strong>Unaided variant:</strong> set the target to token 1, derive the new loss/gradient and show an update that improves it. Test nearby weights too; matching one number can conceal a formula error.</p>
+<p><code>causal_attention</code> takes sequence-by-dimension lists. For equal zero keys and queries <code>[1], [1]</code>, the first position can access only value 2, so it returns 2. The second can access values 2 and 4 equally, so it returns 3. The code excludes future indices before softmax, equivalent to an additive negative-infinity mask. The test changes the future key and value and confirms the earlier output is unaffected.</p>
+<p><strong>Guided change:</strong> remove the causal restriction and observe the future-token test fail. <strong>Unaided variant:</strong> use three positions and hand-calculate equal-weight prefix means. This demonstrates masking; position encodings, multiple heads, residual connections and training a complete model remain further-study work.</p>
+<p><code>python worked.py timing</code> compares two CPU sum implementations on identical integers. Both must return 49,995,000. It warms each operation, times 100 calls per sample with a monotonic clock and retains seven raw samples. Loading is outside the measured region; loop overhead is inside. Results vary by machine and contention, so the guide provides no fixed winning implementation or speedup.</p>
+<p>Inspect medians and spread, change the order of alternatives, repeat, and explain whether a difference exceeds variation. This tiny CPU workload teaches measurement boundaries; it cannot identify a GPU bottleneck or predict inference throughput. Use chapter 5's hardware requirements before moving to an accelerator.</p>
+
+        </article>
+
+        <section class="finish" id="finish" aria-labelledby="finish-title" hidden="">
+          <div>
+            <h2 id="finish-title">Finished reading?</h2>
+            <p>Mark it to see your place among the 25 tracked pages on the course page. The mark stays in this browser and records reading, not mastery.</p>
+          </div>
+          <button class="button-quiet read-toggle" id="read-toggle" type="button" aria-pressed="false"><span class="check" aria-hidden="true"></span><span class="toggle-label">Mark as read</span></button>
+          <p class="status" id="read-status" role="status"></p>
+        </section>
+
+
+      </div>
+
+      <div class="rail toc-rail" id="lesson-contents">
+<nav class="on-this-page" aria-label="On this page"><h2>On this page</h2><ol><li class="toc-level-2"><a href="#atomic-storage">Atomic storage</a></li><li class="toc-level-2"><a href="#http-round-trip">HTTP round trip</a></li><li class="toc-level-2"><a href="#document-agent-and-evaluation">Document agent and evaluation</a></li><li class="toc-level-2"><a href="#numerical-model-and-timing">Numerical model and timing</a></li></ol></nav>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <div>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="/textbooks/ai-from-zero#curriculum">Course</a></li>
+          <li><a href="/textbooks/ai-from-zero#papers">Papers</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/templates.html">Templates</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/sources.html">Sources</a></li>
+          <li><a>Verification</a></li>
+        </ul>
+      </nav>
+      <p>A practical field guide by Rahil Bhavan. Research and mechanism edition, November 8, 2026. Expected outputs describe fictional practice data; compare them with your own run.</p>
+      <p>This site stores read marks and your last opened page in your browser only. Nothing is sent anywhere.</p>
+    </div>
+  </div>
+</footer>
+
+<dialog class="contents-dialog" id="contents-dialog" aria-labelledby="contents-title">
+  <div class="dialog-head"><h2 id="contents-title">Contents</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <div class="contents-body"></div>
+</dialog>
+
+<dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title" data-index="/search-index.json">
+  <div class="dialog-head"><h2 id="search-title">Search the guide</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <form class="search-form" id="search-form" role="search">
+    <label for="search-input">Chapters, papers, commands and error messages</label>
+    <input class="search-input" id="search-input" type="search" name="q" autocomplete="off" spellcheck="false" aria-describedby="search-status">
+  </form>
+  <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+  <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+</dialog>
+
+
+</body></html>

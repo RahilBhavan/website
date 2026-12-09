@@ -1,0 +1,173 @@
+<!DOCTYPE html><!-- design-owner: Ignition 1.1.0 because Rahil explicitly approved the guide-only navy/blue/orange identity (docs/guides/ai-from-zero/design-system). --><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The generalization workshop · AI from zero</title>
+<meta name="description" content="Fit, regularization, calibration and a shifted-test failure.">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="The generalization workshop">
+<meta property="og:description" content="Fit, regularization, calibration and a shifted-test failure.">
+<meta property="og:url" content="https://ai-from-zero-rahil.rbhavanzim.chatgpt.site/learn/13-generalization-workshop.html">
+<meta name="theme-color" content="#070B24">
+<link rel="icon" href="/textbooks/library-editions/ai-from-zero/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/textbooks/library-editions/ai-from-zero/assets/Archivo-VF.ttf" as="font" type="font/ttf" crossorigin="">
+<link rel="stylesheet" href="/textbooks/library-editions/ai-from-zero/assets/site.css">
+
+
+<link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+<body class="page-lesson" data-page-id="13-generalization-workshop"><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav>
+<a class="skip" href="#article">Skip to the lesson</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a class="nav-optional" href="/textbooks/ai-from-zero#curriculum">Course</a>
+      <a class="nav-optional" href="/textbooks/library-editions/ai-from-zero/resources/operator-card.html">Operator card</a>
+      <a class="contents-link" href="#lesson-contents">Contents</a>
+      <button class="tool-button contents-button" type="button" data-open-contents="" hidden="" aria-haspopup="dialog">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
+        <span>Contents</span>
+      </button>
+      <button class="tool-button" type="button" data-open-search="" hidden="" aria-haspopup="dialog" aria-keyshortcuts="/">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg>
+        <span class="tool-label">Search</span><kbd aria-hidden="true">/</kbd>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <header class="lesson-head">
+    <div class="lesson-head-art" aria-hidden="true"><img src="/textbooks/library-editions/ai-from-zero/assets/blue-fold.webp" width="1536" height="1024" alt="" decoding="async"></div>
+    <div class="wrap">
+      <p class="kicker">04 / Understand and build AI systems</p>
+      <h1 id="lesson-title">The generalization workshop</h1>
+      <p class="lesson-dek">Fit, regularization, calibration and a shifted-test failure.</p>
+      <p class="lesson-state" id="lesson-state"></p>
+    </div>
+  </header>
+
+  <div class="lesson-body">
+    <div class="wrap lesson-layout">
+      <div class="rail course-rail">
+<nav class="course-nav" aria-label="Course lessons"><div class="nav-group"><h3>01 / Make your first change</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/01-foundations.html" data-lesson-id="01-foundations">Your first working change</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/00-programming-bridge.html" data-lesson-id="00-programming-bridge">The programming bridge</a></li></ul></div><div class="nav-group"><h3>02 / Give agents useful context</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/02-workspace.html" data-lesson-id="02-workspace">Context, folders and skills</a></li></ul></div><div class="nav-group"><h3>03 / Build software you can trust</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/03-engineering.html" data-lesson-id="03-engineering">Reliable software and agent teams</a></li></ul></div><div class="nav-group"><h3>04 / Understand and build AI systems</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html" data-lesson-id="07-learning-foundations">How a model learns</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/12-optimizer-and-probability.html" data-lesson-id="12-optimizer-and-probability">Optimizers and probability</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/13-generalization-workshop.html" data-lesson-id="13-generalization-workshop" aria-current="page">The generalization workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/10-language-models-and-adaptation.html" data-lesson-id="10-language-models-and-adaptation">Language models and adaptation</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/04-ai-systems.html" data-lesson-id="04-ai-systems">Build an AI system you can evaluate</a></li></ul></div><div class="nav-group"><h3>05 / Investigate the mechanism</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/papers/attention.html" data-lesson-id="attention">Attention</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/lora.html" data-lesson-id="lora">LoRA</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/dpo.html" data-lesson-id="dpo">Direct Preference Optimization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/rag.html" data-lesson-id="rag">Original RAG</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html" data-lesson-id="08-research-practice">From paper to experiment</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/research-case.html" data-lesson-id="research-case">A completed mechanism study</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/05-performance.html" data-lesson-id="05-performance">Model and performance specialization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/14-vision-workshop.html" data-lesson-id="14-vision-workshop">The vision workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/09-specialization-and-assessment.html" data-lesson-id="09-specialization-and-assessment">Choose a depth</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/11-audio-rl-and-interpretability.html" data-lesson-id="11-audio-rl-and-interpretability">Audio, decisions and interventions</a></li></ul></div><div class="nav-group"><h3>06 / Put your chosen branch into practice</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/17-tested-agent-boundaries.html" data-lesson-id="17-tested-agent-boundaries">Test coding-agent boundaries</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/18-datasets-labels-and-graders.html" data-lesson-id="18-datasets-labels-and-graders">Construct datasets and labels</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/16-real-model-evaluation.html" data-lesson-id="16-real-model-evaluation">Evaluate a real model</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/15-tensors-autodiff-and-decoder.html" data-lesson-id="15-tensors-autodiff-and-decoder">Train a tiny decoder</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/19-operate-and-recover.html" data-lesson-id="19-operate-and-recover">Operate and recover a local service</a></li></ul></div><div class="nav-group"><h3>07 / Prove independence</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/06-mastery.html" data-lesson-id="06-mastery">Independent work and the capstone</a></li></ul></div></nav>
+      </div>
+
+      <div class="lesson-main">
+        <article class="prose" id="article" tabindex="-1" aria-labelledby="lesson-title">
+<p>This original synthetic regression experiment distinguishes training fit, validation selection and shifted evaluation. Read the learning and optimizer foundations first. Every input, candidate and metric below is fixed before execution. The example is deliberately tiny so you can calculate every prediction. It cannot estimate population performance.</p>
+<h2 id="freeze-data-and-candidates">Freeze data and candidates</h2>
+<p>The synthetic noiseless rule is <code>y=x+1</code>. Training receives three observations: <code>(-1,1)</code>, <code>(0,0)</code>, <code>(1,3)</code>. The three observations have deliberately added errors <code>[+1,−1,+1]</code> relative to that noiseless rule. The underlying rule is known only because we constructed the experiment; fitting receives the noisy labels. Validation contains <code>(-.5,.5)</code> and <code>(.5,1.5)</code>. A separate final set contains <code>(-2,-1)</code> and <code>(2,3)</code>, deliberately testing extrapolation. Its input distribution differs from validation. Keep this distinction visible when interpreting selection.</p>
+<p>Before calculating losses, freeze three candidates: ordinary least-squares line; interpolating quadratic; quadratic with penalty <code>2a²</code> on its curvature coefficient a. Use mean squared prediction error separately on each partition. The penalized training objective below uses a <strong>sum</strong> of squared errors plus the penalty; this convention is separate from the reporting metric. Do not change λ after observing the final set.</p>
+<h2 id="fit-each-candidate-by-calculation">Fit each candidate by calculation</h2>
+<p>The line has form <code>bx+c</code>. Mean x is zero, mean y is 4/3. Its slope is <code>Σxy/Σx²=2/2=1</code>, so the fitted line is <code>x+4/3</code>. Training predictions are <code>[1/3,4/3,7/3]</code>. The squared errors sum to 8/3, giving training MSE 8/9.</p>
+<p>For the quadratic <code>ax²+bx+c</code>, the center point forces c=0. The endpoint equations are <code>a−b=1</code> and <code>a+b=3</code>, giving a=2,b=1. It fits every training target exactly. Its predictions at validation inputs are 0 and 1, each .5 below the noiseless target. Zero training error has not identified the noiseless rule.</p>
+<p>Now minimize the predeclared penalized objective:</p>
+<p><code>J(a,b,c)=Σ_train(ax²+bx+c−y)² + λa²</code>, with λ=2.</p>
+<p>Symmetry gives b=1. The two endpoint residuals are <code>a+c−2</code> and the center residual is c. Thus <code>J=2(a+c−2)²+c²+λa²</code>. Setting derivatives to zero gives <code>(2+λ)a+2c=4</code> and <code>2a+3c=4</code>. Therefore <code>a=4/(2+3λ)</code>, and at λ=2, a=.5,c=1. The regularized curve is <code>.5x²+x+1</code>. This penalty shrinks curvature, while leaving slope/intercept unpenalized. It is not a claim about every regularization convention.</p>
+<h2 id="observed-results-from-the-supplied-closed-form-fixture">Observed results from the supplied closed-form fixture</h2>
+<div aria-label="Data table. Scroll horizontally if needed." class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Candidate</th>
+<th style="text-align:right">Train MSE</th>
+<th style="text-align:right">Validation MSE</th>
+<th style="text-align:right">Final extrapolation MSE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fitted line</td>
+<td style="text-align:right">.888889</td>
+<td style="text-align:right">.111111</td>
+<td style="text-align:right">.111111</td>
+</tr>
+<tr>
+<td>Interpolating quadratic</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">.25</td>
+<td style="text-align:right">49</td>
+</tr>
+<tr>
+<td>Curvature-regularized quadratic</td>
+<td style="text-align:right">.5</td>
+<td style="text-align:right">.015625</td>
+<td style="text-align:right">4</td>
+</tr>
+</tbody>
+</table></div>
+<p>All three sets are explicit and disjoint. Validation predictions for the regularized model are <code>.625</code> and <code>1.625</code>, each .125 too high. On those two cases, accepting larger training error improves validation error. On the final cases, its predictions are 1 and 5, each two too high. The line instead predicts <code>−2/3</code> and <code>10/3</code>, each 1/3 too high. Validation would select the regularized candidate, but that choice loses to the line under the deliberately shifted final condition. Preserve this unfavorable finding.</p>
+<p>The regularizer helped on the chosen interpolation validation set. It did not establish robustness to extrapolation. The final result exposes a mismatch between the selection distribution and this deployment question, together with extreme sampling uncertainty. Calling the final set validation and choosing the line after viewing it would consume its independence; another fresh evaluation would be required for the changed selection procedure. This is a miniature mechanism experiment, not a statistical claim that regularization fails or that linear models always win.</p>
+<h2 id="training-can-fit-noise">Training can fit noise</h2>
+<p>The same fixture supplies a completed training trajectory. Initialize quadratic coefficients <code>[a,b,c]=[1,1,2/3]</code> and run 1,000 full-mean-MSE gradient steps at rate .1 on the fixed noisy training observations. <code>training_curve()</code> records every step; there is no random sampling or seed. Observed training MSE falls monotonically from .222222 to approximately <code>3.59e−27</code>, while validation MSE rises overall from .006944 to approximately .25. The test rejects a run that fails this claimed direction. Training solved its stated fitting problem while prediction on these separate cases worsened. These two validation points are still a tiny selected example, not a population estimate. Inspect both curves before interpreting a low training loss as progress on the deployment objective.</p>
+<h2 id="calibration-needs-outcomes-too">Calibration needs outcomes too</h2>
+<p>Imagine ten binary cases all assigned probability .8, of which six are positive. The observed positive frequency is .6, so that single bin is overconfident by .2 on these cases. Brier score averages <code>(p−y)²</code>: <code>.6·(.8−1)²+.4·(.8−0)²=.28</code>. A constant .6 predictor scores <code>.6·(.6−1)²+.4·(.6−0)²=.24</code>. Its aggregate calibration matches these ten outcomes, but it still cannot rank the positive cases above the negative ones because every probability is equal.</p>
+<p>Ten observations are weak evidence about calibration on a population, and choosing .6 after inspecting these same ten labels is fitting. Freeze a calibration mapping on development data, then evaluate it on fresh outcomes. Compare relevant groups and score distributions; one aggregate bin can hide opposite subgroup errors. This calculation illustrates frequency calibration, proper scoring and discrimination as different questions.</p>
+<h2 id="changed-case-gate">Changed-case gate</h2>
+<p>Calculate all three predictions at x=.25 before running. The line gives 19/12≈1.583333, the interpolating quadratic gives .375, and the regularized quadratic gives 1.28125; the noiseless target is 1.25. Explain why one favorable new point still cannot establish a population ranking. Then replace all training labels with their noiseless values: <code>(-1,0)</code>, <code>(0,1)</code>, <code>(1,2)</code>. A fitted line now recovers the rule, while an interpolating quadratic’s curvature becomes zero. Label noise and model capacity interacted; a new optimizer was not needed to explain the original fit.</p>
+<p>For an unaided transfer, choose another corrupted center value, derive the three fits under the same penalty convention, and predict which conclusions change. Add held-out noise only after specifying its distribution and sampling unit. Distinguish repeated random seeds from genuinely new observations. Keep every candidate's failed cases rather than retaining only the validation winner.</p>
+<h2 id="run-and-check">Run and check</h2>
+<p>From the repository root:</p>
+<pre><code class="language-bash">python3 docs/guides/ai-from-zero/labs/generalization.py
+python3 -m unittest discover -s docs/guides/ai-from-zero/labs -p 'test_generalization.py' -v
+</code></pre>
+<p>If you copied the guide folder elsewhere, enter its <code>labs</code> directory and run <code>python3 generalization.py</code> and <code>python3 -m unittest discover -p 'test_generalization.py' -v</code>. Predict before running; compare the printed values with your calculations, explain discrepancies, and repeat with fresh inputs. Passing the tests checks these fixtures, while an unaided changed-case explanation checks your transfer.</p>
+
+        </article>
+
+        <section class="finish" id="finish" aria-labelledby="finish-title" hidden="">
+          <div>
+            <h2 id="finish-title">Finished reading?</h2>
+            <p>Mark it to see your place among the 25 tracked pages on the course page. The mark stays in this browser and records reading, not mastery.</p>
+          </div>
+          <button class="button-quiet read-toggle" id="read-toggle" type="button" aria-pressed="false"><span class="check" aria-hidden="true"></span><span class="toggle-label">Mark as read</span></button>
+          <p class="status" id="read-status" role="status"></p>
+        </section>
+
+<nav class="lesson-pagination" aria-label="Lesson navigation"><a class="prev" href="/textbooks/library-editions/ai-from-zero/learn/12-optimizer-and-probability.html"><span>Previous lesson</span><strong>Optimizers and probability</strong></a><a class="next" href="/textbooks/library-editions/ai-from-zero/learn/10-language-models-and-adaptation.html"><span>Next lesson</span><strong>Language models and adaptation</strong></a></nav>
+      </div>
+
+      <div class="rail toc-rail" id="lesson-contents">
+<nav class="on-this-page" aria-label="On this page"><h2>On this page</h2><ol><li class="toc-level-2"><a href="#freeze-data-and-candidates">Freeze data and candidates</a></li><li class="toc-level-2"><a href="#fit-each-candidate-by-calculation">Fit each candidate by calculation</a></li><li class="toc-level-2"><a href="#observed-results-from-the-supplied-closed-form-fixture">Observed results from the supplied closed-form fixture</a></li><li class="toc-level-2"><a href="#training-can-fit-noise">Training can fit noise</a></li><li class="toc-level-2"><a href="#calibration-needs-outcomes-too">Calibration needs outcomes too</a></li><li class="toc-level-2"><a href="#changed-case-gate">Changed-case gate</a></li><li class="toc-level-2"><a href="#run-and-check">Run and check</a></li></ol></nav>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <div>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="/textbooks/ai-from-zero#curriculum">Course</a></li>
+          <li><a href="/textbooks/ai-from-zero#papers">Papers</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/templates.html">Templates</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/sources.html">Sources</a></li>
+          <li><a>Verification</a></li>
+        </ul>
+      </nav>
+      <p>A practical field guide by Rahil Bhavan. Research and mechanism edition, November 8, 2026. Expected outputs describe fictional practice data; compare them with your own run.</p>
+      <p>This site stores read marks and your last opened page in your browser only. Nothing is sent anywhere.</p>
+    </div>
+  </div>
+</footer>
+
+<dialog class="contents-dialog" id="contents-dialog" aria-labelledby="contents-title">
+  <div class="dialog-head"><h2 id="contents-title">Contents</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <div class="contents-body"></div>
+</dialog>
+
+<dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title" data-index="/search-index.json">
+  <div class="dialog-head"><h2 id="search-title">Search the guide</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <form class="search-form" id="search-form" role="search">
+    <label for="search-input">Chapters, papers, commands and error messages</label>
+    <input class="search-input" id="search-input" type="search" name="q" autocomplete="off" spellcheck="false" aria-describedby="search-status">
+  </form>
+  <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+  <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+</dialog>
+
+
+</body></html>

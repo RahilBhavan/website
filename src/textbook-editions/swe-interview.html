@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>README · SWE Interview Course</title>
+    <style>html{color-scheme:light;background:#f4f5ef;color:#142e28;font:17px/1.65 system-ui,sans-serif}body{margin:auto;max-width:72ch;padding:1.4rem}a{color:#245743;text-underline-offset:.18em}main{overflow-wrap:anywhere}pre{overflow:auto;background:#e0eadb;padding:1em}table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:.5em;border:1px solid #a5b7a9}img,svg{max-width:100%;height:auto}</style><link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+    <body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><nav aria-label="Library"><a>← Textbook library</a></nav><main><h1 id="swe-interview-course--internship-core">SWE interview course — internship core</h1>
+<p>Prepared for Rahil on November 2, 2026, following his request to carry out the interview-preparation plan. This extends our <a>system-design book</a>. It is a private Markdown study course, not a public page or a change to Orbit.</p>
+<p><strong>Outcome:</strong> solve unfamiliar coding tasks, change and debug an unfamiliar repository with permitted AI assistance, and defend your own project decisions under follow-up questions. No course can guarantee readiness for every employer. Match the final practice to the actual invitation and role.</p>
+<p><strong>Current evidence:</strong> the materials and exercise checks can be verified by an agent. Rahil’s interview language, coding baseline, project contributions and timed results are not yet supplied. Readiness is <strong>unknown</strong>, not failed. <a>Progress</a> stays empty until real attempts exist.</p>
+<h2 id="start-here">Start here</h2>
+<p>Open <a href="/textbooks/library-editions/swe-interview/00-diagnostic.html">the diagnostic</a>. It contains one coding task, one debugging task and a short project explanation. Preserve your work before reading answers.</p>
+<p>The runnable exercises use Python 3.11+ and the standard library only. Python is a portable reference language, not a decision about your interview language. Use your strongest employer-supported language; if that is not Python, translate the problem contracts and examples, and manually exercise equivalent cases. The bundled checker only grades Python.</p>
+<p>From the repository root, create a new attempt folder:</p>
+<pre><code class="language-bash">python3 docs/learning/swe-internships/practice.py start coding --dest ~/scratch/swe-interviews/diagnostic-coding
+</code></pre>
+<p>This copies stubs and a notes template, without solutions. It refuses to overwrite an existing destination. Edit <code>solution.py</code> in that folder. Then:</p>
+<pre><code class="language-bash">python3 docs/learning/swe-internships/practice.py check ~/scratch/swe-interviews/diagnostic-coding/solution.py --group diagnostic
+</code></pre>
+<p>Check only attempted functions with <code>check &lt;solution.py&gt; --task first_unique --task two_sum_indices</code>; reserve family groups for later review. Coding and lab commands default to a 30-second limit; <code>--timeout SECONDS</code> accepts up to 300. Exit 124 means timeout, 1 means behavior checks failed, and 2 means command/load error. A timeout is a loop/recursion or workload observation, not an automatic complexity grade.</p>
+<p>You run your own local code with this command; it is not a sandbox. All data in the supplied labs is synthetic. No accounts, services, dependencies or network calls are required.</p>
+<h2 id="the-course">The course</h2>
+<p>Follow the diagnostic’s routing before reading every chapter. Each coding chapter contains a mechanism, a worked example, practice contracts, recall questions and a fresh variation. The <a href="/textbooks/library-editions/swe-interview/problems.html">problem bank</a> defines the exact checked interfaces.</p>
+<ol>
+<li><a href="/textbooks/library-editions/swe-interview/01-method.html">Language fluency and the coding interview</a>: problem contracts, invariants, tests, complexity and communicating while coding.</li>
+<li><a href="/textbooks/library-editions/swe-interview/coding/01-hashing.html">Arrays and hashing</a>: frequency, complements and canonical keys.</li>
+<li><a href="/textbooks/library-editions/swe-interview/coding/02-windows.html">Pointers and windows</a>: monotone movement, duplicates and validity.</li>
+<li><a href="/textbooks/library-editions/swe-interview/coding/03-search.html">Search and intervals</a>: binary-search boundaries, merging and overlap.</li>
+<li><a href="/textbooks/library-editions/swe-interview/coding/04-stacks.html">Stacks and linked lists</a>: unresolved work, pointer rewiring and identity.</li>
+<li><a href="/textbooks/library-editions/swe-interview/coding/05-trees.html">Trees and heaps</a>: traversals, summaries and ordering.</li>
+<li><a href="/textbooks/library-editions/swe-interview/coding/06-graphs.html">Graphs and dependencies</a>: reachability, levels, cycles and components.</li>
+<li><a href="/textbooks/library-editions/swe-interview/coding/07-dp.html">Recursion and dynamic programming</a>: decisions, state, recurrence and reconstruction.
+Continue with <a href="/textbooks/library-editions/swe-interview/coding/08-transfer.html">sorting and transfer</a>: merge sort, prefix sums, greedy selection and BST constraints.</li>
+<li><a href="/textbooks/library-editions/swe-interview/02-fundamentals.html">CS fundamentals and practical design</a>: HTTP, SQL, OS/concurrency, API design and the bridge into our existing book.</li>
+<li><a href="/textbooks/library-editions/swe-interview/03-ai-engineering.html">Engineering with permitted AI</a>: debugging, implementation and code review across five runnable tracks.</li>
+<li><a href="/textbooks/library-editions/swe-interview/04-screening.html">Screens, projects and behavioral questions</a>: AI-led conversations, contribution evidence and role-specific preparation.</li>
+<li><a href="/textbooks/library-editions/swe-interview/05-mocks.html">Mocks and readiness</a>: reusable interview scripts, scoring and held-out checks.</li>
+</ol>
+<p>The bank has 28 checked coding problems. Examples and changed requirements add manual practice; they are not claimed as additional automatically graded problems. Problems are teaching adaptations of standard algorithms, not leaked employer questions.</p>
+<p><a href="/textbooks/library-editions/swe-interview/assessment-practice.html">Full assessment rehearsals</a> add shared-clock OA pacing, unaided implementation, a three-stage scheduler and executable SQL/ownership work. <a href="/textbooks/library-editions/swe-interview/routes.html">Routes</a> distinguish the internship core from deeper design and role-specific tasks. <a>The review team</a> preserves nine reusable specialist briefs and the findings that improved this version.</p>
+<h2 id="how-to-use-it-each-week">How to use it each week</h2>
+<p>Use this as an adjustable five-session sequence, not a calendar commitment:</p>
+<ol>
+<li>Coding cold attempt; study the gap; solve a different problem.</li>
+<li>Another coding family; brief recall of the previous session.</li>
+<li>One repository lab, saving the plan, diff, test output and AI conversation.</li>
+<li>Fundamentals/design practice plus a project walkthrough.</li>
+<li>A timed mock mixing unfamiliar coding and follow-up questions; choose the next week’s largest gap.</li>
+</ol>
+<p>Start with the language you already know. Prefer accurate, explainable code to switching languages for a shorter solution. If the diagnostic reveals missing basics, work through <a href="/textbooks/library-editions/swe-interview/01-method.html">the method</a> before timed mediums. If basics are strong, use mixed tasks instead of rereading those chapters.</p>
+<p>At a later session, reconstruct one central invariant and a tiny implementation without notes. If both work, do a different task. If the idea is right but execution fails, repair just that operation. If the invariant is missing, reopen one worked example, close it, and try a different tiny case. <a href="/textbooks/library-editions/swe-interview/prerequisites.html">Prerequisite rescue</a> provides short examples when syntax, references or repository tracing block a meaningful attempt.</p>
+<p>After studying a solution, close it and use a different problem. Retry missed ideas at the next session and roughly a week later; these are suggested intervals, not an installed reminder or a claim about optimal spacing. This follows our <a>learning loop</a>.</p>
+<h2 id="evidence-and-maintenance">Evidence and maintenance</h2>
+<p>Use <a>progress</a> for attempts across the new course. Continue logging full system-design mocks in the existing book’s log; do not duplicate them. <a href="/textbooks/library-editions/swe-interview/05-mocks.html">Readiness criteria</a> are local practice targets, not employer cutoffs. Never score an agent’s solution as your own attempt.</p>
+<p><a href="/textbooks/library-editions/swe-interview/sources.html">Sources</a> distinguishes employer/platform policy from our recommendations. Recheck the actual invitation before each assessment: platform capability does not establish that your employer enabled it.</p>
+<p><a>Verification</a> records exercise checks and their limits. Reference implementations live in <code>answers/</code>; keep that folder closed until an attempt is saved. Checking only correctness cannot verify complexity, communication or understanding.</p></main></body></html>

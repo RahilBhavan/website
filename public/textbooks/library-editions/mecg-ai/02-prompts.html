@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2. Turn an idea into an executable brief</title><link rel="stylesheet" href="/textbooks/public-edition.css"></head><body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><main class="public-book-prose"><p><a href="/textbooks/mecg-ai">Chapter list</a></p><h1 id="2-turn-an-idea-into-an-executable-brief">2. Turn an idea into an executable brief</h1>
+<p><strong>You will learn to:</strong> define the user and outcome, write a prompt with observable checks, and improve a vague response through specific feedback.</p>
+<h2 id="tell-the-ai-what-useful-means">Tell the AI what useful means</h2>
+<p>A prompt is the instruction you send. A good prompt gives the AI a target and gives you a way to judge the result.</p>
+<p>For example, replace “make a tracker” with “add a task to this local page, reject blank titles, and show the task after I press Add.” The second request names behavior you can inspect.</p>
+<!-- diagram:prompts -->
+<h2 id="begin-with-the-outcome">Begin with the outcome</h2>
+<p>“Build a dashboard” describes an artifact. “Help a team lead identify overdue tasks before the weekly meeting” describes a use. The second statement gives you a basis for choosing what belongs on the dashboard and what can wait. You can ask whether the person can complete that task.</p>
+<p>Write one sentence naming the user, the problem and the change you want. Then define the smallest result that would help. A beginner project benefits from explicit exclusions. Accounts, payments, cloud databases and notifications are separate features, each with its own setup and failure modes. Add them only when the user need requires them.</p>
+<p>A prompt is a working brief. Clear instructions, examples and the desired output format help the model aim at a result. Exact syntax and prompting techniques vary across model families; test the prompt against your actual task. [R-OAI-PROMPT, R-CLAUDE-PROMPT]</p>
+<h2 id="a-reusable-five-part-brief">A reusable five-part brief</h2>
+<p><strong>Goal:</strong> name the reader and desired change. <strong>Context:</strong> identify current files, sources and examples. <strong>Constraints:</strong> state what to preserve, avoid and limit. <strong>Deliverable:</strong> specify the output. <strong>Check:</strong> define an observation that demonstrates useful behavior.</p>
+<p>You do not need a paragraph for every field. A short email rewrite may need two sentences. A multi-file build needs more. Add detail that removes ambiguity; remove detail that distracts from the goal. “Act like the world’s best engineer” contributes less than an example of the expected behavior.</p>
+<h3 id="worked-example-a-tracker-for-a-student-team">Worked example: a tracker for a student team</h3>
+<pre><code class="language-prompt">Goal: Help a student team see who owns each task before its meeting.
+Context: New project; fictional data; beginner maintainers.
+Constraints: One local index.html; inline CSS and JavaScript;
+no external libraries, accounts, backend, cloud sync or paid APIs.
+Deliverable: Add, edit, delete and filter tasks with a title,
+owner, deadline and status. Save tasks in this browser.
+Check: Tasks survive refresh; edits preserve identity; deleting
+one task leaves the others; keyboard users can reach controls.
+First propose the scope and clarify only blocking questions.
+Do not implement or publish until I accept the plan.
+</code></pre>
+<p>This prompt makes several design decisions deliberately. A local file avoids deployment during the first exercise. Fictional data avoids a privacy dependency. Identity matters because two tasks can have the same title. A refresh check makes persistence observable. Deferring cloud sync also prevents a misleading claim that teammates can share the same browser storage.</p>
+<h2 id="examples-are-specifications-in-miniature">Examples are specifications in miniature</h2>
+<p>If you want a particular format, give a short example and say what matters. “Use this memo’s structure: question, evidence, alternatives, recommendation, uncertainty” is more helpful than attaching it without explanation. Identify material that must be treated only as data, especially if the example includes instructions for a different task.</p>
+<p>For extraction, include a case with missing information. If an owner is absent, specify a policy such as writing “unspecified” or leaving the cell blank. A model that invents an owner may produce a neat output while failing the real requirement.</p>
+<h2 id="ask-for-a-plan-when-the-work-has-consequences">Ask for a plan when the work has consequences</h2>
+<p>A plan is useful when it exposes uncertainty before changes begin. Ask for the files likely to change, the smallest working slice, the checks and the important tradeoffs. A long plan is not inherently better. If the plan spends a page on optional infrastructure but never says how the user will run the result, it has missed the job.</p>
+<p>For a simple reversible rewrite, request the rewrite directly. Do not turn every interaction into a ceremony. For a build involving real data or shared infrastructure, resolve permissions and scope before an agent acts.</p>
+<h2 id="give-feedback-that-changes-the-next-output">Give feedback that changes the next output</h2>
+<p>Replace “make it better” with an observable mismatch. For writing: “This claims savings without a baseline; remove that claim and state what was measured.” For interfaces: “At a narrow width the title covers the button; preserve a separate line for each.” For code: “The refresh case passes, but reopening the file in the same browser loses tasks; reproduce that case.”</p>
+<p>Ask for a concise rationale, assumptions and evidence when they help you assess a decision. You do not need to demand a private chain-of-thought transcript. What matters for review is whether the explanation and result withstand checks.</p>
+<h2 id="compare-a-weak-exchange-with-a-useful-revision">Compare a weak exchange with a useful revision</h2>
+<p>These exchanges are constructed examples, not recorded model experiments.</p>
+<p><strong>Initial request:</strong> “Summarize this company and say why my project will help.” <strong>Weak response:</strong> “The company needs automation and your project will save hours.” Neither statement follows from the supplied material.</p>
+<p><strong>Revision:</strong> “Use only the attached public product page. Extract three stated workflow facts and their source passages. Separately label a possible friction point as a hypothesis. Say unknown when the source does not support a claim. Do not estimate savings.”</p>
+<p><strong>Why the revision helps:</strong> the source boundary prevents invented background, the output structure separates facts from ideas, and the unknown rule makes missing evidence visible. A neat table still needs source checking.</p>
+<p><strong>Specific follow-up:</strong> “Your second fact is a prediction rather than a stated capability. Remove it and retain the source-backed facts. Keep the project idea under hypothesis.” This identifies the failed criterion instead of requesting a generally more persuasive answer.</p>
+<p>The company walkthrough in COMPANY-PROJECT.md shows the same pattern during a build: vague dashboard request, wrong arithmetic, an evidence-based brief and a verified repair. Use APPLICATION-PATH.md to repeat the method on different material.</p></main></body></html>

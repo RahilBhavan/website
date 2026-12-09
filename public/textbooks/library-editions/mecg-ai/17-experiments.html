@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>17. Run an improvement loop with a fixed check</title><link rel="stylesheet" href="/textbooks/public-edition.css"></head><body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><main class="public-book-prose"><p><a href="/textbooks/mecg-ai">Chapter list</a></p><h1 id="17-run-an-improvement-loop-with-a-fixed-check">17. Run an improvement loop with a fixed check</h1>
+<p><strong>You will learn to:</strong> establish a baseline, compare one candidate, preserve the evaluation and stop with an honest result.</p>
+<h2 id="a-loop-needs-a-measuring-stick">A loop needs a measuring stick</h2>
+<p>A <strong>baseline</strong> is the starting result before a change. A <strong>candidate</strong> is the version you want to compare with it. An <strong>evaluation</strong> is a specified way to judge a result.</p>
+<p>Karpathy’s autoresearch fixes its evaluation machinery, runs the starting code and records experiments. Its particular metric belongs to its research task. The useful general habit is to preserve the measuring stick while changing the candidate. [R-KARPATHY]</p>
+<p>Our beginner adaptation uses five fictional calculation cases. It does not copy the repository’s indefinite execution instructions. Define the scope and stopping condition for your own task.</p>
+<!-- diagram:experiment -->
+<h2 id="run-the-included-comparison">Run the included comparison</h2>
+<p>The learning kit includes experiment_lab.py and experiment_cases.json. Python’s standard library is sufficient. No account, model call or package installation is needed.</p>
+<p><strong>Place: Terminal, inside the Learning-Kit folder.</strong> Use the compatible Python checked in Chapter 5.</p>
+<pre><code class="language-sh">python3 experiment_lab.py
+</code></pre>
+<p>The script reads the fixed cases and prints both versions’ results. It does not change your files. Its scope line says these are fictional delivery counts, not model or learner performance.</p>
+<p><strong>Expected result:</strong> the baseline passes four of five cases. The candidate passes all five. In the unequal-groups case, the baseline returns 0.70 and the candidate returns the required 0.54.</p>
+<p><strong>Recovery:</strong> if Python cannot find the script, run <code>pwd</code> and <code>ls</code>. Confirm that both lab files are in the current folder. If the JSON file is missing, restore it from the original kit rather than changing the checks.</p>
+<h2 id="follow-the-failed-case-by-hand">Follow the failed case by hand</h2>
+<p>Supplier A has 9 on-time deliveries out of 10. Supplier B has 45 out of 90.</p>
+<p>The flawed method computes each supplier’s percentage and averages them: (90% + 50%) / 2 = 70%. That gives a small supplier the same weight as a large one.</p>
+<p>The requirement concerns all deliveries. Add the counts first: (9 + 45) / (10 + 90) = 54 / 100 = 54%.</p>
+<p>The correction changes the calculation, not the expected answer. Equal-sized groups could hide the defect. The unequal-groups case makes it visible.</p>
+<h2 id="inspect-the-other-cases">Inspect the other cases</h2>
+<p>The equal-groups case is a useful ordinary example. The zero-total case requires an undefined result rather than a made-up rate. Missing and impossible counts must produce clear errors.</p>
+<p>When the total is zero, the rate is undefined. The lab represents that result as JSON <code>null</code>. It prints a ValueError message for invalid counts. A failed input check is the expected outcome for those invalid cases.</p>
+<p>A suite that contains only the first ordinary example would miss the weighting bug. Keep cases that represent real failure mechanisms, not just more versions of the same easy example.</p>
+<h2 id="apply-the-loop-to-a-real-project">Apply the loop to a real project</h2>
+<ol>
+<li>Freeze the original requirement and the accepted check cases.</li>
+<li>Run the baseline. Save actual outputs and any errors.</li>
+<li>Write one hypothesis about the failure.</li>
+<li>Change the smallest relevant part of the candidate.</li>
+<li>Run the same cases in the same environment.</li>
+<li>Inspect regressions as well as the intended improvement.</li>
+<li>Keep the candidate only if the required checks support it.</li>
+<li>Save the version, result, limits and next unresolved step.</li>
+</ol>
+<p><strong>Worked log:</strong> “Baseline: unequal groups returned 0.70; expected 0.54. Hypothesis: averaging rates weights suppliers equally. Candidate: divide summed successes by summed deliveries. Same five cases: five passed. Unknown: inputs outside this suite.”</p>
+<p><strong>Failure case:</strong> deleting the unequal-groups case makes the baseline look perfect. That changes the evaluation instead of fixing the defect. Treat a check change as a separate reviewed decision.</p>
+<h2 id="apply-the-method-to-prompts-and-models">Apply the method to prompts and models</h2>
+<p>Change only the factor you are comparing. For a model comparison, keep the prompt, source pack, tool access and output requirements consistent. For a prompt comparison, keep the model, source pack, tool access and success criteria consistent. Otherwise, a better result may come from a different factor.</p>
+<p>Start with several real examples and independently inspect their expected outcomes. Save known failures. Keep fresh cases apart from the examples used to improve the prompt.</p>
+<p>Anthropic’s evaluation guidance distinguishes the agent’s statements from the resulting environment state. For a coding task, inspect changed files and actual behavior. For a cited answer, open the passage. [R-EVALS]</p>
+<p>Repeat representative trials when output varies. Record incorrect claims, missed requirements, refusals where relevant, latency and usage. Do not collapse everything into a single score that hides a serious failure.</p>
+<p>This lab is deterministic Python. Its four-of-five and five-of-five results are not a benchmark of Codex, Claude or human learning.</p>
+<h2 id="keep-a-separate-evidence-gate-for-the-reader">Keep a separate evidence gate for the reader</h2>
+<p>An editor can check source links and examples. A browser test can prove a named behavior on a particular build. Neither shows that a reader can independently recognize the problem later.</p>
+<p>The guide’s improvement loop keeps three statuses: material checked, application observed and later transfer observed. Missing observations stay missing. A high editorial score cannot fill them.</p>
+<p>For a real reader pilot, a facilitator observes a normal task, a different application of the same method and a later retry. Assistance and non-completion are recorded. These are practical task observations, not a quiz in the guide.</p>
+<p>A small pilot can expose confusing passages. It does not establish that all readers understand everything or that the guide causes a measured learning gain. Use observed failures to choose the next repair.</p></main></body></html>

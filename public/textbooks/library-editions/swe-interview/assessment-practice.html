@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>assessment-practice · SWE Interview Course</title>
+    <style>html{color-scheme:light;background:#f4f5ef;color:#142e28;font:17px/1.65 system-ui,sans-serif}body{margin:auto;max-width:72ch;padding:1.4rem}a{color:#245743;text-underline-offset:.18em}main{overflow-wrap:anywhere}pre{overflow:auto;background:#e0eadb;padding:1em}table{display:block;overflow:auto;border-collapse:collapse}td,th{padding:.5em;border:1px solid #a5b7a9}img,svg{max-width:100%;height:auto}</style><link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+    <body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><nav aria-label="Library"><a>← Textbook library</a></nav><main><h1 id="full-assessment-and-implementation-rehearsals">Full assessment and implementation rehearsals</h1>
+<p><a href="/textbooks/swe-interview">Course</a> · <a href="/textbooks/library-editions/swe-interview/routes.html">Routes</a></p>
+<h2 id="environment-dry-run">Environment dry run</h2>
+<p>Verify language/version, signature, input/output convention, custom tests and permitted resources. Introduce a small syntax error, interpret it and recover. In official practice, distinguish Run from Submit and confirm the submitted version. Follow the actual invitation; a local editor or external AI may not be permitted.</p>
+<h2 id="multi-problem-oa-one-shared-clock">Multi-problem OA: one shared clock</h2>
+<p>Use a 70-minute four-task rehearsal as a local format choice, or match the invitation. CodeSignal’s standard GCA currently describes four questions in 70 minutes; Amazon’s internship guide separately describes a roughly 70-minute coding component. These are examples, not a universal process. See <a href="/textbooks/library-editions/swe-interview/sources.html">sources</a>.</p>
+<p>Have an interviewer select four eligible tasks of varied difficulty from the <a href="/textbooks/library-editions/swe-interview/problems.html">bank</a>, without family labels or solutions. All contracts are available from the start. Substitute already-solved tasks or label them rehearsal; a renamed familiar task is not unseen evidence.</p>
+<ol>
+<li>Start the shared timer immediately before first inspecting any task. Inspect all contracts and preserve an initial order with one reason within that clock.</li>
+<li>Work and record actual task switches and why, instead of forcing a prescribed schedule. Triage and rereading count toward the same time limit.</li>
+<li>Save a working version before major rewrites. Run targeted cases; distinguish code that runs from code satisfying the contract.</li>
+<li>Preserve each final submitted version before the deadline, with actual tests and unsolved parts.</li>
+<li>After time ends, assess correctness, reasoning and time management separately. Study the largest gap, then use a fresh task for transfer.</li>
+</ol>
+<p>No solved-task count is an employer cutoff, and the grader does not reproduce a proprietary score. Do not combine assisted work into an unaided result.</p>
+<p>Interviewer selection example, only if unexposed: <code>first_unique</code>, <code>merge_slots</code>, <code>shortest_hops</code>, <code>count_target_subarrays</code>. Substitute from history/difficulty and do not disclose the selection during preparation or call it an official test.</p>
+<h2 id="unaided-implementation-and-progressive-change">Unaided implementation and progressive change</h2>
+<p>Use <a>the scheduler</a>. Implement interacting operations in stage 1; preserve it; reveal stage 2; extend the same code while retaining earlier checks. Stage 3 adds time. Future briefs are not copied into a new attempt.</p>
+<p>A 45–60 minute round may cover stage 1 and part of stage 2; record what actually fits. On another unexposed task, practice <a href="/textbooks/library-editions/swe-interview/03-ai-engineering.html#practice-mode-cards">guidance-only and agent-assisted modes</a>. Different modes/tasks are not a causal AI-productivity experiment.</p>
+<p>Save stage snapshots/diffs, tests and one refactor explanation. Then predict an unseen sequence and make a small change without AI. A class hierarchy is optional; coherent invariants and interface behavior matter.</p>
+<h2 id="sql-and-ownership">SQL and ownership</h2>
+<p>Use <a>the SQL track</a> when relevant. It checks zero-match joins, counts, keyset queries and same-owner/cross-owner access. Explain the query plan and index cost separately; fixtures do not establish production performance.</p></main></body></html>

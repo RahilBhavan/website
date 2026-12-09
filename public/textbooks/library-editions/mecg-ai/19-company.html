@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>19. Turn a company pain point into a useful project</title><link rel="stylesheet" href="/textbooks/public-edition.css"></head><body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><main class="public-book-prose"><p><a href="/textbooks/mecg-ai">Chapter list</a></p><h1 id="19-turn-a-company-pain-point-into-a-useful-project">19. Turn a company pain point into a useful project</h1>
+<p><strong>You will learn to:</strong> investigate a company workflow, build a bounded demonstrator, verify its result and prepare a truthful personalized email.</p>
+<p>Use this after the local tracker in Chapter 8. Your goal is to demonstrate a useful capability to a specific person. A polished page alone does not establish that a company needs it. All companies, people and conversations in the worked example below are fictional.</p>
+<h2 id="1-find-evidence-of-friction">1. Find evidence of friction</h2>
+<p>Choose a startup or company whose work you can understand. Read its product documentation, help center, public issue tracker, changelog and relevant job descriptions. Use public customer reviews carefully: a complaint can be outdated, unrepresentative or about another product version. Record the URL, date, exact observation and affected role. Do not invent a source to complete the template.</p>
+<p>Look for repeated manual reconciliation, missing information, confusing handoffs or a slow decision. A job posting mentioning spreadsheets suggests a workflow to investigate; it does not prove that spreadsheets are a problem. A feature missing from a public page may exist privately. Separate these three statements:</p>
+<ul>
+<li>Observation: the public onboarding guide asks customers to reconcile two exports.</li>
+<li>Hypothesis: an operations lead might benefit from seeing discrepancies in one place.</li>
+<li>Confirmation: an authorized user describes a recent occurrence and its actual consequences.</li>
+</ul>
+<!-- diagram:company_project -->
+<p>If you can speak with someone, ask them to walk through a recent example, current workaround and what made it difficult. Avoid pitching your feature during discovery. Keep interview notes private unless sharing was agreed. If nobody confirms the need, label the project an independent hypothesis and use fictional inputs.</p>
+<p><strong>Pain statement:</strong> [role] struggles to [specific action] when [trigger], because [observed friction]. Evidence: [source and date]. Unknown: [assumption still needing confirmation].</p>
+<p>Choose one narrow problem with inspectable inputs, an attainable result and a realistic demonstration. Drop a candidate that depends on private data, production access or industry knowledge you cannot obtain legitimately. The first useful project may be a spreadsheet, research brief or small script. It need not contain AI.</p>
+<h2 id="2-worked-example-an-independent-supplier-comparison">2. Worked example: an independent supplier comparison</h2>
+<p>Fictional company: Northline, a small hardware startup. Fictional role: an operations lead preparing a weekly supplier review. Hypothesis: comparing supplier delivery reliability and cost in one view could help prepare the meeting. There is no claim that a real company requested this project.</p>
+<p>Use the supplied fictional suppliers.csv. Its monthly costs total USD 33,000. Its delivery counts total 54 on-time out of 60 deliveries, or 90 percent. These are teaching inputs, not an observed company’s costs or savings.</p>
+<p>Write a PROJECT-BRIEF.md with the pain statement, evidence, uncertainties and this first scope: load the supplied CSV, show each supplier’s cost and delivery counts, calculate the weighted overall on-time rate, and flag missing fields. Exclude live integrations, predictions, automatic supplier decisions and customer records. The operations lead remains responsible for interpretation.</p>
+<p>Expected normal result: 54 / 60 = 90 percent. Expected unequal-group result: 9 / 10 plus 45 / 90 equals 54 / 100 = 54 percent. The arithmetic mean of 90 and 50 percent, or 70 percent, is wrong for the combined delivery rate. A supplier with an unknown count must not silently become a zero.</p>
+<h2 id="3-see-the-weak-interaction-and-repair-it">3. See the weak interaction and repair it</h2>
+<p><strong>Initial learner message:</strong> “Build Northline an AI supplier dashboard and explain how much money it saves.”</p>
+<p><strong>Illustrative weak response:</strong> “Here is a dashboard. The supplier average is 70 percent and this will save the team 10 hours each week.”</p>
+<p><strong>Why it fails:</strong> the request has no agreed data or success checks. The response uses an unweighted average and invents a time-saving claim. An attractive screenshot would not repair either error. This exchange is a constructed teaching example, not a transcript of a measured model run.</p>
+<p><strong>Revised learner message — send in the project agent:</strong></p>
+<pre><code class="language-prompt">Read PROJECT-BRIEF.md and the supplied fictional suppliers.csv.
+Build one local supplier comparison; do not publish it.
+Show known monthly costs, on-time counts and total deliveries.
+Compute combined reliability as sum(on_time) / sum(total).
+Keep missing values explicit and refuse malformed rows.
+Check 54/60 = 90% and the unequal-group case 54/100 = 54%.
+Also check zero deliveries, missing values and invalid counts.
+Do not claim company demand, time savings or production readiness.
+First explain the input/output and propose the smallest slice.
+</code></pre>
+<p><strong>Annotation:</strong> the brief supplies the user and boundary. The file supplies evidence. The formula states meaning. Fixed cases expose a common error. The constraints prevent unsupported business claims. Do not ask the agent to manufacture passing test logs; run the cases and retain actual output.</p>
+<p><strong>Illustrative repair response:</strong> “I will calculate a weighted rate, display unknowns explicitly and keep decisions with the user. I have not run tests yet.”</p>
+<p>That is a better plan, not proof of a working project. The next step is to run the implementation. The included experiment_lab.py independently demonstrates the arithmetic failure and repair; it does not verify your new dashboard.</p>
+<p><strong>Place: Terminal, inside Learning-Kit.</strong> Run the supplied arithmetic example:</p>
+<pre><code class="language-sh">python3 experiment_lab.py
+</code></pre>
+<p>Expected result: baseline passes four of five fixed cases; candidate passes five of five. The unequal-group case exposes the incorrect mean. Read its actual output before building a dashboard. This command makes no model or network call. Chapter 17 traces the functions and their limits.</p>
+<h2 id="4-build-one-vertical-slice-and-inspect-it">4. Build one vertical slice and inspect it</h2>
+<p>A vertical slice carries one input through the whole useful action. Begin with the supplied file and one displayed result. Then add validation, understandable labels and the missing/error state. Use a capable everyday coding model; escalate only a precise unresolved problem after checking the brief and context.</p>
+<p>Run your dashboard with fictional data. Independently calculate the expected totals. Try malformed CSV, a blank count, zero total deliveries and an on-time count larger than total deliveries. Invalid input should produce a readable error and preserve the last valid view. Repeat the same operation and restart the app; inspect for duplicates or lost local notes if those features exist.</p>
+<p>Record expected result, observed result, project version and evidence location in RESULTS-LOG.csv. Use failure entries too. A screenshot supports a layout claim; a reproducible data case supports a calculation claim. Do not infer security, reliability at scale or business value from either one alone.</p>
+<p><strong>Completion boundary:</strong> the agreed fictional-data cases pass; a new person can run the documented path; limitations are visible; the evidence can be reproduced. If real users have not tried it, user value remains unvalidated.</p>
+<h2 id="5-turn-the-project-into-a-reviewable-handoff">5. Turn the project into a reviewable handoff</h2>
+<p>Prepare a short README with the problem hypothesis, intended role, input data, exact run steps, observed checks and limitations. Explain what you built versus reused, including substantial AI assistance. GitHub recommends explaining what a project does, why it is useful and how to start using it. [R-GITHUB-README]</p>
+<p>Include one screenshot or a short demo that shows input, result and an error state. Put the source and any openly distributable fictional fixture beside it. Review the full repository before sharing: remove credentials, private interview notes, personal data and material you cannot redistribute. A public repository is optional. A private review link or attached screenshot can be enough for a first conversation.</p>
+<p>If publishing, make the deliberate public/private choice yourself. An agent can prepare a repository and a draft description; it should not infer publication authority from “finish the project.” Verify the recipient can open the actual selected link without your account. Do not send a localhost address or claim a deployed app when only a local demo exists.</p>
+<p>A useful handoff package is small: README, demo, source or reviewable artifact, fictional sample and results log. Company logos and names must not imply employment, endorsement or an official integration. Use “independent prototype for a possible workflow” where that is the truth.</p>
+<h2 id="6-email-the-person-who-owns-the-workflow">6. Email the person who owns the workflow</h2>
+<p>Find a relevant, publicly listed professional contact: a founder for a small startup, or the appropriate operations/product lead at a larger company. Verify their current role on an official company page. Use a published business channel; do not guess private addresses or send a bulk campaign. If the company specifies a submission route, follow it.</p>
+<p>Write a short message about one observation, the small thing you built, its evidence and one easy next step. Personalize it with the actual source. Keep uncertainty visible. Do not claim the company has the problem merely because you built a solution.</p>
+<p><strong>Fictional email example — adapt before sending:</strong></p>
+<pre><code class="language-text">Subject: Small supplier-comparison prototype for Northline
+
+Hi [verified first name],
+
+I noticed [specific public workflow detail + source]. I wondered
+whether comparing delivery counts across exports is awkward
+for the operations team; I have not validated that assumption.
+
+I built a small independent prototype using fictional data:
+[actual accessible demo or screenshot link]. It combines counts
+rather than averaging percentages and makes missing data visible.
+The README includes the checks and current limitations: [link].
+
+If this resembles your workflow, I would value a short correction
+or a quick look at the demo. If another person owns this work,
+a pointer would help.
+
+Thanks,
+[Your name and relevant, truthful introduction]
+</code></pre>
+<p>Replace every placeholder, open every link and read the email yourself. Send one relevant message from your own account. If an agent sends on your behalf, explicitly approve the exact recipient, subject, body and attachments first. This guide does not send messages automatically. Do not upload sensitive company data to personalize a pitch.</p>
+<p>One restrained follow-up can reference the same project and add a useful correction or improvement. Respect a refusal or request to stop. If there is no response, record no response; do not label the project unwanted or assume a hiring outcome. Never fabricate testimonials or put a person on a recurring sequence without permission.</p>
+<h2 id="7-use-the-reply-as-evidence">7. Use the reply as evidence</h2>
+<p>A positive reply is interest, not adoption. Ask the person to describe the real workflow and compare it with your hypothesis. Revise scope before accepting private data, credentials or production access. Record requested changes separately from commitments you accept.</p>
+<p>Track stages separately: message delivered, reply received, demo viewed, workflow confirmed, pilot agreed and actual use observed. A job interview or offer is a different outcome. A project can be worth learning from even when outreach receives no response.</p>
+<p>If the problem was wrong, preserve the lesson: the observed friction, your mistaken assumption and what the user said. Choose the next project from better evidence rather than adding features indefinitely. Email is the beginning of a feedback conversation, not the proof that a project is complete.</p></main></body></html>

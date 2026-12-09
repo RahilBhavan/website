@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>5. Install T3 Code and prove one task works</title><link rel="stylesheet" href="/textbooks/public-edition.css"></head><body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><main class="public-book-prose"><p><a href="/textbooks/mecg-ai">Chapter list</a></p><h1 id="5-install-t3-code-and-prove-one-task-works">5. Install T3 Code and prove one task works</h1>
+<p><strong>You will learn to:</strong> install one provider, authenticate the intended account, open the right T3 project in Full access, and verify a real file change.</p>
+<h2 id="the-setup-you-are-assembling">The setup you are assembling</h2>
+<p>Install T3 as the workbench. Install either Codex or Claude Code as its coding agent. Sign in with your own supported account. Then open one project folder in T3.</p>
+<p>The app opening, the agent being installed, your account being signed in, and a file being created are separate results. Finish one checkpoint before moving to the next.</p>
+<!-- diagram:install -->
+<p>A <strong>provider</strong> supplies the model service and account access. A <strong>CLI</strong> is a command-line interface: a program you can run from Terminal. T3 uses supported coding-agent programs.</p>
+<h2 id="before-downloading-anything">Before downloading anything</h2>
+<ol>
+<li>Open Apple menu &gt; About This Mac. Record the chip or processor and the macOS version.</li>
+<li>Keep your browser and Terminal available. Use your own provider account for sign-in.</li>
+<li>Create the dedicated project folder in Chapter 4. Keep unrelated work outside it.</li>
+<li>Choose one route below: Codex or Claude Code. You do not need both.</li>
+</ol>
+<p>T3 is the desktop interface. Codex and Claude Code are agent programs. Their models run through the provider service, subject to the account you use. Installing these programs does not download every model onto your Mac.</p>
+<p><strong>Minimum for the first file:</strong> T3, one supported coding agent, a working account and a project folder. Python, Git and rstack come later. Node.js, Homebrew, a database and a public website are not required for this route.</p>
+<h2 id="choose-the-simplest-route">Choose the simplest route</h2>
+<p>Use the <strong>T3 desktop application</strong> and one native provider installer. This avoids making Homebrew or Node.js a prerequisite. Read the current official installation pages linked below before using the commands. This edition’s steps are researched instructions, not a transcript from a clean Mac installation. Keep a record of what actually happens on your machine.</p>
+<p>T3’s maintained documentation states that Intel Macs do not have a standalone <code>t3</code> executable; the desktop route remains available. Do not use an Apple Silicon standalone recipe as the Intel fallback. The installed provider also needs to support your architecture and macOS version. [R-T3-INSTALL]</p>
+<h2 id="step-a-install-the-desktop-workbench">Step A. Install the desktop workbench</h2>
+<p><strong>Place: your browser, then Finder.</strong></p>
+<ol>
+<li>Open the official T3 site or repository. Follow its GitHub Releases link.</li>
+<li>Select a stable macOS release compatible with the chip recorded above.</li>
+<li>Open the download. Follow its installer instructions.</li>
+<li>Move T3 into Applications if the installer requests it.</li>
+<li>Open T3 from Applications.</li>
+</ol>
+<p><strong>Expected result:</strong> a T3 window opens. You have installed the workbench; the provider setup is still next. Download names can change. Use the release page instead of guessing a filename. [R-T3-README, R-T3-RELEASES]</p>
+<p><strong>Checkpoint:</strong> the application opens. This establishes the desktop shell works; it does not yet establish that a provider can run. If macOS blocks the download, confirm its source and compatibility and follow Apple’s documented process for the specific message. For a managed Mac, use your administrator’s process. [R-APPLE-GATEKEEPER]</p>
+<p><strong>Optional existing Homebrew route:</strong> if you already use a supported Homebrew installation, T3 documents <code>brew install --cask t3-code</code>. Installing Homebrew solely to complete this chapter is unnecessary. Its own supported macOS versions may differ from the provider’s requirements. [R-T3-README, R-BREW]</p>
+<h2 id="step-b-install-one-provider">Step B. Install one provider</h2>
+<h3 id="route-1-codex">Route 1. Codex</h3>
+<p><strong>Place: Terminal.</strong> Open the official Codex CLI page first. Confirm that it shows the installer address below. Then paste this command and press Return. [R-CODEX-CLI]</p>
+<p><code>curl</code> downloads the script. The pipe sends it to <code>sh</code>, which runs it. This command installs software; it is not only a version check.</p>
+<pre><code class="language-sh">curl -fsSL https://chatgpt.com/codex/install.sh | sh
+</code></pre>
+<p>Read the installer’s final notes and apply any PATH step it gives for your shell. Open a fresh Terminal window. Run the version check and continue only after a version prints:</p>
+<pre><code class="language-sh">codex --version
+</code></pre>
+<p>Then sign in and inspect the resulting authentication state:</p>
+<pre><code class="language-sh">codex login
+codex login status
+</code></pre>
+<p><strong>Checkpoint:</strong> the version command prints a version; browser sign-in returns successfully; the login status reports authentication. Choose your intended ChatGPT account or supported authentication method. API-key use has a different billing path from subscription sign-in. Confirm the active method rather than assuming a paid chat account covers API use. [R-CODEX-AUTH]</p>
+<h3 id="route-2-claude-code">Route 2. Claude Code</h3>
+<p>Use this instead of Route 1 if Claude Code is your chosen agent. The native setup currently documents macOS 13 or newer, supported ARM64/x64 hardware and other requirements on its setup page. Check the complete current list before installing. [R-CLAUDE-SETUP]</p>
+<pre><code class="language-sh">curl -fsSL https://claude.ai/install.sh | bash
+</code></pre>
+<p>Read the installer’s PATH instructions and apply any needed step for your shell. Open a fresh Terminal window, then check discovery before login:</p>
+<pre><code class="language-sh">claude --version
+</code></pre>
+<p>After a version prints, start the official login flow:</p>
+<pre><code class="language-sh">claude auth login
+</code></pre>
+<p><strong>Checkpoint:</strong> a version prints and browser sign-in succeeds. Verify the account and billing route in the provider’s status/settings. An existing API credential can change which billing route is used; do not copy a key into the lesson to fix an account misunderstanding. [R-CLAUDE-AUTH, R-CLAUDE-QUICK]</p>
+<h2 id="keep-the-three-kinds-of-access-separate">Keep the three kinds of access separate</h2>
+<p><strong>Installed:</strong> the version command prints a version. This proves your shell can run the program.</p>
+<p><strong>Signed in:</strong> the provider accepts your account. This supplies access under that account’s limits and billing route.</p>
+<p><strong>Full access in T3:</strong> the current thread shows the requested permission mode. This changes ordinary approval pauses for supported actions.</p>
+<p>One does not prove the others. A login failure needs account troubleshooting. A command-discovery failure needs installation/PATH troubleshooting. Reinstalling T3 is not the first repair for either.</p>
+<h2 id="step-c-open-your-project-in-full-access">Step C. Open your project in Full access</h2>
+<p>Create or select the dedicated folder from Chapter 4. Add/open that directory in T3, create a thread, choose the installed provider and an available model. Confirm <strong>Full access</strong> in the thread’s permission control. For this course, set <strong>Settings &gt; Threads &gt; New threads &gt; Permissions</strong> to <strong>Full access</strong> as well. Inspect the current thread; changing a new-thread default is not proof an existing thread changed. [R-T3-PERMISSIONS]</p>
+<p>If Full access is unavailable, inspect the displayed administrator restriction. If Claude still prompts, read the provider request: T3 Full access does not override provider policy. Mark this course setup as configured only when the current thread confirms Full access.</p>
+<p>Full access lets the agent act without ordinary command/file approval pauses and can reach beyond the project depending on the provider and environment. It is the course’s explicitly chosen operating mode. Keep the exercise bounded through the written brief, a dedicated folder, fictional inputs and checkpoints. The setting does not mean every action is authorized by the lesson: the first task still only asks for one local file. [R-T3-PERMISSIONS]</p>
+<p><strong>Place: the T3 message box, not Terminal.</strong></p>
+<p>First send this identity check:</p>
+<pre><code class="language-prompt">Confirm the exact project directory and list its files.
+Do not change files or install anything for this message.
+</code></pre>
+<p>Then perform one small task:</p>
+<pre><code class="language-prompt">In this project, create hello.txt containing exactly Hello, MECG.
+Do not modify another file, install software or publish anything.
+Report the path you changed and how I can inspect it.
+</code></pre>
+<p><strong>Checkpoint:</strong> open your project folder in Finder. Open hello.txt in a text editor. Its content must be <code>Hello, MECG.</code>. Close/reopen the project and confirm it remains. A provider that answers a question but cannot write this file has not passed the complete first-task check. A completion message alone is insufficient.</p>
+<h2 id="step-d-record-your-setup-receipt">Step D. Record your setup receipt</h2>
+<p>Write down macOS version, architecture, T3 version, provider and version, selected model, authentication method without a token, project path, Full access selection, and what you observed when reopening <code>hello.txt</code>. Do not store account secrets. Keep this receipt in your project notes.</p>
+<p>The optional <code>check-mac-setup.sh</code> script reads the OS/architecture and checks whether relevant commands and the desktop app are discoverable. Inspect it, then run <code>bash check-mac-setup.sh</code> from its folder. It performs no installs or logins and does not read credential files. A PASS there is a discovery result, not proof of billing, Full access or end-to-end behavior.</p>
+<h2 id="python-for-the-first-browser-project">Python for the first browser project</h2>
+<p>The hello.txt task above needs no Python. Install Python before Chapter 8’s local web server or the optional skill/Canvas tools. This keeps the first project independent of Chapter 15.</p>
+<p><strong>Place: Terminal.</strong> Check the interpreter first:</p>
+<pre><code class="language-sh">python3 --version
+</code></pre>
+<p>Use Python 3.11 or newer for this learning path. If it is missing or older, open the official Python macOS downloads page linked below. Choose an installer compatible with your Mac, follow its instructions, reopen Terminal and run the check again. Keep Apple’s system Python in place. [R-PYTHON-MAC]</p>
+<p><strong>Checkpoint:</strong> python3 prints a compatible version. This establishes the interpreter is available; it does not install project dependencies or authenticate a provider. If the wrong version remains selected, inspect command discovery and the installer’s PATH notes before continuing.</p>
+<p>A virtual environment keeps one project’s packages separate. Create it inside the relevant project, then use its interpreter for both pip and the program. Chapter 15 shows that dependency step when rstack actually needs it. The Canvas kit supplies its own pinned requirement files.</p>
+<h2 id="troubleshoot-the-failing-layer">Troubleshoot the failing layer</h2>
+<p><strong>Command not found:</strong> open a new Terminal window and follow the installer’s PATH instructions. Use <code>command -v</code> to locate the chosen executable. For Claude’s native route, its troubleshooting page explains <code>~/.local/bin</code>; apply the documented change for your shell once, then reopen T3. [R-CLAUDE-TROUBLE]</p>
+<p><strong>Terminal works, T3 does not:</strong> inspect the provider diagnostics/settings for the same machine and project; a project override can disable a provider. Restart T3 after completing provider setup. Do not install a second package-manager version as the first repair. [R-T3-PROJECT]</p>
+<p><strong>Wrong account, limit or missing model:</strong> read the actual provider error and inspect the active account, billing method and workspace access. Reinstalling T3 does not grant a model entitlement. Stop at an unexpected purchase request and resolve the account choice. [R-CODEX-AUTH, R-CLAUDE-AUTH]</p>
+<p><strong>Blank or failed browser login:</strong> retry from the official provider login flow and consult its troubleshooting guidance. Do not post callback URLs, tokens or credential files in a public issue. <strong>Wrong project:</strong> stop changes, inspect the folder path, and open the intended directory.</p></main></body></html>

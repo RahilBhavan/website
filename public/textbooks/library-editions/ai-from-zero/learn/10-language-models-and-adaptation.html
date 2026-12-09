@@ -1,0 +1,166 @@
+<!DOCTYPE html><!-- design-owner: Ignition 1.1.0 because Rahil explicitly approved the guide-only navy/blue/orange identity (docs/guides/ai-from-zero/design-system). --><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Language models and adaptation · AI from zero</title>
+<meta name="description" content="Train a bigram; trace a decoder; choose an intervention.">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Language models and adaptation">
+<meta property="og:description" content="Train a bigram; trace a decoder; choose an intervention.">
+<meta property="og:url" content="https://ai-from-zero-rahil.rbhavanzim.chatgpt.site/learn/10-language-models-and-adaptation.html">
+<meta name="theme-color" content="#070B24">
+<link rel="icon" href="/textbooks/library-editions/ai-from-zero/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/textbooks/library-editions/ai-from-zero/assets/Archivo-VF.ttf" as="font" type="font/ttf" crossorigin="">
+<link rel="stylesheet" href="/textbooks/library-editions/ai-from-zero/assets/site.css">
+
+
+<link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+<body class="page-lesson" data-page-id="10-language-models-and-adaptation"><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav>
+<a class="skip" href="#article">Skip to the lesson</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a class="nav-optional" href="/textbooks/ai-from-zero#curriculum">Course</a>
+      <a class="nav-optional" href="/textbooks/library-editions/ai-from-zero/resources/operator-card.html">Operator card</a>
+      <a class="contents-link" href="#lesson-contents">Contents</a>
+      <button class="tool-button contents-button" type="button" data-open-contents="" hidden="" aria-haspopup="dialog">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
+        <span>Contents</span>
+      </button>
+      <button class="tool-button" type="button" data-open-search="" hidden="" aria-haspopup="dialog" aria-keyshortcuts="/">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg>
+        <span class="tool-label">Search</span><kbd aria-hidden="true">/</kbd>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <header class="lesson-head">
+    <div class="lesson-head-art" aria-hidden="true"><img src="/textbooks/library-editions/ai-from-zero/assets/blue-fold.webp" width="1536" height="1024" alt="" decoding="async"></div>
+    <div class="wrap">
+      <p class="kicker">04 / Understand and build AI systems</p>
+      <h1 id="lesson-title">Language models and adaptation</h1>
+      <p class="lesson-dek">Train a bigram; trace a decoder; choose an intervention.</p>
+      <p class="lesson-state" id="lesson-state"></p>
+    </div>
+  </header>
+
+  <div class="lesson-body">
+    <div class="wrap lesson-layout">
+      <div class="rail course-rail">
+<nav class="course-nav" aria-label="Course lessons"><div class="nav-group"><h3>01 / Make your first change</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/01-foundations.html" data-lesson-id="01-foundations">Your first working change</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/00-programming-bridge.html" data-lesson-id="00-programming-bridge">The programming bridge</a></li></ul></div><div class="nav-group"><h3>02 / Give agents useful context</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/02-workspace.html" data-lesson-id="02-workspace">Context, folders and skills</a></li></ul></div><div class="nav-group"><h3>03 / Build software you can trust</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/03-engineering.html" data-lesson-id="03-engineering">Reliable software and agent teams</a></li></ul></div><div class="nav-group"><h3>04 / Understand and build AI systems</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html" data-lesson-id="07-learning-foundations">How a model learns</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/12-optimizer-and-probability.html" data-lesson-id="12-optimizer-and-probability">Optimizers and probability</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/13-generalization-workshop.html" data-lesson-id="13-generalization-workshop">The generalization workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/10-language-models-and-adaptation.html" data-lesson-id="10-language-models-and-adaptation" aria-current="page">Language models and adaptation</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/04-ai-systems.html" data-lesson-id="04-ai-systems">Build an AI system you can evaluate</a></li></ul></div><div class="nav-group"><h3>05 / Investigate the mechanism</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/papers/attention.html" data-lesson-id="attention">Attention</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/lora.html" data-lesson-id="lora">LoRA</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/dpo.html" data-lesson-id="dpo">Direct Preference Optimization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/rag.html" data-lesson-id="rag">Original RAG</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html" data-lesson-id="08-research-practice">From paper to experiment</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/research-case.html" data-lesson-id="research-case">A completed mechanism study</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/05-performance.html" data-lesson-id="05-performance">Model and performance specialization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/14-vision-workshop.html" data-lesson-id="14-vision-workshop">The vision workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/09-specialization-and-assessment.html" data-lesson-id="09-specialization-and-assessment">Choose a depth</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/11-audio-rl-and-interpretability.html" data-lesson-id="11-audio-rl-and-interpretability">Audio, decisions and interventions</a></li></ul></div><div class="nav-group"><h3>06 / Put your chosen branch into practice</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/17-tested-agent-boundaries.html" data-lesson-id="17-tested-agent-boundaries">Test coding-agent boundaries</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/18-datasets-labels-and-graders.html" data-lesson-id="18-datasets-labels-and-graders">Construct datasets and labels</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/16-real-model-evaluation.html" data-lesson-id="16-real-model-evaluation">Evaluate a real model</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/15-tensors-autodiff-and-decoder.html" data-lesson-id="15-tensors-autodiff-and-decoder">Train a tiny decoder</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/19-operate-and-recover.html" data-lesson-id="19-operate-and-recover">Operate and recover a local service</a></li></ul></div><div class="nav-group"><h3>07 / Prove independence</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/06-mastery.html" data-lesson-id="06-mastery">Independent work and the capstone</a></li></ul></div></nav>
+      </div>
+
+      <div class="lesson-main">
+        <article class="prose" id="article" tabindex="-1" aria-labelledby="lesson-title">
+<p>Read the <a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html">learning foundations</a> first. You should be able to calculate a gradient, name a tensor's axes and distinguish training fit from generalization. This chapter connects those operations to language. The supplied code trains a tiny bigram model; the decoder and adaptation exercises are specified extensions, not a hidden pretrained-model service.</p>
+<h2 id="a-model-predicts-ids-not-meanings-directly">A model predicts IDs, not meanings directly</h2>
+<p>A tokenizer maps text to integer IDs. An embedding table maps each ID to a learned vector. For a vocabulary of size V and width d, the table has shape V × d; looking up T IDs produces T × d vectors. IDs are categories: token 40 is not twice as meaningful as token 20. Different tokenizations change sequence length and the prediction problem.</p>
+<p>Start with characters so you can inspect every operation. For <code>abab</code>, alphabet <code>[a,b]</code> gives IDs <code>[0,1,0,1]</code>. The training input is <code>[0,1,0]</code>; the next-character targets are <code>[1,0,1]</code>. Each target is one position ahead. Predicting the current input ID would solve the wrong task and create misleadingly low loss.</p>
+<p>A subword tokenizer can represent common pieces with fewer positions while retaining smaller pieces for unfamiliar strings. For a tiny BPE-style example, use a corpus containing two copies of <code>low</code> and one of <code>lower</code>, split into characters with no cross-word merges or boundary symbols. Initial adjacent-pair counts are (l,o):3, (o,w):3, (w,e):1 and (e,r):1. Choose the highest count; break ties by lexicographic order of the pair of token strings. Thus (l,o) wins the tie. Merge every occurrence to obtain two <code>[lo,w]</code> and one <code>[lo,w,e,r]</code>. Recount: (lo,w):3, (w,e):1, (e,r):1; merge (lo,w) next, obtaining two <code>[low]</code> and one <code>[low,e,r]</code>. Counts must be recomputed after each merge. A real tokenizer needs a complete deterministic specification: normalization, vocabulary, merge ordering, byte handling and special tokens. This illustration does not implement an industrial tokenizer. Test round trips on punctuation, spaces, emoji and unfamiliar scripts before assuming a chosen tokenizer preserves your inputs. Count with the tokenizer actually used by the model.</p>
+<h2 id="the-smallest-learned-language-model">The smallest learned language model</h2>
+<p>A bigram model uses only the previous token. Its parameter table W has shape V × V. Row i contains scores, called logits, for the next token after i. Convert a row z into probabilities:</p>
+<p><code>p(j | i) = exp(z_j − max(z)) / Σ_k exp(z_k − max(z))</code>.</p>
+<p>Subtracting the maximum preserves probabilities because the same factor cancels from numerator and denominator; it prevents avoidable overflow. For the correct next token y, the loss is <code>−log p(y | i)</code>. Averaging over supervised positions gives cross-entropy. Differentiating one row gives <code>p_j − 1[j=y]</code>, divided by the number of supervised positions when averaging. The loss gradient pushes the correct logit up and competing logits down under a gradient-descent step. All repeated uses of the same parameter row must contribute before updating that row.</p>
+<p>Copy <a href="/textbooks/library-editions/ai-from-zero/resources/labs.html">labs</a>, then run inside that directory:</p>
+<pre><code class="language-bash">python language.py
+python -m unittest -v test_language
+</code></pre>
+<p>The original experiment starts W at zero and fits the seven transitions in <code>abababab</code>, using 400 full-batch updates at rate 0.5. Observed training loss before the first update is approximately 0.693147; before update 400 it is 0.005081. After the final update, <code>p(b|a)</code> is approximately 0.995585 and <code>p(a|b)</code> is 0.994092. More a→b examples than b→a examples create different accumulated gradients. These figures describe this exact toy, not a paper benchmark or a claim about unseen language.</p>
+<p>Predict the next-token distributions after prefixes <code>aa</code> and <code>ba</code>. They are identical because both select row a. If a task requires distinguishing those prefixes, no amount of additional optimization can make this architecture use the missing earlier context. That is an architectural limitation, not proof that gradient descent is broken. Change the corpus to <code>aabbaabb</code>; inspect transition counts, train, and explain why a model can reduce loss while still failing to generate the exact long pattern.</p>
+<p>For the unaided gate, derive cross-entropy gradients for logits <code>[0,0]</code> and target b, then verify them with a central finite difference. Compare afterward with the <a href="/textbooks/library-editions/ai-from-zero/resources/practice-solutions.html#bigram-transfer">separate solution</a>.</p>
+<h2 id="from-one-row-to-a-contextual-decoder">From one row to a contextual decoder</h2>
+<p>A Transformer replaces the bigram row lookup with computations that combine a prefix. Study the <a href="/textbooks/library-editions/ai-from-zero/papers/attention.html">attention dossier</a>, including its distinction between the original encoder-decoder and this illustrative decoder. Attention routes transformed value vectors using query-key comparisons; the surrounding block also transforms features independently at each position.</p>
+<figure class="mechanism-figure"><picture><source media="(max-width: 360px)"><img alt="A pre-norm decoder block preserves a three-token, four-feature tensor through masked attention and two residual additions." decoding="async" loading="lazy" src="/textbooks/library-editions/ai-from-zero/assets/figures/decoder-block.png"></picture></figure>
+<p>Take T=3, d=4 and two heads of width 2. Token embeddings plus positional information give X with shape 3 × 4. In one illustrative pre-norm block:</p>
+<ol>
+<li>Normalize X across its feature axis; learned projections produce each head's Q, K and V of shape 3 × 2.</li>
+<li>QKᵀ gives 3 × 3 token-pair scores. Divide by √2, mask forbidden future positions, then normalize each query row with softmax. Multiplying those weights by V yields 3 × 2 per head.</li>
+<li>Concatenate the heads to 3 × 4, apply an output projection and add X to form U. A residual addition requires matching dimensions.</li>
+<li>Normalize U, apply a position-wise feed-forward network 4→8→4, and add U again: <code>Y = U + FF(LN(U))</code>.</li>
+<li>After the model's blocks and chosen final normalization, project each position's width-d representation into V logits. The vocabulary axis is where the next-token softmax operates.</li>
+</ol>
+<p>Layer normalization computes a mean and variance across the chosen feature dimension, rescales with an epsilon for stability, then applies learned scale and offset. It does not mix examples into one batch statistic. A feed-forward sublayer includes a nonlinear activation between its two projections; replacing it with two linear maps without a nonlinearity can collapse them into one linear map. Positional information lets an otherwise position-insensitive attention computation distinguish order. Masking and position representation solve different problems.</p>
+<figure class="mechanism-figure"><picture><source media="(max-width: 360px)"><img alt="A triangular three-position mask permits each query to read itself and earlier keys, while blocking future keys." decoding="async" loading="lazy" src="/textbooks/library-editions/ai-from-zero/assets/figures/causal-mask.png"></picture></figure>
+<p>With shifted next-token targets, position 2 can see input tokens through position 2, but not target token 3. Predict what happens if you leak token 3 into that position during training. Training loss may fall for a reason unavailable at generation time. A rejecting check changes a future token while holding the earlier prefix fixed; the earlier logits must stay unchanged. Testing only the final position cannot detect this leak.</p>
+<p>An ambitious extension is to implement this one-block decoder in an autodiff framework, first checking every shape and the causal invariant, then overfitting a tiny batch. Compare automatic gradients with numerical derivatives on a tiny float64 case. This guide's executable MLP and bigram stop before that implementation. Record framework version, optimizer state and random seeds; do not describe a proposed decoder as an executed reproduction.</p>
+<h2 id="training-and-generation-ask-different-questions">Training and generation ask different questions</h2>
+<p>Training can score every prefix position against its known next target. Generation predicts one next token, chooses it, appends it, and repeats. Greedy decoding chooses a maximum-probability token. Sampling draws from a distribution. Temperature τ&gt;0 uses softmax(z/τ): lower τ sharpens relative probabilities; higher τ flattens them. It does not add evidence or certify factuality. At τ=0 use an explicitly defined greedy procedure rather than dividing by zero. Handle ties consistently.</p>
+<p>Top-k sampling retains the k highest-probability tokens. Nucleus (top-p) sampling sorts by descending probability and retains the smallest prefix whose cumulative probability is at least p, including the token that crosses the threshold. For probabilities [.5,.3,.15,.05], top-k with k=2 and nucleus with p=.8 both retain the first two tokens. Mask the others with negative-infinity logits (or zero their probabilities) and renormalize: [.625,.375,0,0]. Draw a token from this conditional distribution; do not always select its maximum. Choose a deterministic token-ID tie rule, validate 1≤k≤V and 0&lt;p≤1, and document whether filtering occurs before or after temperature and other masks. Apply mandatory constraints before this example's filter and never sample if no valid token remains. These settings alter output distributions, not the learned weights.</p>
+<p>In <code>language.py</code>, compare <code>distribution([0,2],0.5)</code> and <code>distribution([0,2],2)</code>. The ranking stays the same and the sharpness changes. A lower next-token loss can coexist with worse performance on your application metric. A sampled response can differ even with unchanged weights. Separate training evaluation, decoding choices and end-to-end task evaluation in your evidence.</p>
+<h2 id="objectives-and-parameterizations-are-separate-choices">Objectives and parameterizations are separate choices</h2>
+<p>Pretraining commonly learns prediction from large corpora. Supervised fine-tuning learns desired completions from demonstrations. Preference training uses judgments between outputs. These choices describe what supervision rewards. Full-parameter training and LoRA describe which parameters can change. Retrieval describes supplying external evidence during prediction; it can coexist with any of these.</p>
+<p>The <a href="https://arxiv.org/html/2203.02155v1#S3">InstructGPT paper, methods and limitations</a> describes demonstrations followed by comparison-based reward modeling and policy optimization. Its human preferences and observed improvements belong to its data, raters and evaluations. They are not a proof that every aligned-looking answer is true. Read its regression and limitations sections alongside its success cases.</p>
+<p>For completion-only supervised fine-tuning, the prompt still supplies context, but prompt-target loss terms may be excluded. Consider three prediction rows, targets <code>[0,1,1]</code>, and mask <code>[False,True,True]</code>. The loss averages only the last two terms; the first row gets zero direct logit gradient. The prompt representations can still receive gradients through their influence on supervised completion positions in a contextual network. A <strong>loss mask</strong> does not hide prompt tokens from attention. An <strong>attention mask</strong> controls which inputs a position may use. Confusing them can either train the wrong objective or remove necessary context.</p>
+<p>Run this concrete check:</p>
+<pre><code class="language-python">from language import masked_loss_gradient
+loss, gradients = masked_loss_gradient([[0,0],[0,0]], [0,1], [False,True])
+assert gradients == [[0.0,0.0],[0.5,-0.5]]
+</code></pre>
+<p>Study <a href="/textbooks/library-editions/ai-from-zero/papers/lora.html">LoRA</a> and <a href="/textbooks/library-editions/ai-from-zero/papers/dpo.html">DPO</a> next. Predict whether a LoRA adapter can be trained with a supervised objective or a DPO objective. Both are possible: restricting the weight update does not select the loss. Predict whether adding a retrieved passage changes model parameters. Merely placing text in context does not; a separate training step would be required.</p>
+<h2 id="choose-an-intervention-from-a-failure">Choose an intervention from a failure</h2>
+<p>If answers need newly updated policy text, first check source freshness, retrieval coverage and citations. If a model repeatedly produces the wrong required format despite having the needed information, compare prompting, constrained output and supervised examples. If raters disagree about which answer is better, clarify the preference criteria before collecting thousands of pairs. If a smaller trainable update is needed, measure whether an adapter preserves quality and fits your memory budget; its factor count alone is insufficient.</p>
+<p>For each proposed intervention, freeze a held-out task set and a regression set, select a baseline, track data rights/provenance, and report latency and cost alongside quality. Include an abstention case and a case where the old model already performs well. Changing the training method, retrieval corpus and prompt together prevents you from identifying which caused an improvement.</p>
+<p>Your exit task is an intervention memo on an unfamiliar failure: identify the missing information or behavior, propose the cheapest discriminating experiment, predict an outcome that would reject your diagnosis, and distinguish architectural, data, objective and decoding explanations. Passing means your evidence supports the chosen intervention and survives a changed example; reciting technique names does not pass.</p>
+<p>Continue with <a href="/textbooks/library-editions/ai-from-zero/learn/04-ai-systems.html">AI systems</a>, then the <a href="/textbooks/library-editions/ai-from-zero/resources/papers.html">paper workshop</a>, following the <a href="/textbooks/library-editions/ai-from-zero/resources/guide-map.html">README sequence</a> onward to performance and research practice. The scientific foundations for next-token modeling and attention are also developed in <a href="https://d2l.ai/chapter_recurrent-neural-networks/language-model.html">Dive into Deep Learning</a> and the <a href="https://arxiv.org/html/1706.03762v7">original Transformer</a>.</p>
+
+        </article>
+
+        <section class="finish" id="finish" aria-labelledby="finish-title" hidden="">
+          <div>
+            <h2 id="finish-title">Finished reading?</h2>
+            <p>Mark it to see your place among the 25 tracked pages on the course page. The mark stays in this browser and records reading, not mastery.</p>
+          </div>
+          <button class="button-quiet read-toggle" id="read-toggle" type="button" aria-pressed="false"><span class="check" aria-hidden="true"></span><span class="toggle-label">Mark as read</span></button>
+          <p class="status" id="read-status" role="status"></p>
+        </section>
+
+<nav class="lesson-pagination" aria-label="Lesson navigation"><a class="prev" href="/textbooks/library-editions/ai-from-zero/learn/13-generalization-workshop.html"><span>Previous lesson</span><strong>The generalization workshop</strong></a><a class="next" href="/textbooks/library-editions/ai-from-zero/learn/04-ai-systems.html"><span>Next lesson</span><strong>Build an AI system you can evaluate</strong></a></nav>
+      </div>
+
+      <div class="rail toc-rail" id="lesson-contents">
+<nav class="on-this-page" aria-label="On this page"><h2>On this page</h2><ol><li class="toc-level-2"><a href="#a-model-predicts-ids-not-meanings-directly">A model predicts IDs, not meanings directly</a></li><li class="toc-level-2"><a href="#the-smallest-learned-language-model">The smallest learned language model</a></li><li class="toc-level-2"><a href="#from-one-row-to-a-contextual-decoder">From one row to a contextual decoder</a></li><li class="toc-level-2"><a href="#training-and-generation-ask-different-questions">Training and generation ask different questions</a></li><li class="toc-level-2"><a href="#objectives-and-parameterizations-are-separate-choices">Objectives and parameterizations are separate choices</a></li><li class="toc-level-2"><a href="#choose-an-intervention-from-a-failure">Choose an intervention from a failure</a></li></ol></nav>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <div>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="/textbooks/ai-from-zero#curriculum">Course</a></li>
+          <li><a href="/textbooks/ai-from-zero#papers">Papers</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/templates.html">Templates</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/sources.html">Sources</a></li>
+          <li><a>Verification</a></li>
+        </ul>
+      </nav>
+      <p>A practical field guide by Rahil Bhavan. Research and mechanism edition, November 8, 2026. Expected outputs describe fictional practice data; compare them with your own run.</p>
+      <p>This site stores read marks and your last opened page in your browser only. Nothing is sent anywhere.</p>
+    </div>
+  </div>
+</footer>
+
+<dialog class="contents-dialog" id="contents-dialog" aria-labelledby="contents-title">
+  <div class="dialog-head"><h2 id="contents-title">Contents</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <div class="contents-body"></div>
+</dialog>
+
+<dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title" data-index="/search-index.json">
+  <div class="dialog-head"><h2 id="search-title">Search the guide</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <form class="search-form" id="search-form" role="search">
+    <label for="search-input">Chapters, papers, commands and error messages</label>
+    <input class="search-input" id="search-input" type="search" name="q" autocomplete="off" spellcheck="false" aria-describedby="search-status">
+  </form>
+  <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+  <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+</dialog>
+
+
+</body></html>

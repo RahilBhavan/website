@@ -1,0 +1,86 @@
+/* ---------- Home: paper workshop ---------- */
+.papers-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:64px;align-items:start}
+.papers-aside{position:relative}
+.papers-quote{margin-top:40px;padding-left:20px;border-left:3px solid var(--orange);font-size:1.25rem;line-height:1.5;max-width:30ch}
+.papers-quote cite{display:block;margin-top:12px;font-size:.875rem;font-style:normal;color:var(--muted-dark)}
+.papers-art{margin-top:56px;height:280px;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 22%,#000 70%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 22%,#000 70%,transparent)}
+.papers-art img{width:100%;height:100%;object-fit:cover;object-position:78% 38%}
+.paper-slot{counter-reset:paper}
+/* Accepts either bare anchors (a > span title, p summary, span arrow) or a list (ol > li > a). The research case is
+   recognised by its URL, so no extra class is required. */
+.paper-slot>ol,.paper-slot>ul{list-style:none;padding:0;margin:0}
+.paper-slot>a,.paper-slot li>a{position:relative;display:grid;grid-template-columns:72px minmax(0,1fr) 28px;column-gap:20px;padding:28px 0;border-top:1px solid var(--line-dark);text-decoration:none}
+.paper-slot>a:last-of-type,.paper-slot li:last-child>a{border-bottom:1px solid var(--line-dark)}
+.paper-slot>a::before,.paper-slot li>a::before{counter-increment:paper;content:counter(paper,decimal-leading-zero);grid-column:1;grid-row:1/span 3;font-family:var(--font-mono);font-size:.875rem;line-height:2.6;color:var(--muted-dark)}
+.paper-slot a>*{grid-column:2}
+.paper-slot a>:first-child,.paper-slot .paper-title,.paper-slot a>strong{display:block;font-size:clamp(1.75rem,2.6vw,2.25rem);line-height:1.15;font-weight:600;font-stretch:95%}
+.paper-slot a>p,.paper-slot .paper-desc{margin-top:8px;font-size:1rem;line-height:1.55;color:var(--muted-dark);max-width:56ch}
+.paper-slot a>[aria-hidden="true"]:last-child{grid-column:3;grid-row:1;align-self:start;justify-self:end;margin-top:6px;font-size:1.25rem;line-height:1;color:var(--muted-dark)}
+.paper-slot a:hover>:first-child,.paper-slot a:hover .paper-title{text-decoration:underline;text-decoration-color:var(--orange);text-decoration-thickness:2px;text-underline-offset:.18em}
+.paper-slot a:hover>[aria-hidden="true"]:last-child{color:var(--orange)}
+.paper-slot .read-flag{display:inline-flex;margin-left:12px;font-size:.875rem;font-weight:500;font-stretch:100%;vertical-align:middle}
+/* The completed research case closes the list as one orange working object (Accent Ink Rule: navy on orange). */
+.paper-slot a[href*="research-case"]{grid-template-columns:104px minmax(0,1fr) 28px;margin-top:48px;padding:32px 32px 32px 0;border:0;background:var(--orange);color:var(--navy);--ring:var(--navy)}
+.paper-slot a[href*="research-case"]::before{content:"Study" / "";padding-left:32px;color:var(--navy);line-height:2.8}
+.paper-slot a[href*="research-case"]>p,.paper-slot a[href*="research-case"] .read-flag,.paper-slot a[href*="research-case"]>[aria-hidden="true"]:last-child{color:var(--navy)}
+.paper-slot a[href*="research-case"]:hover{background:var(--paper)}
+.paper-slot a[href*="research-case"]:hover>:first-child{text-decoration-color:var(--navy)}
+.paper-slot li:has(>a[href*="research-case"]){border:0}
+.papers-more{margin-top:28px;font-size:.9375rem;color:var(--muted-dark)}
+.papers-more a{color:var(--paper);text-decoration-color:var(--orange);text-decoration-thickness:2px}
+
+/* ---------- Home: mechanism strip ---------- */
+.mechanisms{padding-top:24px}
+.mechanisms .section-head{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px 64px;max-width:none;align-items:end;margin-bottom:48px;padding-top:56px;border-top:1px solid var(--line-dark)}
+.mechanisms .section-title{margin-bottom:0}
+/* Accepts bare anchors (a > img + span) or a list (ul > li > a). */
+.figure-slot,.figure-slot>ul,.figure-slot>ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:40px 24px}
+.figure-slot>ul,.figure-slot>ol{grid-column:1/-1;list-style:none;padding:0;margin:0}
+.figure-slot a{display:block;text-decoration:none}
+.figure-slot img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:top center;background:var(--paper);border-radius:var(--r-working)}
+.figure-slot a:hover img{outline:2px solid var(--orange);outline-offset:4px}
+.figure-slot a>span,.figure-slot .figure-title,.figure-slot strong{display:block;margin-top:16px;font-size:1.125rem;line-height:1.3;font-weight:600}
+.figure-slot a>span+span,.figure-slot .figure-use{margin-top:4px;font-size:.9375rem;font-weight:400;color:var(--muted-dark)}
+.figure-slot a:hover>span:first-of-type,.figure-slot a:hover .figure-title{text-decoration:underline;text-decoration-color:var(--orange);text-decoration-thickness:2px}
+.mechanisms-note{margin-top:40px;font-size:.875rem;color:var(--muted-dark);max-width:70ch}
+
+/* ---------- Home: resources ---------- */
+.resources-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-areas:"head downloads" "list list";gap:56px 64px;align-items:end}
+.resources-grid>.section-head{grid-area:head;align-self:start}
+.resources-grid>.downloads{grid-area:downloads}
+.resources-grid>.resource-list{grid-area:list}
+.resource-list{list-style:none;padding:0;border-top:2px solid var(--navy);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:64px}
+.resource-list li{border-bottom:1px solid var(--line-light)}
+.resource-list a{display:block;height:100%;padding:20px 8px 22px 0;text-decoration:none}
+.resource-list a:hover{background:var(--surface-light)}
+.resource-list a:hover .resource-name{text-decoration:underline;text-decoration-color:var(--blue);text-decoration-thickness:2px}
+.resource-name{display:block;font-size:1.125rem;font-weight:600;line-height:1.4}
+.resource-desc{display:block;margin-top:4px;font-size:.9375rem;line-height:1.55;color:var(--muted-light);max-width:56ch}
+.downloads{display:grid;gap:16px}
+.download{display:block;padding:24px;border-radius:var(--r-working);background:var(--surface-light);text-decoration:none}
+.download:hover{background:var(--line-light)}
+.download-name{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:1.125rem;font-weight:600}
+.download-file{display:block;margin-top:6px;font-family:var(--font-mono);font-size:.875rem;overflow-wrap:anywhere}
+.download-desc{display:block;margin-top:10px;font-size:.9375rem;line-height:1.55;color:var(--muted-light)}
+.limits{margin-top:8px;padding-top:20px;border-top:1px solid var(--line-light);font-size:.9375rem;line-height:1.55;color:var(--muted-light)}
+.limits strong{color:var(--navy);font-weight:600}
+.limits a{color:var(--navy);text-decoration-color:var(--blue);text-decoration-thickness:2px}
+
+/* ---------- Footer ---------- */
+.colophon{border-top:1px solid var(--line-dark);background:var(--navy);color:var(--paper)}
+.colophon .wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:32px 64px;padding-block:48px 56px}
+.colophon p{font-size:.875rem;line-height:1.6;color:var(--muted-dark);max-width:62ch}
+.colophon p+p{margin-top:8px}
+.colophon nav ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:0 24px;margin-bottom:20px;font-size:.9375rem}
+.colophon nav a{display:inline-flex;min-height:44px;align-items:center}
+
+/* ---------- 404 ---------- */
+.not-found{max-width:var(--shell);margin:0 auto;padding:20vh var(--gutter) 96px}
+.not-found h1{font-size:clamp(2.5rem,6vw,4.5rem);line-height:1.02;font-weight:600;font-stretch:95%;margin-bottom:20px}
+.not-found p{font-size:1.25rem;color:var(--muted-dark);margin-bottom:32px}
+.not-found a{display:inline-flex;align-items:center;min-height:56px;padding:12px 24px;border-radius:var(--r-control);background:var(--orange);color:var(--navy);font-weight:600;text-decoration:none}
+.not-found a:hover{background:var(--paper)}
+
+
+/* Long technical titles remain inside their column at enlarged text sizes. */
+.mechanisms .section-title,.paper-slot a>:first-child,.paper-slot .paper-title{min-width:0;overflow-wrap:anywhere}

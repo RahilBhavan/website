@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>8. Build a local project tracker in small slices</title><link rel="stylesheet" href="/textbooks/public-edition.css"></head><body><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav><main class="public-book-prose"><p><a href="/textbooks/mecg-ai">Chapter list</a></p><h1 id="8-build-a-local-project-tracker-in-small-slices">8. Build a local project tracker in small slices</h1>
+<p><strong>You will learn to:</strong> turn a brief into a working local application, test its normal and failure cases, and explain where the data lives.</p>
+<h2 id="the-first-project-runs-in-your-browser">The first project runs in your browser</h2>
+<p>You will build a small task list in index.html. The file contains the page, its appearance and its behavior. Your browser runs it.</p>
+<p>The AI helps write the file during development. The finished tracker does not need an AI account to add tasks. Start with one Add button before adding editing or storage.</p>
+<p><strong>State</strong> means the app’s current data. <strong>JSON</strong> is a text format for structured data. A task <strong>ID</strong> distinguishes one task from another, even when their titles match.</p>
+<!-- diagram:project -->
+<h2 id="the-user-and-the-minimum-version">The user and the minimum version</h2>
+<p>Our fictional user is a student team lead preparing a weekly meeting. The lead needs to see the task, owner, deadline and status, then make a correction without losing the rest of the list. This is a learning prototype, not a shared client system.</p>
+<p>Version one has four fields and four operations: add, edit, delete and filter. Each task has a stable identifier separate from its title. Titles are required; an owner or deadline may be explicitly unspecified if that is the team’s rule. Status uses a small agreed set, such as Not started, In progress and Done. Changing a title must not create a new task accidentally.</p>
+<p>Accounts, shared editing, notifications, real client data and public deployment are excluded. The AI helps create the software; the finished tracker does not need to call an AI model. This distinction removes an unnecessary API account, secret key and ongoing inference dependency.</p>
+<h2 id="put-the-starter-files-in-the-project">Put the starter files in the project</h2>
+<p>Open the downloaded learning pack in Finder. Open its Learning-Kit folder. Copy index.html, BRIEF.md, STATUS.md, README.md and SOURCES.md into your project folder. Keep the originals as a reference.</p>
+<p>Open that project folder in T3. Ask the agent to read BRIEF.md and STATUS.md. Keep only the next slice in scope. The supplied index.html is a starting screen; it does not already save tasks.</p>
+<p>Double-click index.html in Finder to open the initial page in your browser. Use this direct-file route for the first interaction only. The storage slice below uses a stable local address.</p>
+<h2 id="slice-1-make-one-interaction-work">Slice 1. Make one interaction work</h2>
+<p>Open the dedicated project in T3 with Full access. Ask it to read the accepted brief and identify the directory. If you use the kit’s <code>index.html</code>, it is a starting page with no task logic, not a completed reference solution.</p>
+<pre><code class="language-prompt">Build the first slice of our agreed tracker in index.html.
+Use inline CSS and JavaScript and no external dependencies.
+Start with an empty list. Add a labeled title input and an Add
+button. A valid title appears as a task; a blank title produces
+clear feedback. Keep user text as text rather than executable HTML.
+Do not add storage or publish. Explain how I open and test it.
+</code></pre>
+<p>Open the result in your browser. Add “Prepare agenda” and a blank title. Confirm what actually happened. Tab through the input and button without a mouse. If this slice fails, fix it before adding the remaining fields. A short working path is easier to reason about than a large unfinished application. [R-MDN-FIRST, R-MDN-A11Y]</p>
+<h2 id="slice-2-complete-the-task-model">Slice 2. Complete the task model</h2>
+<p>Ask for owner, deadline and status; then edit and delete by stable task ID. Explain the allowed status values in the brief. Add two tasks with the same title and different owners. Editing one must leave the other unchanged. Delete the first and confirm the second remains. Filtering should change which items are shown, not destroy hidden items.</p>
+<p>Before the next slice, ask the agent to explain where tasks are represented in memory, which function updates them and how the browser redraws the list. You do not need to understand every syntax detail yet, but you should be able to point to the responsible parts.</p>
+<h2 id="slice-3-add-persistence-with-an-explicit-environment">Slice 3. Add persistence with an explicit environment</h2>
+<p>Browser <code>localStorage</code> keeps string data associated with an origin. An origin includes scheme, host and port. Data at one local address is not automatically available at a different address. File URLs have browser-dependent storage behavior; moving or renaming a file can change what appears. Private mode and browser settings can also affect persistence. Do not call a storage feature verified just because one browser accepted it once. [R-MDN-STORAGE]</p>
+<p>A <strong>local server</strong> is a program that gives your browser an address for files on your own Mac. It does not publish the project. Use the Python installation route in Chapter 5 if a suitable Python is missing.</p>
+<!-- diagram:local_server -->
+<p><strong>Place: Terminal, in the project folder.</strong> Run <code>pwd</code> first. Confirm that the folder contains index.html. Then run:</p>
+<pre><code class="language-sh">python3 --version
+python3 -m http.server 8000 --bind 127.0.0.1
+</code></pre>
+<p><strong>Expected result:</strong> Terminal reports that it is serving on 127.0.0.1 at port 8000. Keep that window open. Visit <code>http://127.0.0.1:8000</code> in your browser. This serves the current project directory to your own machine. It is for local development, not production hosting. Stop it with Control-C in that Terminal. If the port is busy, use an unused port such as 8001 and keep using that same address for persistence tests; changing the port changes the origin. Do not stop an unrelated process to free a port. [R-PYTHON-MAC, R-PYTHON-SERVER]</p>
+<p><strong>If you see a directory listing:</strong> confirm index.html is in the served folder. Select it, or stop the server with Control-C and restart from the correct folder.</p>
+<p><strong>If the browser cannot connect:</strong> confirm the server is still running and use its exact address. Closing its Terminal stops the server.</p>
+<p>Ask the agent to save and load the task array as JSON and report storage errors visibly. JSON is a text format for structured data. The app should not announce “saved” when storage failed. If it keeps an unsaved task in memory, it should say so and offer a useful recovery such as export. An export file is also a useful manual backup; import validation is an optional later slice, not a reason to hide malformed data.</p>
+<h2 id="test-the-version-you-intend-to-keep">Test the version you intend to keep</h2>
+<p>Use fictional inputs and record expected versus observed results.</p>
+<ol>
+<li>Add a normal task, edit its owner and status, refresh, and confirm the edit remains.</li>
+<li>Stop and restart your local server; return to the same browser and origin. Confirm the saved tasks remain.</li>
+<li>Add duplicate titles; edit/delete one and verify the other keeps its identity.</li>
+<li>Try an empty title, a long title and text such as <code>&lt;script&gt;alert(1)&lt;/script&gt;</code>. The title should display as text, not execute.</li>
+<li>Filter the list, clear the filter, and confirm no hidden items vanished.</li>
+<li>Use keyboard-only controls and a narrow window. Check labels, focus visibility, readable text and a usable error message.</li>
+<li>Ask the agent how to simulate unavailable storage in a disposable copy; verify that failed saves are reported honestly and existing data is not silently overwritten.</li>
+</ol>
+<p>Rendering ordinary user text with <code>textContent</code> rather than injecting it as HTML avoids one common mistake. It is not a complete application security audit. The test above checks one concrete case, and you should preserve that distinction. [R-MDN-TEXT]</p>
+<h2 id="finish-with-evidence-and-a-limitation">Finish with evidence and a limitation</h2>
+<p>Save the working version. Write a README with the exact run command/address, browser tested, acceptance checks and storage limits. Record that other teammates cannot see the same data, clearing site data removes it, and local storage is not an authoritative shared database. A later shared product needs access control, server-side validation and a data lifecycle.</p>
+<h2 id="complete-a-project-around-a-company-pain-point">Complete a project around a company pain point</h2>
+<p>Continue with Chapter 19 to investigate a company workflow, build a narrow demonstrator, verify its result and prepare a personalized email. COMPANY-PROJECT.md supplies the same walkthrough in the kit. Support usefulness claims with actual observations; a working artifact does not establish company demand.</p></main></body></html>

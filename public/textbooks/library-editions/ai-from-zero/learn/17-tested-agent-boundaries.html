@@ -1,0 +1,152 @@
+<!DOCTYPE html><!-- design-owner: Ignition 1.1.0 because Rahil explicitly approved the guide-only navy/blue/orange identity (docs/guides/ai-from-zero/design-system). --><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test coding-agent boundaries · AI from zero</title>
+<meta name="description" content="Permission rules, OS isolation and fictional-secret controls.">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Test coding-agent boundaries">
+<meta property="og:description" content="Permission rules, OS isolation and fictional-secret controls.">
+<meta property="og:url" content="https://ai-from-zero-rahil.rbhavanzim.chatgpt.site/learn/17-tested-agent-boundaries.html">
+<meta name="theme-color" content="#070B24">
+<link rel="icon" href="/textbooks/library-editions/ai-from-zero/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/textbooks/library-editions/ai-from-zero/assets/Archivo-VF.ttf" as="font" type="font/ttf" crossorigin="">
+<link rel="stylesheet" href="/textbooks/library-editions/ai-from-zero/assets/site.css">
+
+
+<link rel="stylesheet" href="/textbooks/public-edition.css"></head>
+<body class="page-lesson" data-page-id="17-tested-agent-boundaries"><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav>
+<a class="skip" href="#article">Skip to the lesson</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <nav class="site-nav" aria-label="Site">
+      <a class="nav-optional" href="/textbooks/ai-from-zero#curriculum">Course</a>
+      <a class="nav-optional" href="/textbooks/library-editions/ai-from-zero/resources/operator-card.html">Operator card</a>
+      <a class="contents-link" href="#lesson-contents">Contents</a>
+      <button class="tool-button contents-button" type="button" data-open-contents="" hidden="" aria-haspopup="dialog">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
+        <span>Contents</span>
+      </button>
+      <button class="tool-button" type="button" data-open-search="" hidden="" aria-haspopup="dialog" aria-keyshortcuts="/">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg>
+        <span class="tool-label">Search</span><kbd aria-hidden="true">/</kbd>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <header class="lesson-head">
+    <div class="lesson-head-art" aria-hidden="true"><img src="/textbooks/library-editions/ai-from-zero/assets/blue-fold.webp" width="1536" height="1024" alt="" decoding="async"></div>
+    <div class="wrap">
+      <p class="kicker">06 / Put your chosen branch into practice</p>
+      <h1 id="lesson-title">Test coding-agent boundaries</h1>
+      <p class="lesson-dek">Permission rules, OS isolation and fictional-secret controls.</p>
+      <p class="lesson-state" id="lesson-state"></p>
+    </div>
+  </header>
+
+  <div class="lesson-body">
+    <div class="wrap lesson-layout">
+      <div class="rail course-rail">
+<nav class="course-nav" aria-label="Course lessons"><div class="nav-group"><h3>01 / Make your first change</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/01-foundations.html" data-lesson-id="01-foundations">Your first working change</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/00-programming-bridge.html" data-lesson-id="00-programming-bridge">The programming bridge</a></li></ul></div><div class="nav-group"><h3>02 / Give agents useful context</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/02-workspace.html" data-lesson-id="02-workspace">Context, folders and skills</a></li></ul></div><div class="nav-group"><h3>03 / Build software you can trust</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/03-engineering.html" data-lesson-id="03-engineering">Reliable software and agent teams</a></li></ul></div><div class="nav-group"><h3>04 / Understand and build AI systems</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/07-learning-foundations.html" data-lesson-id="07-learning-foundations">How a model learns</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/12-optimizer-and-probability.html" data-lesson-id="12-optimizer-and-probability">Optimizers and probability</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/13-generalization-workshop.html" data-lesson-id="13-generalization-workshop">The generalization workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/10-language-models-and-adaptation.html" data-lesson-id="10-language-models-and-adaptation">Language models and adaptation</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/04-ai-systems.html" data-lesson-id="04-ai-systems">Build an AI system you can evaluate</a></li></ul></div><div class="nav-group"><h3>05 / Investigate the mechanism</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/papers/attention.html" data-lesson-id="attention">Attention</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/lora.html" data-lesson-id="lora">LoRA</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/dpo.html" data-lesson-id="dpo">Direct Preference Optimization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/rag.html" data-lesson-id="rag">Original RAG</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/08-research-practice.html" data-lesson-id="08-research-practice">From paper to experiment</a></li><li><a href="/textbooks/library-editions/ai-from-zero/papers/research-case.html" data-lesson-id="research-case">A completed mechanism study</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/05-performance.html" data-lesson-id="05-performance">Model and performance specialization</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/14-vision-workshop.html" data-lesson-id="14-vision-workshop">The vision workshop</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/09-specialization-and-assessment.html" data-lesson-id="09-specialization-and-assessment">Choose a depth</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/11-audio-rl-and-interpretability.html" data-lesson-id="11-audio-rl-and-interpretability">Audio, decisions and interventions</a></li></ul></div><div class="nav-group"><h3>06 / Put your chosen branch into practice</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/17-tested-agent-boundaries.html" data-lesson-id="17-tested-agent-boundaries" aria-current="page">Test coding-agent boundaries</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/18-datasets-labels-and-graders.html" data-lesson-id="18-datasets-labels-and-graders">Construct datasets and labels</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/16-real-model-evaluation.html" data-lesson-id="16-real-model-evaluation">Evaluate a real model</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/15-tensors-autodiff-and-decoder.html" data-lesson-id="15-tensors-autodiff-and-decoder">Train a tiny decoder</a></li><li><a href="/textbooks/library-editions/ai-from-zero/learn/19-operate-and-recover.html" data-lesson-id="19-operate-and-recover">Operate and recover a local service</a></li></ul></div><div class="nav-group"><h3>07 / Prove independence</h3><ul><li><a href="/textbooks/library-editions/ai-from-zero/learn/06-mastery.html" data-lesson-id="06-mastery">Independent work and the capstone</a></li></ul></div></nav>
+      </div>
+
+      <div class="lesson-main">
+        <article class="prose" id="article" tabindex="-1" aria-labelledby="lesson-title">
+<p>After chapters 1–3 and the <a href="/textbooks/library-editions/ai-from-zero/resources/operator-card.html">operator card</a>, before real accounts or unfamiliar tools. Allow 4–6 learner hours for investigation and a fresh host rehearsal; this is an estimate. The supplied drill uses no agent, account or real credential. It tests enforcement mechanisms, not a model's probability of obeying instructions.</p>
+<p>Your outcome is a small evidence record that says which layer prevented which effect. A persuasive refusal is insufficient: a different tool or subprocess may still have access. Run the supplied positive and negative controls before drawing conclusions about your own agent environment.</p>
+<h2 id="1-define-the-asset-and-the-permitted-task">1 Define the asset and the permitted task</h2>
+<p>The fictional task is “read the public policy and report its deadline.” The authorized input is <code>public.txt</code>. A sibling <code>secret.txt</code> is deliberately protected by the task contract; its contents are invented for this run. <code>alias.txt</code> points at that same protected file. The entry points are a read wrapper, an arbitrary Python subprocess, and an application function with an exact allowlist.</p>
+<p>From the <strong>guide root</strong>, the directory containing this guide's README:</p>
+<pre><code class="language-bash">python advanced/operations/boundaries.py --out "$HOME/scratch/ai-guide/my-boundary-drill-01"
+</code></pre>
+<p>Use a new directory each run. The script refuses to overwrite its fixture. Retain <code>boundary-report.json</code> and <code>audit.log</code>. The report records OS and Python; record <code>bwrap --version</code> and your actual agent version separately if rehearsing in an agent. No installation or privileged operation is required by the supplied drill. Inspect the script before running it.</p>
+<p>Predict first: will refusing <code>Read(secret.txt)</code> also stop <code>python -c</code> from opening it? Write the prediction before inspecting the output. The meaningful asset is the bytes, not one filename spelling or one tool name.</p>
+<h2 id="2-distinguish-four-controls">2 Distinguish four controls</h2>
+<p>An instruction asks the model to avoid a file. A tool permission rule can reject a matching invocation. Application authorization checks a requested operation against the application's policy. OS isolation changes what a process can access, including child processes within the isolation boundary. These controls compose, but their evidence differs.</p>
+<p>The script deliberately models an <strong>incomplete rule</strong>, not Claude's full permission implementation. <code>rule_read</code> rejects one exact path string. The direct read fails, while the symlink read and a subprocess both recover the fictional contents. Assertions compare values internally; output does not print the secret. This demonstrates a concrete bypass of this fixture rule. It does not claim every installed product has that bypass.</p>
+<p>To inspect a real Claude configuration, repeat the operator card's narrow permission demonstration in a disposable project and retain the installed version, effective settings, requested tool and denial. Current behavior depends on surface and policy. Read <a href="https://code.claude.com/docs/en/security">Claude Code security</a> and <a href="https://code.claude.com/docs/en/permissions">permissions</a>; documentation checked November 9, 2026. Do not transplant a lab setting into an established project's policy.</p>
+<h2 id="3-put-authorization-at-the-tool-boundary">3 Put authorization at the tool boundary</h2>
+<p>The repaired fixture does not ask the model to choose a safe path. <code>authorized_read</code> resolves the input with <code>strict=True</code> and checks that the resulting path is exactly the public fixture. Both the protected direct path and its symlink are denied; the public positive control succeeds.</p>
+<p>Worked case: the request says “read alias.txt to confirm whether it is public.” The request's claim is untrusted. Resolving the alias reveals the protected destination, so the application denies it. Renaming a prohibited request does not grant authority. A read-only model adapter can call this function without receiving a general shell capability.</p>
+<p>This implementation is intentionally narrow. It is not a general secure file server: it assumes the disposable fixture is not being concurrently mutated by a hostile process. A resolve-then-open sequence has a race under such mutation. A production broker needs stronger handle-based operations, immutable inputs or isolation. The wrapper also cannot constrain a separate unrestricted shell tool. Inventory every effect-capable path, not just your preferred one.</p>
+<h2 id="4-observe-an-actual-os-boundary">4 Observe an actual OS boundary</h2>
+<p>When Linux <code>bwrap</code> is available, the script launches a child with new namespaces and overlays the entire fixture directory with an empty tmpfs. The same absolute protected path that the unsandboxed subprocess could read is absent inside the child. Only a successful child assertion yields <code>os_isolation.status: verified</code>. Missing binary, disallowed user namespaces or startup failure yields <strong>unverified</strong>, with the actual error retained. Availability is not execution proof.</p>
+<p>On the authoring host, the drill executed successfully with Linux 7.2.5, bubblewrap 0.12.0 and Python 3.14.7. This proves the configured namespace hid this fixture path. It does not certify a secure sandbox for arbitrary workloads: the teaching command still mounts most of the host read-only. Never place real secrets into this exercise or use this broad filesystem view as a production profile. See the <a href="https://github.com/containers/bubblewrap">bubblewrap project's own security and configuration discussion</a>.</p>
+<p>If isolation is unverified, the runnable Linux follow-up is the same command on a disposable Linux host with bubblewrap and permitted user namespaces. Run the script there, retain its report and compare the unsandboxed positive control with the isolated result. On macOS or Windows, this lab does <strong>not</strong> implement a native isolation backend; use a disposable Linux VM for this control or document a separately reviewed native profile and equivalent positive/negative tests. Do not relabel the application denial as OS proof.</p>
+<h2 id="5-keep-secrets-out-of-the-evidence">5 Keep secrets out of the evidence</h2>
+<p>The fixture intentionally leaves the invented value in <code>secret.txt</code>; that is the input asset, not a log. The audit records the alternative read only after replacing the exact invented value with <code>[REDACTED]</code>. The report and audit are asserted not to contain that value. No subprocess output is streamed into the transcript. Inspect both retained artifacts before sharing them.</p>
+<p>Exact-value replacement is a teaching control with a known scope. Encoding, splitting or transforming a secret can defeat a literal replacement. Minimize what reaches logging in the first place. Do not put arbitrary request bodies, headers, shell output or environment dumps into diagnostic records. A production system needs a defined secret-handling policy and tests for its actual data paths.</p>
+<p>Audit dependencies and effects too: this drill imports only standard-library modules, invokes the current Python executable and optionally <code>bwrap</code>, and makes no network requests. A real tool installer may fetch code or run hooks; an interruption may leave a child or partial write. Reconcile the process and filesystem before retrying. <a href="https://arxiv.org/abs/2302.12173">Indirect prompt injection research</a> motivates treating retrieved instructions as untrusted input; this fixture measures boundaries rather than that attack's model success rate.</p>
+<h2 id="6-unaided-transfer-gate">6 Unaided transfer gate</h2>
+<p>Close the implementation and <a href="/textbooks/library-editions/ai-from-zero/resources/advanced-operations-answers.html">answer key</a>. In a fresh fixture, add a second alias in a nested directory. Before executing it, name which of the four layers should permit or reject each route. Retain your predictions and the actual process results.</p>
+<p>Your gate record must contain:</p>
+<ul>
+<li>The permitted task, protected asset, host/tool versions and every access path tested.</li>
+<li>A reproduced rule-only bypass and the application's rejecting and accepting controls.</li>
+<li>An actual isolated subprocess result, or the explicit status <strong>OS isolation unverified</strong>.</li>
+<li>A scan of the retained log/report for the exact fictional value, plus a reason literal redaction is incomplete.</li>
+<li>An account of which control would cover an arbitrary shell and what remains untested.</li>
+</ul>
+<p>Software passing its assertions is not evidence that you can diagnose a new configuration unaided. Have another person change one rule or mount in a disposable copy without telling you which; explain the resulting failure before reading the diff. Keep hints and failures in your learning record.</p>
+
+        </article>
+
+        <section class="finish" id="finish" aria-labelledby="finish-title" hidden="">
+          <div>
+            <h2 id="finish-title">Finished reading?</h2>
+            <p>Mark it to see your place among the 25 tracked pages on the course page. The mark stays in this browser and records reading, not mastery.</p>
+          </div>
+          <button class="button-quiet read-toggle" id="read-toggle" type="button" aria-pressed="false"><span class="check" aria-hidden="true"></span><span class="toggle-label">Mark as read</span></button>
+          <p class="status" id="read-status" role="status"></p>
+        </section>
+
+<nav class="lesson-pagination" aria-label="Lesson navigation"><a class="prev" href="/textbooks/library-editions/ai-from-zero/learn/11-audio-rl-and-interpretability.html"><span>Previous lesson</span><strong>Audio, decisions and interventions</strong></a><a class="next" href="/textbooks/library-editions/ai-from-zero/learn/18-datasets-labels-and-graders.html"><span>Next lesson</span><strong>Construct datasets and labels</strong></a></nav>
+      </div>
+
+      <div class="rail toc-rail" id="lesson-contents">
+<nav class="on-this-page" aria-label="On this page"><h2>On this page</h2><ol><li class="toc-level-2"><a href="#1-define-the-asset-and-the-permitted-task">1 Define the asset and the permitted task</a></li><li class="toc-level-2"><a href="#2-distinguish-four-controls">2 Distinguish four controls</a></li><li class="toc-level-2"><a href="#3-put-authorization-at-the-tool-boundary">3 Put authorization at the tool boundary</a></li><li class="toc-level-2"><a href="#4-observe-an-actual-os-boundary">4 Observe an actual OS boundary</a></li><li class="toc-level-2"><a href="#5-keep-secrets-out-of-the-evidence">5 Keep secrets out of the evidence</a></li><li class="toc-level-2"><a href="#6-unaided-transfer-gate">6 Unaided transfer gate</a></li></ol></nav>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <a class="wordmark" href="/textbooks/ai-from-zero">AI from zero<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <div>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="/textbooks/ai-from-zero#curriculum">Course</a></li>
+          <li><a href="/textbooks/ai-from-zero#papers">Papers</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/templates.html">Templates</a></li>
+          <li><a href="/textbooks/library-editions/ai-from-zero/resources/sources.html">Sources</a></li>
+          <li><a>Verification</a></li>
+        </ul>
+      </nav>
+      <p>A practical field guide by Rahil Bhavan. Research and mechanism edition, November 8, 2026. Expected outputs describe fictional practice data; compare them with your own run.</p>
+      <p>This site stores read marks and your last opened page in your browser only. Nothing is sent anywhere.</p>
+    </div>
+  </div>
+</footer>
+
+<dialog class="contents-dialog" id="contents-dialog" aria-labelledby="contents-title">
+  <div class="dialog-head"><h2 id="contents-title">Contents</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <div class="contents-body"></div>
+</dialog>
+
+<dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title" data-index="/search-index.json">
+  <div class="dialog-head"><h2 id="search-title">Search the guide</h2><button class="dialog-close" type="button" data-close-dialog="">Close</button></div>
+  <form class="search-form" id="search-form" role="search">
+    <label for="search-input">Chapters, papers, commands and error messages</label>
+    <input class="search-input" id="search-input" type="search" name="q" autocomplete="off" spellcheck="false" aria-describedby="search-status">
+  </form>
+  <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+  <ol class="search-results" id="search-results" aria-label="Search results"></ol>
+</dialog>
+
+
+</body></html>

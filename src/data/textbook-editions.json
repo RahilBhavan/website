@@ -32,16 +32,17 @@
   },
   {
     "slug": "eecs280-p5",
-    "title": "Machine Learning in C++",
+    "title": "Linked Lists, Iterators and a Text Editor",
     "subject": "Coursework",
-    "description": "An EECS 280 project textbook on text classification and the C++ code that implements it.",
-    "basis": "Includes the project reader and its original companion files."
+    "description": "An EECS 280 Project 5 study guide on C++ object lifetime, list invariants, iterator behavior and cursor movement.",
+    "basis": "Fall 2026 course snapshot. Use the current offering for deadlines and submission requirements."
   },
   {
     "slug": "strategy-preferred",
     "title": "Strategy Preferred Coverage",
     "subject": "Finance",
-    "description": "A study book on the preferred dividend model and what determines its cash runway."
+    "description": "A focused credit reader on preferred claims, cash runway, issuance constraints and repurchase carry.",
+    "basis": "Separate cash-planning exercises. Published examples use dated filings and model assumptions."
   },
   {
     "slug": "mecg-ai",

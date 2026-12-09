@@ -8,7 +8,7 @@
 <body data-model="cash-carry"><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav>
 <!-- design-owner: Proofline because this is Rahil's public research -->
 <header><a>Rahil Bhavan</a>
-<nav aria-label="Treasury models"><a>Coverage</a>
+<nav aria-label="Treasury models"><a href="/textbooks/strategy-preferred">Coverage</a>
 <a href="/textbooks/library-editions/strategy-preferred/funding-window.html">Funding window</a>
 <a href="/textbooks/library-editions/strategy-preferred/cash-carry.html" aria-current="page">Buyback carry</a></nav></header>
 <main>
@@ -19,7 +19,7 @@
 <form><h2>Scenario inputs</h2><label>Preset<select id="preset"></select></label><div id="fields"></div></form>
 <section aria-labelledby="result-heading"><h2 id="result-heading">Modeled results</h2><div id="results" aria-live="polite"></div></section>
 </div>
-<section class="method"><h2>Method and sources</h2>
+<section class="method"><p><strong>Check the mechanism.</strong> For a synthetic $80M buyback that avoids $10M in annual dividends, with 5% foregone cash interest, the carry benefit is $6M per year. Cash headroom still falls by $80M immediately. The simple break-even cash yield is $10M ÷ $80M = 12.5%.</p><h2>Method and sources</h2>
 <p>Annual carry equals dividends avoided on shares repurchased minus interest the cash could have earned. Cash headroom uses reported USD Cash and excludes USD Reserve. The model holds other cash flows fixed.</p>
 <p>Presets and thresholds are illustrative. Figures use frozen public data and exclude taxes and execution effects.</p>
 <ul>
@@ -32,4 +32,4 @@
 
 
 
-</body></html>
+<script type="application/json" id="model-data">{"cash_after_buyback_usd":810600000,"repurchase_cost_usd":227100000,"shares_repurchased":2316243,"illustrative_cash_floor_usd":750000000,"scenarios":[{"name":"Lower cash yields","cash_yield_pct":2.5,"annual_dividend_per_share_usd":12},{"name":"Reference","cash_yield_pct":4,"annual_dividend_per_share_usd":12},{"name":"Higher yields and lower STRC payout","cash_yield_pct":5.5,"annual_dividend_per_share_usd":10}]}</script><script src="/textbooks/library-editions/strategy-preferred/treasury.js" defer></script></body></html>

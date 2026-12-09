@@ -1,37 +1,33 @@
-<h2>The fix: wild cluster bootstrap</h2>
+<h2>Wild cluster bootstrap and the limits of seven clusters</h2>
 
     <p>
       The wild cluster bootstrap was proposed by Cameron, Gelbach, and Miller (2008) and
-      remains the consensus solution for few-cluster inference. The recommended variant
+      is one method for inference with clustered errors. One common variant
       for hypothesis testing is the <strong>restricted</strong> wild cluster bootstrap
       (WCR), which imposes the null hypothesis before resampling. The recipe:
     </p>
 
     <ol>
       <li>Fit the regression <em>under the null hypothesis</em> $H_0: \beta = \beta_0$ (typically $\beta_0 = 0$) by re-estimating with the constraint imposed, obtaining restricted coefficients $\tilde\beta$ and restricted residuals $\tilde e_{i,t}$.</li>
-      <li>For each bootstrap iteration $b$ (typically B = 999 or 9,999): independently for each cluster, draw a single random sign $\omega_i \in \{-1, +1\}$ (Rademacher weights) — or from the 6-point Webb distribution for even better small-N performance.</li>
+      <li>For each bootstrap iteration $b$ (typically B = 999 or 9,999): independently for each cluster, draw a single random sign $\omega_i \in \{-1, +1\}$ (Rademacher weights) — or draw from the six-point Webb distribution. With seven clusters there are at most 2⁷ = 128 Rademacher weight patterns before symmetry; more repetitions do not add independent clusters.</li>
       <li>Construct bootstrap residuals $\tilde e^*_{i,t} = \omega_i \cdot \tilde e_{i,t}$ and bootstrap outcomes $Y^*_{i,t} = X_{i,t}\tilde\beta + \tilde e^*_{i,t}$.</li>
-      <li>Re-fit the unrestricted regression to $Y^*$ and store $\hat\beta^*_b$.</li>
-      <li>The bootstrap distribution of $\{\hat\beta^*_b\}_{b=1}^B$ approximates the sampling distribution of $\hat\beta$ <em>under the null</em>. The bootstrap p-value is the fraction of $|\hat\beta^*_b - \beta_0|$ at least as large as $|\hat\beta - \beta_0|$. Confidence intervals come from inverting the bootstrap test over a grid of $\beta_0$ values.</li>
+      <li>Re-fit the unrestricted regression to $Y^*$ and compute a bootstrap t-statistic with the chosen cluster-robust studentization.</li>
+      <li>Compare the absolute observed t-statistic with the absolute bootstrap t-statistics from the null-respecting draws. Confidence sets can be formed by inverting the test over candidate null values. The histogram below is a simplified illustration using group means, not an implementation of this full regression procedure.</li>
     </ol>
 
     <p>
-      The key statistical fact: under $H_0$, the bootstrap distribution is asymptotically
-      correct even as N gets small, because the sign-flips preserve the within-cluster
-      correlation structure exactly. Roodman et al. (2019) showed in extensive simulations
-      that WCR with Webb weights gives near-nominal coverage at N as small as 5. The
-      unrestricted variant (WCU), which resamples around the unrestricted $\hat\beta$,
-      is faster to compute but has noticeably worse coverage in our N=7 regime; we use WCR.
+      Cluster multipliers preserve dependence inside each cluster, under the model.
+      They do not guarantee nominal coverage with seven clusters. Treated-cluster count,
+      leverage and imbalance matter, even with Webb weights. Give the number of treated and
+      total clusters, report uncertainty from the chosen procedure and check sensitivity
+      to influential clusters. <a href="https://s3alfisc.github.io/fwildclusterboot/reference/boottest.fixest.html">R implementation and options</a>
     </p>
 
     <p>
-      A separate small-N correction is also baked into <code>fixest</code>'s analytical
-      cluster-robust variance: the <strong>CR1</strong> scaling
+      A separate small-sample adjustment in the analytical cluster-robust variance is the
+      <strong>CR1</strong> scaling
       $\frac{G}{G-1} \cdot \frac{N-1}{N-K}$ where $G$ is the number of clusters, $N$ is
-      total observations, and $K$ is the number of parameters. Without this scaling the
-      CR estimator is biased downward; with it, the bias is smaller but still material at
-      $G = 7$. The bootstrap is what carries the day; the analytical SE is reported only
-      alongside as a comparison.
+      total observations, and $K$ is the parameter count under the chosen convention. In <code>fixest</code>, <code>ssc()</code> controls the adjustment, including how it counts fixed effects. This is a degrees-of-freedom rescaling, not a guarantee about bias or coverage at $G = 7$. Neither the degrees-of-freedom factor nor a large draw count fixes a design with very little independent information. Show the analytical result as a comparison.
     </p>
 
     <h2>Wild bootstrap in action</h2>
@@ -66,8 +62,7 @@
       <svg id="bootHist" width="720" height="320"></svg>
       <div class="readout" id="bootReadout">Click "Run bootstrap" to draw 999 sign-flipped replications. The histogram below shows the resulting distribution of $\hat\beta^*$, with conventional CR-SE CI (orange dashed) and wild bootstrap CI (blue solid).</div>
       <div class="interactive-caption">
-        With only 7 clusters, the conventional CR-SE CI (orange) is typically too narrow.
-        The wild bootstrap CI (blue) is wider and more honest about the small-N uncertainty.
+        Orange and blue show two interval constructions for the synthetic data. Their relative widths can change with the sample and implementation. Neither interval is an empirical result for the seven tokens.
         Webb weights produce a slightly smoother bootstrap distribution because they
         offer 6 outcomes per cluster rather than 2.
       </div>
@@ -76,17 +71,15 @@
     <h2>Practical implementation in R</h2>
 
     <p>
-      The <code>wildboottest</code> package implements the wild cluster bootstrap
+      The <code>fwildclusterboot</code> package implements the wild cluster bootstrap
       directly on top of a <code>fixest</code> regression:
     </p>
 
     <pre class="code-r"><code>library(fixest)
-library(wildboottest)
+library(fwildclusterboot)
 
 twfe <- feols(
-  ihs_velocity_w ~ amm_listed_10k + log_mcap + log_holders +
-                   token_age_weeks + ffr + log_defi_tvl |
-                   token_id + week_num,
+  ihs_velocity_w ~ amm_listed_10k | token_id + week_num,
   data = panel
 )
 
@@ -95,18 +88,20 @@ boot_result <- boottest(
   param   = "amm_listed_10k",
   clustid = "token_id",
   B       = 9999,
-  type    = "webb"
+  type    = "webb",
+  impose_null = TRUE
 )
 summary(boot_result)
 # returns bootstrap p-value and 95% confidence interval</code></pre>
 
+    <p>Week fixed effects already absorb any regressor that has one value per week across all tokens, such as a common policy rate. Avoid treating changes in holders or market capitalization after listing as ordinary pre-treatment controls. The TWFE bootstrap addresses inference for the coefficient targeted here; it does not remove staggered-adoption weighting or identification concerns.</p>
     <p>
       For the Callaway-Sant'Anna estimator, the cleanest path is to use the
       <code>bstrap</code> argument of <code>att_gt()</code>, which performs the bootstrap
       natively on the ATT(g, t) components:
     </p>
 
-    <pre class="code-r"><code>cs_main <- att_gt(
+    <pre class="code-r"><code>cs_main <- did::att_gt(
   yname = "ihs_velocity_w",
   gname = "first_amm_week",
   idname = "token_id",
@@ -115,35 +110,26 @@ summary(boot_result)
   control_group = "nevertreated",
   bstrap = TRUE,
   biters = 9999,
-  cband = TRUE  # uniform (rather than pointwise) confidence bands
+  cband = TRUE  # for the group-time estimates returned by att_gt()
 )</code></pre>
 
     <p>
-      <code>cband = TRUE</code> requests uniform confidence bands across the entire
-      event-study curve. Without this, the per-event-time CIs would each have nominal
-      coverage but the simultaneous coverage across all event times would be lower —
-      and that simultaneous coverage is what matters for visual inspection of the plot.
+      Encode never-treated units with first-treatment time zero. A dynamic event-study curve is a separate aggregation (for example, <code>did::aggte(cs_main, type = "dynamic", bstrap = TRUE, cband = TRUE)</code>). Report the groups supporting each event time. Simultaneous bands target coverage of the specified collection of estimates rather than one coefficient at a time. <a href="https://bcallaway11.github.io/did/reference/att_gt.html">did documentation</a>
     </p>
 
-    <h2>What we report in the paper</h2>
+    <h2>What a seven-token study should report</h2>
 
     <p>
-      Every standard error reported in any table is the wild cluster bootstrap version
-      (Webb weights, B=9999). Every confidence interval on an event-study plot uses
-      uniform bands. The paper's methodology section explicitly cites Cameron-Miller
-      (2015) and Roodman et al. (2019) to justify these choices, and the appendix
-      contains a comparison table showing conventional CR-SEs alongside bootstrap SEs
-      so a sophisticated reader can see the small-N adjustment quantitatively.
+      Give the number of independent and treated clusters, the weighting scheme, null restriction,
+      seed and draws. Label sensitivity and comparison intervals separately. Report the event-time
+      support and the assumptions needed to interpret the estimate as causal. This workflow is a
+      teaching specification. It does not establish that any particular paper table was produced.
     </p>
 
     <h2>The fundamental honesty</h2>
 
     <p>
-      No amount of clever bootstrap fixes the basic fact that N=7 produces wide
-      confidence intervals. If the true ATT on IHS(velocity) is 0.5 and the
-      bootstrap-implied standard error is 0.3, our 95% CI is roughly (−0.1, 1.1) —
-      we cannot rule out either a zero effect or a doubling effect. That's not a
-      failure of the inference procedure; that's an honest reflection of the data.
+      For a teaching approximation, an estimated effect of 0.50 and an estimated standard error of 0.30 give a normal-reference interval of about [−0.09, 1.09] in IHS units. That is not a seven-cluster bootstrap interval. Its limits cannot be translated directly into percent changes in raw velocity, especially at or near zero. State the input units and evaluate a level-scale implication at a stated baseline when appropriate.
       Chapter 12 covers exactly how the same N=7 makes pre-trend tests almost
       useless. Chapter 15 explains how to acknowledge this honestly in the paper.
     </p>
@@ -190,34 +176,17 @@ summary(boot_result)
     <h2>Why pretesting fails: a thought experiment</h2>
 
     <p>
-      Suppose the true counterfactual trend for OUSG is slightly steeper than BUIDL's
-      — say, the counterfactual would have increased by 0.3 IHS units per quarter, while
-      BUIDL increases by 0.1 per quarter. That difference of 0.2 per quarter is a real
-      parallel-trends violation. Over 8 pre-treatment weeks, it accumulates to about
-      0.4 units of "missing" trend in the pre-period.
+      Suppose that over eight pre-treatment weeks one group's untreated outcome increases by 0.07 IHS units per week and the comparison increases by 0.02. The accumulated gap is (0.07 − 0.02) × 8 = 0.40 IHS units. These are synthetic rates, not estimates for a named token.
     </p>
-
     <p>
-      In a panel with 7 units and large within-token noise, the standard error on each
-      pre-treatment coefficient is approximately ±0.5. The pre-treatment coefficients
-      will average around 0.4 — but with standard errors of ±0.5, each individual coefficient
-      will fail to reject the null of zero at the 5% level. The pre-trend test will
-      report "no evidence of pre-trend" and the author will declare parallel trends valid.
+      Suppose an observed eight-week contrast is 0.40 with a standard error of 0.50. Its normal-reference t-statistic is 0.80 and the approximate interval is [−0.58, 1.38]. A result this imprecise does not rule out a meaningful trend difference. This endpoint calculation is separate from a joint pre-trend test.
     </p>
-
     <p>
-      But the violation is real. The post-treatment estimate will be biased <em>upward</em>
-      by the same 0.4 units that the pre-period violation was hiding. The "passing"
-      pre-trend test gave false reassurance.
+      If the same differential trend continued for four post-treatment weeks measured from the last pre-period, it would add 0.20 to the contrast even without treatment. Under that illustrative model, a true effect of 0.50 would yield an expected comparison of 0.70. Passing a pre-test cannot validate the assumption that makes this bias zero.
     </p>
-
-    <h2>The Roth (2022) bias amplification</h2>
-
+    <h2>Selection after a pre-trend test</h2>
     <p>
-      Roth's contribution goes further: he shows that <em>conditional on passing the
-      pre-trend test</em>, the post-treatment estimate is biased in a predictable way.
-      The selection effect ("we only kept publishing the papers whose pre-trends test
-      passed") makes the conditional bias larger than the unconditional bias would be.
+      An analysis restricted to estimates that pass a pre-test can change the distribution of the reported estimate and the coverage of its interval. The direction and magnitude depend on the data-generating process and design. <a href="https://www.aeaweb.org/articles?id=10.1257/aeri.20210236">Roth (2022), Pretest with Caution</a>
     </p>
 
     <p>

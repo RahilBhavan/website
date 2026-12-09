@@ -8,7 +8,7 @@
 <body data-model="funding-window"><nav class="textbook-site-bar" aria-label="Textbook library"><a href="/textbooks">← All textbooks</a></nav>
 <!-- design-owner: Proofline because this is Rahil's public research -->
 <header><a>Rahil Bhavan</a>
-<nav aria-label="Treasury models"><a>Coverage</a>
+<nav aria-label="Treasury models"><a href="/textbooks/strategy-preferred">Coverage</a>
 <a href="/textbooks/library-editions/strategy-preferred/funding-window.html" aria-current="page">Funding window</a>
 <a href="/textbooks/library-editions/strategy-preferred/cash-carry.html">Buyback carry</a></nav></header>
 <main>
@@ -19,7 +19,7 @@
 <form><h2>Scenario inputs</h2><label>Preset<select id="preset"></select></label><div id="fields"></div></form>
 <section aria-labelledby="result-heading"><h2 id="result-heading">Modeled results</h2><div id="results" aria-live="polite"></div></section>
 </div>
-<section class="method"><h2>Method and sources</h2>
+<section class="method"><p><strong>Check the mechanism.</strong> A synthetic $100M gross sale at a 1% ATM commission raises $99M net. If it adds $10M in annual dividends, cost on net proceeds is $10M ÷ $99M = 10.10%. Units, time window and authorization matter independently of this yield calculation.</p><h2>Method and sources</h2>
 <p>Each security is tested independently. Annual dividends divided by stressed yield imply an indicative price. Available ATM authorization and modeled trading volume cap proceeds. An issue above your cost ceiling raises zero in this model. STRC dividends are held fixed in each scenario.</p>
 <p>Presets and thresholds are illustrative. Figures use frozen public data and exclude taxes and execution effects.</p>
 <ul>
@@ -32,4 +32,4 @@
 
 
 
-</body></html>
+<script type="application/json" id="model-data">{"market_date":"2026-11-27","benchmark_pct":5.33,"high_yield_index_oas_pct_context_only":3.68,"target_net_usd":100000000,"max_annual_dividend_per_net_dollar_pct":13,"commission_bps":50,"session_count":5,"instruments":[{"ticker":"STRC","close_usd":96.4,"annual_dividend_usd":12,"adv30_usd":215100000,"remaining_atm_gross_usd":17510800000},{"ticker":"STRF","close_usd":98.01,"annual_dividend_usd":10,"adv30_usd":8200000,"remaining_atm_gross_usd":1619300000}],"scenarios":[{"name":"Reference","treasury_move_bps":0,"spread_move_bps":0,"participation_pct":10,"volume_multiplier":1},{"name":"Orderly rally","treasury_move_bps":-75,"spread_move_bps":-25,"participation_pct":10,"volume_multiplier":1},{"name":"Risk-off rally","treasury_move_bps":-75,"spread_move_bps":200,"participation_pct":10,"volume_multiplier":0.5},{"name":"Rates selloff","treasury_move_bps":100,"spread_move_bps":0,"participation_pct":10,"volume_multiplier":1}]}</script><script src="/textbooks/library-editions/strategy-preferred/treasury.js" defer></script></body></html>

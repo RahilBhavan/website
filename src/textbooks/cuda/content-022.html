@@ -73,9 +73,9 @@
         </div>
 
         <div class="atomic" id="A4.7.6-clock-locking">
-            <div class="atomic-head"><span class="atomic-id">[[A4.7.6]]</span><h4 class="atomic-title">Clock locking — why every benchmark needs it</h4><span class="atomic-tag">profiling</span></div>
+            <div class="atomic-head"><span class="atomic-id">[[A4.7.6]]</span><h4 class="atomic-title">Control and report GPU clock conditions</h4><span class="atomic-tag">profiling</span></div>
             <div class="atomic-body">
-                <p>Modern GPUs change their clock based on temperature, power, and workload. If you benchmark a kernel cold, then again warm, the second run will sit at a higher boost clock and look faster — even if your "optimization" is just running it twice. <code>nvidia-smi -lgc &lt;min,max&gt;</code> locks the graphics clock; <code>nvidia-smi -lmc</code> locks the memory clock. For consumer cards, the application clocks may be capped by power limits — check <code>nvidia-smi -q -d CLOCK</code> after locking to verify what you actually got. Without clock locking your before/after numbers are not comparable.</p>
+                <p>GPU frequency can change with temperature, power and scheduling. Warming up also changes caches and initialization state. Either run can win when those conditions differ. Use the same warmup and timed scope for each implementation, alternate their order across repeated batches, and log clocks, temperature and timing dispersion. If the hardware and privileges support clock locking, verify the observed clocks under load and reset the setting afterward. A stable, documented unlocked comparison can also be useful. <a href="https://docs.nvidia.com/deploy/nvidia-smi/">NVIDIA System Management Interface</a></p>
             </div>
             <div class="atomic-rel">
                 <div class="rel-row"><span class="rel-label">Used by</span> <a class="rel-chip rel-usedby" href="#sec-5-4">[[§5.4 Benchmark]]</a></div>

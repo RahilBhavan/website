@@ -5,19 +5,19 @@
       "slug": "cortex-m",
       "sections": 16,
       "source_sha256": "a39bc99468f3d99d1109e0101978062698e4e11b6e1fdd8731809280a2ebafde",
-      "output_sha256": "71c67831d95cdb72985f7d7b500e99f5c0c904f083f6312a58cd9b14a0d648e1"
+      "output_sha256": "30aff85319df56c3a2db21b9daf1115b33f6aeb6f49ce3bd08f754a37d742182"
     },
     {
       "slug": "ctrm",
       "sections": 17,
       "source_sha256": "a07db4e1fd95a4402a24a93958ae8af0ce64e1e0910d9923b8a1e46e1cf5a72c",
-      "output_sha256": "def8e945358c0ef6f6ca73e08bd86e4538f90b1b6e357ee4b6d90fca0f66dae4"
+      "output_sha256": "7ffb784458e83519fb84eb8ec7635940b9973b54bc86e4fd703e67cfb97dda9d"
     },
     {
       "slug": "cuda",
       "sections": 145,
       "source_sha256": "65f67a65d477d4328097c72b6adbd2c4184ccddb3a3aff56425aa0aeaa0b5ec0",
-      "output_sha256": "7e7f634351617137ccf0d6a9075fba13332e2b4559567be7fdaad12d60d179e5"
+      "output_sha256": "fc4fe0841da5342e2d01af0da4dd582a8517c5814057551cb4ca2e56be6e3ec1"
     },
     {
       "slug": "ib27",
@@ -41,19 +41,19 @@
       "slug": "rwa-regression",
       "sections": 123,
       "source_sha256": "14a6b19c0ecd4cf06a0ff858543b9f05042cc7c63335ff1052e89b0b976a669c",
-      "output_sha256": "ead807eea5a12b58d2f820e7017b255a076c5c176affd8965a636f3e0908f14d"
+      "output_sha256": "b3fd20473c3354080e5aa5051219464e0fdf5e6ad0676fbcad5720acb8490844"
     },
     {
       "slug": "stablecoins",
       "sections": 14,
       "source_sha256": "cb7c1bcfda1e0339012d82009854889565c07a18657ef5a3b82dd371d313f0a4",
-      "output_sha256": "439edd9aac00bf43466833c930efe9fde2a169395552b86d968256dba6504315"
+      "output_sha256": "393c2a942b74ab95fdbeb54faafcae6d9c01d5ff063c0e52aa8e123465f285ec"
     },
     {
       "slug": "strategy",
       "sections": 34,
       "source_sha256": "2ee9b8fbf90dfcb5984cf0d77192dee0e804a98505e0c02c1899c11801f2317b",
-      "output_sha256": "a191b96e2646deeb1c2134c8fddafcdfa3b42f41d541935308fb40a120d5bde2"
+      "output_sha256": "036abdaa20f8168098f8ee55e7b23c689dcfd6dda5beaedf76867cb0079c8101"
     },
     {
       "slug": "strategy-bitcoin",

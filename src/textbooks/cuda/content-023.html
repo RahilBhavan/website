@@ -7,7 +7,7 @@
             <p style="margin: 6px 0"><strong>Shape:</strong> M = N = K = 4096, FP16 inputs with FP32 accumulate.<br>
             <strong>Hardware:</strong> RTX 3090 (sm_86), GPU clocks locked.<br>
             <strong>Baseline:</strong> cuBLAS via <code>cublasGemmEx</code>.<br>
-            <strong>Win condition:</strong> &gt; 100% of cuBLAS, sustained across &gt;500 iterations, verified by Nsight Compute and bit-identical (within fp16 tolerance) output.</p>
+            <strong>Win condition:</strong> Lower kernel time than cuBLAS under the same shape, layouts, precision, math mode and warmup conditions. Repeat timing in alternating batches and report the distribution. Separately compare outputs with an independent reference using an error criterion declared in advance, such as absolute plus relative tolerance. Bit identity is a stronger, different criterion when rounding or accumulation order can differ.</p>
             <p style="margin: 6px 0">This shape is large enough that the workload is firmly compute-bound (intensity ~1365 vs ridge ~152, see §1.6), small enough to fit in 24 GB, exactly square so cuBLAS picks a well-tuned kernel — and yet community results have repeatedly shown that hand-tuned <code>mma.sync</code> + <code>cp.async</code> kernels can edge past it by a few percent on Ampere consumer parts. A defensible, reproducible, satisfying target.</p>
         </div>
     </section>
@@ -17,7 +17,7 @@
         <h2 class="section-title"><span class="sec-num">5.3</span>The Full Optimization Stack (Applied)</h2>
         <div class="section-subtitle">Each kernel, what it adds, what it buys</div>
 
-        <p>The table below walks every kernel from naive to peak. Numbers are <em>plausible community-class results</em> for the target shape (M = N = K = 4096, FP16 → FP32, RTX 3090). They are not from a single source; they are the kind of progression you should expect to see in your own measurements. The cuBLAS baseline is ~125 TFLOPS (≈ 88% of the 142 TFLOPS FP16-TC peak); the "% cuBLAS" column is the kernel's measured TFLOPS divided by that baseline.</p>
+        <p>The table below walks every kernel from naive to peak. Numbers are <em>plausible community-class results</em> for the target shape (M = N = K = 4096, FP16 → FP32, RTX 3090). They are not from a single source; they are the kind of progression you should expect to see in your own measurements. The cuBLAS baseline is ~125 TFLOPS (≈ 88% of the 142 TFLOPS FP16-TC peak); the "% cuBLAS" column divides each illustrative throughput by the illustrative baseline. The table is a progression to test, not a benchmark receipt.</p>
 
         <div class="table-wrap">
         <table>

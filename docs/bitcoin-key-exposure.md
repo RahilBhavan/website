@@ -9,3 +9,5 @@ The bundled snapshot is dated December 9, 2026 UTC. It comes from the public agg
 Run `python3 scripts/refresh-bitcoin-key-exposure.py` from the website repository root to replace `data.js` with the latest dated snapshot. Refresh requires Python 3, curl and an internet connection. The published page loads the bundled data from the same origin.
 
 Use **Copy view link** to share the selected year, calendar range, and chart or table view. The `asOf` parameter identifies the source snapshot for the shared view. If the bundled snapshot has changed, the dashboard shows its current data with a notice naming the older requested date. The selected-year percentages use the full annual-cohort balance as their denominator.
+
+The refresh command also saves a date-addressed archive under `public/bitcoin-key-exposure/snapshots/`. The hosted page loads the requested archived snapshot when it differs from the default. Archives retain the first recorded version of a date. The script stops if the upstream feed republishes different numbers for the same date so earlier links continue to reproduce their figures.

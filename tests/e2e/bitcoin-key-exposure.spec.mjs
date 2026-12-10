@@ -35,3 +35,19 @@ test('a shared Bitcoin exposure view restores the year, window and display', asy
   await page.goto(shared.pathname + shared.search);
   await expect(page.locator('#snapshot-notice')).toContainText('2026-12-01 snapshot');
 });
+
+test('a pinned snapshot reopens the archived figures after the latest release changes', async ({ page }) => {
+  await page.route('**/bitcoin-key-exposure/data.js', async (route) => {
+    const response = await route.fetch();
+    const body = (await response.text()).replace('"asOf": "2026-12-09"', '"asOf": "2026-12-10"');
+    await route.fulfill({ response, body });
+  });
+  await page.goto('/bitcoin-key-exposure.html?year=2025&asOf=2026-12-09');
+  await expect(page.locator('#snapshot-date')).toHaveAttribute('datetime', '2026-12-09');
+  await expect(page.locator('#snapshot-notice')).toBeHidden();
+  await expect(page.getByRole('combobox', { name: 'Selected year', exact: true })).toHaveValue('2025');
+  await page.getByRole('combobox', { name: 'Selected year', exact: true }).selectOption('2009');
+  await expect(page.locator('#selected-btc')).toHaveText('1,065,214 BTC');
+  await page.getByRole('button', { name: 'Table', exact: true }).click();
+  await expect(page.locator('#annual-rows tr[data-selected]')).toContainText('15.6%');
+});

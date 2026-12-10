@@ -4,6 +4,7 @@ import json
 import subprocess
 from datetime import date, timedelta
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 SOURCE_URL = "https://quantum.glassnode.com/"
 DATA_URL = SOURCE_URL + "data/quantum.json"
@@ -87,12 +88,32 @@ def snapshot(source):
     }
 
 
+def archive(data, directory):
+    directory.mkdir(exist_ok=True)
+    path = directory / f"{data['asOf']}.json"
+    payload = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+    try:
+        with path.open("x", encoding="utf-8") as record:
+            record.write(payload)
+    except FileExistsError:
+        if path.read_text(encoding="utf-8") != payload:
+            raise ValueError(f"{path.name} already holds a different snapshot")
+
+
 def main():
     response = subprocess.check_output(["curl", "-fsSL", "--max-time", "20", DATA_URL])
     data = snapshot(json.loads(response))
     output = Path(__file__).resolve().parents[1] / "public/bitcoin-key-exposure/data.js"
+    archive(data, output.parent / "snapshots")
     payload = json.dumps(data, ensure_ascii=False, indent=2)
-    output.write_text(f"window.BITCOIN_EXPOSURE_DATA = {payload};\n", encoding="utf-8")
+    with NamedTemporaryFile(dir=output.parent, mode="w", encoding="utf-8", delete=False) as pending:
+        pending_path = Path(pending.name)
+        pending.write(f"window.BITCOIN_EXPOSURE_DATA = {payload};\n")
+    try:
+        pending_path.chmod(0o644)
+        pending_path.replace(output)
+    finally:
+        pending_path.unlink(missing_ok=True)
     print(f"Wrote {output.name} for {data['asOf']}.")
 
 

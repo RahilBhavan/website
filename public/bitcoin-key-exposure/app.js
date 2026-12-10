@@ -1,6 +1,7 @@
 'use strict';
 
-const data = window.BITCOIN_EXPOSURE_DATA;
+const latest = window.BITCOIN_EXPOSURE_DATA;
+const appUrl = document.currentScript.src;
 const node = (id) => document.getElementById(id);
 const fullNumber = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 const compactNumber = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 2 });
@@ -9,10 +10,23 @@ const displayDate = new Intl.DateTimeFormat('en-GB', {
   year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC',
 });
 
-if (data?.annual?.length) {
-  startDashboard(data);
+if (latest?.annual?.length) {
+  resolveSnapshot(latest).then(startDashboard);
 } else {
   node('data-error').hidden = false;
+}
+
+async function resolveSnapshot(current) {
+  const requested = new URLSearchParams(window.location.search).get('asOf');
+  if (requested === current.asOf || !/^\d{4}-\d{2}-\d{2}$/.test(requested ?? '')) return current;
+  try {
+    const result = await fetch(new URL(`snapshots/${requested}.json`, appUrl), { signal: AbortSignal.timeout(4000) });
+    if (!result.ok) return current;
+    const archived = await result.json();
+    return archived.asOf === requested && archived.annual?.length ? archived : current;
+  } catch {
+    return current;
+  }
 }
 
 function startDashboard(snapshot) {
@@ -39,6 +53,7 @@ function startDashboard(snapshot) {
   const bars = node('bar-canvas');
   const line = node('line-canvas');
   const yearButtons = node('year-controls');
+  const yearSelect = node('year-select');
   const yearAxes = [node('bar-years'), node('line-years')];
   const palette = getComputedStyle(document.documentElement);
   const colors = Object.fromEntries(['grid', 'rule', 'ink', 'accent', 'bar', 'selection'].map(
@@ -70,10 +85,10 @@ function startDashboard(snapshot) {
   dateNode.textContent = `Data through ${displayDate.format(snapshotDate)}`;
   if (/^\d{4}-\d{2}-\d{2}$/.test(requestedSnapshot ?? '') && requestedSnapshot !== snapshot.asOf) {
     const notice = node('snapshot-notice');
-    notice.textContent = `This link referred to the ${requestedSnapshot} snapshot. The dashboard now shows data through ${displayDate.format(snapshotDate)}.`;
+    notice.textContent = `The ${requestedSnapshot} snapshot is unavailable here. Showing data through ${displayDate.format(snapshotDate)}.`;
     notice.hidden = false;
   }
-  node('recent-label').textContent = `First revealed in ${snapshotYear - 1} or ${snapshotYear}`;
+  node('recent-label').textContent = `First revealed ${snapshotYear - 1}–${String(snapshotYear).slice(-2)}`;
   node('provenance').textContent = snapshot.provenance;
   if (snapshot.methodology) node('method-note').textContent = snapshot.methodology;
   const sourceLink = node('source-link');
@@ -137,14 +152,22 @@ function startDashboard(snapshot) {
   }
 
   function makeLabels() {
-    const skip = Math.max(1, Math.ceil(rows.length * 32 / bars.clientWidth));
+    const slotWidth = bars.clientWidth / rows.length;
+    const skip = Math.max(1, Math.ceil(32 / slotWidth));
+    const selectedIndex = rows.findIndex((row) => row.year === selectedYear);
     for (const axis of yearAxes) {
       axis.style.setProperty('--years', rows.length);
+      const final = rows.length - 1;
+      const staggerEnd = final !== selectedIndex && (final - selectedIndex) * slotWidth < 32;
+      axis.classList.toggle('stagger-end', staggerEnd);
       const labels = rows.map((row, index) => {
         const label = document.createElement('span');
-        const final = rows.length - 1;
         const atInterval = index % skip === 0 && final - index >= skip;
-        if (index === final || atInterval) label.textContent = row.year;
+        const awayFromSelection = Math.abs(index - selectedIndex) * slotWidth >= 32;
+        if (index === selectedIndex || index === final || (awayFromSelection && atInterval)) {
+          label.textContent = row.year;
+        }
+        if (staggerEnd && index === final) label.classList.add('end-label');
         if (row.year === selectedYear) label.classList.add('current-label');
         return label;
       });
@@ -219,9 +242,13 @@ function startDashboard(snapshot) {
     selectedYear = year;
     const row = rows.find((entry) => entry.year === year);
     node('selected-year').textContent = row.year;
+    yearSelect.value = row.year;
     node('selected-btc').textContent = `${formatRowBtc(row)} BTC`;
     node('selected-year-share').textContent = formatEstimate(formatShare(row.yearSharePct), snapshot.approximate);
     node('selected-share').textContent = formatRowShare(row);
+    for (const tableRow of node('annual-rows').rows) {
+      tableRow.toggleAttribute('data-selected', Number(tableRow.dataset.year) === year);
+    }
     node('share-fallback').hidden = true;
     node('share-status').textContent = '';
     Array.from(yearButtons.children).forEach((button) => {
@@ -246,11 +273,16 @@ function startDashboard(snapshot) {
       return button;
     });
     yearButtons.replaceChildren(...buttons);
-    node('annual-rows').replaceChildren(...rows.map((row) => makeRow(
-      [row.year, formatRowBtc(row), formatRowShare(row)],
-    )));
+    yearSelect.replaceChildren(...rows.map((row) => new Option(row.year, row.year)));
+    node('annual-rows').replaceChildren(...rows.map((row) => {
+      const tableRow = makeRow([row.year, formatRowBtc(row), formatShare(row.yearSharePct), formatRowShare(row)]);
+      tableRow.dataset.year = row.year;
+      return tableRow;
+    }));
     selectYear(selectedYear);
   }
+
+  yearSelect.addEventListener('change', () => selectYear(Number(yearSelect.value)));
 
   document.querySelectorAll('[data-range]').forEach((button) => {
     button.addEventListener('click', () => {
@@ -317,9 +349,9 @@ function startDashboard(snapshot) {
   });
 
   node('download').addEventListener('click', () => {
-    const columns = ['year', 'first_revealed_btc', 'revealed_that_year_or_later_percent', 'approximate', 'snapshot_date'];
+    const columns = ['year', 'first_revealed_btc', 'revealed_that_year_or_later_percent', 'approximate', 'snapshot_date', 'revealed_that_year_percent'];
     const csv = [columns, ...rows.map((row) => [
-      row.year, row.btc, row.sharePct?.toFixed(6) ?? '', Boolean(getRowApproximate(row)), snapshot.asOf,
+      row.year, row.btc, row.sharePct?.toFixed(6) ?? '', Boolean(getRowApproximate(row)), snapshot.asOf, row.yearSharePct?.toFixed(6) ?? '',
     ])].map((values) => values.join(',')).join('\r\n');
     const url = URL.createObjectURL(new Blob([csv, '\r\n'], { type: 'text/csv;charset=utf-8' }));
     const link = document.createElement('a');
@@ -333,8 +365,8 @@ function startDashboard(snapshot) {
     const split = snapshot.walletSizes.every((row) => row.structuralBtc != null && row.operationalBtc != null);
     const shares = snapshot.walletSizes.every((row) => row.sharePct != null);
     const headings = ['Balance band (BTC)', 'Exposed BTC'];
-    if (split) headings.push('Structural', 'Operational');
-    if (shares) headings.push('Share exposed');
+    if (split) headings.push('Structure', 'Reuse');
+    if (shares) headings.push('Share');
 
     const headerRow = document.createElement('tr');
     for (const heading of headings) {
@@ -344,7 +376,7 @@ function startDashboard(snapshot) {
       headerRow.append(th);
     }
 
-    node('wallet-description').textContent = 'Exposed bitcoin grouped by total balance in the source’s wallet-size bands.';
+    node('wallet-description').textContent = 'Wallets are grouped by total balance. Share is the percentage of each band’s balance that is exposed.';
     node('wallet-head').append(headerRow);
     const maxWalletExposure = Math.max(...snapshot.walletSizes.map((row) => row.btc));
     node('wallet-rows').replaceChildren(...snapshot.walletSizes.map((row) => {

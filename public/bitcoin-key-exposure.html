@@ -30,10 +30,10 @@
   <main id="top" class="wrap">
     <section class="intro" aria-labelledby="page-title">
       <div class="intro-heading">
-        <p class="report-date">Bitcoin network <span aria-hidden="true">/</span> <time id="snapshot-date"></time></p>
+        <p class="report-date"><span class="network-label">Bitcoin network <span aria-hidden="true">/</span></span> <time id="snapshot-date"></time></p>
         <h1 id="page-title">Bitcoin public key<br class="title-break"> exposure</h1>
       </div>
-      <p class="intro-copy">How much bitcoin is held in outputs whose public keys are already visible on-chain, and when those keys first appeared.</p>
+      <p class="intro-copy">Bitcoin with public keys already visible on-chain, grouped by when the keys first appeared.</p>
     </section>
 
     <p id="data-error" class="data-error" hidden>The snapshot could not be loaded. Open this page with its original data.js file alongside it.</p>
@@ -83,6 +83,13 @@
         </div>
         <p id="snapshot-notice" class="caption snapshot-notice" hidden></p>
 
+        <dl id="selection" class="selection" aria-label="Selected year">
+          <div><dt><label for="year-select">Selected year</label></dt><dd><select id="year-select"></select><span id="selected-year" class="visually-hidden" aria-hidden="true"></span></dd></div>
+          <div><dt>BTC first revealed</dt><dd id="selected-btc"></dd></div>
+          <div><dt>Share that year</dt><dd id="selected-year-share"></dd></div>
+          <div><dt>Share that year or later</dt><dd id="selected-share"></dd></div>
+        </dl>
+
         <div id="chart-view">
           <figure aria-labelledby="bars-title" aria-describedby="annual-caption">
             <figcaption class="figure-label"><h3 id="bars-title">Exposed supply by first-reveal year</h3><span>BTC</span></figcaption>
@@ -107,18 +114,12 @@
             </div>
           </figure>
 
-          <dl id="selection" class="selection" aria-label="Selected year">
-            <div><dt>Year</dt><dd id="selected-year"></dd></div>
-            <div><dt>Balance first revealed that year</dt><dd id="selected-btc"></dd></div>
-            <div><dt>Share first revealed that year</dt><dd id="selected-year-share"></dd></div>
-            <div><dt>Share revealed that year or later</dt><dd id="selected-share"></dd></div>
-          </dl>
         </div>
 
         <div id="table-view" hidden>
           <table>
             <caption id="table-caption">Exposed supply by first-reveal year</caption>
-            <thead><tr><th scope="col">Year</th><th scope="col">First revealed (BTC)</th><th scope="col">Revealed that year or later</th></tr></thead>
+            <thead><tr><th scope="col">Year</th><th scope="col">BTC</th><th scope="col">% that year</th><th scope="col">% that year or later</th></tr></thead>
             <tbody id="annual-rows"></tbody>
           </table>
         </div>

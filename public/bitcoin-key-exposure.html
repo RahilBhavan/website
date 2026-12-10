@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore bitcoin held in outputs with a public key already visible on-chain.">
+  <title>Bitcoin public key exposure · Rahil Bhavan</title>
+  <link rel="canonical" href="https://www.rahilbhavan.com/bitcoin-key-exposure.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Bitcoin public key exposure · Rahil Bhavan">
+  <meta property="og:description" content="Explore bitcoin held in outputs with a public key already visible on-chain.">
+  <meta property="og:url" content="https://www.rahilbhavan.com/bitcoin-key-exposure.html">
+  <meta property="og:image" content="https://www.rahilbhavan.com/og/home.png">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <!-- design-owner: Proofline portfolio. The reviewed standalone tool retains its chart palette. -->
+  <link rel="stylesheet" href="/bitcoin-key-exposure/styles.css">
+  <script src="/bitcoin-key-exposure/data.js" defer></script>
+  <script src="/bitcoin-key-exposure/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#annual">Skip to data</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="/models"><span class="brand-mark" aria-hidden="true">←</span> Model library</a>
+      <a class="quiet-link" href="#methodology">Methodology <span aria-hidden="true">↓</span></a>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <section class="intro" aria-labelledby="page-title">
+      <div class="intro-heading">
+        <p class="report-date">Bitcoin network <span aria-hidden="true">/</span> <time id="snapshot-date"></time></p>
+        <h1 id="page-title">Bitcoin public key<br class="title-break"> exposure</h1>
+      </div>
+      <p class="intro-copy">How much bitcoin is held in outputs whose public keys are already visible on-chain, and when those keys first appeared.</p>
+    </section>
+
+    <p id="data-error" class="data-error" hidden>The snapshot could not be loaded. Open this page with its original data.js file alongside it.</p>
+    <noscript><p class="data-error">Enable JavaScript to explore the snapshot.</p></noscript>
+
+    <div id="dashboard-content" hidden>
+      <dl class="stats" aria-label="Snapshot totals">
+        <div id="total-stat" class="stat stat-primary">
+          <dt>Exposed supply</dt>
+          <dd id="total-btc"></dd>
+          <dd id="total-share" class="stat-context" hidden></dd>
+        </div>
+        <div id="early-stat" class="stat">
+          <dt>First revealed before 2015</dt>
+          <dd id="early-btc"></dd>
+        </div>
+        <div id="recent-stat" class="stat">
+          <dt id="recent-label">First revealed in the latest two years</dt>
+          <dd id="recent-btc"></dd>
+        </div>
+      </dl>
+
+      <section id="annual" class="section" aria-labelledby="annual-title">
+        <header class="section-header">
+          <div>
+            <h2 id="annual-title">When public keys first appeared</h2>
+            <p>Bitcoin in the snapshot grouped by the year its public key became visible.</p>
+          </div>
+          <div class="controls">
+            <div class="segmented" role="group" aria-label="Year range">
+              <button type="button" data-range="1" aria-pressed="false">1Y</button>
+              <button type="button" data-range="5" aria-pressed="false">5Y</button>
+              <button type="button" data-range="all" aria-pressed="true">All</button>
+            </div>
+            <div class="segmented" role="group" aria-label="Data view">
+              <button type="button" data-view="chart" aria-pressed="true">Chart</button>
+              <button type="button" data-view="table" aria-pressed="false">Table</button>
+            </div>
+            <button type="button" id="download" class="download" aria-label="Download CSV for the selected year range">CSV <span aria-hidden="true">↓</span></button>
+          </div>
+        </header>
+
+        <div id="chart-view">
+          <figure aria-labelledby="bars-title" aria-describedby="annual-caption">
+            <figcaption class="figure-label"><h3 id="bars-title">Exposed supply by first-reveal year</h3><span>BTC</span></figcaption>
+            <div class="plot plot-bars">
+              <div id="bar-scale" class="scale" aria-hidden="true"></div>
+              <div class="plot-pane">
+                <canvas id="bar-canvas" aria-hidden="true"></canvas>
+                <div id="year-controls" class="year-controls" role="group" aria-label="Inspect year using left and right arrow keys"></div>
+              </div>
+              <div id="bar-years" class="year-axis" aria-hidden="true"></div>
+            </div>
+          </figure>
+
+          <figure class="line-figure" aria-labelledby="line-title" aria-describedby="annual-caption">
+            <figcaption class="figure-label"><h3 id="line-title">Share first revealed in that year or later</h3><span>% of exposed BTC</span></figcaption>
+            <div class="plot plot-line">
+              <div class="scale" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div>
+              <div class="plot-pane">
+                <canvas id="line-canvas" aria-hidden="true"></canvas>
+              </div>
+              <div id="line-years" class="year-axis" aria-hidden="true"></div>
+            </div>
+          </figure>
+
+          <dl id="selection" class="selection" aria-label="Selected year">
+            <div><dt>Year</dt><dd id="selected-year"></dd></div>
+            <div><dt>First revealed</dt><dd id="selected-btc"></dd></div>
+            <div><dt>Revealed this year or later</dt><dd id="selected-share"></dd></div>
+          </dl>
+        </div>
+
+        <div id="table-view" hidden>
+          <table>
+            <caption id="table-caption">Exposed supply by first-reveal year</caption>
+            <thead><tr><th scope="col">Year</th><th scope="col">First revealed (BTC)</th><th scope="col">Revealed that year or later</th></tr></thead>
+            <tbody id="annual-rows"></tbody>
+          </table>
+        </div>
+        <p id="annual-caption" class="caption">The line counts that year and every later year. Its denominator stays fixed at the full exposed supply when you change the range.</p>
+      </section>
+
+      <section id="wallet-sizes" class="section" aria-labelledby="wallet-title" hidden>
+        <header class="section-header"><div>
+          <h2 id="wallet-title">Exposed bitcoin by balance band</h2>
+          <p id="wallet-description"></p>
+        </div></header>
+        <table>
+          <caption class="visually-hidden">Exposure by balance band, measured in BTC</caption>
+          <thead id="wallet-head"></thead>
+          <tbody id="wallet-rows"></tbody>
+        </table>
+      </section>
+
+      <section id="methodology" class="section methodology" aria-labelledby="method-title">
+        <h2 id="method-title">Methodology &amp; source</h2>
+        <div>
+          <p id="method-note">A key counts as exposed when its public key is already available on-chain. The dashboard measures this property of the reported supply. It does not estimate the likelihood or timing of a signature break.</p>
+            <p id="provenance"></p>
+            <div class="source-links">
+              <a id="source-link" class="quiet-link">View original dashboard <span aria-hidden="true">↗</span></a>
+              <a id="method-link" class="quiet-link" hidden>Read source methodology <span aria-hidden="true">↗</span></a>
+            </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

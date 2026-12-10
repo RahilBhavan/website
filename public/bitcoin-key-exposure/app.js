@@ -1,0 +1,317 @@
+'use strict';
+
+const data = window.BITCOIN_EXPOSURE_DATA;
+const node = (id) => document.getElementById(id);
+const fullNumber = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+const compactNumber = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 2 });
+const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 1 });
+const displayDate = new Intl.DateTimeFormat('en-GB', {
+  year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC',
+});
+
+if (data?.annual?.length) {
+  startDashboard(data);
+} else {
+  node('data-error').hidden = false;
+}
+
+function startDashboard(snapshot) {
+  const snapshotDate = new Date(snapshot.asOf);
+  const snapshotYear = snapshotDate.getUTCFullYear();
+  const sorted = [...snapshot.annual].sort((left, right) => left.year - right.year);
+  const annualTotal = sorted.reduce((sum, row) => sum + row.btc, 0);
+  let cumulative = 0;
+  const annual = [...sorted].reverse().map((row) => {
+    cumulative += row.btc;
+    const sharePct = row.sharePct ?? (annualTotal ? 100 * cumulative / annualTotal : null);
+    return { ...row, sharePct };
+  }).reverse();
+
+  const formatBtc = (btc) => btc == null ? '—' : fullNumber.format(btc);
+  const formatShare = (value) => value == null ? '—' : percent.format(value / 100);
+  const formatEstimate = (value, approximate) => approximate && value !== '—' ? `≈${value}` : value;
+  const getRowApproximate = (row) => row.approximate ?? snapshot.approximate;
+  const formatRowBtc = (row) => formatEstimate(formatBtc(row.btc), getRowApproximate(row));
+  const formatRowShare = (row) => formatEstimate(formatShare(row.sharePct), snapshot.approximate);
+  const defaultYear = (rows) => rows.reduce((peak, row) => row.btc > peak.btc ? row : peak).year;
+
+  const bars = node('bar-canvas');
+  const line = node('line-canvas');
+  const yearButtons = node('year-controls');
+  const yearAxes = [node('bar-years'), node('line-years')];
+  const palette = getComputedStyle(document.documentElement);
+  const colors = Object.fromEntries(['grid', 'rule', 'ink', 'accent', 'bar', 'selection'].map(
+    (token) => [token, palette.getPropertyValue(`--${token}`).trim()],
+  ));
+  const peak = Math.max(...annual.map((row) => row.btc));
+  const axisMagnitude = 10 ** Math.floor(Math.log10(peak || 1));
+  const axisStep = [1, 2, 2.5, 5, 10].map((step) => axisMagnitude * step / 10)
+    .find((step) => peak / step <= 4) ?? axisMagnitude;
+  const axisMax = Math.max(axisStep, Math.ceil(peak / axisStep) * axisStep);
+  const tickCount = Math.round(axisMax / axisStep);
+
+  let range = 'all';
+  let view = 'chart';
+  let rows = annual;
+  let selectedYear = defaultYear(rows);
+
+  const dateNode = node('snapshot-date');
+  dateNode.dateTime = snapshot.asOf;
+  dateNode.textContent = `Data through ${displayDate.format(snapshotDate)}`;
+  node('recent-label').textContent = `First revealed in ${snapshotYear - 1} or ${snapshotYear}`;
+  node('provenance').textContent = snapshot.provenance;
+  if (snapshot.methodology) node('method-note').textContent = snapshot.methodology;
+  const sourceLink = node('source-link');
+  sourceLink.href = snapshot.sourceUrl;
+  sourceLink.firstChild.textContent = `View source at ${snapshot.sourceLabel} `;
+  if (snapshot.methodologyUrl) {
+    node('method-link').href = snapshot.methodologyUrl;
+    node('method-link').hidden = false;
+  }
+  if (snapshot.approximate) {
+    node('annual-caption').append(' Values marked ≈ are approximate.');
+  }
+
+  function showMetric(id, value) {
+    const target = node(id);
+    if (value == null) {
+      target.parentElement.hidden = true;
+      return;
+    }
+    const unit = document.createElement('span');
+    unit.textContent = 'BTC';
+    target.replaceChildren(formatEstimate(compactNumber.format(value), snapshot.approximate), unit);
+    target.title = `${formatEstimate(formatBtc(value), snapshot.approximate)} BTC`;
+  }
+
+  showMetric('total-btc', snapshot.metrics?.exposedBtc);
+  showMetric('early-btc', snapshot.metrics?.pre2015Btc);
+  showMetric('recent-btc', snapshot.metrics?.recentBtc);
+  if (snapshot.metrics?.sharePct != null && snapshot.metrics?.totalBtc != null) {
+    const share = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    node('total-share').textContent = `${share.format(snapshot.metrics.sharePct)}% of ${compactNumber.format(snapshot.metrics.totalBtc)} BTC measured`;
+    node('total-share').title = `Measured supply totals ${formatBtc(snapshot.metrics.totalBtc)} BTC`;
+    node('total-share').hidden = false;
+  }
+
+  for (let tick = tickCount; tick >= 0; tick -= 1) {
+    const label = document.createElement('span');
+    label.textContent = compactNumber.format(tick * axisStep);
+    node('bar-scale').append(label);
+  }
+
+  function setPressed(selector, key, value) {
+    document.querySelectorAll(selector).forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset[key] === value));
+    });
+  }
+
+  function makeRow(values) {
+    const tr = document.createElement('tr');
+    values.forEach((value, index) => {
+      const cell = document.createElement(index === 0 ? 'th' : 'td');
+      if (index === 0) cell.scope = 'row';
+      cell.textContent = value;
+      tr.append(cell);
+    });
+    return tr;
+  }
+
+  function makeLabels() {
+    const skip = Math.max(1, Math.ceil(rows.length * 32 / bars.clientWidth));
+    for (const axis of yearAxes) {
+      axis.style.setProperty('--years', rows.length);
+      const labels = rows.map((row, index) => {
+        const label = document.createElement('span');
+        const final = rows.length - 1;
+        const atInterval = index % skip === 0 && final - index >= skip;
+        if (index === final || atInterval) label.textContent = row.year;
+        if (row.year === selectedYear) label.classList.add('current-label');
+        return label;
+      });
+      axis.replaceChildren(...labels);
+    }
+  }
+
+  function drawGrid(ctx, width, height, count) {
+    for (let index = 0; index <= count; index += 1) {
+      const y = Math.min(height - 0.5, Math.floor(height * index / count) + 0.5);
+      ctx.strokeStyle = index === count ? colors.rule : colors.grid;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(width, y);
+      ctx.stroke();
+    }
+  }
+
+  function draw(canvas, cumulativeChart) {
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (!width || !height) return;
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.scale(ratio, ratio);
+
+    const gap = width / rows.length;
+    const selectedIndex = rows.findIndex((row) => row.year === selectedYear);
+    ctx.fillStyle = colors.selection;
+    ctx.fillRect(selectedIndex * gap, 0, gap, height);
+    drawGrid(ctx, width, height, cumulativeChart ? 2 : tickCount);
+
+    if (!cumulativeChart) {
+      const barWidth = Math.min(gap - 2, gap * 0.76, 94);
+      rows.forEach((row, index) => {
+        const barHeight = row.btc / axisMax * height;
+        ctx.fillStyle = index === selectedIndex ? colors.accent : colors.bar;
+        ctx.fillRect(index * gap + (gap - barWidth) / 2, height - barHeight, barWidth, barHeight);
+      });
+      return;
+    }
+
+    const x = (index) => (index + 0.5) * gap;
+    const y = (row) => Math.max(2, Math.min(height - 2, height * (1 - row.sharePct / 100)));
+    if (rows[0].sharePct == null) return;
+    ctx.strokeStyle = colors.ink;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    rows.forEach((row, index) => {
+      if (index === 0) ctx.moveTo(x(index), y(row));
+      else ctx.lineTo(x(index), y(row));
+    });
+    ctx.stroke();
+
+    ctx.fillStyle = colors.accent;
+    ctx.beginPath();
+    ctx.arc(x(selectedIndex), y(rows[selectedIndex]), 4, 0, 2 * Math.PI);
+    ctx.fill();
+  }
+
+  function renderPlots() {
+    if (view !== 'chart') return;
+    makeLabels();
+    draw(bars, false);
+    draw(line, true);
+  }
+
+  function selectYear(year) {
+    selectedYear = year;
+    const row = rows.find((entry) => entry.year === year);
+    node('selected-year').textContent = row.year;
+    node('selected-btc').textContent = `${formatRowBtc(row)} BTC`;
+    node('selected-share').textContent = formatRowShare(row);
+    Array.from(yearButtons.children).forEach((button) => {
+      const selected = Number(button.dataset.year) === year;
+      button.tabIndex = selected ? 0 : -1;
+      button.setAttribute('aria-pressed', String(selected));
+    });
+    renderPlots();
+  }
+
+  function renderRows() {
+    yearButtons.style.setProperty('--years', rows.length);
+    const buttons = rows.map((row) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.year = row.year;
+      button.setAttribute('aria-label', `${row.year}: ${formatRowBtc(row)} BTC first revealed, ${formatRowShare(row)} revealed that year or later`);
+      button.addEventListener('click', () => selectYear(row.year));
+      button.addEventListener('pointerenter', (event) => {
+        if (event.pointerType === 'mouse') selectYear(row.year);
+      });
+      return button;
+    });
+    yearButtons.replaceChildren(...buttons);
+    node('annual-rows').replaceChildren(...rows.map((row) => makeRow(
+      [row.year, formatRowBtc(row), formatRowShare(row)],
+    )));
+    selectYear(selectedYear);
+  }
+
+  document.querySelectorAll('[data-range]').forEach((button) => {
+    button.addEventListener('click', () => {
+      range = button.dataset.range;
+      rows = range === 'all' ? annual : annual.filter(
+        (row) => row.year > snapshotYear - Number(range) && row.year <= snapshotYear,
+      );
+      if (!rows.some((row) => row.year === selectedYear)) selectedYear = defaultYear(rows);
+      setPressed('[data-range]', 'range', range);
+      renderRows();
+    });
+  });
+
+  document.querySelectorAll('[data-view]').forEach((button) => {
+    button.addEventListener('click', () => {
+      view = button.dataset.view;
+      node('chart-view').hidden = view !== 'chart';
+      node('table-view').hidden = view !== 'table';
+      setPressed('[data-view]', 'view', view);
+      renderPlots();
+    });
+  });
+
+  yearButtons.addEventListener('keydown', (event) => {
+    const focusedYear = Number(event.target.dataset.year);
+    const index = rows.findIndex((row) => row.year === focusedYear);
+    const offsets = { ArrowLeft: -1, ArrowRight: 1, Home: -index, End: rows.length - 1 - index };
+    if (!Object.hasOwn(offsets, event.key)) return;
+    event.preventDefault();
+    const next = Math.min(rows.length - 1, Math.max(0, index + offsets[event.key]));
+    selectYear(rows[next].year);
+    yearButtons.children[next].focus();
+  });
+
+  node('download').addEventListener('click', () => {
+    const columns = ['year', 'first_revealed_btc', 'revealed_that_year_or_later_percent', 'approximate', 'snapshot_date'];
+    const csv = [columns, ...rows.map((row) => [
+      row.year, row.btc, row.sharePct?.toFixed(6) ?? '', Boolean(getRowApproximate(row)), snapshot.asOf,
+    ])].map((values) => values.join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob([csv, '\r\n'], { type: 'text/csv;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `bitcoin-key-exposure-${snapshot.asOf}-${range === 'all' ? 'all' : range + 'y'}.csv`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  if (snapshot.walletSizes?.length) {
+    const split = snapshot.walletSizes.every((row) => row.structuralBtc != null && row.operationalBtc != null);
+    const shares = snapshot.walletSizes.every((row) => row.sharePct != null);
+    const headings = ['Balance band (BTC)', 'Exposed BTC'];
+    if (split) headings.push('Structural', 'Operational');
+    if (shares) headings.push('Share exposed');
+
+    const headerRow = document.createElement('tr');
+    for (const heading of headings) {
+      const th = document.createElement('th');
+      th.scope = 'col';
+      th.textContent = heading;
+      headerRow.append(th);
+    }
+
+    node('wallet-description').textContent = 'Exposed bitcoin grouped by total balance in the source’s wallet-size bands.';
+    node('wallet-head').append(headerRow);
+    const maxWalletExposure = Math.max(...snapshot.walletSizes.map((row) => row.btc));
+    node('wallet-rows').replaceChildren(...snapshot.walletSizes.map((row) => {
+      const values = [row.label, formatRowBtc(row)];
+      if (split) values.push(formatBtc(row.structuralBtc), formatBtc(row.operationalBtc));
+      if (shares) values.push(formatShare(row.sharePct));
+      const walletRow = makeRow(values);
+      const amount = walletRow.children[1];
+      amount.className = 'wallet-exposure';
+      const bar = document.createElement('span');
+      bar.className = 'wallet-bar';
+      bar.setAttribute('aria-hidden', 'true');
+      bar.style.setProperty('--wallet-share', `${maxWalletExposure ? row.btc / maxWalletExposure * 100 : 0}%`);
+      amount.append(bar);
+      return walletRow;
+    }));
+    node('wallet-sizes').hidden = false;
+  }
+
+  node('dashboard-content').hidden = false;
+  renderRows();
+  new ResizeObserver(renderPlots).observe(bars.parentElement);
+}

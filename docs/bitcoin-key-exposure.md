@@ -7,3 +7,5 @@ The bundled snapshot is dated December 9, 2026 UTC. It comes from the public agg
 - Wallet size refers to total balance. Each wallet band reports how much of that balance is exposed and divides the exposed BTC by the band's total BTC to get the percentage. The structural and operational components come from Glassnode's category breakdown. Independent rounding lets those components differ from the published band total by 1 BTC, so the dashboard uses the published total for band percentages.
 
 Run `python3 scripts/refresh-bitcoin-key-exposure.py` from the website repository root to replace `data.js` with the latest dated snapshot. Refresh requires Python 3, curl and an internet connection. The published page loads the bundled data from the same origin.
+
+Use **Copy view link** to share the selected year, calendar range, and chart or table view. The `asOf` parameter identifies the source snapshot for the shared view. If the bundled snapshot has changed, the dashboard shows its current data with a notice naming the older requested date. The selected-year percentages use the full annual-cohort balance as their denominator.

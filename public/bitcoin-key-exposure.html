@@ -60,7 +60,7 @@
         <header class="section-header">
           <div>
             <h2 id="annual-title">When public keys first appeared</h2>
-            <p>Bitcoin in the snapshot grouped by the year its public key became visible.</p>
+            <p>Bars group the exposed balance by the year its public keys first appeared.</p>
           </div>
           <div class="controls">
             <div class="segmented" role="group" aria-label="Year range">
@@ -73,8 +73,15 @@
               <button type="button" data-view="table" aria-pressed="false">Table</button>
             </div>
             <button type="button" id="download" class="download" aria-label="Download CSV for the selected year range">CSV <span aria-hidden="true">↓</span></button>
+            <button type="button" id="share-view" class="download">Copy view link</button>
           </div>
         </header>
+        <p id="share-status" class="visually-hidden" role="status"></p>
+        <div id="share-fallback" class="share-fallback" hidden>
+          <label for="share-url">Copy this view URL</label>
+          <input type="url" id="share-url" readonly>
+        </div>
+        <p id="snapshot-notice" class="caption snapshot-notice" hidden></p>
 
         <div id="chart-view">
           <figure aria-labelledby="bars-title" aria-describedby="annual-caption">
@@ -102,8 +109,9 @@
 
           <dl id="selection" class="selection" aria-label="Selected year">
             <div><dt>Year</dt><dd id="selected-year"></dd></div>
-            <div><dt>First revealed</dt><dd id="selected-btc"></dd></div>
-            <div><dt>Revealed this year or later</dt><dd id="selected-share"></dd></div>
+            <div><dt>Balance first revealed that year</dt><dd id="selected-btc"></dd></div>
+            <div><dt>Share first revealed that year</dt><dd id="selected-year-share"></dd></div>
+            <div><dt>Share revealed that year or later</dt><dd id="selected-share"></dd></div>
           </dl>
         </div>
 
@@ -114,7 +122,7 @@
             <tbody id="annual-rows"></tbody>
           </table>
         </div>
-        <p id="annual-caption" class="caption">The line counts that year and every later year. Its denominator stays fixed at the full exposed supply when you change the range.</p>
+        <p id="annual-caption" class="caption">The bars show balances still exposed on the snapshot date. Both percentages use the full exposed supply as their denominator, even when you change the year range.</p>
       </section>
 
       <section id="wallet-sizes" class="section" aria-labelledby="wallet-title" hidden>
@@ -132,11 +140,12 @@
       <section id="methodology" class="section methodology" aria-labelledby="method-title">
         <h2 id="method-title">Methodology &amp; source</h2>
         <div>
-          <p id="method-note">A key counts as exposed when its public key is already available on-chain. The dashboard measures this property of the reported supply. It does not estimate the likelihood or timing of a signature break.</p>
+          <p id="method-note">The source counts outputs whose public keys are already visible on-chain. Structural exposure comes from output types that reveal the key directly. Operational exposure comes from reuse after a key has already been revealed.</p>
             <p id="provenance"></p>
             <div class="source-links">
               <a id="source-link" class="quiet-link">View original dashboard <span aria-hidden="true">↗</span></a>
               <a id="method-link" class="quiet-link" hidden>Read source methodology <span aria-hidden="true">↗</span></a>
+              <a id="data-link" class="quiet-link" hidden>Open source data <span aria-hidden="true">↗</span></a>
             </div>
         </div>
       </section>

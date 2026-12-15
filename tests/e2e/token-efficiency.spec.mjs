@@ -32,10 +32,10 @@ for (const width of [1280, 390, 320]) {
   });
 }
 
-test('all guide sections remain readable without JavaScript', async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false });
+test('all guide sections remain readable without JavaScript', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
   const page = await context.newPage();
-  await page.goto('http://localhost:4321/tools/token-efficiency');
+  await page.goto('/tools/token-efficiency');
   for (const id of ['waiting', 'polling', 'context', 'reviews', 'instructions', 'accounting']) {
     await expect(page.locator(`#${id}`)).toBeVisible();
   }

@@ -10,7 +10,7 @@ Reading stays on paper `#F4F5EF` with green ink `#142E28`, secondary text `#4663
 
 The green masthead uses the original rb. mark on a citrus surface and the full name. Research is an editorial category, not a separate identity or slogan. The home page uses the kit's test-bench illustration as a decorative metaphor, never as measured data. Production PNGs preserve the kit's licensed typography without embedded base64 font files. No motion is required for reading or navigation; the 3D bench below is an enhancement.
 
-Home: a large name and introduction, then **Receipts**: every project written as the question it tried to answer, with its status, result and a closed "How it was checked and what is still open" disclosure. Questions and probe numbers live in `src/data/receipts.json`; every value is copied from the project's own `result`/`verification` frontmatter, and questions reuse the linked post title where one exists. The build fails if a project has no entry. Topic chips and search filter the list; without JavaScript every receipt shows and the controls stay hidden. A Workbench band on ink holds the rack-current tool (a slice of Datacenter Math, with its assumption and check stated beside the result), followed by writing, textbooks and contact. Mobile stacks the same content and shows each receipt's numbers inline instead of the readout.
+Home: a large name and introduction, then **Projects**: every project written as the question it tried to answer, with its status, result and a closed "How it was checked and what is still open" disclosure. Questions and probe numbers live in `src/data/receipts.json`; every value is copied from the project's own `result`/`verification` frontmatter, and questions reuse the linked post title where one exists. The build fails if a project has no entry. Topic chips and search filter the list; without JavaScript every receipt shows and the controls stay hidden. A Workbench band on ink holds the rack-current tool (a slice of Datacenter Math, with its assumption and check stated beside the result), followed by writing and contact. Mobile stacks the same content and shows each receipt's numbers inline instead of the readout.
 
 ## 3D test bench
 
@@ -18,7 +18,7 @@ The right column of the hero and receipts is a sticky stage holding a three.js v
 
 The scene uses flat Proofline colours (no lighting) with ink edges, so it reads as the illustration rather than a render. It renders only while something moves: no idle motion. With reduced motion every move is instant. The cards and probe are a navigation metaphor, never data encoding: card size and position carry no value. three.js loads lazily (about 130 kB gzipped) only when WebGL exists and the stage scrolls into view. "Flat view" swaps the canvas for the static illustration and is remembered. Without WebGL (including CI's headless Firefox) the static illustration stays, and the readout and list still work.
 
-Shared textbook reading chrome uses the same reading typography and palette. Imported source fragments, original screenshots, embedded project demos and standalone tools retain their own models and semantic figure colours; this revision does not imply those source artifacts were redesigned or revalidated factually. No financial data or numerical encoding changed.
+Original screenshots, embedded project demos and standalone tools retain their own models and semantic figure colours. No financial data or numerical encoding changed.
 
 ## Share cards
 

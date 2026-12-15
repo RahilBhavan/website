@@ -3,7 +3,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 import { groupWriting, monthYear, slug, statusLabel, trackLabel, type Track } from '../lib/content';
 import receiptData from '../data/receipts.json';
-import { publicBooks } from '../lib/textbook-library.mjs';
 
 export const prerender = true;
 
@@ -49,21 +48,15 @@ const writing = groupWriting(await getCollection('blog', ({ data }) => !data.dra
   <main id="main" class="home">
     <div class="wrap-wide bench-grid">
       <section class="hero" aria-labelledby="name">
-        <p class="kicker">Research and projects · University of Michigan</p>
         <h1 class="personal-name" id="name">Rahil Bhavan</h1>
-        <p class="hero-lead">Build it. Test it.<br />Write it down.</p>
         <p>
           I study computer engineering and economics at the University of Michigan and co-founded{' '}
           <a href="https://prestorecovery.com">Presto</a>, which finds music royalties held for the wrong party, or for
           nobody, and claims them.
         </p>
-        <p>
-          I learn by building the thing and writing down how I checked it. Every project below is written as the
-          question it tried to answer, with the answer, how it was checked and what is still open.
-        </p>
         <p class="muted">Born in Los Angeles, raised in Zimbabwe.</p>
         <p class="hero-actions">
-          <a href="#receipts" class="btn primary">Read the receipts <span aria-hidden="true">↓</span></a>
+          <a href="#receipts" class="btn primary">See projects <span aria-hidden="true">↓</span></a>
           <a href="mailto:rahil@bhavanzim.com" class="btn">Email me</a>
         </p>
       </section>
@@ -83,7 +76,7 @@ const writing = groupWriting(await getCollection('blog', ({ data }) => !data.dra
 
       <section id="receipts" class="receipts" aria-labelledby="rc-title">
         <div class="rc-head">
-          <h2 id="rc-title">Receipts</h2>
+          <h2 id="rc-title">Projects</h2>
           <p class="block-links"><a href="/projects">Project index</a><a href="/crypto-finance">Crypto finance case studies</a></p>
         </div>
 
@@ -137,7 +130,7 @@ const writing = groupWriting(await getCollection('blog', ({ data }) => !data.dra
       <div class="wrap-wide">
         <div class="wb-head">
           <h2 id="wb-title">Workbench</h2>
-          <p>Small tools you can run here. Browse the <a href="/models">economics, crypto and Strategy models</a> for public exhibits, workbooks and code.</p>
+          <p>Browse the <a href="/models">economics, crypto and Strategy models</a> for public exhibits, workbooks and code.</p>
         </div>
         <article class="tool" id="rack-current" aria-labelledby="rk-title">
           <div>
@@ -187,11 +180,6 @@ const writing = groupWriting(await getCollection('blog', ({ data }) => !data.dra
           </li>
         ))}
       </ul>
-    </section>
-
-    <section class="wrap-wide block" aria-labelledby="textbooks-title">
-      <div class="block-head"><h2 id="textbooks-title">Go deeper</h2><p class="block-links"><a href="/textbooks">Browse all {publicBooks.length} textbooks</a></p></div>
-      <p class="textbook-intro">The long version of the projects: RISC-V pipelines, commodity risk, tokenization, GPU kernels and the foundations underneath them. Worked examples, diagrams and questions to test what makes sense.</p>
     </section>
 
     <section class="wrap-wide block contact" aria-labelledby="contact-title">
@@ -408,14 +396,6 @@ const writing = groupWriting(await getCollection('blog', ({ data }) => !data.dra
     margin: 0 0 2rem;
   }
   .hero p { margin: 0 0 1rem; max-width: 38rem; }
-  .hero-lead {
-    font-size: clamp(1.75rem, 3.4vw, 2.5rem);
-    font-family: var(--font-display);
-    font-weight: 850;
-    letter-spacing: -0.035em;
-    line-height: 1.05;
-    color: var(--ink);
-  }
   .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem !important; }
   .btn {
     display: inline-flex;
@@ -634,7 +614,7 @@ const writing = groupWriting(await getCollection('blog', ({ data }) => !data.dra
   .wb-more a:hover { color: var(--ink); }
   .bench-band .tool a:hover { color: var(--ink); }
 
-  /* Writing, textbooks, contact */
+  /* Writing and contact */
   .block { margin-top: 7rem; }
   .block-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem 2rem; margin-bottom: 1rem; }
   .writing { list-style: none; padding: 0; }
@@ -650,7 +630,6 @@ const writing = groupWriting(await getCollection('blog', ({ data }) => !data.dra
   .writing-title { font-size: 1.125rem; font-weight: 700; color: var(--ink); text-decoration: none; }
   .writing-title:hover { text-decoration: underline; }
   .writing-meta { font-size: 0.875rem; color: var(--secondary); white-space: nowrap; }
-  .textbook-intro { max-width: 64ch; }
   .contact p { margin: 1rem 0 0; max-width: 44rem; }
 
   @media (max-width: 980px) {

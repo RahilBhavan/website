@@ -17,7 +17,7 @@ This is the source of rahilbhavan.com, a static-first Astro site. It holds 26 pr
 
 ## How it works
 
-Content is Markdown and MDX in `src/content/projects/` and `src/content/blog/`. `src/content.config.ts` validates the frontmatter (`result`, `status`, `verification`, `next`, `figure`). Routes live in `src/pages/`, shared helpers in `src/lib/content.ts`, and `src/layouts/` and `src/components/` hold the page shell. The site builds with the `@astrojs/vercel` adapter. Fonts (Archivo and IBM Plex Mono, SIL OFL) are self-hosted in `public/fonts/`; Anton and IBM Plex Sans remain for the textbook reader. Visual rules are in [DESIGN.md](DESIGN.md).
+Content is Markdown and MDX in `src/content/projects/` and `src/content/blog/`. `src/content.config.ts` validates the frontmatter (`result`, `status`, `verification`, `next`, `figure`). Routes live in `src/pages/`, shared helpers in `src/lib/content.ts`, and `src/layouts/` and `src/components/` hold the page shell. The site builds with the `@astrojs/vercel` adapter. The site self-hosts Archivo and IBM Plex fonts under `public/fonts/`. Visual rules are in [DESIGN.md](DESIGN.md).
 
 ## Run it
 
@@ -61,9 +61,3 @@ bunx playwright install firefox && bun run test:e2e   # smoke test of the built 
 MIT, see [LICENSE](LICENSE). It covers this site's code and writing. The fonts keep their own SIL OFL licenses in `public/fonts/`.
 
 Part of [Rahil Bhavan's projects](https://github.com/RahilBhavan).
-
-## Textbooks
-
-`/textbooks` indexes eleven project textbooks and one shorter Strategy companion. `/books` redirects there. Reading editions are generated before development/build from `src/textbooks/`; generated HTML and vendor assets are ignored. Chart.js, D3 and KaTeX are pinned and copied locally, including their licenses, so readers do not need a CDN. The source books' external evidence links still require internet access.
-
-Run `bun run check` for the normal build/link suite. With the development server on port 4332, run `bun run check:textbooks` for the Firefox behavior checks; `TEXTBOOK_BASE_URL` changes the origin and `FIREFOX_EXECUTABLE` selects an installed Firefox binary. The checks use isolated browser storage. The exact check results and limits are recorded in `docs/textbook-verification/`.

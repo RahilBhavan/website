@@ -36,3 +36,17 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     });
   }
 }
+
+test('textbook pages and assets are absent from the public build', async ({ page, request }) => {
+  await page.goto('/');
+  await expect(page.locator('a[href^="/textbooks"], a[href="/books"]')).toHaveCount(0);
+
+  for (const path of ['/books', '/textbooks', '/textbooks/riscv', '/textbooks/riscv/book.js',
+    '/textbooks/library-editions/recruiting-vc/chapters.html', '/textbooks/reader.js']) {
+    expect((await request.get(path, { maxRedirects: 0 })).status(), path).toBe(404);
+  }
+
+  const sitemap = await request.get('/sitemap-0.xml');
+  expect(sitemap.ok()).toBe(true);
+  expect(await sitemap.text()).not.toMatch(/<loc>[^<]+\/(?:textbooks|books)(?:[/<])/);
+});

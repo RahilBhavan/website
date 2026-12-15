@@ -5,12 +5,12 @@ const browser = await firefox.launch();
 const results=[];
 for (const width of [1440,390,320]) {
  const page=await browser.newPage({viewport:{width,height:900}, reducedMotion:'reduce',colorScheme:'dark'});
- for (const path of ['/', '/projects','/about','/writing','/textbooks','/projects/spine-coinbase-loan-book-risk-model','/textbooks/riscv']) {
+ for (const path of ['/', '/projects','/about','/writing','/projects/spine-coinbase-loan-book-risk-model']) {
   const response=await page.goto(`http://localhost:4396${path}`); await page.evaluate(()=>document.fonts.ready);
   const metrics=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth-innerWidth,bodyFont:getComputedStyle(document.body).fontFamily,bodySize:getComputedStyle(document.body).fontSize,background:getComputedStyle(document.body).backgroundColor}));
   if(response.status()!==200||metrics.overflow>0)throw Error(JSON.stringify({width,path,status:response.status(),...metrics}));
   results.push({width,path,...metrics});
-  if(path==='/'||path==='/projects/spine-coinbase-loan-book-risk-model'||path==='/textbooks/riscv')await page.screenshot({path:`${out}/${width}-${path==='/'?'home':path.split('/').at(-1)}.png`,fullPage:path==='/'});
+  if(path==='/'||path==='/projects/spine-coinbase-loan-book-risk-model')await page.screenshot({path:`${out}/${width}-${path==='/'?'home':path.split('/').at(-1)}.png`,fullPage:path==='/'});
  }
  await page.goto('http://localhost:4396/'); await page.keyboard.press('Tab');
  if(await page.locator(':focus').textContent()!=='Skip to content')throw Error('Skip link is not first');

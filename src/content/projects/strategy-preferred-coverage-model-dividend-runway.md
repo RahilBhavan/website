@@ -77,11 +77,10 @@ The 15.2-year figure is conditional capacity, not a financing forecast. The Base
 
 ## Explore the model
 
-Start with the calculator to change the three visible inputs. Use the workbook to inspect the full financing path; the textbook explains the assumptions behind both.
+Start with the calculator to change the three visible inputs. Use the workbook to inspect the full financing path.
 
 1. [Open the snapshot calculator](https://rahilbhavan.github.io/strategy-preferred-coverage-model/)
-2. [30-chapter textbook](https://rahilbhavan.github.io/strategy-preferred-coverage-model/textbook.html)
-3. [Repository and workbook](https://github.com/RahilBhavan/strategy-preferred-coverage-model)
+2. [Repository and workbook](https://github.com/RahilBhavan/strategy-preferred-coverage-model)
 
 ---
 

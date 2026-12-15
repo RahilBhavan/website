@@ -68,10 +68,5 @@ The place-and-route figure comes from a constraints file that sets only a 100 MH
 
 ## Links
 
-1. [Repository](https://github.com/RahilBhavan/cortex-m-deterministic-replay)
-2. [Verification and every measured number](https://github.com/RahilBhavan/cortex-m-deterministic-replay/blob/main/docs/verification.md)
-3. [Ceilings: what the evidence does not show](https://github.com/RahilBhavan/cortex-m-deterministic-replay/blob/main/docs/ceilings.md)
-
----
-
-**Completed:** October 21, 2026
+1. [Verification and every measured number](https://github.com/RahilBhavan/cortex-m-deterministic-replay/blob/main/docs/verification.md)
+2. [Ceilings: what the evidence does not show](https://github.com/RahilBhavan/cortex-m-deterministic-replay/blob/main/docs/ceilings.md)

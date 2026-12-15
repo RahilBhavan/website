@@ -88,9 +88,9 @@ const writing = groupWriting(await getCollection('blog', ({ data }) => !data.dra
             ))}
           </div>
           <label class="search">
-            <span class="sr-only">Search the questions</span>
+            <span class="sr-only">Search projects</span>
             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2.5" /><path d="M15.5 15.5 22 22" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" /></svg>
-            <input type="search" placeholder="Search the questions" autocomplete="off" data-search />
+            <input type="search" placeholder="Search projects" autocomplete="off" data-search />
           </label>
         </div>
         <p class="rc-count" data-count aria-live="polite"></p>
@@ -113,7 +113,7 @@ const writing = groupWriting(await getCollection('blog', ({ data }) => !data.dra
                 </ul>
               )}
               <details class="rc-proof">
-                <summary>How it was checked{r.open && ' and what is still open'}</summary>
+                <summary>Checks and limits</summary>
                 <dl>
                   <div><dt>How it was checked</dt><dd>{r.verification}</dd></div>
                   {r.open && <div><dt>What is still open</dt><dd>{r.open}</dd></div>}
@@ -122,7 +122,7 @@ const writing = groupWriting(await getCollection('blog', ({ data }) => !data.dra
             </li>
           ))}
         </ol>
-        <p class="rc-empty" data-empty hidden>No question matches that. <button type="button" class="chip" data-clear>Clear filters</button></p>
+        <p class="rc-empty" data-empty hidden>No matching projects. <button type="button" class="chip" data-clear>Clear filters</button></p>
       </section>
     </div>
 
@@ -159,8 +159,8 @@ const writing = groupWriting(await getCollection('blog', ({ data }) => !data.dra
           </div>
         </article>
         <p class="wb-more">
-          <a href="/drag-the-number/spine">Drag the number: Spine crash replay</a>
-          <a href="/tools/datacenter-math">Full Datacenter Math</a>
+          <a href="/drag-the-number/spine">Spine crash replay</a>
+          <a href="/tools/datacenter-math">Datacenter Math</a>
         </p>
       </div>
     </section>
@@ -248,7 +248,7 @@ const writing = groupWriting(await getCollection('blog', ({ data }) => !data.dra
       r.hidden = !ok;
       if (ok) visible.add(i);
     });
-    count.textContent = visible.size === rows.length ? `${rows.length} questions` : `${visible.size} of ${rows.length} questions`;
+    count.textContent = visible.size === rows.length ? `${rows.length} projects` : `${visible.size} of ${rows.length} projects`;
     empty.hidden = visible.size > 0;
     bench?.filter(visible);
     if (visible.size && !visible.has(active)) setActive([...visible][0]);

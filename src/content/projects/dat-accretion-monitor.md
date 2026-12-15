@@ -55,7 +55,3 @@ Start with the interactive map to compare positions against break-even. Read the
 1. [Live DAT Accretion Monitor](https://rahilbhavan.github.io/dat-accretion/)
 2. [One-page memo](https://github.com/RahilBhavan/dat-accretion/blob/main/docs/memo.pdf)
 3. [Method, code, and data](https://github.com/RahilBhavan/dat-accretion)
-
----
-
-**Completed:** September 28, 2026

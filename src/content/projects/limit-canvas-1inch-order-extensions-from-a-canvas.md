@@ -62,10 +62,5 @@ A self-review in `docs/1inch-review.md` is written from the point of view of a 1
 
 ## Links
 
-1. [Repository](https://github.com/RahilBhavan/limit-canvas)
-2. [Why Limit Canvas](https://github.com/RahilBhavan/limit-canvas/blob/main/docs/why-limit-canvas.md)
-3. [Self-review and open items](https://github.com/RahilBhavan/limit-canvas/blob/main/docs/1inch-review.md)
-
----
-
-**Completed:** October 21, 2026
+1. [Why Limit Canvas](https://github.com/RahilBhavan/limit-canvas/blob/main/docs/why-limit-canvas.md)
+2. [Self-review and open items](https://github.com/RahilBhavan/limit-canvas/blob/main/docs/1inch-review.md)

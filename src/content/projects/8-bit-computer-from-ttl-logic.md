@@ -37,10 +37,6 @@ The gap between a block diagram of a CPU and a working CPU is where most student
 - Simulators hide timing and electrical behaviour
 - Students rarely get to see a bus, a control signal, or a clock cycle directly
 
-**Who was affected:**
-- Students learning digital logic and computer organisation
-- Anyone teaching those topics without lab equipment
-
 ### Constraints & Requirements
 
 **Technical constraints:**
@@ -174,7 +170,3 @@ The build ran from May to December 2024. The photo dates give the rough order:
 ## Links & Resources
 
 - Build photos are in the gallery above
-
----
-
-**Completed:** December 15, 2024

@@ -37,11 +37,6 @@ Running rush by hand meant every step depended on someone remembering to do it: 
 - Applicants could not check their own status
 - Nothing enforced that a decision was final before it went out
 
-**Who was affected:**
-- Applicants waiting on outcomes
-- Members asked to evaluate consistently across rounds
-- The board, responsible for defensible decisions
-
 ### Constraints & Requirements
 
 **Technical constraints:**
@@ -228,10 +223,4 @@ export async function POST(
 
 ## Links & Resources
 
-- **Live site**: [mecg-website-three.vercel.app](https://mecg-website-three.vercel.app)
-- **Repository**: [github.com/amanigupta27/mecg-website](https://github.com/amanigupta27/mecg-website)
 - **Public PR**: [PR #5](https://github.com/amanigupta27/mecg-website/pull/5)
-
----
-
-**Completed:** September 1, 2026

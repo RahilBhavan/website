@@ -67,10 +67,5 @@ Ranking is the weak part. Only 3 of 28 labelled important changes reached the th
 
 ## Links
 
-1. [Repository](https://github.com/RahilBhavan/filing-tracker)
-2. [Current measured results](https://github.com/RahilBhavan/filing-tracker/blob/main/docs/v2-results.md)
-3. [Committed Microsoft memo](https://github.com/RahilBhavan/filing-tracker/blob/main/demo/real-microsoft/memo.md)
-
----
-
-**Completed:** October 21, 2026
+1. [Current measured results](https://github.com/RahilBhavan/filing-tracker/blob/main/docs/v2-results.md)
+2. [Committed Microsoft memo](https://github.com/RahilBhavan/filing-tracker/blob/main/demo/real-microsoft/memo.md)

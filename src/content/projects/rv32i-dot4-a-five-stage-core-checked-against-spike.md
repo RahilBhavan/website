@@ -77,10 +77,4 @@ The board image, with block-RAM memories and a self-test, routes at 38.21 MHz po
 
 ## Links
 
-1. [Project page with interactive figures](https://rahilbhavan.com/riscv/post)
-2. [Repository](https://github.com/RahilBhavan/riscv)
-3. [Checked-in reports](https://github.com/RahilBhavan/riscv/tree/main/reports)
-
----
-
-**Completed:** October 21, 2026
+1. [Checked-in reports](https://github.com/RahilBhavan/riscv/tree/main/reports)

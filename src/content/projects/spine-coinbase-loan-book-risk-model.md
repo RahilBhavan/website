@@ -290,8 +290,6 @@ The first drafts overstated realized loss because they seized in full at a const
 
 ## Links & Resources
 
-- **Dashboard**: [rahilbhavan.github.io/spine](https://rahilbhavan.github.io/spine)
-- **Repository**: [github.com/RahilBhavan/spine](https://github.com/RahilBhavan/spine)
 - **Writeup as a blog post**: [What haircut should Coinbase take on BTC and ETH collateral?](/writing/what-haircut-should-coinbase-take-on-btc-and-eth-collateral/)
 
 ---

@@ -39,7 +39,3 @@ The functions live in a dependency-free ES module. A Node test file checks them 
 
 - [From Watts to Tokens](https://kiankyars.github.io/gigawatt/), Kian Kyars, draft updated 2026-09-10. All formulas and worked examples.
 - H100 one-year rental ranges on the page are the course's dated 25th to 75th percentile observations: $1.45 to 1.95 per GPU-hour in October 2025 and $2.10 to 2.70 in April 2026.
-
----
-
-**Completed:** September 21, 2026

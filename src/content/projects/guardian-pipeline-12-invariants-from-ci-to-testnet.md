@@ -59,9 +59,4 @@ The README records `forge test` passing all 92 test functions on 2026-10-21, plu
 
 ## Links
 
-1. [Repository](https://github.com/RahilBhavan/guardian-pipeline)
-2. [Assurance method and what the score does not measure](https://github.com/RahilBhavan/guardian-pipeline/blob/main/docs/assurance.md)
-
----
-
-**Completed:** October 21, 2026
+1. [Assurance method and what the score does not measure](https://github.com/RahilBhavan/guardian-pipeline/blob/main/docs/assurance.md)

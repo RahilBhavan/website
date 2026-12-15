@@ -70,10 +70,4 @@ From the snapshot in `src/data/issuance.json`, Ethereum only, weeks of December 
 
 ## Links
 
-1. [Live dashboard](https://ondo-nexus.vercel.app)
-2. [Repository](https://github.com/RahilBhavan/Ondo)
-3. [Methodology](https://github.com/RahilBhavan/Ondo/blob/main/docs/METHODOLOGY.md)
-
----
-
-**Completed:** October 21, 2026
+1. [Methodology](https://github.com/RahilBhavan/Ondo/blob/main/docs/METHODOLOGY.md)

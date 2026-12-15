@@ -40,10 +40,6 @@ Supplier financials are public but not convenient. Each negotiation prep meant l
 - No view of how a supplier's margins moved over time
 - Supplier names do not map cleanly to tickers; private companies have no public financials at all
 
-**Who was affected:**
-- GM purchasing staff preparing for negotiations
-- The consulting team maintaining the dataset
-
 ### Constraints & Requirements
 
 **Technical constraints:**
@@ -215,9 +211,4 @@ def build_trends_payload(
 
 ## Links & Resources
 
-- **Live dashboard**: [gm-mecg.vercel.app](https://gm-mecg.vercel.app)
 - **Repository**: private (client work)
-
----
-
-**Completed:** April 24, 2026

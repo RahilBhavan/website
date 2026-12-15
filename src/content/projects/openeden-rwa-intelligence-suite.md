@@ -110,7 +110,3 @@ make test
 - **Velocity is not custody**: XRPL holds a large share of tokenized T-bills but shows much lower TBILL transfer volume than Ethereum, driven by composability and secondary-market rails.
 - **Supply drawdowns are cohort-shaped**: USDO's post-incentive contraction fits a cohort retention problem (peak to steady state retention) rather than a "single narrative" issue.
 - **Sourcing and uncertainty**: Claims are sourced or flagged with `[ASSUMPTION]`/`[DATA: as of]`; low-confidence comparisons are called out.
-
----
-
-**Completed:** February 27, 2026

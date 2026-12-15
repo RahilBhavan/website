@@ -77,7 +77,3 @@ Complete the independent human Etherscan spot-check and run the supplied query o
 1. [Repository](https://github.com/RahilBhavan/mev-sandwich-batch-study)
 2. [Methods note](https://github.com/RahilBhavan/mev-sandwich-batch-study/blob/main/docs/methods.md)
 3. [Chan, Wu and Shi, "Mechanism Design for Automated Market Makers"](https://arxiv.org/abs/2402.09357)
-
----
-
-**Completed:** October 21, 2026

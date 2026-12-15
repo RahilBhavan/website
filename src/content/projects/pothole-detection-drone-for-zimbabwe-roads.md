@@ -41,28 +41,6 @@ Driving in Bulawayo, Zimbabwe often felt like navigating a minefield. A hidden p
 - Limited resources for comprehensive road surveys
 - Time lag between defect formation and detection
 
-**Who was affected:**
-- Drivers and commuters facing dangerous road conditions
-- Municipal maintenance teams with limited inspection capacity
-- Supply chain operators dealing with vehicle damage
-- City councils needing data-driven maintenance planning
-
-**Consequences of not solving it:**
-- Continued road deterioration
-- Increased vehicle maintenance costs
-- Safety risks from undetected hazards
-- Inefficient allocation of repair resources
-- Delayed response to infrastructure needs
-
-### Why It Matters
-
-Road infrastructure is critical for economic development and public safety. In Zimbabwe, where resources are limited, efficient maintenance is essential. The inability to quickly identify and prioritize road defects leads to:
-
-- **Economic impact**: Vehicle damage, supply chain disruptions, increased transportation costs
-- **Safety impact**: Accidents, injuries, and fatalities from undetected hazards
-- **Resource waste**: Reactive repairs are more expensive than proactive maintenance
-- **Development delays**: Poor infrastructure hinders economic growth
-
 ### Existing Solutions
 
 **Traditional approaches:**
@@ -481,7 +459,6 @@ The project demonstrated proof-of-concept and received significant recognition. 
 
 ## Links & Resources
 
-- **Technical Video**: [YouTube - Technical Breakdown](https://www.youtube.com/watch?v=LpTeKHJ6wRc)
 - **News Coverage**: 
   - [Herald Online](https://www.heraldonline.co.zw/comment-young-minds-must-create-solutions-that-will-drive-zimbabwe-forward/)
   - [Bulawayo24](https://bulawayo24.com/index-id-news-sc-national-byo-245074.html)
@@ -489,7 +466,3 @@ The project demonstrated proof-of-concept and received significant recognition. 
   - [Part 1: Mechanical Engineering](/writing/why-i-built-a-drone-for-zimbabwes-roads-part-1/)
   - [Part 2: AI Integration](/writing/the-eye-in-the-sky-integrating-ai-with-flight-telemetry-part-2-3/)
   - [Part 3: ZITF & Recognition](/writing/from-prototype-to-president-showcasing-innovation-at-zitf-part-3-3/)
-
----
-
-**Completed:** June 15, 2024

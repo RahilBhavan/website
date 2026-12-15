@@ -85,10 +85,6 @@ Phased timeline: Week 1-2 (data layer + Beefy API), Week 3 (logic layer + net-yi
 - **Operational excellence**: The DAO gets an early-warning system for vaults that need strategy adjustments or higher harvest frequency.
 - **Student contribution**: Proposed as a summer internship or contributor role (e.g. U-M) to bridge DeFi tooling and production-ready code.
 
-## Links & Resources
-
-- **Demo**: [yield.rahilbhavan.com](https://yield.rahilbhavan.com)
-
 ---
 
 **Status:** Proposal and demo, March 3, 2026

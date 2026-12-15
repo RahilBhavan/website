@@ -17,11 +17,9 @@ completedDate: 2026-08-12
 ---
 ## Overview
 
-**What it is:** An independent portfolio case study of how automated risk controls behave during a sharp Ethereum move. It takes the 24 hourly observations from August 5, 2024, applies explicit assumptions for collateral, debt, liquidation thresholds, buffers, execution cost, and slippage, and compares outcomes across Aave V3 and Morpho scenarios and stop-loss buffer choices. A web simulator lets a reader change the protocol, initial LTV, and buffer and see the result.
+A stress test of stop-loss automation during the August 5, 2024 ETH crash.
 
 **Why it matters:** Stop-loss automation on a lending position is a decision under uncertainty: trigger too early and you pay gas and slippage on a move that reverses; trigger too late and the protocol liquidates you with a penalty. The model turns that into a documented decision process with recorded assumptions.
-
-**Who it's for:** Risk and operations teams on DeFi lending products, and anyone evaluating how to set and escalate stop-loss buffers.
 
 **Impact:** A reproducible sweep of 50 scenarios (5 LTVs x 5 buffers x 2 protocols), a written backtest report, 11 unit tests on the model logic, and a deployed simulator that runs a TypeScript port of the model. The scenarios are illustrative; they are not claims about live protocol use or organizational work.
 
@@ -35,10 +33,6 @@ On August 5, 2024, ETH opened at $2,910, fell to a trough of $2,120 (about a 27.
 - Liquidation thresholds and penalties differ by protocol (Aave V3 at 0.825 with a 5% penalty, Morpho at 0.945 with a 1% penalty in the model's assumptions)
 - Execution cost scales with gas, and slippage rises under stress
 - Hourly data cannot prove that an automated exit landed before an observed threshold breach
-
-**Who was affected:**
-- Borrowers running leveraged ETH positions with automated stop-losses
-- Risk teams who need to justify a buffer choice
 
 **Consequences of not solving it:**
 - Buffers chosen by intuition rather than scenario comparison
@@ -234,12 +228,3 @@ The report's recommendation: use the sweep as a scenario-analysis input when sel
 
 - Source minute-level price and gas data for the crash window
 - Replace the gas-driven slippage heuristic with measured order-book depth
-
-## Links & Resources
-
-- **Simulator**: [summer.rahilbhavan.com](https://summer.rahilbhavan.com)
-- **Repository**: [github.com/RahilBhavan/summer-fi-risk-analysis](https://github.com/RahilBhavan/summer-fi-risk-analysis)
-
----
-
-**Completed:** August 12, 2026

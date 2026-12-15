@@ -67,7 +67,6 @@ const facts = [
         <time datetime={data.completedDate.toISOString()}>{monthYear(data.completedDate)}</time>
       </p>
       <h1>{titleBefore}{titleKey && <span class="hl">{titleKey}</span>}{titleAfter}</h1>
-      {isStudy && <p class="finding-label">The finding</p>}
       {hero && <p class="hero-number" aria-hidden="true">{hero.value}</p>}
       <p class="result">{data.result}</p>
       {(data.demoUrl || data.githubUrl) && (
@@ -76,7 +75,7 @@ const facts = [
           {data.githubUrl && <a href={data.githubUrl} rel="noopener">Read the code</a>}
         </p>
       )}
-      {isStudy && <a href="#project-write-up" class="write-up-shortcut">Jump to the full write-up ↓</a>}
+      {isStudy && <a href="#project-write-up" class="write-up-shortcut">Read the write-up ↓</a>}
     </header>
 
     {decisionExhibit && decisionEvidence && (
@@ -106,7 +105,7 @@ const facts = [
 
     {writing.length > 0 && (
       <section class="wrap-wide related" aria-labelledby="related-title">
-        <h2 id="related-title" class="label">Writing about this project</h2>
+        <h2 id="related-title" class="label">Related writing</h2>
         <ul>
           {writing.flatMap((w) => (w.parts.length ? w.parts : [w])).map((p) => (
             <li><a href={p.href}>{p.title}</a></li>
@@ -117,14 +116,13 @@ const facts = [
 
     <div class:list={['write-up', isStudy ? 'wrap-wide study-reading' : 'wrap']}>
       {isStudy && <aside class="study-index">
-        <p class="label">Inside the project</p>
+        <p class="label">Contents</p>
         <nav aria-label="Case study sections"><ol>
           {sections.map((heading, index) => <li><a href={'#'.concat(heading.slug)}><span>{String(index + 1).padStart(2, '0')}</span>{heading.text}</a></li>)}
         </ol></nav>
-        <a href="/projects" class="index-back">Explore all projects ↗</a>
       </aside>}
       <article class="study-article" id="project-write-up">
-      <h2 class="write-up-title">The full write-up</h2>
+      <h2 class="write-up-title">Write-up</h2>
       {!isStudy && <Toc headings={headings} />}
       <div class="prose"><Content /></div>
       </article>
@@ -259,7 +257,6 @@ const facts = [
     text-wrap: balance;
   }
   .write-up-shortcut { display: inline-flex; align-items: center; min-height: 44px; margin-top: 1rem; font-size: .9375rem; color: var(--secondary); }
-  .finding-label { color: var(--secondary); font-size: .875rem; margin: 0 0 .5rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
   .hero-number { margin: 0 0 .75rem; font-size: clamp(3.5rem, 9vw, 7rem); line-height: 1; font-weight: 800; color: var(--hero); letter-spacing: -.01em; overflow-wrap: anywhere; }
   .project-study .result { max-width: 48ch; font-size: clamp(1.25rem, 2.2vw, 1.625rem); line-height: 1.5; }
   .project-study .case-links { margin-top: 2rem; }
@@ -277,7 +274,6 @@ const facts = [
   .study-index li a { display: grid; grid-template-columns: 1.5rem 1fr; gap: .5rem; align-items: baseline; min-height: 44px; padding: .625rem 0; font-size: .9375rem; text-decoration: none; color: var(--secondary); }
   .study-index a:hover, .study-index a:focus-visible { color: var(--on-accent); }
   .study-index li span { font-family: var(--font-mono); font-size: .875rem; }
-  .index-back { display: inline-flex; min-height: 44px; align-items: center; font-size: .875rem; margin-top: 1.5rem; }
   .study-article { min-width: 0; }
   .project-study .write-up-title { font-size: .875rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--secondary); padding-top: 2rem; }
   .project-study :global(.prose) { counter-reset: section; }

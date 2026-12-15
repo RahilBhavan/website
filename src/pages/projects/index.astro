@@ -20,11 +20,7 @@ const description =
 <BaseLayout title="Projects" description={description}>
   <main id="main" class="wrap-wide page">
     <h1>Projects</h1>
-    <p class="intro muted">{description}</p>
-    <p class="hub">
-      <a href="/crypto-finance">Crypto finance case studies</a> collects four projects on crypto lending, payments
-      and revenue.
-    </p>
+    <p class="hub"><a href="/crypto-finance">Crypto finance case studies</a></p>
 
     <TrackFilter target="#project-grid" counts={counts} noun="projects" />
     <div class="grid" id="project-grid">
@@ -36,11 +32,6 @@ const description =
 <style>
   h1 {
     margin-bottom: 1rem;
-  }
-
-  .intro {
-    margin: 0 0 0.5rem;
-    max-width: 44rem;
   }
 
   .hub {

@@ -88,7 +88,3 @@ The design set a gate before looking at results: at least twelve comparable quar
 - Descriptive only: the bridge explains a reported change. It makes no causal claim, forecast, or investment recommendation.
 - Consumer spot volume excludes derivatives, and some consumer revenue does not tie to spot volume, so effective yield is a proxy.
 - No outside practitioner has reviewed the work yet.
-
----
-
-**Completed:** September 23, 2026

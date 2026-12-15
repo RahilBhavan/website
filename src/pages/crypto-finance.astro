@@ -6,7 +6,7 @@ import { getEntry } from 'astro:content';
 export const prerender = true;
 
 const description =
-  'Four independent projects on how crypto lending, payments and revenue work, built from public data. Each has a live demo, a write-up and the code.';
+  'Four independent case studies on crypto lending, payments and revenue.';
 
 const slugs = [
   'spine-coinbase-loan-book-risk-model',
@@ -26,10 +26,7 @@ const projects = await Promise.all(
 <BaseLayout title="Crypto finance case studies" description={description} ogImage="/og/crypto-finance.png">
   <main id="main" class="wrap page">
     <h1>Crypto finance case studies</h1>
-    <p class="muted intro">
-      Four independent projects on how crypto lending, payments and revenue work, built from public
-      data. Each has a live demo, a write-up and the code.
-    </p>
+    <p class="muted intro">{description}</p>
 
     <div class="cards">
       {projects.map((project) => <ProjectEntry project={project} headingLevel="h2" />)}

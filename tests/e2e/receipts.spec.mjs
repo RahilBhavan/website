@@ -12,7 +12,7 @@ test('receipts filter, search and readout work', async ({ page }) => {
   const rows = page.locator('.rc');
   const total = await rows.count();
   expect(total).toBeGreaterThan(10);
-  await expect(page.locator('[data-count]')).toHaveText(`${total} questions`);
+  await expect(page.locator('[data-count]')).toHaveText(`${total} projects`);
 
   // Focusing a question's link moves the readout to it.
   const third = rows.nth(2);
@@ -27,12 +27,12 @@ test('receipts filter, search and readout work', async ({ page }) => {
   for (const track of await page.locator('.rc:not([hidden])').evaluateAll((els) => els.map((e) => e.dataset.track))) {
     expect(track).toBe('hardware');
   }
-  await expect(page.locator('[data-count]')).toHaveText(`${shown} of ${total} questions`);
+  await expect(page.locator('[data-count]')).toHaveText(`${shown} of ${total} projects`);
 
-  await page.getByRole('searchbox', { name: 'Search the questions' }).fill('zzzz no such project');
+  await page.getByRole('searchbox', { name: 'Search projects' }).fill('zzzz no such project');
   await expect(page.locator('[data-empty]')).toBeVisible();
   await page.getByRole('button', { name: 'Clear filters' }).click();
-  await expect(page.locator('[data-count]')).toHaveText(`${total} questions`);
+  await expect(page.locator('[data-count]')).toHaveText(`${total} projects`);
 
   // Without WebGL the illustration stays as the stage; with it, a canvas replaces it.
   const is3d = await page.locator('.stage.is-3d').count();

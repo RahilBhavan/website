@@ -67,9 +67,4 @@ Retrieval drove most of the misses. Embeddings fused with BM25 put a gold passag
 
 ## Links
 
-1. [Repository](https://github.com/RahilBhavan/filing-research-assistant)
-2. [v3 evaluation report, with every Haiku miss](https://github.com/RahilBhavan/filing-research-assistant/blob/main/evaluation/treasury/REPORT.md)
-
----
-
-**Completed:** October 21, 2026
+1. [v3 evaluation report, with every Haiku miss](https://github.com/RahilBhavan/filing-research-assistant/blob/main/evaluation/treasury/REPORT.md)

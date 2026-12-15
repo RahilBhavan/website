@@ -36,28 +36,6 @@ In the high-stakes world of DeFi, security is a constant battle. We audit code, 
 - No runtime verification to check if protocol is safe *right now*
 - Human response time is too slow for time-sensitive attacks
 
-**Who was affected:**
-- DeFi protocol teams losing funds to exploits
-- Users whose funds are at risk
-- Security teams unable to respond fast enough
-- Protocol operators needing better monitoring tools
-
-**Consequences of not solving it:**
-- Continued protocol exploits and fund losses
-- Loss of user trust in DeFi
-- Inability to respond to attacks in time
-- Reactive security that fails when seconds matter
-
-### Why It Matters
-
-When a hack happens, speed is everything. Seconds can mean the difference between a "close call" and a total protocol drain. The Euler Finance replay shows this: the tool flags the invariant violation 4 blocks before the drain.
-
-**The broader impact:**
-- **Economic**: Exploits like Euler drain funds within minutes; a block-level detection window is the difference between a pause and a loss
-- **Trust**: Real-time protection builds user confidence
-- **Innovation**: Enables protocols to operate with greater security assurance
-- **Industry**: Sets new standard for DeFi security infrastructure
-
 ### Existing Solutions
 
 **Current monitoring approaches:**
@@ -472,7 +450,3 @@ The project is open source and actively developed. Current focus areas:
   - [Part 3: In Practice & Future](/writing/the-guardian-of-the-chain-in-practice-and-future-part-3-3/) - Euler Finance case study and roadmap
 - **Documentation**: Quickstart guide and configuration examples
 - **Case Study**: Euler Finance exploit analysis proving system effectiveness
-
----
-
-**Completed:** December 1, 2024

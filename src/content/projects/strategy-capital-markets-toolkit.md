@@ -121,7 +121,3 @@ Each README carries its full results and limits. Code is MIT licensed; filings a
 3. [strategy-fair-value-earnings](https://github.com/RahilBhavan/strategy-fair-value-earnings): S&P profit-test threshold
 4. [strategy-credit-curve](https://github.com/RahilBhavan/strategy-credit-curve): preferred yields and note values
 5. [preferred-accrual-ledger](https://github.com/RahilBhavan/preferred-accrual-ledger): dividend schedules and reconciliation
-
----
-
-**Completed:** October 25, 2026

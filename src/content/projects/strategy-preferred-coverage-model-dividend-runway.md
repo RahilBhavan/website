@@ -81,7 +81,3 @@ Start with the calculator to change the three visible inputs. Use the workbook t
 
 1. [Open the snapshot calculator](https://rahilbhavan.github.io/strategy-preferred-coverage-model/)
 2. [Repository and workbook](https://github.com/RahilBhavan/strategy-preferred-coverage-model)
-
----
-
-**Completed:** October 21, 2026

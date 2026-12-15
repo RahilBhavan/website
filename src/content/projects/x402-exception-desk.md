@@ -93,7 +93,3 @@ Ties split the credit. Control failures tie at 25% each because the seeded failu
 - Handling times are model inputs, not measurements, so the policy results show tradeoffs, not a production recommendation.
 - No payments practitioner has reviewed the workflow yet.
 - Independent project, not affiliated with or endorsed by Coinbase, and it does not describe any Coinbase system or process.
-
----
-
-**Completed:** September 23, 2026

@@ -72,11 +72,6 @@ The withheld answer (Microsoft FY2026 gross margin) is worth reading. The first 
 
 ## Links
 
-1. [Repository](https://github.com/RahilBhavan/financial-metrics-analyst)
-2. [Agent design and the 50-task evaluation](https://github.com/RahilBhavan/financial-metrics-analyst/blob/main/docs/treasury-agent.md)
-3. [Source and intent evaluation results](https://github.com/RahilBhavan/financial-metrics-analyst/blob/main/reports/evaluation.json)
-4. [T3 setup and keyless local examples](https://github.com/RahilBhavan/financial-metrics-analyst/blob/main/docs/t3.md)
-
----
-
-**Completed:** October 21, 2026
+1. [Agent design and the 50-task evaluation](https://github.com/RahilBhavan/financial-metrics-analyst/blob/main/docs/treasury-agent.md)
+2. [Source and intent evaluation results](https://github.com/RahilBhavan/financial-metrics-analyst/blob/main/reports/evaluation.json)
+3. [T3 setup and keyless local examples](https://github.com/RahilBhavan/financial-metrics-analyst/blob/main/docs/t3.md)

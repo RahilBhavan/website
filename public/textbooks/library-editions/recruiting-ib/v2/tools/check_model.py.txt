@@ -1,0 +1,204 @@
+"""Compare saved Northline starter-layout values with an independent calculation.
+
+Read only. Uses Python 3.10+ standard library. No Excel automation or formula engine.
+"""
+import argparse
+from math import isclose, isfinite
+import posixpath
+from xml.etree import ElementTree as ET
+from zipfile import BadZipFile, ZipFile
+
+SHEETS = ("Inputs", "Statements", "Value", "Decision")
+CASES = ("base", "downside", "expanded", "collections")
+
+def sheet_cells(path):
+    """Read just the four needed worksheets. Never follow external links."""
+    with ZipFile(path) as z:
+        def part(name):
+            item = z.getinfo(name)
+            if item.file_size > 8_000_000:
+                raise ValueError("Unexpectedly large workbook part. Use the original layout.")
+            return ET.fromstring(z.read(item))
+        book = part("xl/workbook.xml")
+        rels = {n.get("Id"): n.get("Target") for n in part("xl/_rels/workbook.xml.rels")
+                if n.get("TargetMode") != "External"}
+        shared = []
+        if "xl/sharedStrings.xml" in z.namelist():
+            for si in part("xl/sharedStrings.xml").findall("{*}si"):
+                shared.append("".join(n.text or "" for n in si.iterfind(".//{*}t")))
+        out = {}
+        for sheet in book.findall(".//{*}sheet"):
+            name = sheet.get("name")
+            if name not in SHEETS:
+                continue
+            key = next((v for k, v in sheet.attrib.items() if k.endswith("}id")), "")
+            target = rels[key]
+            file = posixpath.normpath(posixpath.join("xl", target)).lstrip("/")
+            if not file.startswith("xl/worksheets/"):
+                raise ValueError("Expected an embedded worksheet")
+            records = out[name] = {}
+            for cell in part(file).findall(".//{*}sheetData/{*}row/{*}c"):
+                addr = cell.get("r")
+                if addr in records:
+                    raise ValueError("Duplicate worksheet cell")
+                kind = cell.get("t", "n")
+                txt = cell.findtext("{*}v")
+                if kind == "inlineStr":
+                    val = "".join(n.text or "" for n in cell.findall(".//{*}t"))
+                elif txt in (None, ""):
+                    val = None
+                elif kind == "n":
+                    val = float(txt)
+                elif kind == "s":
+                    val = shared[int(txt)]
+                elif kind == "str":
+                    val = txt
+                else:
+                    val = None
+                records[addr] = (val, cell.find("{*}f") is not None)
+    if set(out) != set(SHEETS):
+        raise ValueError("Expected Inputs, Statements, Value and Decision tabs")
+    return out
+
+def expected(case):
+    """Independent direct-cash check. Model estimates use year-end timing."""
+    if case not in CASES:
+        raise ValueError("Unknown case")
+    data = {s: {} for s in SHEETS}
+    a, f, v, d = [data[s] for s in SHEETS]
+    base = case == "base"
+    limit = 20 if case == "expanded" else 12
+    volumes = [2, 2.2, 2.4] if base else [1.85, 2, 2.15]
+    downside_ar = [.125]*3 if case == "collections" else [.20,.17,.15]
+    terms = [.125]*3 if base else downside_ar
+    a["D3"] = 1 if base else 2
+    for i, num in enumerate([14,30,24,96,20,60,0,84],20):
+        a["D"+str(i)] = num
+    for i, num in enumerate([.25,.08,10,.10,limit,10],29):
+        a["D"+str(i)] = num
+    for i, num in enumerate([.04,.05,1.2,.25,.03,.12,10,23.50,.01],36):
+        a["D"+str(i)] = num
+    cash, debt, line, claims, net_plant = 14, 60, 0, 84, 96
+    ar, stock, pay = 30, 24, 20
+    def write(sheet, col, start, values):
+        sheet.update({col+str(j):num for j,num in enumerate(values,start)})
+    write(f, "D", 23, [30,24,20,34])
+    write(f, "D", 40, [14,30,24,96,164,20,60,0,84,164,0])
+    first, heads, streams = "None", [], []
+    for i, col in enumerate("EFG"):
+        q, fixed, dep, cap = volumes[i], [56,60,65][i], 12+i, 18+i*2
+        write(a, col, 5, [2027+i,q,[2,2.2,2.4][i],[1.85,2,2.15][i],terms[i],.125,
+                          downside_ar[i],120,72,fixed,.15,.125,dep,cap])
+        revenue, var, ebitda = 120*q, 72*q, 48*q - fixed
+        ebit = ebitda - dep
+        ti, ri = debt*.08, line*.10
+        pbt = ebit-ti-ri
+        tax = max(0,pbt/4)
+        net = pbt-tax
+        write(f,col,7,[q,120,revenue,72,var,fixed,ebitda,ebitda/revenue,dep,ebit,ti,ri,pbt,tax,net])
+        old_nwc = ar+stock-pay
+        new_ar, new_stock, new_pay = revenue*terms[i], .15*var, .125*var
+        receipts = revenue + ar - new_ar
+        suppliers = var + new_stock - stock + pay - new_pay
+        cash_ops = receipts-suppliers-fixed-ti-ri-tax
+        ar, stock, pay = new_ar, new_stock, new_pay
+        nwc = ar+stock-pay
+        write(f,col,23,[ar,stock,pay,nwc,nwc-old_nwc])
+        opening = cash
+        before = cash + cash_ops - cap - 10
+        ending_line = max(0, min(limit, line+10-before))
+        net_borrow = ending_line-line
+        cash = before + net_borrow
+        write(f,col,29,[opening,cash_ops,cap,10,before,max(0,net_borrow),
+                        max(0,-net_borrow),net_borrow-10,cash,cash-10])
+        if cash < 10-1e-8 and first == "None":
+            first = 2027+i
+        heads.append(cash-10)
+        net_plant += cap-dep
+        debt -= 10
+        line = ending_line
+        claims += net
+        assets = cash+ar+stock+net_plant
+        funding = pay+debt+line+claims
+        assert isclose(assets,funding)
+        write(f,col,40,[cash,ar,stock,net_plant,assets,pay,debt,line,claims,funding,0,0])
+        fcff = receipts-suppliers-fixed-ebit*.25-cap
+        streams.append(fcff)
+        write(v,col,7,[ebit,ebit*.75,dep,cap,nwc-old_nwc,fcff,i+1,1.09**(-i-1),
+                       fcff/(1.09**(i+1)),0])
+        write(d,col,16,[revenue,ebitda,net,cash_ops,cap,fcff,line,cash,cash-10])
+    next_nopat = ebit*.75*1.03
+    next_flow = next_nopat-next_nopat*.03/.12
+    def discounted(k):
+        result = 0
+        for flow in reversed(streams):
+            result = (result+flow)/(1+k)
+        continuation = next_flow/(k-.03)/(1+k)**3
+        return result, continuation, (result+continuation-56)/10
+    for i, col in enumerate("EFG"):
+        rate = [.08,.09,.10][i]
+        pv, cont, price = discounted(rate)
+        write(v,col,47,[rate,pv,cont,price])
+        d["F"+str(7+i)], d["G"+str(7+i)] = rate, price
+    pv, cont, price = discounted(.09)
+    ev = pv+cont
+    write(v,"D",18,[.04,.05,1.2,.10,.08,.25,.25,.09])
+    write(v,"D",27,[.03,.12,.25,next_nopat,next_flow,next_flow/.06,cont,pv,ev,4,60,ev-56,
+                    10,price,23.5,price-23.5,cont/ev,.01])
+    v["D51"] = 0
+    write(d,"D",6,[ev,ev-56,price,23.5,price-23.5,.09,cont/ev,min(heads)])
+    write(d,"G",11,[10,limit,first])
+    return data
+
+def compare(records, case):
+    problems = []
+    refs = expected(case)
+    n = 0
+    for name, cells in refs.items():
+        for addr, number in cells.items():
+            n += 1
+            val, formula = records[name].get(addr,(None,False))
+            tag = name + "!" + addr
+            if val is None:
+                problems.append(tag+" missing, an error, or not saved after calculation")
+            elif isinstance(number, str):
+                if str(val).strip().casefold() != number.casefold():
+                    problems.append(tag+" review first breach")
+            elif name=="Decision" and addr=="G13" and isinstance(val,str):
+                problems.append(tag+' use a numeric year for the first breach so the warning color works. Use "None" only if all years clear.')
+            elif not isinstance(val,(float,int)) or not isfinite(val):
+                problems.append(tag+" expected a finite number")
+            else:
+                # Rates, selection, counts and inputs need more precision than displayed USD.
+                precise = (name=="Inputs" or addr=="G13" and name=="Decision"
+                           or abs(number)<1 and number!=0)
+                eps = 1e-7 if precise else .005
+                if not isclose(val,number,rel_tol=0,abs_tol=eps):
+                    problems.append(tag+" differs from the "+case+" case")
+            supplied_link = name=="Inputs" and addr in {x+y for x in "EFG" for y in "69"}
+            if (name!="Inputs" or supplied_link) and val is not None and not formula:
+                problems.append(tag+" lacks a formula in the supplied layout")
+    return n, problems
+
+def main():
+    cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("path")
+    cli.add_argument("--case", choices=CASES, required=True)
+    options=cli.parse_args()
+    try:
+        n, issues=compare(sheet_cells(options.path),options.case)
+    except (OSError, KeyError, BadZipFile, ValueError, ET.ParseError, IndexError, RuntimeError) as exc:
+        print("Could not check the saved layout.",type(exc).__name__,
+              "Use a recalculated .xlsx with the supplied four tabs or check manually.")
+        return 2
+    if issues:
+        noun="observation" if len(issues)==1 else "observations"
+        print(f"Review {len(issues)} {noun} across {n} expected cells. Showing up to 12.")
+        print("\n".join(issues[:12]))
+        return 1
+    print(f"Match for {options.case} across {n} saved cells. Calculated cells contain formulas.")
+    print("Test live changes separately. This comparison cannot establish formula logic or judgment.")
+    return 0
+
+if __name__=="__main__":
+    raise SystemExit(main())

@@ -118,8 +118,12 @@
     },
     {
       "slug": "recruiting-ib",
-      "reader_pages": 78,
-      "source_sha256": "f976e7f9d036ae13ac873f51c1ff120f4c5214c11594ffe596f27d376dc1844a"
+      "reader_pages": 112,
+      "source_sha256": "59dbc7c1d06dbed4414e447ed0c29a4fd0e996655a3952e424b4a52ad46e61dd",
+      "first_edition": {
+        "reader_pages": 78,
+        "source_sha256": "f976e7f9d036ae13ac873f51c1ff120f4c5214c11594ffe596f27d376dc1844a"
+      }
     },
     {
       "slug": "recruiting-pe",

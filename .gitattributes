@@ -1,0 +1,2 @@
+# Keep the PDF byte offsets intact across checkout and line-ending settings.
+public/textbooks/library-editions/recruiting-ib/v2/output/pdf/*.pdf binary

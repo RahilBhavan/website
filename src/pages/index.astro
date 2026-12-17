@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 import { groupWriting, monthYear, slug, statusLabel, trackLabel, type Track } from '../lib/content';
 import receiptData from '../data/receipts.json';
+import revisions from '../data/project-revisions.json';
 import { publicBooks } from '../lib/textbook-library.mjs';
 
 export const prerender = true;
@@ -86,6 +87,13 @@ const writing = groupWriting(await getCollection('blog', ({ data }) => !data.dra
           <h2 id="rc-title">Receipts</h2>
           <p class="block-links"><a href="/projects">Project index</a><a href="/crypto-finance">Crypto finance case studies</a></p>
         </div>
+
+        <nav class="revision-index" aria-labelledby="revision-heading">
+          <h3 id="revision-heading">Decisions and revisions</h3>
+          <div class="block-links">
+            {revisions.map((entry) => <a href={entry.path + '#revision'}>{entry.project}</a>)}
+          </div>
+        </nav>
 
         <div class="rc-controls" data-controls hidden>
           <div class="chips" role="group" aria-label="Filter by topic">
@@ -510,6 +518,10 @@ const writing = groupWriting(await getCollection('blog', ({ data }) => !data.dra
   .rc-head h2 { font-size: clamp(3rem, 6vw, 5rem); font-weight: 900; letter-spacing: -0.045em; line-height: 0.95; margin: 0; }
   .block-links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 0; }
   .block-links a { display: inline-flex; align-items: center; min-height: 44px; }
+
+  .revision-index { margin-top: 1.5rem; border-top: 1px solid var(--border); padding-top: 1rem; }
+  .revision-index h3 { font-size: 1.125rem; line-height: 1.3; margin-bottom: .25rem; }
+  .revision-index .block-links { gap: 0 1.125rem; }
 
   .rc-controls {
     display: flex;

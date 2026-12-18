@@ -1,0 +1,44 @@
+[
+  {
+    "path": "/projects/filing-research-assistant",
+    "project": "Filing research assistant",
+    "question": "Did the company report a 20% margin?",
+    "before": "“For example, if costs are $80, operating margin is 20%.” The original checker accepted 20% as a reported result because the quotation and number matched.",
+    "revision": "The revised checker withholds the figure for a question about reported margin. Ask about the example itself and it still answers 20%. A separate citation reporting the same margin also passes.",
+    "scope": "This is a regression test with invented passages. A stricter filter can also hide a real result. Human grading of the separate evaluation set remains pending.",
+    "try": "What if the passage starts with “For instance, if” instead?",
+    "answer": "The linked revision accepts 20% again. An agent tested a local fix that withholds that answer and still accepts “For instance, we reported a 20% margin in Q2.” The conditional wording matters.",
+    "source": [
+      "https://github.com/RahilBhavan/filing-research-assistant/commit/705e62b9084e7d2ff330e522cbae394c87e2a37f",
+      "Inspect the checker and test"
+    ]
+  },
+  {
+    "path": "/projects/mara-credit-case",
+    "project": "MARA credit case",
+    "question": "How did a $3M limit hide a sizing error?",
+    "before": "The first model left $50,000 in accrued exposure out of the collateral cap. The base case still rounded down to $3M, so that result alone hid the error.",
+    "revision": "The corrected model deducts the accrued amount before rounding down in $100,000 steps. With the same simulated 30% collateral drop, the proposed limit fell from $2.2M to $2.1M.",
+    "scope": "Agent-assisted model revision for a hypothetical $5M facility. The smaller commitment leaves room for the accrued amount. Funding stays blocked.",
+    "try": "What if the accrued amount rises to $150,000 with base collateral unchanged?",
+    "answer": "The corrected cap falls to $2,946,480. Rounding down gives a $2.9M limit. The outstanding funding conditions still apply.",
+    "source": [
+      "https://github.com/RahilBhavan/mara-credit-case/commit/ff2f0d0deda9a2a61bf9443a566d936ec0bf372b",
+      "Compare the engine and stress results"
+    ]
+  },
+  {
+    "path": "/models",
+    "project": "Bitcoin workbench",
+    "question": "Does an alert arrive with the tab closed?",
+    "before": "The first version checked for a threshold crossing when someone reopened the workbench or checked manually. The reader had to remember to come back.",
+    "revision": "I asked for delivery with the tab closed, a fix for failed push registration and support for Chrome. The implementation agent reported receiving one test notification in Chrome after closing the tab.",
+    "scope": "Closed-tab alerts depend on a working push subscription. Manual checks still work without one. A single test push tells us little about long-term delivery of real market alerts.",
+    "try": "What if the alert reaches the queue but never appears in the browser?",
+    "answer": "A queue entry alone would miss a display failure. The offline test simulates a crossing, a temporary failure and a restart. After retry, it injects a single simulated push with the tab closed and checks the browser’s notification list.",
+    "source": [
+      "/models/bitcoin-workbench",
+      "Open the workbench"
+    ]
+  }
+]

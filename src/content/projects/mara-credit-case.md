@@ -25,7 +25,7 @@ A hypothetical lender is asked for a **$5M, 12-month secured revolver**. The bor
 
 **The recommendation: a conditional $3M limit.** Stressed collateral proceeds of $3,870,600 make collateral the binding constraint. Funding remains blocked until nine pre-funding conditions clear; an unknown ownership, lien, or control condition means decline.
 
-**My contribution:** the Python decision engine, collateral waterfall, four-cap limit calculation, formula workbook, and committee package. An opposing memo challenges the recommendation alongside the credit memo.
+The committee package includes the Python decision engine, collateral waterfall, four-cap limit calculation and formula workbook. An opposing memo challenges the recommendation alongside the credit memo.
 
 **This is a simulated credit decision.** MARA's issuer facts come from public filings. The facility, collateral schedule, Base route, covenants, policy limits, rating, and portfolio are fictional. MARA's reported bitcoin is not pledged to this hypothetical facility.
 

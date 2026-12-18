@@ -1,0 +1,60 @@
+---
+import revisions from '../data/project-revisions.json';
+
+interface Props {
+  item: (typeof revisions)[number];
+}
+
+const { item } = Astro.props;
+---
+
+<section class="revision" id="revision" aria-labelledby="revision-title">
+  <div>
+    <span class="marker">Decision and revision</span>
+    <h2 id="revision-title">{item.question}</h2>
+  </div>
+  <div>
+    <p>{item.before}</p>
+    <p>{item.revision}</p>
+    <p class="limit">{item.scope}</p>
+    <details>
+      <summary>{item.try}</summary>
+      <p>{item.answer}</p>
+    </details>
+    <a class="source" href={item.source[0]}>{item.source[1]}</a>
+  </div>
+</section>
+
+<style>
+  .revision {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: start;
+    gap: clamp(1.5rem, 5vw, 5rem);
+    border-block: 1px solid var(--ink);
+    padding-block: 2rem;
+    margin-block: 2rem 3rem;
+    scroll-margin-top: 1.25rem;
+    overflow-wrap: anywhere;
+  }
+  .marker {
+    display: inline-block;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+    font-size: 1rem;
+    padding: .125rem .5rem;
+  }
+  h2 { font-size: clamp(2rem, 3.2vw, 3.25rem); margin: 1rem 0 0; }
+  p { max-width: 64ch; margin: 0 0 1rem; text-wrap: pretty; }
+  .limit { color: var(--secondary); padding-left: 1rem; border-left: 2px solid; }
+  details { border-block: 1px solid var(--border); margin-block: 1.25rem .5rem; }
+  summary { padding: .875rem .25rem; font-weight: 600; line-height: 1.45; cursor: pointer; }
+  summary:hover { text-decoration: underline; text-underline-offset: .2em; }
+  summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  details p { margin: .5rem .25rem 1rem; }
+  .source { display: inline-flex; align-items: center; min-height: 44px; }
+  @media (max-width: 760px) {
+    .revision { grid-template-columns: minmax(0, 1fr); padding-block: 1.5rem; }
+  }
+</style>

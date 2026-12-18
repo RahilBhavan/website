@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ModelDemo from '../components/ModelDemo.astro';
+import ProjectRevision from '../components/ProjectRevision.astro';
+import revisions from '../data/project-revisions.json';
 import catalog from '../data/model-catalog.json';
 import { exhibits, publicResources } from '../data/model-exhibits';
 
@@ -8,6 +10,7 @@ export const prerender = true;
 
 const description = 'Explore Rahil Bhavan’s research models across Strategy financing, Bitcoin, Ethereum, macro, credit, portfolio risk and tokenized assets.';
 const groups = Object.entries(catalog);
+const workbenchRevision = revisions.find((entry) => entry.path === '/models');
 const interactive = new Map<string, string>(exhibits.map(({catalogTitle, id}) => [catalogTitle, id]));
 const count = groups.reduce((sum, [, titles]) => sum + titles.length, 0);
 ---
@@ -27,7 +30,8 @@ const count = groups.reduce((sum, [, titles]) => sum + titles.length, 0);
     <section class="merger-feature" aria-labelledby="bitcoin-workbench-heading">
       <p class="label">Bitcoin · On-chain research</p>
       <h2 id="bitcoin-workbench-heading"><a href="/models/bitcoin-workbench">Bitcoin workbench</a></h2>
-      <p>Chart valuation and holder metrics, backtest rules on point-in-time data, and get threshold alerts even when the tab is closed.</p>
+      <p>Chart valuation and holder metrics, backtest rules on point-in-time data and set threshold alerts.</p>
+      {workbenchRevision && <a class="revision-link" href="#revision">How closed-tab alerts were tested</a>}
     </section>
     <section class="merger-feature" aria-labelledby="bitcoin-exposure-heading">
       <p class="label">Bitcoin · On-chain research</p>
@@ -96,6 +100,7 @@ const count = groups.reduce((sum, [, titles]) => sum + titles.length, 0);
         </section>
       ))}
     </section>
+    {workbenchRevision && <ProjectRevision item={workbenchRevision} />}
   </main>
 </BaseLayout>
 
@@ -141,6 +146,7 @@ const count = groups.reduce((sum, [, titles]) => sum + titles.length, 0);
   .intro { margin-bottom: 2.5rem; max-width: 65ch; }
   .intro p { margin-block: .7rem; }
   .merger-feature { border-block: 1px solid var(--border); padding: 1.1rem 0; margin-bottom: 2.5rem; }
+  .revision-link { display: inline-flex; align-items: center; min-height: 44px; }
   .merger-feature h2 { margin: .35rem 0; }
   .merger-feature p { margin: .45rem 0; max-width: 65ch; }
   .jump { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; margin-top: 1rem; }
